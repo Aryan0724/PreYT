@@ -16,6 +16,7 @@ export type FunnelEvent =
   | "youtube_connect_clicked"
   | "youtube_oauth_success"
   | "youtube_channel_selected"
+  | "niche_selected"
   | "onboarding_completed"
   | "first_analysis_started"
   | "first_analysis_completed"

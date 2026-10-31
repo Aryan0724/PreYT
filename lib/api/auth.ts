@@ -24,6 +24,8 @@ export interface AuthUser {
   full_name: string
   avatar_url?: string
   is_verified: boolean
+  country?: string
+  niche?: string
   youtube_channel?: YouTubeChannel
   available_channels?: YouTubeChannel[]
 }
@@ -355,6 +357,20 @@ export async function getOnboardingStatus(): Promise<any> {
   } catch {
     return null
   }
+}
+
+export function updateUserProfilePreferences(country: string, niche: string): void {
+  if (typeof window === "undefined") return
+  const session = getStoredSession()
+  if (session) {
+    session.user.country = country
+    session.user.niche = niche
+    storeSession(session)
+  }
+  try {
+    document.cookie = `preyt_user_country=${encodeURIComponent(country)}; path=/; max-age=2592000; SameSite=Lax`
+    document.cookie = `preyt_user_niche=${encodeURIComponent(niche)}; path=/; max-age=2592000; SameSite=Lax`
+  } catch {}
 }
 
 export async function logoutUser(redirect = true): Promise<void> {

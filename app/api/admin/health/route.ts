@@ -1,11 +1,19 @@
-/**
- * app/api/admin/health/route.ts
- * Proxy for FastAPI /admin/system-health endpoint.
- */
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { isAuthorizedAdmin } from "@/app/api/admin/auth/route"
 
-export async function GET() {
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+export const revalidate = 0
+
+export async function GET(req: NextRequest) {
+  if (!isAuthorizedAdmin(req)) {
+    return NextResponse.json(
+      { error: "Unauthorized: Admin authentication required" },
+      { status: 401 }
+    )
+  }
+
   const backendUrl = getBackendBaseUrl()
   try {
     const res = await fetch(`${backendUrl}/admin/system-health`, {

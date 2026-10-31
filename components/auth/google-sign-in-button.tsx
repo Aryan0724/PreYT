@@ -13,7 +13,7 @@ interface GoogleSignInButtonProps {
 export function GoogleSignInButton({
   label = "Continue with Google",
   className = "",
-  redirect = "/dashboard",
+  redirect = "/onboarding?step=setup",
   onGoogleUnavailable
 }: GoogleSignInButtonProps) {
   const [loading, setLoading] = useState(false)

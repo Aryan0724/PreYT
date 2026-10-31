@@ -27,7 +27,7 @@ type AuthStep = "initial" | "otp" | "password"
 function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectDestination = searchParams.get("redirect") || "/dashboard"
+  const redirectDestination = searchParams.get("redirect") || "/onboarding?step=setup"
 
   const [step, setStep] = useState<AuthStep>("initial")
   const [email, setEmail] = useState("")
@@ -43,14 +43,18 @@ function LoginContent() {
   useEffect(() => {
     trackFunnelEvent("login_page_viewed")
 
-    if (searchParams.get("logged_out") || searchParams.get("force")) {
+    if (searchParams.get("logged_out") || searchParams.has("force")) {
       clearSession()
       return
     }
 
     const session = getStoredSession()
     if (session?.access_token) {
-      router.push(redirectDestination)
+      if (session.user.country && session.user.niche) {
+        router.push("/dashboard")
+      } else {
+        router.push(redirectDestination)
+      }
     }
   }, [router, redirectDestination, searchParams])
 

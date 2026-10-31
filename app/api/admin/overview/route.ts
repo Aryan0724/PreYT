@@ -1,11 +1,20 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { isAuthorizedAdmin } from "@/app/api/admin/auth/route"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Enforce Admin Security
+  if (!isAuthorizedAdmin(req)) {
+    return NextResponse.json(
+      { error: "Unauthorized: Admin authentication required" },
+      { status: 401 }
+    )
+  }
+
   const backendUrl = getBackendBaseUrl()
   try {
     const res = await fetch(`${backendUrl}/admin/overview`, {

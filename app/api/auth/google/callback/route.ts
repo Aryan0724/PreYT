@@ -137,17 +137,18 @@ export async function GET(req: NextRequest) {
     }
 
     // Determine target redirect with zero friction
+    const hasNicheConfigured = Boolean(req.cookies.get("preyt_user_niche")?.value)
     let targetUrl: string
-    if (redirectTarget !== "/onboarding") {
-      // Default & primary flow: send directly to dashboard or requested page
-      targetUrl = `${baseUrl}${redirectTarget}`
-    } else {
-      // User explicitly initiated channel connection from onboarding
-      if (connectedChannel) {
-        targetUrl = `${baseUrl}/onboarding?step=personalize`
+
+    if (redirectTarget === "/dashboard" || redirectTarget === "/onboarding") {
+      // First-time or uncalibrated creators land directly on Country & Niche setup
+      if (!hasNicheConfigured) {
+        targetUrl = `${baseUrl}/onboarding?step=setup`
       } else {
-        targetUrl = `${baseUrl}/onboarding?step=connect&error=no_youtube_channel&email=${encodeURIComponent(email)}`
+        targetUrl = `${baseUrl}/dashboard`
       }
+    } else {
+      targetUrl = `${baseUrl}${redirectTarget}`
     }
 
     const res = NextResponse.redirect(targetUrl)

@@ -18,18 +18,42 @@ import {
   Search,
   ShieldCheck,
   ChevronRight,
-  AlertCircle
+  AlertCircle,
+  Globe,
+  Flame
 } from "lucide-react"
 import {
   YouTubeChannel,
   getStoredSession,
   getConnectedYouTubeChannel,
   setConnectedYouTubeChannel,
-  saveOnboardingPreferences
+  saveOnboardingPreferences,
+  updateUserProfilePreferences
 } from "@/lib/api/auth"
 import { trackFunnelEvent } from "@/lib/analytics/events"
 
-type OnboardingStep = "connect" | "select_channel" | "personalize" | "activating"
+type OnboardingStep = "setup" | "connect" | "select_channel" | "personalize" | "activating"
+
+const COUNTRIES = [
+  { code: "IN", name: "India", flag: "🇮🇳" },
+  { code: "US", name: "United States", flag: "🇺🇸" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  { code: "AU", name: "Australia", flag: "🇦🇺" },
+  { code: "DE", name: "Germany", flag: "🇩🇪" },
+  { code: "GLOBAL", name: "Global / Other", flag: "🌍" }
+]
+
+const NICHES = [
+  { id: "tech", label: "Tech & AI Reviews", desc: "Hardware, AI tools, consumer electronics, dev setups", icon: "💻" },
+  { id: "gaming", label: "Gaming & Esports", desc: "Walkthroughs, challenges, highlights, game essays", icon: "🎮" },
+  { id: "documentary", label: "Video Essays & Docs", desc: "Faceless deep dives, internet mysteries, stories", icon: "📹" },
+  { id: "finance", label: "Finance & Business", desc: "Investing, case studies, startups, crypto, side hustles", icon: "💰" },
+  { id: "cooking", label: "Cooking & Culinary", desc: "Recipes, street food, restaurant reviews, taste tests", icon: "🍳" },
+  { id: "fitness", label: "Fitness & Lifestyle", desc: "Workouts, daily vlogs, transformations, wellness", icon: "🏋️" },
+  { id: "entertainment", label: "Entertainment & Pop Culture", desc: "Comedy, commentary, memes, reactions, rankings", icon: "🍿" },
+  { id: "education", label: "Education & Science", desc: "Tutorials, animated explanations, history, physics", icon: "📚" }
+]
 
 const CONTENT_TYPES = [
   "Education",
@@ -103,6 +127,30 @@ function OnboardingContent() {
     }
   }
 
+  // Country & Content Niche State (Instant Calibration)
+  const [selectedCountry, setSelectedCountry] = useState("India")
+  const [selectedNiche, setSelectedNiche] = useState("tech")
+  const [savingSetup, setSavingSetup] = useState(false)
+
+  const handleCompleteSetup = async () => {
+    trackFunnelEvent("niche_selected", { country: selectedCountry, niche: selectedNiche })
+    setSavingSetup(true)
+    updateUserProfilePreferences(selectedCountry, selectedNiche)
+    try {
+      await fetch("/api/onboarding/preferences", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          country: selectedCountry,
+          creatorCategory: selectedNiche,
+          primaryGoal: "Improve CTR",
+          publishingFrequency: "Weekly"
+        })
+      })
+    } catch {}
+    router.push(`/dashboard?niche=${encodeURIComponent(selectedNiche)}`)
+  }
+
   // Personalization Answers
   const [contentType, setContentType] = useState<string>("Technology")
   const [growthGoal, setGrowthGoal] = useState<string>("Improve CTR")
@@ -131,6 +179,13 @@ function OnboardingContent() {
       }
     }
 
+    if (session?.user?.country) {
+      setSelectedCountry(session.user.country)
+    }
+    if (session?.user?.niche) {
+      setSelectedNiche(session.user.niche)
+    }
+
     if (session?.user?.available_channels && session.user.available_channels.length > 1) {
       setAvailableChannels(session.user.available_channels)
     }
@@ -138,11 +193,17 @@ function OnboardingContent() {
     const channel = getConnectedYouTubeChannel() || session?.user?.youtube_channel
     if (channel) {
       setChannel(channel)
-      if (urlStep === "personalize" || !urlStep) {
+      if (urlStep === "personalize") {
         setStep("personalize")
       }
     } else if (session?.user?.available_channels && session.user.available_channels.length > 1) {
       setStep("select_channel")
+    } else if (urlStep === "connect") {
+      setStep("connect")
+    } else if (urlStep === "personalize") {
+      setStep("personalize")
+    } else {
+      setStep("setup")
     }
   }, [router, urlStep])
 
@@ -303,6 +364,122 @@ function OnboardingContent() {
 
       {/* Main Container */}
       <div className="sm:mx-auto sm:w-full sm:max-w-2xl relative z-10">
+
+        {/* STEP 0: COUNTRY & CONTENT NICHE SELECTION (INSTANT VALUE) */}
+        {step === "setup" && (
+          <div className="bg-white border border-neutral-200/90 shadow-sm rounded-2xl p-6 sm:p-10 space-y-8 animate-in fade-in duration-300">
+            <div className="text-center space-y-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold tracking-wide uppercase mb-1">
+                <Flame className="w-4 h-4 text-red-600" />
+                <span>Niche &amp; Feed Calibration</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">
+                Calibrate your creator feed.
+              </h1>
+              <p className="text-sm text-neutral-600 max-w-lg mx-auto leading-relaxed">
+                Choose your country and content niche to immediately see live breakout outliers, packaging formulas, and topic opportunities.
+              </p>
+            </div>
+
+            {/* 1. Country Selector */}
+            <div className="space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-red-600" />
+                <span>1. Select Target Country</span>
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {COUNTRIES.map((c) => (
+                  <button
+                    key={c.code}
+                    type="button"
+                    onClick={() => setSelectedCountry(c.name)}
+                    className={`p-2.5 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      selectedCountry === c.name
+                        ? "bg-red-50 border-red-500 text-red-700 shadow-2xs ring-1 ring-red-500/20"
+                        : "bg-white border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                    }`}
+                  >
+                    <span className="text-base">{c.flag}</span>
+                    <span className="truncate">{c.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. Content Niche Selector */}
+            <div className="space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-red-600" />
+                <span>2. Select Primary Content Niche</span>
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {NICHES.map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => setSelectedNiche(n.id)}
+                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                      selectedNiche === n.id
+                        ? "bg-red-50 border-red-500 text-neutral-950 shadow-2xs ring-1 ring-red-500/20"
+                        : "bg-white border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                    }`}
+                  >
+                    <span className="text-xl shrink-0 mt-0.5">{n.icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className={`text-xs font-bold ${selectedNiche === n.id ? "text-red-700" : "text-neutral-900"}`}>
+                          {n.label}
+                        </span>
+                        {selectedNiche === n.id && (
+                          <CheckCircle2 className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                        )}
+                      </div>
+                      <p className="text-[11px] text-neutral-500 leading-snug mt-0.5">
+                        {n.desc}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Action Section */}
+            <div className="pt-4 border-t border-neutral-100 space-y-3">
+              <button
+                type="button"
+                onClick={handleCompleteSetup}
+                disabled={savingSetup}
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 shadow-sm transition-all cursor-pointer disabled:opacity-60"
+              >
+                {savingSetup ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    <span>EXPLORE NICHE OUTLIERS &amp; FEED</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+
+              <div className="flex items-center justify-between text-xs text-neutral-500 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setStep("connect")}
+                  className="hover:text-neutral-900 transition-colors cursor-pointer underline text-[11px]"
+                >
+                  Have a YouTube channel already? Connect it now
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard")}
+                  className="hover:text-neutral-900 transition-colors cursor-pointer text-[11px]"
+                >
+                  Skip to Dashboard →
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* STEP 1: CONNECT YOUTUBE CHANNEL VIA GOOGLE OAUTH */}
         {step === "connect" && (
