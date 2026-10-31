@@ -9,6 +9,7 @@ import {
   Sparkles,
   ArrowRight,
   CheckCircle2,
+  Check,
   Loader2,
   Dna,
   BarChart3,
@@ -71,6 +72,36 @@ function OnboardingContent() {
   const [loadingOAuth, setLoadingOAuth] = useState(false)
   const [googleUnavailable, setGoogleUnavailable] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
+
+  // Direct Channel Handle Search State (Zero-OAuth instant option)
+  const [channelInput, setChannelInput] = useState("")
+  const [searchingChannel, setSearchingChannel] = useState(false)
+  const [searchedChannel, setSearchedChannel] = useState<YouTubeChannel | null>(null)
+  const [searchError, setSearchError] = useState<string | null>(null)
+
+  const handleSearchChannel = async () => {
+    if (!channelInput.trim()) return
+    setSearchingChannel(true)
+    setSearchError(null)
+    setSearchedChannel(null)
+    try {
+      const res = await fetch("/api/youtube/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: channelInput.trim() })
+      })
+      const data = await res.json()
+      if (data.success && data.channel) {
+        setSearchedChannel(data.channel)
+      } else {
+        setSearchError(data.error || "Channel not found. Please verify the handle spelling.")
+      }
+    } catch (e: any) {
+      setSearchError(e.message || "Failed to search for channel")
+    } finally {
+      setSearchingChannel(false)
+    }
+  }
 
   // Personalization Answers
   const [contentType, setContentType] = useState<string>("Technology")
@@ -312,29 +343,119 @@ function OnboardingContent() {
               ))}
             </div>
 
-            {/* Action Buttons */}
-            <div className="space-y-3 pt-4 border-t border-neutral-100">
-              <button
-                type="button"
-                onClick={handleConnectYouTube}
-                disabled={loadingOAuth}
-                className="w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 shadow-sm transition-all cursor-pointer group"
-              >
-                {loadingOAuth ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-white" />
-                ) : (
-                  <>
-                    <Youtube className="w-5 h-5 fill-white group-hover:scale-110 transition-transform" />
-                    <span>AUTHORIZE WITH GOOGLE & YOUTUBE</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
+            {/* Action Section: Instant Handle Connect (Zero Warnings) & Official OAuth */}
+            <div className="space-y-5 pt-4 border-t border-neutral-100">
+              
+              {/* Option 1: Instant Channel Connect via @handle */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-neutral-50/80 border border-neutral-200/90 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-800">
+                    Connect via Channel @Handle (Instant)
+                  </span>
+                  <span className="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
+                    Zero Permissions Needed
+                  </span>
+                </div>
+                <p className="text-xs text-neutral-500">
+                  Enter your YouTube handle or channel link to immediately calibrate benchmarks to your audience:
+                </p>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={channelInput}
+                    onChange={(e) => setChannelInput(e.target.value)}
+                    placeholder="e.g. @TechLead, @MrBeast, or youtube.com/@handle"
+                    className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
+                    onKeyDown={(e) => e.key === "Enter" && handleSearchChannel()}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSearchChannel}
+                    disabled={searchingChannel || !channelInput.trim()}
+                    className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    {searchingChannel ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                    <span>Lookup</span>
+                  </button>
+                </div>
+
+                {searchError && (
+                  <p className="text-xs text-red-600 font-medium">{searchError}</p>
                 )}
-              </button>
+
+                {/* Searched Channel Preview Card */}
+                {searchedChannel && (
+                  <div className="p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in">
+                    <div className="flex items-center gap-3">
+                      {searchedChannel.avatarUrl ? (
+                        <img
+                          src={searchedChannel.avatarUrl}
+                          alt={searchedChannel.title}
+                          className="w-12 h-12 rounded-full object-cover border border-neutral-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-lg shrink-0">
+                          {searchedChannel.title?.slice(0, 1)}
+                        </div>
+                      )}
+                      <div>
+                        <div className="font-bold text-sm text-neutral-950">{searchedChannel.title}</div>
+                        <div className="text-xs text-neutral-500 font-mono">
+                          <span className="text-red-600 font-semibold">{searchedChannel.handle}</span> · {Number(searchedChannel.subscriberCount).toLocaleString()} subscribers
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectOwnedChannel(searchedChannel)}
+                      className="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>Confirm &amp; Continue</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Divider */}
+              <div className="relative flex items-center justify-center">
+                <div className="border-t border-neutral-200 w-full" />
+                <span className="bg-white px-3 text-[11px] font-mono text-neutral-400 uppercase tracking-wider shrink-0">
+                  Or Authorize with Google Account
+                </span>
+                <div className="border-t border-neutral-200 w-full" />
+              </div>
+
+              {/* Option 2: Authorize with Google OAuth */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={handleConnectYouTube}
+                  disabled={loadingOAuth}
+                  className="w-full flex items-center justify-center gap-3 py-3 px-6 rounded-xl text-sm font-bold text-neutral-800 bg-white hover:bg-neutral-50 active:bg-neutral-100 border border-neutral-300 shadow-2xs transition-all cursor-pointer group"
+                >
+                  {loadingOAuth ? (
+                    <Loader2 className="w-5 h-5 animate-spin text-red-600" />
+                  ) : (
+                    <>
+                      <Youtube className="w-5 h-5 text-red-600 group-hover:scale-110 transition-transform" />
+                      <span>AUTHORIZE WITH GOOGLE OAUTH</span>
+                      <ArrowRight className="w-4 h-4 text-neutral-400" />
+                    </>
+                  )}
+                </button>
+
+                <p className="text-[11px] text-neutral-400 text-center leading-relaxed">
+                  Tip: If Google displays an &quot;unverified app&quot; screen during beta, click <span className="font-semibold text-neutral-600">Advanced</span> → <span className="font-semibold text-neutral-600">Go to integralgroups.in (unsafe)</span> to proceed.
+                </p>
+              </div>
 
               {googleUnavailable && (
                 <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs animate-in fade-in duration-200">
                   <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600" />
-                  <span>Google Sign-In is being configured. You can skip this step and connect your channel from the dashboard once it&apos;s ready.</span>
+                  <span>Google Sign-In is being configured. You can connect by entering your handle above.</span>
                 </div>
               )}
 
@@ -350,7 +471,7 @@ function OnboardingContent() {
             {/* Security Guarantee */}
             <div className="flex items-center justify-center gap-2 text-xs text-neutral-400 font-mono text-center">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Read-only permissions (youtube.readonly). PreYT will never modify or post to your channel.</span>
+              <span>Read-only permissions. PreYT will never modify or post to your channel.</span>
             </div>
           </div>
         )}

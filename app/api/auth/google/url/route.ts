@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
       scope: scopes,
       prompt: "consent select_account",
       state: statePayload,
-      include_granted_scopes: true
+      include_granted_scopes: scopeParam === "youtube"
     })
 
     return NextResponse.json({
