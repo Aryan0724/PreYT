@@ -222,7 +222,7 @@ export function PreviewStack() {
               ) : (
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-mono font-semibold border border-emerald-200/80">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  14.8M BENCHMARK MODEL
+                  PREYT PACKAGING MODEL
                 </span>
               )}
               <button
@@ -349,7 +349,7 @@ export function PreviewStack() {
                     <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
                       <div className="text-sm text-[#333] space-y-2 leading-relaxed">
                         <p>
-                          I’ve audited your draft against 14.8M uploads. {auditedTitle.length > 50 ? (
+                          I’ve audited your draft packaging. {auditedTitle.length > 50 ? (
                             <>Your title is <strong>{auditedTitle.length} characters</strong> (cuts off at ~48 chars on 82% of phone screens). Consider shortening or leading with the primary tension word.</>
                           ) : (
                             <>Your title is <strong>{auditedTitle.length} characters</strong> (fits 100% within mobile feeds without truncation).</>

@@ -363,7 +363,7 @@ export function CoreCapabilities() {
               <div className="flex flex-wrap gap-2 pt-1">
                 {[
                   "Compare 30-Day Views",
-                  "Viral Format Multipliers (3.8x)",
+                  "Outlier Format Analysis",
                   "Steal Rival Comment Questions",
                 ].map((tag, i) => (
                   <span
@@ -523,7 +523,7 @@ export function CoreCapabilities() {
 
                 {/* Benchmark Citation */}
                 <div className="pt-2 text-[11px] font-mono text-neutral-500 flex items-center justify-between border-t border-neutral-800">
-                  <span>Model: 14.8M Uploads Baseline</span>
+                  <span>Model: Mobile Feed Baseline</span>
                   <span className="text-neutral-400">PreYT Intelligence Engine</span>
                 </div>
               </div>
@@ -546,7 +546,7 @@ export function CoreCapabilities() {
 
               <div className="flex flex-wrap gap-2 pt-1">
                 {[
-                  "Benchmarked Against 14.8M Videos",
+                  "Benchmarked Against Mobile Feeds",
                   "Mobile Glanceability Rating",
                   "Pre-Filming Packaging Checklist",
                 ].map((tag, i) => (

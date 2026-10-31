@@ -7,7 +7,7 @@ import { BookOpen, Clock, Calendar, ArrowRight, Sparkles, TrendingUp, ShieldChec
 
 export const metadata: Metadata = {
   title: "Creator Research & YouTube Strategy Hub",
-  description: "Data-backed YouTube strategy articles, title formulas, and packaging benchmarks derived from empirical analysis of 14.8M uploads.",
+  description: "Data-backed YouTube strategy articles, title formulas, and packaging benchmarks derived from empirical analysis of YouTube mobile feeds and packaging.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/blog",
   },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "PreYT Resource Hub — Creator Packaging & Decision Intelligence",
-    description: "Empirical insights from analyzing 14.8M YouTube uploads. Learn how to publish videos that earn the click.",
+    description: "Empirical insights from analyzing YouTube packaging and mobile feed behavior. Learn how to publish videos that earn the click.",
   }
 }
 
@@ -80,7 +80,7 @@ export default function BlogIndexPage() {
           <div className="max-w-3xl space-y-4 mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono font-bold tracking-wider uppercase">
               <BookOpen className="w-3.5 h-3.5 text-red-600" />
-              <span>THE PREYT RESOURCE HUB // 14.8M UPLOADS AUDITED</span>
+              <span>THE PREYT RESOURCE HUB // PACKAGING BENCHMARKS & GUIDES</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
@@ -89,7 +89,7 @@ export default function BlogIndexPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-neutral-600 font-normal leading-relaxed">
-              Empirical insights, format-native OpenCV computer-vision heuristics, and title formulas derived from analyzing 14.8M YouTube uploads.
+              Empirical insights, format-native OpenCV computer-vision heuristics, and title formulas derived from analyzing YouTube packaging and mobile feed behavior.
             </p>
           </div>
 

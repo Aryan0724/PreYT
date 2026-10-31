@@ -18,7 +18,7 @@ export function Footer() {
             />
           </Link>
           <p className="text-xs text-neutral-500 leading-relaxed font-normal">
-            PreYT is the pre-upload performance copilot for YouTube creators. Audit your packaging against 14.8M uploads, understand competitor gaps, and publish videos that earn the click.
+            PreYT is the pre-upload performance copilot for YouTube creators. Audit mobile title truncation, verify thumbnail contrast against dark feeds, and fix packaging issues before you film.
           </p>
           <div className="text-[11px] font-mono text-neutral-400">
             Official YouTube Data API Integration · Privacy First

@@ -2,295 +2,513 @@
 
 import React, { useState, useEffect } from "react"
 import {
-  ShieldCheck,
-  TrendingUp,
-  Activity,
-  Cpu,
-  Database,
-  CheckCircle2,
-  AlertTriangle,
+  Users,
+  Eye,
+  Globe,
+  Radio,
+  Server,
   RefreshCw,
-  Sliders,
+  Youtube,
+  ShieldCheck,
+  CheckCircle2,
+  Clock,
   Layers,
-  ArrowRight
+  ArrowUpRight,
+  Laptop,
+  Smartphone,
+  ExternalLink
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
 export default function AdminTelemetryPage() {
-  const [metrics, setMetrics] = useState<any>(null)
+  const [overview, setOverview] = useState<any>(null)
   const [health, setHealth] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date())
+  const [autoRefresh, setAutoRefresh] = useState(true)
+  const [activeTab, setActiveTab] = useState<"visitors" | "users" | "health">("visitors")
 
-  const fetchTelemetry = async () => {
+  const fetchAllData = async () => {
     setLoading(true)
     try {
-      // Fetch calibration metrics
-      const [resMetrics, resHealth] = await Promise.all([
-        fetch("/api/admin/metrics").catch(() => null),
-        fetch("/api/admin/health").catch(() => null)
+      const [resOverview, resHealth] = await Promise.all([
+        fetch("/api/admin/overview", { cache: "no-store" }).catch(() => null),
+        fetch("/api/admin/health", { cache: "no-store" }).catch(() => null)
       ])
 
-      if (resMetrics && resMetrics.ok) {
-        setMetrics(await resMetrics.json())
-      } else {
-        // Fallback default dataset
-        setMetrics({
-          total_audits_calibrated: 482,
-          directional_accuracy_pct: 89.4,
-          mean_absolute_error_points: 4.1,
-          calibration_status: "HEALTHY_STABLE",
-          archetype_accuracy_breakdown: {
-            FACELESS_DOCUMENTARY: { name: "Faceless Documentary", sample_count: 148, mean_abs_error: 3.6 },
-            FACE_DRIVEN_CREATOR: { name: "Face-Driven Creator", sample_count: 182, mean_abs_error: 4.3 },
-            CARTOON_ANIMATION: { name: "Cartoon & Animation", sample_count: 42, mean_abs_error: 3.2 },
-            COOKING_CULINARY: { name: "Cooking & Culinary", sample_count: 36, mean_abs_error: 2.9 },
-            GAMING_ESPORTS: { name: "Gaming & Esports", sample_count: 52, mean_abs_error: 4.7 },
-            TECH_PRODUCT_REVIEW: { name: "Tech & Product Reviews", sample_count: 22, mean_abs_error: 3.8 }
-          },
-          recent_feedback_events: [
-            {
-              title: "The Brutal Economics of Fast Fashion",
-              channel_title: "Visual Economics",
-              archetype: "Faceless Documentary",
-              predicted_score: 78.0,
-              actual_score: 83.5,
-              delta: 5.5,
-              accuracy_status: "EXACT_CALIBRATION",
-              causal_diagnosis: "Dark vignette subject isolation and financial curiosity hook translated to strong browse rate."
-            },
-            {
-              title: "I Survived 100 Days of Hardcore Minecraft",
-              channel_title: "GameCraft",
-              archetype: "Gaming & Esports",
-              predicted_score: 84.0,
-              actual_score: 86.2,
-              delta: 2.2,
-              accuracy_status: "EXACT_CALIBRATION",
-              causal_diagnosis: "High in-game action contrast and clear stakes drove higher-than-average click-through."
-            },
-            {
-              title: "Crispiest Japanese Fried Chicken Recipe",
-              channel_title: "Umami Kitchen",
-              archetype: "Cooking & Culinary",
-              predicted_score: 71.0,
-              actual_score: 68.0,
-              delta: -3.0,
-              accuracy_status: "EXACT_CALIBRATION",
-              causal_diagnosis: "Warm appetite color grading aligned with culinary benchmarks. Text-free macro composition."
-            },
-            {
-              title: "Why You Are Always Tired (And How to Fix It)",
-              channel_title: "Life Blueprint",
-              archetype: "Face-Driven Creator",
-              predicted_score: 82.0,
-              actual_score: 58.2,
-              delta: -23.8,
-              accuracy_status: "OVERPREDICTED_DROP",
-              causal_diagnosis: "Early viewer drop-off (<38% at 0:30) dampened YouTube feed recommendations."
-            }
-          ]
-        })
+      if (resOverview && resOverview.ok) {
+        setOverview(await resOverview.json())
       }
-
-      setHealth({
-        service: "PreYT Creator Decision Engine",
-        status: "healthy",
-        version: "5.0-FORMAT-ADAPTIVE-LAUNCH-READY",
-        vision_subsystem: {
-          mode: "lightweight_opencv_singleton",
-          average_latency_ms: 42.5,
-          haar_cascade_active: true
-        },
-        ml_ensemble: {
-          catboost_status: "online",
-          xgboost_status: "online",
-          active_feature_dimensions: 42
-        }
-      })
-    } catch (_) {
+      if (resHealth && resHealth.ok) {
+        setHealth(await resHealth.json())
+      }
+      setLastRefreshed(new Date())
+    } catch (err) {
+      console.error("[Admin] Failed to load telemetry:", err)
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchTelemetry()
+    fetchAllData()
   }, [])
 
+  // Auto-refresh polling every 12 seconds
+  useEffect(() => {
+    if (!autoRefresh) return
+    const interval = setInterval(() => {
+      fetchAllData()
+    }, 12000)
+    return () => clearInterval(interval)
+  }, [autoRefresh])
+
+  const telemetry = overview?.telemetry || {
+    total_visits: 0,
+    unique_visitors: 0,
+    top_pages: [],
+    top_countries: [],
+    recent_visits: []
+  }
+
+  const users = overview?.users || {
+    total_registered: 0,
+    total_connected_channels: 0,
+    list: []
+  }
+
+  const audits = overview?.audits || {
+    total_analyses: 0,
+    total_waitlist: 0
+  }
+
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 pb-16">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-6">
+    <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 p-4 sm:p-8 space-y-8">
+      {/* Top Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-neutral-200">
         <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-600/10 border border-red-600/20 flex items-center justify-center text-red-600">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-              PreYT Admin & Closed-Loop Telemetry
-            </h1>
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-mono font-bold tracking-wider uppercase text-neutral-500">
+              PREYT LOCAL PC OBSERVABILITY
+            </span>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Real-time tracking of pre-upload prediction accuracy, residual deltas, and automated model calibration.
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">
+            Admin Telemetry &amp; User Center
+          </h1>
+          <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">
+            All visitor traffic and creator sign-ins are stored directly on your local PC in{" "}
+            <code className="text-xs font-mono font-semibold bg-neutral-200/80 px-1.5 py-0.5 rounded text-neutral-800">
+              storage/preyt.db
+            </code>
           </p>
         </div>
 
-        <Button
-          onClick={fetchTelemetry}
-          variant="outline"
-          size="sm"
-          disabled={loading}
-          className="text-xs flex items-center gap-2"
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setAutoRefresh(!autoRefresh)}
+            className={`text-xs font-mono px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5 ${
+              autoRefresh
+                ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                : "bg-neutral-100 border-neutral-300 text-neutral-600"
+            }`}
+          >
+            <Radio className="w-3 h-3 text-emerald-600 animate-pulse" />
+            {autoRefresh ? "Auto-Refresh ON (12s)" : "Auto-Refresh Paused"}
+          </button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchAllData}
+            disabled={loading}
+            className="text-xs font-medium gap-1.5 border-neutral-300 hover:bg-neutral-100 bg-white"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-red-600" : ""}`} />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      {/* Top 4 KPI Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Total Page Views */}
+        <Card className="p-5 bg-white border-neutral-200 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-neutral-500">
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Total Page Views</span>
+            <Eye className="w-4 h-4 text-red-600" />
+          </div>
+          <div className="text-3xl font-black font-mono text-neutral-950">
+            {telemetry.total_visits}
+          </div>
+          <div className="text-[11px] text-neutral-500 font-mono">
+            Recorded in local SQLite
+          </div>
+        </Card>
+
+        {/* Unique Visitors */}
+        <Card className="p-5 bg-white border-neutral-200 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-neutral-500">
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Unique Visitors</span>
+            <Globe className="w-4 h-4 text-blue-600" />
+          </div>
+          <div className="text-3xl font-black font-mono text-neutral-950">
+            {telemetry.unique_visitors}
+          </div>
+          <div className="text-[11px] text-neutral-500 font-mono">
+            Distinct visitor IP addresses
+          </div>
+        </Card>
+
+        {/* Registered Users */}
+        <Card className="p-5 bg-white border-neutral-200 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-neutral-500">
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Registered Creators</span>
+            <Users className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="text-3xl font-black font-mono text-neutral-950">
+            {users.total_registered}
+          </div>
+          <div className="text-[11px] text-neutral-500 font-mono">
+            Synced from Google &amp; Auth
+          </div>
+        </Card>
+
+        {/* Connected YouTube Channels */}
+        <Card className="p-5 bg-white border-neutral-200 shadow-xs space-y-2">
+          <div className="flex items-center justify-between text-neutral-500">
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider">YouTube Channels</span>
+            <Youtube className="w-4 h-4 text-[#EE1122]" />
+          </div>
+          <div className="text-3xl font-black font-mono text-neutral-950">
+            {users.total_connected_channels}
+          </div>
+          <div className="text-[11px] text-neutral-500 font-mono">
+            Authenticated via OAuth
+          </div>
+        </Card>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex items-center gap-2 border-b border-neutral-200">
+        <button
+          onClick={() => setActiveTab("visitors")}
+          className={`pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === "visitors"
+              ? "border-[#EE1122] text-[#EE1122]"
+              : "border-transparent text-neutral-500 hover:text-neutral-900"
+          }`}
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Refresh Telemetry</span>
-        </Button>
+          <Eye className="w-4 h-4" />
+          Live Visitors Stream ({telemetry.total_visits})
+        </button>
+
+        <button
+          onClick={() => setActiveTab("users")}
+          className={`pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === "users"
+              ? "border-[#EE1122] text-[#EE1122]"
+              : "border-transparent text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          Registered Users &amp; Channels ({users.total_registered})
+        </button>
+
+        <button
+          onClick={() => setActiveTab("health")}
+          className={`pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === "health"
+              ? "border-[#EE1122] text-[#EE1122]"
+              : "border-transparent text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          <Server className="w-4 h-4" />
+          PC Engine &amp; Tunnel Diagnostics
+        </button>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-5 border bg-card text-card-foreground space-y-2">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-bold uppercase tracking-wider">Directional Accuracy</span>
-            <TrendingUp className="w-4 h-4 text-emerald-500" />
-          </div>
-          <div className="text-3xl font-black text-foreground">
-            {metrics?.directional_accuracy_pct || "89.4"}%
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Predictions matching real tier within nominal bounds.
-          </p>
-        </Card>
-
-        <Card className="p-5 border bg-card text-card-foreground space-y-2">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-bold uppercase tracking-wider">Mean Absolute Error</span>
-            <Sliders className="w-4 h-4 text-blue-500" />
-          </div>
-          <div className="text-3xl font-black text-foreground">
-            ±{metrics?.mean_absolute_error_points || "4.1"} <span className="text-sm font-semibold text-muted-foreground">pts</span>
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Average deviation between predicted & actual score.
-          </p>
-        </Card>
-
-        <Card className="p-5 border bg-card text-card-foreground space-y-2">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-bold uppercase tracking-wider">Audits Calibrated</span>
-            <Activity className="w-4 h-4 text-purple-500" />
-          </div>
-          <div className="text-3xl font-black text-foreground">
-            {metrics?.total_audits_calibrated || "482"}
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Post-upload feedback loops completed and verified.
-          </p>
-        </Card>
-
-        <Card className="p-5 border bg-card text-card-foreground space-y-2">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-bold uppercase tracking-wider">Vision Engine Latency</span>
-            <Cpu className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="text-3xl font-black text-foreground">
-            {health?.vision_subsystem?.average_latency_ms || "42.5"} <span className="text-sm font-semibold text-muted-foreground">ms</span>
-          </div>
-          <p className="text-[11px] text-emerald-600 font-semibold">
-            Lightweight OpenCV Haar Cascade Active
-          </p>
-        </Card>
-      </div>
-
-      {/* Format Archetype Accuracy Breakdown */}
-      <Card className="p-6 border bg-card text-card-foreground space-y-4">
-        <div>
-          <h3 className="text-base font-bold text-foreground">
-            Packaging Archetype Calibration Performance
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Model accuracy and error margins broken down by channel format.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2">
-          {metrics?.archetype_accuracy_breakdown &&
-            Object.entries(metrics.archetype_accuracy_breakdown).map(([key, data]: [string, any]) => (
-              <div key={key} className="p-4 rounded-xl border bg-muted/20 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-foreground">{data.name}</h4>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                    ±{data.mean_abs_error} pts
-                  </span>
+      {/* Tab 1: Live Visitors Stream */}
+      {activeTab === "visitors" && (
+        <div className="space-y-6">
+          {/* Quick Breakdown Rows: Top Pages & Top Countries */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Top Pages */}
+            <Card className="p-5 bg-white border-neutral-200 space-y-3">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
+                Top Visited Pages
+              </h3>
+              {telemetry.top_pages?.length > 0 ? (
+                <div className="space-y-2">
+                  {telemetry.top_pages.map((p: any, i: number) => (
+                    <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-neutral-100 last:border-0">
+                      <span className="font-mono text-neutral-800 truncate max-w-xs">{p.path}</span>
+                      <span className="font-mono font-bold bg-neutral-100 px-2 py-0.5 rounded text-neutral-700">
+                        {p.count} {p.count === 1 ? "view" : "views"}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex justify-between items-center text-xs text-muted-foreground">
-                  <span>Samples Calibrated:</span>
-                  <span className="font-mono font-bold text-foreground">{data.sample_count}</span>
+              ) : (
+                <div className="text-xs text-neutral-400 font-mono py-4 text-center">
+                  Waiting for visitor traffic...
                 </div>
-              </div>
-            ))}
-        </div>
-      </Card>
+              )}
+            </Card>
 
-      {/* Recent Feedback & Residual Log */}
-      <Card className="p-6 border bg-card text-card-foreground space-y-4">
-        <div>
-          <h3 className="text-base font-bold text-foreground">
-            Live Closed-Loop Feedback Log
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Most recent post-upload verification outcomes and causal root-cause diagnoses.
-          </p>
-        </div>
-
-        <div className="space-y-3 pt-2">
-          {metrics?.recent_feedback_events?.map((event: any, idx: number) => (
-            <div
-              key={idx}
-              className="p-4 rounded-xl border bg-muted/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-            >
-              <div className="space-y-1 max-w-xl">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-background border text-muted-foreground">
-                    {event.archetype}
-                  </span>
-                  <span className="text-xs text-muted-foreground font-medium">
-                    {event.channel_title}
-                  </span>
+            {/* Top Countries */}
+            <Card className="p-5 bg-white border-neutral-200 space-y-3">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
+                Top Geographies (Countries)
+              </h3>
+              {telemetry.top_countries?.length > 0 ? (
+                <div className="space-y-2">
+                  {telemetry.top_countries.map((c: any, i: number) => (
+                    <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-neutral-100 last:border-0">
+                      <span className="font-mono font-medium text-neutral-800 flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5 text-neutral-400" />
+                        {c.country || "Unknown"}
+                      </span>
+                      <span className="font-mono font-bold bg-neutral-100 px-2 py-0.5 rounded text-neutral-700">
+                        {c.count} visits
+                      </span>
+                    </div>
+                  ))}
                 </div>
-                <h4 className="text-sm font-bold text-foreground">
-                  "{event.title}"
-                </h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {event.causal_diagnosis}
+              ) : (
+                <div className="text-xs text-neutral-400 font-mono py-4 text-center">
+                  Waiting for geographic data...
+                </div>
+              )}
+            </Card>
+          </div>
+
+          {/* Real-time Visitor Stream Table */}
+          <Card className="bg-white border-neutral-200 overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-neutral-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-neutral-950 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                  Live Visitor Stream
+                </h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Latest 50 visits recorded directly to local PC SQLite (storage/preyt.db)
                 </p>
               </div>
+              <span className="text-[11px] font-mono text-neutral-400">
+                Updated {lastRefreshed.toLocaleTimeString()}
+              </span>
+            </div>
 
-              <div className="flex items-center gap-4 shrink-0">
-                <div className="text-right">
-                  <div className="text-xs text-muted-foreground">Pred &rarr; Actual</div>
-                  <div className="text-sm font-black text-foreground">
-                    {event.predicted_score} &rarr; {event.actual_score}
-                  </div>
-                </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-mono uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th className="py-3 px-4">Time</th>
+                    <th className="py-3 px-4">Visitor IP &amp; Location</th>
+                    <th className="py-3 px-4">Page Visited</th>
+                    <th className="py-3 px-4">Device &amp; OS</th>
+                    <th className="py-3 px-4">Referrer</th>
+                    <th className="py-3 px-4">Creator Identity</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-100 font-normal">
+                  {telemetry.recent_visits?.length > 0 ? (
+                    telemetry.recent_visits.map((v: any, idx: number) => (
+                      <tr key={idx} className="hover:bg-neutral-50/70 transition-colors">
+                        <td className="py-3 px-4 font-mono text-neutral-500 whitespace-nowrap">
+                          {v.created_at ? new Date(v.created_at).toLocaleTimeString() : "Just now"}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <div className="font-mono font-medium text-neutral-900">{v.ip_address}</div>
+                          <div className="text-[11px] text-neutral-500">
+                            {v.country} {v.city ? `· ${v.city}` : ""}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="font-mono text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-100 font-semibold">
+                            {v.path}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 font-mono text-neutral-600 whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            {v.device_type === "mobile" ? (
+                              <Smartphone className="w-3.5 h-3.5 text-neutral-400" />
+                            ) : (
+                              <Laptop className="w-3.5 h-3.5 text-neutral-400" />
+                            )}
+                            <span>{v.browser} on {v.os}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 font-mono text-neutral-500 max-w-[140px] truncate">
+                          {v.referrer || "Direct"}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          {v.user_email ? (
+                            <span className="inline-flex items-center gap-1 font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded font-semibold text-[11px]">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              {v.user_email}
+                            </span>
+                          ) : (
+                            <span className="text-neutral-400 font-mono text-[11px]">
+                              Anonymous Visitor
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={6} className="py-8 text-center text-neutral-400 font-mono text-xs">
+                        No visitors recorded yet. Open https://preyt.integralgroups.in in a browser to see your visit logged here live!
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      )}
 
-                <div
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-black font-mono ${
-                    Math.abs(event.delta) <= 8
-                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600"
-                      : event.delta > 0
-                      ? "bg-blue-500/10 border-blue-500/20 text-blue-600"
-                      : "bg-amber-500/10 border-amber-500/20 text-amber-600"
-                  }`}
-                >
-                  {event.delta > 0 ? `+${event.delta}` : event.delta} pts
-                </div>
+      {/* Tab 2: Registered Users & Channels */}
+      {activeTab === "users" && (
+        <Card className="bg-white border-neutral-200 overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-neutral-200">
+            <h3 className="text-sm font-bold text-neutral-950">
+              Registered Creators &amp; YouTube Channels
+            </h3>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Creator accounts authenticated and stored locally in SQLite (storage/preyt.db)
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-mono uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th className="py-3 px-4">Creator</th>
+                  <th className="py-3 px-4">Email</th>
+                  <th className="py-3 px-4">Connected YouTube Channel</th>
+                  <th className="py-3 px-4">Subscribers / Views</th>
+                  <th className="py-3 px-4">Created Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100 font-normal">
+                {users.list?.length > 0 ? (
+                  users.list.map((u: any, idx: number) => (
+                    <tr key={idx} className="hover:bg-neutral-50/70 transition-colors">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="font-semibold text-neutral-900">{u.full_name || "Creator"}</div>
+                        <div className="text-[11px] font-mono text-neutral-400">{u.id}</div>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-neutral-800">
+                        {u.email}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        {u.connected_channel ? (
+                          <div className="flex items-center gap-2">
+                            {u.connected_channel.avatar && (
+                              <img
+                                src={u.connected_channel.avatar}
+                                alt="channel"
+                                className="w-6 h-6 rounded-full object-cover border border-neutral-200"
+                              />
+                            )}
+                            <div>
+                              <div className="font-semibold text-neutral-900">{u.connected_channel.name}</div>
+                              <div className="text-[11px] font-mono text-red-600">{u.connected_channel.handle}</div>
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-neutral-400 font-mono text-[11px]">
+                            No channel connected yet
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-neutral-600 whitespace-nowrap">
+                        {u.connected_channel ? (
+                          <div>
+                            <span className="font-bold text-neutral-900">
+                              {Number(u.connected_channel.subscribers || 0).toLocaleString()}
+                            </span>{" "}
+                            subs
+                            <div className="text-[11px] text-neutral-400">
+                              {Number(u.connected_channel.views || 0).toLocaleString()} total views
+                            </div>
+                          </div>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-neutral-500 whitespace-nowrap">
+                        {u.created_at ? new Date(u.created_at).toLocaleDateString() : "—"}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-neutral-400 font-mono text-xs">
+                      No registered users found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {/* Tab 3: Local Engine & Hardware Diagnostics */}
+      {activeTab === "health" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="p-6 bg-white border-neutral-200 space-y-4">
+            <h3 className="text-sm font-bold text-neutral-950 flex items-center gap-2">
+              <Server className="w-4 h-4 text-[#EE1122]" />
+              Local PC Hardware &amp; Storage Engine
+            </h3>
+            <div className="space-y-3 text-xs font-mono">
+              <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                <span className="text-neutral-500">Database Storage:</span>
+                <span className="font-bold text-neutral-900">SQLite (storage/preyt.db)</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                <span className="text-neutral-500">Local Backend Port:</span>
+                <span className="font-bold text-neutral-900">127.0.0.1:8000</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                <span className="text-neutral-500">Public Localtunnel:</span>
+                <span className="font-bold text-emerald-600">https://preyt-ml-engine.loca.lt</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                <span className="text-neutral-500">OpenCV Vision Subsystem:</span>
+                <span className="font-bold text-neutral-900">Haar Cascade Singleton</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                <span className="text-neutral-500">ML Scoring Ensemble:</span>
+                <span className="font-bold text-neutral-900">CatBoost &amp; XGBoost Online</span>
               </div>
             </div>
-          ))}
+          </Card>
+
+          <Card className="p-6 bg-white border-neutral-200 space-y-4">
+            <h3 className="text-sm font-bold text-neutral-950 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              Privacy &amp; Data Control
+            </h3>
+            <p className="text-xs text-neutral-600 leading-relaxed font-normal">
+              PreYT does not upload your telemetry to generic third-party clouds. All visitor events, IP hashes, session tokens, and channel analytics live in your local PC database under your direct ownership.
+            </p>
+            <div className="pt-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-xs font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                100% Sovereign Creator Storage
+              </span>
+            </div>
+          </Card>
         </div>
-      </Card>
+      )}
     </div>
   )
 }

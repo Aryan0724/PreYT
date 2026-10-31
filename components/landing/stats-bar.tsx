@@ -1,17 +1,11 @@
-import { Database, Smartphone, Zap, ShieldCheck } from "lucide-react"
+import { Smartphone, Zap, ShieldCheck, CheckCircle2 } from "lucide-react"
 
 const stats = [
   {
-    icon: Database,
-    value: "14.8M+",
-    label: "YouTube Uploads Benchmarked",
-    sub: "Empirical performance dataset",
-  },
-  {
     icon: Smartphone,
     value: "48-Char",
-    label: "Mobile Viewport Precision",
-    sub: "Front-loaded hook safe-zone",
+    label: "Mobile Safe Zone",
+    sub: "Front-loaded curiosity hooks",
   },
   {
     icon: Zap,
@@ -22,8 +16,14 @@ const stats = [
   {
     icon: ShieldCheck,
     value: "100%",
-    label: "Privacy First & Compliant",
-    sub: "Zero OAuth or password needed",
+    label: "Creator Privacy",
+    sub: "Official OAuth · Zero passwords stored",
+  },
+  {
+    icon: CheckCircle2,
+    value: "6 Checks",
+    label: "Automated Diagnostics",
+    sub: "Contrast, safe zones & clarity",
   },
 ]
 

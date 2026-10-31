@@ -7,7 +7,7 @@ import { FaqSchema } from "@/components/seo/json-ld"
 const faqs = [
   {
     question: "How does PreYT predict CTR before a video is published?",
-    answer: "PreYT benchmarks your draft title and thumbnail against an empirical database of 14.8M analyzed YouTube uploads. We score character cutoff boundaries on mobile viewports, evaluate subject isolation against YouTube's dark and light UI themes, and measure title curiosity tension using linguistic semantic vectors."
+    answer: "PreYT benchmarks your draft title and thumbnail against an empirical heuristics on mobile viewports, theme contrast, and safe zones. We score character cutoff boundaries on mobile viewports, evaluate subject isolation against YouTube's dark and light UI themes, and measure title curiosity tension using linguistic semantic vectors."
   },
   {
     question: "Do you require my YouTube channel login or password?",
@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     question: "What is your refund and cancellation policy?",
-    answer: "We offer a 30-day money-back guarantee on all paid plans. If you are not satisfied with your packaging diagnostics, simply message support for a full refund. You can cancel your subscription at any time with zero long-term commitments."
+    answer: "We offer a Transparent creator plans · Cancel anytime in workspace settings. If you are not satisfied with your packaging diagnostics, simply message support for a full refund. You can cancel your subscription at any time with zero long-term commitments."
   }
 ]
 

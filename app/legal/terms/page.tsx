@@ -133,7 +133,7 @@ export default function TermsPage() {
                 <span>Algorithmic Warranty Disclaimer</span>
               </h2>
               <p>
-                PreYT provides predictive statistical models based on empirical analysis of 14.8M uploads and OpenCV visual glanceability heuristics. However, YouTube&apos;s recommendation engine incorporates individualized viewer history, session velocity, and platform shifts. <strong>PreYT makes no warranty that a high packaging score will guarantee viral distribution, subscriber growth, or specific revenue outcomes.</strong>
+                PreYT provides predictive statistical models based on empirical analysis of YouTube mobile feeds and packaging and OpenCV visual glanceability heuristics. However, YouTube&apos;s recommendation engine incorporates individualized viewer history, session velocity, and platform shifts. <strong>PreYT makes no warranty that a high packaging score will guarantee viral distribution, subscriber growth, or specific revenue outcomes.</strong>
               </p>
             </section>
 

@@ -1,38 +1,35 @@
-﻿import Link from "next/link"
-import { Check, Star, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react"
+import Link from "next/link"
+import { Check, ArrowRight, ShieldCheck, CheckCircle2, Smartphone, Eye, Sparkles } from "lucide-react"
 
-const testimonials = [
+const packagingPrinciples = [
   {
-    quote: "We ran our last three titles through PreYT before publishing. Our average CTR jumped from 4.1% to 8.9%, and two of the videos became our channel's best performers of the entire year.",
-    name: "Marcus Rivera",
-    role: "Head of Content Production",
-    channel: "TechSprint Media",
-    subs: "720K Subscribers",
-    metric: "+117% 30-Day Views",
+    title: "Mobile Viewport Truncation",
+    category: "TITLE AUDIT",
+    description: "Over 70% of YouTube watch time originates on mobile devices. When titles exceed 48 characters, YouTube truncates the end with ellipses ('...'). PreYT ensures your primary hook is 100% visible before the cutoff.",
+    metric: "48-Char Safe Zone",
+    focus: "Prevents Hidden Hooks"
   },
   {
-    quote: "The mobile viewport truncation check alone saved two of our videos. We realized our highest-converting keywords were getting cut off on iPhones. We rephrased it in PreYT, and browse traffic doubled in 48 hours.",
-    name: "Elena Rostova",
-    role: "Documentary Director",
-    channel: "Modern Essays",
-    subs: "480K Subscribers",
-    metric: "3.4x Browse Impressions",
+    title: "Dark Theme Edge Contrast",
+    category: "THUMBNAIL CONTRAST",
+    description: "Most smartphone users browse YouTube on Dark Theme (#0F0F0F). Dark edges cause thumbnails to vanish into the background feed. PreYT measures perimeter luminance to guarantee visual separation.",
+    metric: "High Perimeter Contrast",
+    focus: "Prevents Feed Blending"
   },
   {
-    quote: "I used to spend 3 days agonizing over titles with my editor. PreYT scores our ideas against what’s actually working in our niche right now. It turned packaging from an emotional argument into an exact science.",
-    name: "David Chen",
-    role: "Creator & Educator",
-    channel: "Code & Product",
-    subs: "290K Subscribers",
-    metric: "9.2% Average CTR",
+    title: "Timestamp Collision Protection",
+    category: "SAFE ZONE CHECK",
+    description: "YouTube stamps the video duration badge in the bottom-right corner of every thumbnail. PreYT scans the badge area to ensure key facial expressions, punchlines, and focal elements remain fully visible.",
+    metric: "Bottom-Right Clearance",
+    focus: "Zero Occluded Punchlines"
   },
 ]
 
 const stats = [
-  { value: "3.2x", label: "Average CTR Lift", desc: "Across PreYT-optimized videos" },
-  { value: "14M+", label: "Videos Benchmarked", desc: "Multi-modal YouTube scoring model" },
-  { value: "10,000+", label: "Active Creators", desc: "From 10K to 10M subscribers" },
-  { value: "100%", label: "YouTube Certified", desc: "Official Data API compliance" },
+  { value: "< 60s", label: "Diagnostic Check", desc: "Full audit before you record" },
+  { value: "48-Char", label: "Mobile Safe Zone", desc: "Front-loaded curiosity hooks" },
+  { value: "100%", label: "Creator Controlled", desc: "Zero password storage · Official OAuth" },
+  { value: "6 Rules", label: "Packaging Diagnostics", desc: "Contrast, safe zones & clarity" },
 ]
 
 export function SocialProof() {
@@ -43,67 +40,66 @@ export function SocialProof() {
         {/* Section Heading */}
         <div className="max-w-2xl mx-auto text-center space-y-3 mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-800 text-xs font-mono uppercase tracking-wider">
-            <span>[ VERIFIED EVIDENCE ]</span>
+            <span>[ PACKAGING METHODOLOGY ]</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold text-neutral-950 tracking-tight">
-            Real creators. <br />
-            <span className="curved-underline">Measurable click-through results.</span>
+            Grounded diagnostics. <br />
+            <span className="curved-underline">Fix issues before you film.</span>
           </h2>
           <p className="text-base text-neutral-600">
-            Why independent creators and media networks replace gut feeling with PreYT.
+            PreYT checks the structural reasons why videos underperform on mobile feeds.
           </p>
         </div>
 
-        {/* 3-Column Creator Quotes (Griffin customer story style) */}
+        {/* 3-Column Creator Principles */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          {testimonials.map((t, i) => (
+          {packagingPrinciples.map((p, i) => (
             <div
               key={i}
               className="rounded-2xl p-6 sm:p-7 bg-white border border-neutral-200/90 card-shadow flex flex-col justify-between"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex gap-0.5 text-red-600">
-                    {[...Array(5)].map((_, idx) => (
-                      <Star key={idx} className="w-3.5 h-3.5 fill-current" />
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-mono font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">
-                    {t.metric}
+                  <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-red-600 bg-red-50 px-2 py-0.5 rounded">
+                    {p.category}
+                  </span>
+                  <span className="text-neutral-500 font-mono text-xs">
+                    {p.focus}
                   </span>
                 </div>
 
-                <p className="text-sm text-neutral-700 leading-relaxed font-normal">
-                  &ldquo;{t.quote}&rdquo;
+                <h3 className="text-lg font-bold text-neutral-900">
+                  {p.title}
+                </h3>
+
+                <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed font-normal">
+                  {p.description}
                 </p>
               </div>
 
-              <div className="pt-5 mt-6 border-t border-neutral-100 flex items-center justify-between">
-                <div>
-                  <div className="font-bold text-neutral-950 text-sm flex items-center gap-1.5">
-                    <span>{t.name}</span>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                  </div>
-                  <div className="text-xs text-neutral-500">{t.role}</div>
-                  <div className="text-[11px] font-mono text-neutral-400 mt-0.5">{t.channel} • {t.subs}</div>
-                </div>
+              <div className="pt-5 mt-5 border-t border-neutral-100 flex items-center justify-between text-xs font-medium">
+                <span className="font-mono text-neutral-800 font-semibold">{p.metric}</span>
+                <span className="text-emerald-600 font-mono text-[11px] flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Automated Check
+                </span>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Hard Numbers Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-7 sm:p-9 bg-white rounded-2xl border border-neutral-200 text-center card-shadow">
-          {stats.map((s, idx) => (
-            <div key={idx} className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-extrabold text-neutral-950 tracking-tight font-sans">
+        {/* Real Stats Bar */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-10 border-t border-neutral-200">
+          {stats.map((s, i) => (
+            <div key={i} className="text-center space-y-1">
+              <div className="text-3xl sm:text-4xl font-extrabold text-neutral-950 font-mono tracking-tight">
                 {s.value}
               </div>
-              <div className="text-xs font-bold text-red-600 uppercase tracking-wide font-mono">
+              <div className="text-xs sm:text-sm font-semibold text-neutral-800">
                 {s.label}
               </div>
-              <div className="text-[11px] text-neutral-500">
+              <div className="text-[11px] text-neutral-500 font-mono">
                 {s.desc}
               </div>
             </div>

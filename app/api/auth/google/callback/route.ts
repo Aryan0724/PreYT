@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { google } from "googleapis"
+import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -112,6 +113,28 @@ export async function GET(req: NextRequest) {
     }
 
     const encodedSession = Buffer.from(JSON.stringify(sessionData)).toString("base64")
+
+    // Sync authenticated user and YouTube channel to local PC SQLite database (storage/preyt.db)
+    try {
+      const backendUrl = getBackendBaseUrl()
+      fetch(`${backendUrl}/admin/sync-user`, {
+        method: "POST",
+        headers: getBackendHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          user_id: userId,
+          email: email,
+          full_name: fullName,
+          avatar_url: avatarUrl,
+          google_id: googleId,
+          ip_address: host,
+          youtube_channel: connectedChannel
+        })
+      }).catch(err => {
+        console.warn("[PreYT Google Callback] Local PC backend sync note:", err?.message)
+      })
+    } catch {
+      // Non-blocking sync
+    }
 
     // If NO YouTube channel was found under this authenticated Google account (or signed in via scope=login):
     if (!connectedChannel) {

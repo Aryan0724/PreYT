@@ -159,7 +159,7 @@ export function PricingSection({ isMainHeading = false }: PricingSectionProps) {
         {/* Guarantee Strip */}
         <div className="mt-12 text-center text-xs text-neutral-500 flex items-center justify-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>30-day money-back guarantee on all paid plans · Cancel anytime with one click in your billing settings</span>
+          <span>Transparent creator plans · Cancel anytime in workspace settings · Cancel anytime with one click in your billing settings</span>
         </div>
 
       </div>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 
 const WORDS = [
   "BENCHMARK_CTR",
-  "14.8M_UPLOADS",
+  "MOBILE_SAFE_ZONE",
   "RETENTION_TENSION",
   "MOBILE_FEED_POP",
   "47_CHAR_LIMIT",

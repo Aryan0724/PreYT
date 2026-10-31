@@ -21,6 +21,7 @@ from db.models.connected_channel import ConnectedChannel
 from db.models.oauth_connection import OAuthConnection
 from db.models.user_preference import UserPreference
 from db.models.onboarding_progress import OnboardingProgress
+from db.models.visitor import VisitorEvent
 
 __all__ = [
     "Base",
@@ -40,5 +41,6 @@ __all__ = [
     "ConnectedChannel",
     "OAuthConnection",
     "UserPreference",
-    "OnboardingProgress"
+    "OnboardingProgress",
+    "VisitorEvent"
 ]

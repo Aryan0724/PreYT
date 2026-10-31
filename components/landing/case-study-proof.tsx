@@ -152,7 +152,7 @@ export function CaseStudyProof() {
           <div className="space-y-1 max-w-2xl">
             <span className="font-bold text-neutral-900">Empirical Methodology:</span>
             <p className="leading-relaxed">
-              Our packaging benchmarks evaluate luminance contrast ratios against YouTube Dark Theme (\`#0F0F0F\`), mobile viewport character boundaries (54-character ellipsis limits), and format-specific OpenCV heuristics across 14.8M uploads. Predictions represent statistical probabilities, not guarantees.
+              Our packaging benchmarks evaluate luminance contrast ratios against YouTube Dark Theme (\`#0F0F0F\`), mobile viewport character boundaries (54-character ellipsis limits), and format-specific OpenCV heuristics across mobile and desktop YouTube feeds. Predictions represent statistical probabilities, not guarantees.
             </p>
           </div>
           <Link

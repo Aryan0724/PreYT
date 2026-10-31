@@ -250,7 +250,7 @@ export function SpecViewer({ specId = "m4-mac-mini" }: { specId?: string }) {
                 <span>01. Title &amp; Tension Angle</span>
               </div>
               <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
-                14.8M Benchmark Winner
+                Top Packaging Performance
               </span>
             </div>
 

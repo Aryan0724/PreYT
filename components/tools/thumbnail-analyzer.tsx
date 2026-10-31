@@ -405,7 +405,7 @@ export function ThumbnailAnalyzer() {
               </div>
               <h4 className="text-sm font-bold">Want Full Multi-Model Packaging Forecasting?</h4>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                PreYT checks your draft against 14.8M uploads, verifies title character cutoffs, and calculates expected click velocity before filming.
+                PreYT checks your draft against mobile and desktop feeds, verifies title character cutoffs, and calculates expected click velocity before filming.
               </p>
               <Link
                 href="/signup"

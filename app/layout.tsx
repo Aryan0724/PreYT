@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { PostHogProvider } from "./posthog-provider";
 import PostHogPageView from "./posthog-pageview";
+import { VisitorTracker } from "@/components/telemetry/visitor-tracker";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -80,6 +81,7 @@ export default function RootLayout({
         >
           <PostHogProvider>
             <PostHogPageView />
+            <VisitorTracker />
             {children}
           </PostHogProvider>
         </ThemeProvider>

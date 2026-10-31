@@ -269,7 +269,7 @@ export function PublicFeedPreviewer() {
             Want statistical CTR forecasting before filming?
           </h3>
           <p className="text-xs text-neutral-400 leading-relaxed font-normal">
-            PreYT runs format-native OpenCV computer-vision models, niche outlier overperformance tracking, and pHash originality analysis across 14.8M uploads.
+            PreYT runs format-native OpenCV computer-vision models, niche outlier overperformance tracking, and pHash originality analysis across mobile and desktop YouTube feeds.
           </p>
         </div>
 

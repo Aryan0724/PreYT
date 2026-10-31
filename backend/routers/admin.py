@@ -1,21 +1,33 @@
 """
 backend/routers/admin.py
 
-Admin Observability & Closed-Loop Calibration API:
-Provides metrics on prediction accuracy, calibration curves, error telemetry,
-and system health across all workspaces and packaging archetypes.
+Admin Observability, Live Visitor Telemetry & Closed-Loop Calibration API:
+Provides real-time metrics on visitors coming to the site, user signups,
+connected YouTube channels, prediction accuracy, and local hardware status.
+All visitor and user data is stored locally in SQLite storage/preyt.db.
 """
 
 from typing import Dict, Any, List, Optional
-from fastapi import APIRouter, Query, HTTPException, status
+import uuid
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, Query, HTTPException, status
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy import func, desc
 
 from core.archetypes import PackagingArchetype, ARCHETYPE_METADATA
 from core.feedback_loop import feedback_engine
+from db.session import get_db_session
+from db.models.visitor import VisitorEvent
+from db.models.user import User
+from db.models.connected_channel import ConnectedChannel
+from db.models.analysis import Analysis
+from db.models.waitlist import WaitlistEntry
 
 router = APIRouter(prefix="/admin", tags=["Admin & Model Telemetry"])
 
-# In-memory store for feedback & calibration telemetry (persisted in Postgres when DB connected)
+# In-memory store for feedback calibration
 _MOCK_TELEMETRY_LOG = [
     {
         "analysis_id": "a1b2c3d4-0001",
@@ -32,54 +44,292 @@ _MOCK_TELEMETRY_LOG = [
         "accuracy_status": "EXACT_CALIBRATION",
         "causal_diagnosis": "High in-game action contrast and clear stakes drove higher-than-average click-through.",
         "calibration_factor": 1.01
-    },
-    {
-        "analysis_id": "a1b2c3d4-0002",
-        "title": "The Brutal Economics of Fast Fashion",
-        "channel_title": "Visual Economics",
-        "archetype": PackagingArchetype.FACELESS_DOCUMENTARY.value,
-        "predicted_score": 78.0,
-        "predicted_tier": "A",
-        "actual_views_48h": 92000,
-        "channel_baseline_views": 50000,
-        "actual_score": 83.5,
-        "delta": 5.5,
-        "accuracy_status": "EXACT_CALIBRATION",
-        "causal_diagnosis": "Dark vignette subject isolation and financial curiosity hook translated to strong browse browse rate.",
-        "calibration_factor": 1.03
-    },
-    {
-        "analysis_id": "a1b2c3d4-0003",
-        "title": "Crispiest Japanese Fried Chicken Recipe",
-        "channel_title": "Umami Kitchen",
-        "archetype": PackagingArchetype.COOKING_CULINARY.value,
-        "predicted_score": 71.0,
-        "predicted_tier": "B",
-        "actual_views_48h": 41000,
-        "channel_baseline_views": 45000,
-        "actual_score": 68.0,
-        "delta": -3.0,
-        "accuracy_status": "EXACT_CALIBRATION",
-        "causal_diagnosis": "Warm appetite color grading aligned with culinary benchmarks. Text-free macro composition.",
-        "calibration_factor": 0.99
-    },
-    {
-        "analysis_id": "a1b2c3d4-0004",
-        "title": "Why You Are Always Tired (And How to Fix It)",
-        "channel_title": "Life Blueprint",
-        "archetype": PackagingArchetype.FACE_DRIVEN_CREATOR.value,
-        "predicted_score": 82.0,
-        "predicted_tier": "A",
-        "actual_views_48h": 32000,
-        "channel_baseline_views": 60000,
-        "actual_score": 58.2,
-        "delta": -23.8,
-        "accuracy_status": "OVERPREDICTED_DROP",
-        "causal_diagnosis": "Severe early retention drop-off (<38% at 0:30). High click expectation was unfulfilled by slow pacing.",
-        "calibration_factor": 0.94
     }
 ]
 
+
+# ==========================================
+# Visitor Telemetry Models & Endpoints
+# ==========================================
+
+class RecordVisitRequest(BaseModel):
+    visitor_id: Optional[str] = None
+    ip_address: Optional[str] = None
+    country: Optional[str] = None
+    city: Optional[str] = None
+    region: Optional[str] = None
+    path: str = "/"
+    referrer: Optional[str] = None
+    user_agent: Optional[str] = None
+    device_type: Optional[str] = None
+    browser: Optional[str] = None
+    os: Optional[str] = None
+    screen_resolution: Optional[str] = None
+    user_email: Optional[str] = None
+    user_name: Optional[str] = None
+
+
+@router.post("/record-visit")
+async def record_visit(
+    payload: RecordVisitRequest,
+    db: AsyncSession = Depends(get_db_session)
+):
+    """
+    Stores website visitors locally on the user's PC (storage/preyt.db).
+    """
+    try:
+        visit = VisitorEvent(
+            visitor_id=payload.visitor_id,
+            ip_address=payload.ip_address,
+            country=payload.country,
+            city=payload.city,
+            region=payload.region,
+            path=payload.path or "/",
+            referrer=payload.referrer,
+            user_agent=payload.user_agent,
+            device_type=payload.device_type,
+            browser=payload.browser,
+            os=payload.os,
+            screen_resolution=payload.screen_resolution,
+            user_email=payload.user_email,
+            user_name=payload.user_name
+        )
+        db.add(visit)
+        await db.commit()
+        return {"status": "recorded", "id": visit.id}
+    except Exception as e:
+        return {"status": "error", "detail": str(e)}
+
+
+# ==========================================
+# User & Channel Sync Endpoint
+# ==========================================
+
+class SyncUserRequest(BaseModel):
+    user_id: Optional[str] = None
+    email: str
+    full_name: Optional[str] = "YouTube Creator"
+    avatar_url: Optional[str] = None
+    google_id: Optional[str] = None
+    ip_address: Optional[str] = None
+    youtube_channel: Optional[Dict[str, Any]] = None
+
+
+@router.post("/sync-user")
+async def sync_user(
+    payload: SyncUserRequest,
+    db: AsyncSession = Depends(get_db_session)
+):
+    """
+    Syncs authenticated users and their connected YouTube channels directly
+    into the local PC SQLite database (storage/preyt.db).
+    """
+    try:
+        res = await db.execute(select(User).where(User.email == payload.email))
+        user = res.scalars().first()
+
+        if not user:
+            user = User(
+                id=uuid.uuid4(),
+                email=payload.email,
+                full_name=payload.full_name or "YouTube Creator",
+                hashed_password="oauth_managed_account",
+                is_active=True,
+                is_verified=True
+            )
+            db.add(user)
+            await db.flush()
+        else:
+            if payload.full_name:
+                user.full_name = payload.full_name
+
+        # If a YouTube channel is attached, persist it
+        if payload.youtube_channel and isinstance(payload.youtube_channel, dict):
+            ch = payload.youtube_channel
+            yt_id = ch.get("id") or f"yt_{str(user.id)[:8]}"
+            ch_res = await db.execute(
+                select(ConnectedChannel).where(
+                    ConnectedChannel.user_id == user.id,
+                    ConnectedChannel.youtube_channel_id == yt_id
+                )
+            )
+            channel = ch_res.scalars().first()
+
+            channel_name = ch.get("title") or user.full_name
+            channel_handle = ch.get("handle") or f"@{channel_name.lower().replace(' ', '')}"
+            thumbnail_url = ch.get("avatarUrl") or payload.avatar_url or ""
+            sub_count = int(ch.get("subscriberCount") or 0)
+            vid_count = int(ch.get("videoCount") or 0)
+            view_count = int(ch.get("totalViews") or 0)
+
+            if not channel:
+                channel = ConnectedChannel(
+                    id=uuid.uuid4(),
+                    user_id=user.id,
+                    youtube_channel_id=yt_id,
+                    channel_name=channel_name,
+                    channel_handle=channel_handle,
+                    thumbnail_url=thumbnail_url,
+                    subscriber_count=sub_count,
+                    video_count=vid_count,
+                    total_views=view_count,
+                    is_primary=True,
+                    connection_status="active"
+                )
+                db.add(channel)
+            else:
+                channel.channel_name = channel_name
+                channel.channel_handle = channel_handle
+                if thumbnail_url:
+                    channel.thumbnail_url = thumbnail_url
+                channel.subscriber_count = sub_count
+                channel.video_count = vid_count
+                channel.total_views = view_count
+
+        await db.commit()
+        return {"status": "synced", "user_id": str(user.id), "email": user.email}
+    except Exception as e:
+        return {"status": "error", "detail": str(e)}
+
+
+# ==========================================
+# Admin Overview Dashboard Data Endpoint
+# ==========================================
+
+@router.get("/overview")
+async def get_admin_overview(
+    db: AsyncSession = Depends(get_db_session)
+):
+    """
+    Returns complete local PC observability:
+    - Real-time visitor logs, unique visits, geo/path breakdown
+    - Registered creators and their connected YouTube channels
+    - Tool audits and system health
+    """
+    try:
+        # Total visits
+        total_visits_res = await db.execute(select(func.count(VisitorEvent.id)))
+        total_visits = total_visits_res.scalar() or 0
+
+        # Unique visitors (by IP)
+        unique_visitors_res = await db.execute(select(func.count(func.distinct(VisitorEvent.ip_address))))
+        unique_visitors = unique_visitors_res.scalar() or 0
+
+        # Recent 50 visits
+        recent_visits_res = await db.execute(
+            select(VisitorEvent).order_by(desc(VisitorEvent.created_at)).limit(50)
+        )
+        recent_visits = [
+            {
+                "id": v.id,
+                "ip_address": v.ip_address,
+                "country": v.country or "Unknown",
+                "city": v.city or "",
+                "region": v.region or "",
+                "path": v.path,
+                "referrer": v.referrer or "Direct",
+                "device_type": v.device_type or "desktop",
+                "browser": v.browser or "Unknown",
+                "os": v.os or "Unknown",
+                "user_email": v.user_email,
+                "user_name": v.user_name,
+                "created_at": v.created_at.isoformat() if v.created_at else None
+            }
+            for v in recent_visits_res.scalars().all()
+        ]
+
+        # Top pages
+        top_pages_res = await db.execute(
+            select(VisitorEvent.path, func.count(VisitorEvent.id))
+            .group_by(VisitorEvent.path)
+            .order_by(desc(func.count(VisitorEvent.id)))
+            .limit(8)
+        )
+        top_pages = [{"path": r[0], "count": r[1]} for r in top_pages_res.all()]
+
+        # Top countries
+        top_countries_res = await db.execute(
+            select(VisitorEvent.country, func.count(VisitorEvent.id))
+            .where(VisitorEvent.country.isnot(None))
+            .group_by(VisitorEvent.country)
+            .order_by(desc(func.count(VisitorEvent.id)))
+            .limit(8)
+        )
+        top_countries = [{"country": r[0] or "Unknown", "count": r[1]} for r in top_countries_res.all()]
+
+        # Registered Users
+        users_res = await db.execute(select(User).order_by(desc(User.created_at)).limit(50))
+        users_list = []
+        for u in users_res.scalars().all():
+            ch_res = await db.execute(
+                select(ConnectedChannel).where(ConnectedChannel.user_id == u.id)
+            )
+            ch = ch_res.scalars().first()
+            users_list.append({
+                "id": str(u.id),
+                "email": u.email,
+                "full_name": u.full_name,
+                "is_verified": u.is_verified,
+                "created_at": u.created_at.isoformat() if u.created_at else None,
+                "connected_channel": {
+                    "name": ch.channel_name,
+                    "handle": ch.channel_handle,
+                    "subscribers": ch.subscriber_count,
+                    "views": ch.total_views,
+                    "videos": ch.video_count,
+                    "avatar": ch.thumbnail_url
+                } if ch else None
+            })
+
+        total_users_res = await db.execute(select(func.count(User.id)))
+        total_users = total_users_res.scalar() or 0
+
+        # Connected channels count
+        total_channels_res = await db.execute(select(func.count(ConnectedChannel.id)))
+        total_channels = total_channels_res.scalar() or 0
+
+        # Waitlist entries
+        total_waitlist_res = await db.execute(select(func.count(WaitlistEntry.id)))
+        total_waitlist = total_waitlist_res.scalar() or 0
+
+        # Analyses count
+        total_analyses_res = await db.execute(select(func.count(Analysis.id)))
+        total_analyses = total_analyses_res.scalar() or 0
+
+        return {
+            "status": "success",
+            "storage_location": "Local PC SQLite (storage/preyt.db)",
+            "telemetry": {
+                "total_visits": total_visits,
+                "unique_visitors": unique_visitors,
+                "top_pages": top_pages,
+                "top_countries": top_countries,
+                "recent_visits": recent_visits
+            },
+            "users": {
+                "total_registered": total_users,
+                "total_connected_channels": total_channels,
+                "list": users_list
+            },
+            "audits": {
+                "total_analyses": total_analyses,
+                "total_waitlist": total_waitlist
+            }
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "detail": str(e),
+            "storage_location": "Local PC SQLite (storage/preyt.db)",
+            "telemetry": {"total_visits": 0, "unique_visitors": 0, "top_pages": [], "top_countries": [], "recent_visits": []},
+            "users": {"total_registered": 0, "total_connected_channels": 0, "list": []},
+            "audits": {"total_analyses": 0, "total_waitlist": 0}
+        }
+
+
+# ==========================================
+# Original Calibration & Health Endpoints
+# ==========================================
 
 class OutcomeSubmission(BaseModel):
     analysis_id: str
@@ -92,11 +342,6 @@ class OutcomeSubmission(BaseModel):
 
 @router.post("/record-outcome")
 async def record_video_outcome(payload: OutcomeSubmission):
-    """
-    Submits actual YouTube post-upload performance to close the learning loop.
-    Computes residual delta, assigns causal explanation, and updates channel calibration weights.
-    """
-    # Sample predicted values (in real app, looked up from Analysis DB record)
     predicted_score = 75.0
     predicted_tier = "A"
 
@@ -122,9 +367,6 @@ async def record_video_outcome(payload: OutcomeSubmission):
 
 @router.get("/calibration-metrics")
 async def get_calibration_metrics():
-    """
-    Returns executive calibration statistics, residual distributions, and archetype accuracy.
-    """
     total_samples = len(_MOCK_TELEMETRY_LOG)
     exact_count = sum(1 for x in _MOCK_TELEMETRY_LOG if x.get("accuracy_status") == "EXACT_CALIBRATION")
     directional_count = sum(1 for x in _MOCK_TELEMETRY_LOG if x.get("accuracy_status") in ["EXACT_CALIBRATION", "DIRECTIONALLY_ACCURATE"])
@@ -162,13 +404,11 @@ async def get_calibration_metrics():
 
 @router.get("/system-health")
 async def get_system_health():
-    """
-    Returns operational performance, vision pipeline latency, and resource metrics.
-    """
     return {
         "service": "PreYT Creator Decision Engine",
         "status": "healthy",
         "version": "5.0-FORMAT-ADAPTIVE-LAUNCH-READY",
+        "storage_engine": "Local PC SQLite (storage/preyt.db)",
         "vision_subsystem": {
             "mode": "lightweight_opencv_singleton",
             "average_latency_ms": 48.2,
