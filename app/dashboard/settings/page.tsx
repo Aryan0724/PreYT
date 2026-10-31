@@ -32,7 +32,7 @@ export default function DashboardSettingsPage() {
 
   const handleConnectYouTube = async () => {
     try {
-      const res = await fetch("/api/auth/google/url?redirect=/dashboard/settings")
+      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/dashboard/settings")
       const data = await res.json()
       if (data.configured && data.url) {
         window.location.href = data.url

@@ -9,6 +9,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
     const redirectParam = searchParams.get("redirect") || "/onboarding"
+    const scopeParam = searchParams.get("scope") || "youtube"
 
     const rawClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || ""
     const rawClientSecret = process.env.GOOGLE_CLIENT_SECRET || ""
@@ -49,12 +50,16 @@ export async function GET(req: Request) {
       redirectUri
     )
 
-    // Request full YouTube read-only access along with basic profile & email
+    // Standard profile/email scopes for login (non-sensitive: zero "not safe" warnings)
     const scopes = [
       "https://www.googleapis.com/auth/userinfo.profile",
-      "https://www.googleapis.com/auth/userinfo.email",
-      "https://www.googleapis.com/auth/youtube.readonly"
+      "https://www.googleapis.com/auth/userinfo.email"
     ]
+
+    // Only include YouTube scope when explicitly connecting a YouTube channel
+    if (scopeParam === "youtube") {
+      scopes.push("https://www.googleapis.com/auth/youtube.readonly")
+    }
 
     const statePayload = Buffer.from(JSON.stringify({ redirect: redirectParam })).toString("base64")
 

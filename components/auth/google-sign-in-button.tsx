@@ -23,7 +23,7 @@ export function GoogleSignInButton({
     setLoading(true)
     setUnavailable(false)
     try {
-      const res = await fetch(`/api/auth/google/url?redirect=${encodeURIComponent(redirect)}`)
+      const res = await fetch(`/api/auth/google/url?scope=login&redirect=${encodeURIComponent(redirect)}`)
       const data = await res.json()
 
       if (data.configured && data.url) {

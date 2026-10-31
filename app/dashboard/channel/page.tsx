@@ -48,7 +48,7 @@ export default function ChannelManagementPage() {
 
   const handleConnectYouTube = async () => {
     try {
-      const res = await fetch("/api/auth/google/url?redirect=/dashboard/channel")
+      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/dashboard/channel")
       const data = await res.json()
       if (data.configured && data.url) {
         window.location.href = data.url

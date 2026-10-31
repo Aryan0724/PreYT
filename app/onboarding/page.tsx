@@ -129,7 +129,7 @@ function OnboardingContent() {
     setAuthError(null)
 
     try {
-      const res = await fetch("/api/auth/google/url?redirect=/onboarding")
+      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/onboarding")
       const data = await res.json()
 
       if (data.configured && data.url) {

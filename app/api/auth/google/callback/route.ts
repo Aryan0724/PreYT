@@ -113,9 +113,9 @@ export async function GET(req: NextRequest) {
 
     const encodedSession = Buffer.from(JSON.stringify(sessionData)).toString("base64")
 
-    // If NO YouTube channel was found under this authenticated Google account:
+    // If NO YouTube channel was found under this authenticated Google account (or signed in via scope=login):
     if (!connectedChannel) {
-      const redirectUrl = `${baseUrl}/onboarding?error=no_youtube_channel&email=${encodeURIComponent(email)}`
+      const redirectUrl = `${baseUrl}/onboarding?step=connect&email=${encodeURIComponent(email)}`
       const res = NextResponse.redirect(redirectUrl)
       res.cookies.set("preyt_token", sessionData.access_token, { path: "/", maxAge: 2592000, sameSite: "lax" })
       res.cookies.set("preyt_session_data", encodedSession, { path: "/", maxAge: 2592000, sameSite: "lax" })
