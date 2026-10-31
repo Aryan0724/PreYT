@@ -67,10 +67,10 @@ export function DashboardShell({
         window.location.href = data.url
         return
       }
-      // Google not configured yet — send user to onboarding where they can skip or wait
-      window.location.href = "/onboarding"
+      // Google not configured yet or fallback — send user to channel manager
+      window.location.href = "/dashboard/channel"
     } catch {
-      window.location.href = "/onboarding"
+      window.location.href = "/dashboard/channel"
     }
   }
 

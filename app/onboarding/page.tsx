@@ -123,21 +123,25 @@ function OnboardingContent() {
   useEffect(() => {
     const session = getStoredSession()
     if (!session?.access_token) {
-      router.push("/login?redirect=/onboarding")
-      return
+      // Check cookies before giving up
+      const hasCookie = typeof document !== "undefined" && (document.cookie.includes("preyt_token") || document.cookie.includes("preyt_session_data"))
+      if (!hasCookie) {
+        router.push("/login?redirect=/onboarding")
+        return
+      }
     }
 
-    if (session.user?.available_channels && session.user.available_channels.length > 1) {
+    if (session?.user?.available_channels && session.user.available_channels.length > 1) {
       setAvailableChannels(session.user.available_channels)
     }
 
-    const channel = getConnectedYouTubeChannel() || session.user.youtube_channel
+    const channel = getConnectedYouTubeChannel() || session?.user?.youtube_channel
     if (channel) {
       setChannel(channel)
       if (urlStep === "personalize" || !urlStep) {
         setStep("personalize")
       }
-    } else if (session.user?.available_channels && session.user.available_channels.length > 1) {
+    } else if (session?.user?.available_channels && session.user.available_channels.length > 1) {
       setStep("select_channel")
     }
   }, [router, urlStep])
@@ -147,8 +151,8 @@ function OnboardingContent() {
     if (urlError === "no_youtube_channel") {
       setAuthError(
         urlEmail
-          ? `No YouTube channel was found under Google account (${urlEmail}). Please authenticate using the Google account that owns or manages your YouTube channel.`
-          : "No YouTube channel was found under this Google account. Please authenticate using the account that owns your YouTube channel."
+          ? `No public YouTube channel was found under Google account (${urlEmail}). You can connect your channel in 1 second using your @handle below, or skip straight to the dashboard.`
+          : "No public YouTube channel was found under this Google account. You can connect your channel in 1 second using your @handle below, or skip straight to the dashboard."
       )
     }
   }, [urlError, urlEmail])
@@ -275,18 +279,26 @@ function OnboardingContent() {
       {/* Red Ambient Glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[350px] bg-red-100/30 blur-3xl pointer-events-none rounded-full" />
 
-      {/* Top Header Logo */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-2xl relative z-10 text-center mb-8">
+      {/* Top Header Logo + Quick Escape to Dashboard */}
+      <div className="sm:mx-auto sm:w-full sm:max-w-2xl relative z-10 flex items-center justify-between mb-8 px-2">
         <Link href="/" className="inline-block hover:opacity-90 transition-opacity">
           <Image
             src="/preyt-logo-light.png"
             alt="PreYT"
             width={130}
             height={40}
-            className="h-9 w-auto mx-auto object-contain"
+            className="h-9 w-auto object-contain"
             priority
           />
         </Link>
+        <button
+          type="button"
+          onClick={() => router.push("/dashboard")}
+          className="px-3.5 py-2 rounded-xl text-xs font-bold text-neutral-700 bg-white hover:bg-neutral-50 border border-neutral-300 shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer group"
+        >
+          <span>Skip to Dashboard</span>
+          <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+        </button>
       </div>
 
       {/* Main Container */}
@@ -304,20 +316,29 @@ function OnboardingContent() {
                 Connect your YouTube channel.
               </h1>
               <p className="text-sm text-neutral-600 max-w-lg mx-auto leading-relaxed">
-                PreYT verifies channel ownership via official Google OAuth. Only channels owned or managed by your Google account can be connected.
+                Connect your channel to unlock custom CTR forecasting, or skip directly to explore the dashboard.
               </p>
             </div>
 
             {/* Error Notification if Google account has no channel */}
             {authError && (
-              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-start gap-3 animate-in fade-in">
-                <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="font-semibold">{authError}</p>
-                  <p className="text-xs text-amber-700">
-                    If your channel is under a different email or Brand Account, authorize with that specific Google account.
-                  </p>
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="font-semibold">{authError}</p>
+                    <p className="text-xs text-amber-700">
+                      Enter your @handle below with zero permissions needed, or jump straight to the dashboard.
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard")}
+                  className="px-4 py-2 rounded-xl bg-amber-900 text-white font-bold text-xs shrink-0 hover:bg-amber-950 transition-colors cursor-pointer"
+                >
+                  Go to Dashboard →
+                </button>
               </div>
             )}
 
@@ -461,10 +482,11 @@ function OnboardingContent() {
 
               <button
                 type="button"
-                onClick={() => setStep("personalize")}
-                className="w-full text-center py-2 text-xs font-semibold text-neutral-500 hover:text-neutral-800 transition-colors cursor-pointer"
+                onClick={() => router.push("/dashboard")}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-neutral-700 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer border border-neutral-200"
               >
-                I&apos;LL DO THIS LATER
+                <span>CONTINUE TO DASHBOARD (SKIP FOR NOW)</span>
+                <ArrowRight className="w-4 h-4 text-neutral-500" />
               </button>
             </div>
 

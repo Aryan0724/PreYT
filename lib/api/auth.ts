@@ -51,13 +51,53 @@ const ACTIVE_CHANNEL_KEY = "preyt_active_channel"
 
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null
-  const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY)
-  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
-  const userJson = localStorage.getItem(USER_KEY)
-  const wsJson = localStorage.getItem(ACTIVE_WORKSPACE_KEY)
-  const channelJson = localStorage.getItem(ACTIVE_CHANNEL_KEY)
+  let accessToken = localStorage.getItem(ACCESS_TOKEN_KEY)
+  let refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
+  let userJson = localStorage.getItem(USER_KEY)
+  let wsJson = localStorage.getItem(ACTIVE_WORKSPACE_KEY)
+  let channelJson = localStorage.getItem(ACTIVE_CHANNEL_KEY)
 
-  if (!accessToken || !userJson) return null
+  // 1. If missing from localStorage, attempt to hydrate from the cookie set by Google OAuth callback
+  if (!accessToken || !userJson) {
+    try {
+      const match = document.cookie.match(/preyt_session_data=([^;]+)/)
+      if (match && match[1]) {
+        const decodedStr = decodeURIComponent(match[1])
+        const jsonStr = atob(decodedStr)
+        const parsed = JSON.parse(jsonStr)
+        if (parsed && parsed.access_token && parsed.user) {
+          storeSession(parsed)
+          return parsed
+        }
+      }
+    } catch (e) {
+      console.warn("[Auth] Cookie hydration error:", e)
+    }
+
+    // Secondary fallback: if only preyt_token exists in cookie
+    try {
+      const tokenMatch = document.cookie.match(/preyt_token=([^;]+)/)
+      if (tokenMatch && tokenMatch[1]) {
+        const token = decodeURIComponent(tokenMatch[1])
+        const syntheticUser: AuthUser = {
+          id: `usr_${Date.now()}`,
+          email: "creator@youtube.com",
+          full_name: "YouTube Creator",
+          is_verified: true
+        }
+        const syntheticSession: AuthSession = {
+          access_token: token,
+          refresh_token: token,
+          user: syntheticUser,
+          workspace: { id: "default", name: "Creator Studio", slug: "default", plan_tier: "pro", role: "owner" }
+        }
+        storeSession(syntheticSession)
+        return syntheticSession
+      }
+    } catch {}
+
+    return null
+  }
 
   try {
     const user: AuthUser = JSON.parse(userJson)

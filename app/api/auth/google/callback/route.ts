@@ -136,23 +136,26 @@ export async function GET(req: NextRequest) {
       // Non-blocking sync
     }
 
-    // If NO YouTube channel was found under this authenticated Google account (or signed in via scope=login):
-    if (!connectedChannel) {
-      const redirectUrl = `${baseUrl}/onboarding?step=connect&email=${encodeURIComponent(email)}`
-      const res = NextResponse.redirect(redirectUrl)
-      res.cookies.set("preyt_token", sessionData.access_token, { path: "/", maxAge: 2592000, sameSite: "lax" })
-      res.cookies.set("preyt_session_data", encodedSession, { path: "/", maxAge: 2592000, sameSite: "lax" })
-      return res
+    // Determine target redirect with zero friction
+    let targetUrl: string
+    if (redirectTarget !== "/onboarding") {
+      // Default & primary flow: send directly to dashboard or requested page
+      targetUrl = `${baseUrl}${redirectTarget}`
+    } else {
+      // User explicitly initiated channel connection from onboarding
+      if (connectedChannel) {
+        targetUrl = `${baseUrl}/onboarding?step=personalize`
+      } else {
+        targetUrl = `${baseUrl}/onboarding?step=connect&error=no_youtube_channel&email=${encodeURIComponent(email)}`
+      }
     }
 
-    // Determine target redirect
-    const targetUrl = redirectTarget === "/onboarding" ? `${baseUrl}/onboarding?step=personalize` : `${baseUrl}${redirectTarget}`
     const res = NextResponse.redirect(targetUrl)
-
     res.cookies.set("preyt_token", sessionData.access_token, { path: "/", maxAge: 2592000, sameSite: "lax" })
     res.cookies.set("preyt_session_data", encodedSession, { path: "/", maxAge: 2592000, sameSite: "lax" })
-    res.cookies.set("preyt_yt_channel", encodeURIComponent(connectedChannel.handle), { path: "/", maxAge: 2592000, sameSite: "lax" })
-
+    if (connectedChannel?.handle) {
+      res.cookies.set("preyt_yt_channel", encodeURIComponent(connectedChannel.handle), { path: "/", maxAge: 2592000, sameSite: "lax" })
+    }
     return res
   } catch (err: any) {
     console.error("[PreYT Google Callback] Error during token exchange:", err)

@@ -17,7 +17,9 @@ import {
   Users,
   Video,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Search,
+  Loader2
 } from "lucide-react"
 import { YouTubeChannel, getConnectedYouTubeChannel, setConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
 
@@ -45,6 +47,37 @@ export default function ChannelManagementPage() {
   const [loading, setLoading] = useState(false)
   const [googleUnavailable, setGoogleUnavailable] = useState(false)
   const [selectedArchetype, setSelectedArchetype] = useState("TECH_PRODUCT_REVIEW")
+
+  // Instant Handle Connect State
+  const [handleInput, setHandleInput] = useState("")
+  const [searchingHandle, setSearchingHandle] = useState(false)
+  const [handleError, setHandleError] = useState<string | null>(null)
+
+  const handleConnectByHandle = async () => {
+    if (!handleInput.trim()) return
+    setSearchingHandle(true)
+    setHandleError(null)
+    try {
+      const res = await fetch("/api/youtube/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: handleInput.trim() })
+      })
+      const data = await res.json()
+      if (data.success && data.channel) {
+        setConnectedYouTubeChannel(data.channel)
+        setChannel(data.channel)
+        setRecentVideos(data.recentVideos || [])
+        setHandleInput("")
+      } else {
+        setHandleError(data.error || "Channel not found. Please verify the handle spelling.")
+      }
+    } catch (e: any) {
+      setHandleError(e.message || "Failed to search for channel")
+    } finally {
+      setSearchingHandle(false)
+    }
+  }
 
   const handleConnectYouTube = async () => {
     try {
@@ -266,29 +299,76 @@ export default function ChannelManagementPage() {
         </div>
       ) : (
         /* Unconnected State Hero Card */
-        <div className="rounded-2xl border-2 border-dashed border-red-200 bg-red-50/30 p-8 text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-            <Youtube className="w-8 h-8 fill-red-600" />
-          </div>
-          <div className="max-w-md mx-auto">
-            <h2 className="text-lg font-bold text-neutral-950">No YouTube Channel Connected Yet</h2>
-            <p className="text-xs text-neutral-600 mt-1">
-              Authorize your YouTube channel via official Google OAuth to verify ownership and calibrate PreYT&apos;s algorithms to your audience.
+        <div className="rounded-2xl border-2 border-dashed border-red-200 bg-red-50/30 p-6 sm:p-8 space-y-6">
+          <div className="text-center max-w-md mx-auto space-y-2">
+            <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+              <Youtube className="w-6 h-6 fill-red-600" />
+            </div>
+            <h2 className="text-lg font-bold text-neutral-950">Connect your YouTube Channel</h2>
+            <p className="text-xs text-neutral-600">
+              Calibrate PreYT&apos;s algorithms to your channel&apos;s baseline CTR and track recent uploads.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleConnectYouTube}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 shadow-md transition-all cursor-pointer"
-          >
-            <Youtube className="w-4 h-4 fill-white" />
-            <span>Authorize YouTube Channel via Google</span>
-          </button>
+
+          <div className="max-w-lg mx-auto bg-white p-5 rounded-xl border border-neutral-200 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-neutral-800 uppercase tracking-wider">
+                Connect via Handle (Instant &amp; Zero Permissions)
+              </span>
+              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
+                Recommended
+              </span>
+            </div>
+            <p className="text-xs text-neutral-500">
+              Enter your YouTube channel @handle or custom URL:
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={handleInput}
+                onChange={(e) => setHandleInput(e.target.value)}
+                placeholder="e.g. @MrBeast, @TechLead, or youtube.com/@handle"
+                className="flex-1 px-3.5 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
+                onKeyDown={(e) => e.key === "Enter" && handleConnectByHandle()}
+              />
+              <button
+                type="button"
+                onClick={handleConnectByHandle}
+                disabled={searchingHandle || !handleInput.trim()}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                {searchingHandle ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                <span>Connect</span>
+              </button>
+            </div>
+            {handleError && (
+              <p className="text-xs text-red-600 font-medium">{handleError}</p>
+            )}
+          </div>
+
+          <div className="relative flex items-center justify-center max-w-lg mx-auto">
+            <div className="border-t border-neutral-200 w-full" />
+            <span className="bg-transparent px-3 text-[10px] font-mono text-neutral-400 uppercase tracking-wider shrink-0">
+              Or Authorize with Google
+            </span>
+            <div className="border-t border-neutral-200 w-full" />
+          </div>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={handleConnectYouTube}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-neutral-700 bg-white hover:bg-neutral-50 border border-neutral-300 shadow-2xs transition-all cursor-pointer"
+            >
+              <Youtube className="w-4 h-4 text-red-600" />
+              <span>Authorize via Google Account</span>
+            </button>
+          </div>
 
           {googleUnavailable && (
             <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs animate-in fade-in duration-200 max-w-sm mx-auto">
               <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600" />
-              <span>Google Sign-In is being configured. Channel connection will be available shortly.</span>
+              <span>Google Sign-In is being configured. Please connect by entering your handle above.</span>
             </div>
           )}
         </div>

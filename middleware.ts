@@ -31,12 +31,9 @@ export function middleware(request: NextRequest) {
     return response
   }
 
-  // 1. If user is authenticated and visits /login or /signup, redirect forward to dashboard/onboarding
+  // 1. If user is authenticated and visits /login or /signup, redirect forward to dashboard
   if (isAuthRoute && token) {
-    if (ytChannel) {
-      return NextResponse.redirect(new URL("/dashboard", request.url))
-    }
-    return NextResponse.redirect(new URL("/onboarding", request.url))
+    return NextResponse.redirect(new URL("/dashboard", request.url))
   }
 
   // 2. If user is NOT authenticated and visits protected dashboard or onboarding routes (exempting admin observability)

@@ -27,7 +27,7 @@ type AuthStep = "initial" | "otp" | "password"
 function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectDestination = searchParams.get("redirect") || "/onboarding"
+  const redirectDestination = searchParams.get("redirect") || "/dashboard"
 
   const [step, setStep] = useState<AuthStep>("initial")
   const [email, setEmail] = useState("")
@@ -50,11 +50,7 @@ function LoginContent() {
 
     const session = getStoredSession()
     if (session?.access_token) {
-      if (session.user.youtube_channel) {
-        router.push("/dashboard")
-      } else {
-        router.push(redirectDestination)
-      }
+      router.push(redirectDestination)
     }
   }, [router, redirectDestination, searchParams])
 
@@ -107,12 +103,7 @@ function LoginContent() {
       const session = await verifyOtpCode(email.trim(), code)
       trackFunnelEvent("otp_verified", { email: email.trim() })
       trackFunnelEvent("authentication_completed", { method: "email_otp", userId: session.user.id })
-      // Check if channel is already linked
-      if (session.user.youtube_channel) {
-        router.push("/dashboard")
-      } else {
-        router.push("/onboarding")
-      }
+      router.push(redirectDestination)
     } catch (err: any) {
       setError(err.message || "Invalid or expired verification code.")
     } finally {
@@ -258,7 +249,7 @@ function LoginContent() {
           {step === "initial" && (
             <div className="space-y-4">
               {/* Primary: Continue with Google */}
-              <GoogleSignInButton label="CONTINUE WITH GOOGLE" redirect="/onboarding" />
+              <GoogleSignInButton label="CONTINUE WITH GOOGLE" redirect={redirectDestination} />
 
               {/* Clean Divider */}
               <div className="relative text-center my-4">

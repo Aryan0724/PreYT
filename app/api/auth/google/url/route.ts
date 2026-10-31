@@ -8,7 +8,7 @@ export const revalidate = 0
 export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams
-    const redirectParam = searchParams.get("redirect") || "/onboarding"
+    const redirectParam = searchParams.get("redirect") || "/dashboard"
     const scopeParam = searchParams.get("scope") || "login"
 
     const rawClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || ""
