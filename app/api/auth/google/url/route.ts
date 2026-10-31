@@ -1,15 +1,15 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { google } from "googleapis"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
 
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url)
+    const searchParams = req.nextUrl.searchParams
     const redirectParam = searchParams.get("redirect") || "/onboarding"
-    const scopeParam = searchParams.get("scope") || "youtube"
+    const scopeParam = searchParams.get("scope") || "login"
 
     const rawClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || ""
     const rawClientSecret = process.env.GOOGLE_CLIENT_SECRET || ""
