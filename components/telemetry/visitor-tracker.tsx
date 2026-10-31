@@ -8,6 +8,11 @@ export function VisitorTracker() {
   const lastRecordedPath = useRef<string | null>(null)
 
   useEffect(() => {
+    // Ignore automated bots and headless browsers
+    if (typeof navigator !== "undefined" && (navigator.webdriver || /HeadlessChrome|bot|crawler|spider/i.test(navigator.userAgent))) {
+      return
+    }
+
     // Prevent duplicate triggers for the exact same path in the same session
     if (lastRecordedPath.current === pathname) return
     lastRecordedPath.current = pathname
