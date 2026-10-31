@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation"
+import AdminTelemetryPage from "@/app/dashboard/admin/page"
 
-export default function AdminRootRedirect() {
-  redirect("/dashboard/admin")
+export default function AdminPage() {
+  return <AdminTelemetryPage />
 }

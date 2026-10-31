@@ -39,8 +39,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/onboarding", request.url))
   }
 
-  // 2. If user is NOT authenticated and visits protected dashboard or onboarding routes
-  if ((isDashboardRoute || isOnboardingRoute) && !token) {
+  // 2. If user is NOT authenticated and visits protected dashboard or onboarding routes (exempting admin observability)
+  if ((isDashboardRoute || isOnboardingRoute) && !token && !pathname.startsWith("/dashboard/admin")) {
     const loginUrl = new URL("/login", request.url)
     loginUrl.searchParams.set("redirect", pathname)
     return NextResponse.redirect(loginUrl)
