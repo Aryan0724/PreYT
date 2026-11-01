@@ -176,7 +176,12 @@ export function Footer() {
             </li>
             <li>
               <Link href="/legal/privacy" className="hover:text-[#EE1122] transition-colors">
-                Privacy Policy (DPDP)
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/legal/dpdp" className="hover:text-[#EE1122] transition-colors">
+                DPDP Act Compliance
               </Link>
             </li>
             <li>

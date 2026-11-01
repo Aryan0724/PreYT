@@ -37,6 +37,7 @@ import {
   getConnectedYouTubeChannel,
   logoutUser
 } from "@/lib/api/auth"
+import { SafeAvatar } from "@/components/ui/safe-avatar"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
@@ -191,20 +192,15 @@ export function DashboardShell({
                 className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 transition-colors text-left cursor-pointer group"
                 title="Click to switch or authorize channel via Google"
               >
-                {channel.avatarUrl ? (
-                  <Image
-                    src={channel.avatarUrl}
-                    alt={channel.title}
-                    width={24}
-                    height={24}
-                    unoptimized
-                    className="w-6 h-6 rounded-full object-cover border border-neutral-200"
-                  />
-                ) : (
-                  <div className="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs">
-                    {channel.title.charAt(0)}
-                  </div>
-                )}
+                <SafeAvatar
+                  src={channel.avatarUrl}
+                  alt={channel.title}
+                  width={24}
+                  height={24}
+                  className="w-6 h-6 rounded-full object-cover border border-neutral-200 shrink-0"
+                  fallbackClassName="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs shrink-0"
+                  fallbackText={channel.title}
+                />
                 <div className="hidden sm:block">
                   <div className="flex items-center gap-1">
                     <p className="text-xs font-bold text-neutral-900 truncate max-w-[120px]">{channel.title}</p>
@@ -254,20 +250,15 @@ export function DashboardShell({
                 className="flex items-center gap-1.5 p-1 rounded-full border border-neutral-200 hover:border-neutral-300 bg-neutral-50 transition-all cursor-pointer"
                 aria-label="User Account Menu"
               >
-                {session?.user?.avatar_url ? (
-                  <Image
-                    src={session.user.avatar_url}
-                    alt={session.user.full_name}
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="w-7 h-7 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-bold">
-                    {(session?.user?.full_name || "C").charAt(0).toUpperCase()}
-                  </div>
-                )}
+                <SafeAvatar
+                  src={session?.user?.avatar_url}
+                  alt={session?.user?.full_name || "Creator"}
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 rounded-full object-cover shrink-0"
+                  fallbackClassName="w-7 h-7 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-bold shrink-0"
+                  fallbackText={session?.user?.full_name || "C"}
+                />
                 <ChevronDown className="w-3 h-3 text-neutral-400 mr-1" />
               </button>
 

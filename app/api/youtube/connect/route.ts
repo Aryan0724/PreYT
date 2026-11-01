@@ -4,14 +4,14 @@ import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 export const runtime = "nodejs"
 
 export const RECOMMENDED_CHANNELS = [
-  { handle: "@MrBeast", title: "MrBeast", category: "Entertainment", avatarUrl: "https://yt3.googleusercontent.com/fxGKYucJAVme-Yz4fsdCroCFCrKafoPaoumcjhqT6gkrea0vCluchepmWPTSofDuJAngRvmZ=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 524000000, subscriberText: "524M" },
-  { handle: "@MKBHD", title: "Marques Brownlee", category: "Tech & Hardware", avatarUrl: "https://yt3.googleusercontent.com/lkH37D712tiyphnu0Id0D5MwwQ7IRuwgQLVD05iMXlDWO-kDHqqd8AqQu5UNo9P7G7mA406QDw=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 19400000, subscriberText: "19.4M" },
-  { handle: "@AliAbdaal", title: "Ali Abdaal", category: "Productivity", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m4_k3t6XlS1fEwJ4y_3Z=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 5600000, subscriberText: "5.6M" },
-  { handle: "@Veritasium", title: "Veritasium", category: "Science & Education", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_n0KqjK_t9Z=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 16800000, subscriberText: "16.8M" },
-  { handle: "@Fireship", title: "Fireship", category: "Software & Dev", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m1234=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 3400000, subscriberText: "3.4M" },
-  { handle: "@CleoAbram", title: "Cleo Abram", category: "Tech Explainer", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m5678=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 2500000, subscriberText: "2.5M" },
-  { handle: "@MagnatesMedia", title: "MagnatesMedia", category: "Faceless Video Essay", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m9999=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 1800000, subscriberText: "1.8M" },
-  { handle: "@gordonramsay", title: "Gordon Ramsay", category: "Cooking & Culinary", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m1111=s160-c-k-c0x00ffffff-no-rj", subscriberCount: 20600000, subscriberText: "20.6M" },
+  { handle: "@MrBeast", title: "MrBeast", category: "Entertainment", avatarUrl: "https://yt3.ggpht.com/nxYrc_1_2f77DoBadyxMTmv7ZpRZapHR5jbuYe7PlPd5cIRJxtNNEYyOC0ZsxaDyJJzXrnJiuDE=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 524000000, subscriberText: "524M" },
+  { handle: "@MKBHD", title: "Marques Brownlee", category: "Tech & Hardware", avatarUrl: "https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 19400000, subscriberText: "19.4M" },
+  { handle: "@AliAbdaal", title: "Ali Abdaal", category: "Productivity", avatarUrl: "https://yt3.ggpht.com/ytc/AIdro_m2xx6mCZwsyjARnkwBKJxEv0FqGxGS2NwWNkjWH__Smw=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 5600000, subscriberText: "5.6M" },
+  { handle: "@Veritasium", title: "Veritasium", category: "Science & Education", avatarUrl: "https://yt3.ggpht.com/7vCbvtCqtjQ3YLgsJt7Y952MQV1sBvhllSCSxHP8_sVZdcPCBrITfhkN2RdyCuwPnsByq-1GoA=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 16800000, subscriberText: "16.8M" },
+  { handle: "@Fireship", title: "Fireship", category: "Software & Dev", avatarUrl: "https://yt3.ggpht.com/3fPNbkf_xPyCleq77ZhcxyeorY97NtMHVNUbaAON_RBDH9ydL4hJkjxC8x_4mpuopkB8oI7Ct6Y=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 3400000, subscriberText: "3.4M" },
+  { handle: "@CleoAbram", title: "Cleo Abram", category: "Tech Explainer", avatarUrl: "https://yt3.ggpht.com/RdjombbmvvGQGTokXHgVRF7qijHDLcnXs7h4S6N0oOua-veEap9RO7htFE30v7xnWDM1GUlCmI4=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 2500000, subscriberText: "2.5M" },
+  { handle: "@MagnatesMedia", title: "MagnatesMedia", category: "Faceless Video Essay", avatarUrl: "https://yt3.ggpht.com/sBhk8B2GlJ98LZl-GhrT-_A9B6HMKJ1CzPThl1tPgNOIoJ4HiFAEh7ZUFKtswFAs6CQIgSMk=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 1800000, subscriberText: "1.8M" },
+  { handle: "@gordonramsay", title: "Gordon Ramsay", category: "Cooking & Culinary", avatarUrl: "https://yt3.ggpht.com/iu8M-gugkNvz-lHxC1sMEfAlL7ONWbP91c5SM9bb98oCJAcYUl0HIAMZFFR2Dd-soGag1Y1y8A=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 20600000, subscriberText: "20.6M" },
 ]
 
 function extractHandle(raw: string): string {

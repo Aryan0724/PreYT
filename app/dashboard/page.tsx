@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { getStoredSession, setConnectedYouTubeChannel, AuthSession } from "@/lib/api/auth"
+import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { fetchRadarTopics, RadarTopicItem } from "@/lib/api/radar"
 import Link from "next/link"
 import Image from "next/image"
@@ -251,20 +252,16 @@ function DashboardIndexContent() {
       {channel ? (
         <div className="p-4 rounded-2xl bg-white border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 card-shadow">
           <div className="flex items-center gap-3.5">
-            {channel.avatarUrl ? (
-              <Image
-                src={channel.avatarUrl}
-                alt={channel.title}
-                width={48}
-                height={48}
-                unoptimized
-                className="w-12 h-12 rounded-full object-cover border border-neutral-200"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold">
-                <Youtube className="w-6 h-6 fill-red-600" />
-              </div>
-            )}
+            <SafeAvatar
+              src={channel.avatarUrl}
+              alt={channel.title}
+              width={48}
+              height={48}
+              className="w-12 h-12 rounded-full object-cover border border-neutral-200 shrink-0"
+              fallbackClassName="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold shrink-0"
+              fallbackIcon={<Youtube className="w-6 h-6 fill-red-600" />}
+              fallbackText={channel.title}
+            />
             <div>
               <div className="flex items-center gap-1.5">
                 <h2 className="text-sm font-bold text-neutral-900">{channel.title}</h2>
@@ -385,7 +382,7 @@ function DashboardIndexContent() {
                 <div>
                   <div className="aspect-video relative bg-neutral-100 overflow-hidden">
                     {o.thumbnail_url ? (
-                      <img src={o.thumbnail_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <img src={o.thumbnail_url} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-xs text-neutral-400">No Preview</div>
                     )}

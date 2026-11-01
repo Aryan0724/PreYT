@@ -6,6 +6,7 @@ import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { AuthSession, YouTubeChannel, logoutUser } from "@/lib/api/auth"
+import { SafeAvatar } from "@/components/ui/safe-avatar"
 
 interface SidebarProps {
   session: AuthSession | null
@@ -72,20 +73,16 @@ export function Sidebar({ session, connectedChannel, onOpenConnect }: SidebarPro
             className="w-full flex items-center justify-between p-2 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 transition-colors cursor-pointer text-left group"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              {connectedChannel?.avatarUrl ? (
-                <Image
-                  src={connectedChannel.avatarUrl}
-                  alt={connectedChannel.title}
-                  width={32}
-                  height={32}
-                  unoptimized
-                  className="w-8 h-8 rounded-full object-cover border border-neutral-200 shrink-0"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs shrink-0">
-                  <Youtube className="w-4 h-4 fill-red-600" />
-                </div>
-              )}
+              <SafeAvatar
+                src={connectedChannel?.avatarUrl}
+                alt={connectedChannel?.title || "Channel"}
+                width={32}
+                height={32}
+                className="w-8 h-8 rounded-full object-cover border border-neutral-200 shrink-0"
+                fallbackClassName="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs shrink-0"
+                fallbackIcon={<Youtube className="w-4 h-4 fill-red-600" />}
+                fallbackText={connectedChannel?.title || "C"}
+              />
               <div className="min-w-0">
                 <div className="flex items-center gap-1">
                   <p className="text-xs font-bold text-neutral-900 truncate">

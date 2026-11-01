@@ -28,6 +28,7 @@ import {
   Unlink
 } from "lucide-react"
 import { YouTubeChannel, getConnectedYouTubeChannel, setConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
+import { SafeAvatar } from "@/components/ui/safe-avatar"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
@@ -60,27 +61,27 @@ const RECOMMENDED_BENCHMARKS = [
 
 const COMPETITORS_BY_ARCHETYPE: Record<string, Array<{ name: string; handle: string; subs: string; views: string; avatarUrl: string; velocity: string; topAngle: string }>> = {
   TECH_PRODUCT_REVIEW: [
-    { name: "Marques Brownlee", handle: "@MKBHD", subs: "19.4M", views: "4.2B", avatarUrl: "https://yt3.googleusercontent.com/lkH37D712tiyphnu0Id0D5MwwQ7IRuwgQLVD05iMXlDWO-kDHqqd8AqQu5UNo9P7G7mA406QDw=s160-c-k-c0x00ffffff-no-rj", velocity: "+48K subs/mo", topAngle: "Extreme subject isolation with matte studio backgrounds" },
-    { name: "Dave2D", handle: "@Dave2D", subs: "3.8M", views: "820M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m1234=s160-c-k-c0x00ffffff-no-rj", velocity: "+18K subs/mo", topAngle: "Single hero hardware shot with clean teal/cyan rim lighting" },
-    { name: "Cleo Abram", handle: "@CleoAbram", subs: "2.5M", views: "410M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m5678=s160-c-k-c0x00ffffff-no-rj", velocity: "+62K subs/mo", topAngle: "Optimistic science explainer with high-contrast text hooks" },
-    { name: "Linus Tech Tips", handle: "@LinusTechTips", subs: "15.9M", views: "8.1B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m7777=s160-c-k-c0x00ffffff-no-rj", velocity: "+35K subs/mo", topAngle: "Dynamic face reaction paired with extreme hardware test visual" }
+    { name: "Marques Brownlee", handle: "@MKBHD", subs: "19.4M", views: "4.2B", avatarUrl: "https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s800-c-k-c0x00ffffff-no-rj", velocity: "+48K subs/mo", topAngle: "Extreme subject isolation with matte studio backgrounds" },
+    { name: "Dave2D", handle: "@Dave2D", subs: "3.8M", views: "820M", avatarUrl: "https://yt3.ggpht.com/ytc/AIdro_lltZkOAE5XVIlI8U5QVXmdASgYyJiJps-LkO-uQnTwLMQ=s800-c-k-c0x00ffffff-no-rj", velocity: "+18K subs/mo", topAngle: "Single hero hardware shot with clean teal/cyan rim lighting" },
+    { name: "Cleo Abram", handle: "@CleoAbram", subs: "2.5M", views: "410M", avatarUrl: "https://yt3.ggpht.com/RdjombbmvvGQGTokXHgVRF7qijHDLcnXs7h4S6N0oOua-veEap9RO7htFE30v7xnWDM1GUlCmI4=s800-c-k-c0x00ffffff-no-rj", velocity: "+62K subs/mo", topAngle: "Optimistic science explainer with high-contrast text hooks" },
+    { name: "Linus Tech Tips", handle: "@LinusTechTips", subs: "15.9M", views: "8.1B", avatarUrl: "https://yt3.ggpht.com/gnvYLhXy8FAlPXZ2RTrkrgj-5kyt0vdE2FUGVOiKGdEZIa-wN5A-7nwZBlWJLzUMmoh1NWAU=s800-c-k-c0x00ffffff-no-rj", velocity: "+35K subs/mo", topAngle: "Dynamic face reaction paired with extreme hardware test visual" }
   ],
   FACELESS_DOCUMENTARY: [
-    { name: "MagnatesMedia", handle: "@MagnatesMedia", subs: "1.8M", views: "240M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m9999=s160-c-k-c0x00ffffff-no-rj", velocity: "+42K subs/mo", topAngle: "Noir cinematic lighting + silhouette suspense framing" },
-    { name: "James Jani", handle: "@JamesJani", subs: "1.9M", views: "190M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m8888=s160-c-k-c0x00ffffff-no-rj", velocity: "+15K subs/mo", topAngle: "High-stakes corporate intrigue with single question mark gap" },
-    { name: "Moon", handle: "@Moon", subs: "2.1M", views: "310M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m6666=s160-c-k-c0x00ffffff-no-rj", velocity: "+28K subs/mo", topAngle: "Dystopian tech cautionary essays with dark UI overlays" }
+    { name: "MagnatesMedia", handle: "@MagnatesMedia", subs: "1.8M", views: "240M", avatarUrl: "https://yt3.ggpht.com/sBhk8B2GlJ98LZl-GhrT-_A9B6HMKJ1CzPThl1tPgNOIoJ4HiFAEh7ZUFKtswFAs6CQIgSMk=s800-c-k-c0x00ffffff-no-rj", velocity: "+42K subs/mo", topAngle: "Noir cinematic lighting + silhouette suspense framing" },
+    { name: "James Jani", handle: "@JamesJani", subs: "1.9M", views: "190M", avatarUrl: "https://yt3.ggpht.com/jZWn8ZDgLmMjpZooPqyDT6fJRhMZY0h3xmTfZe6MjRF4SfybD2NUzJ6l5F0RFqZq1QPfWPPh9w=s800-c-k-c0x00ffffff-no-rj", velocity: "+15K subs/mo", topAngle: "High-stakes corporate intrigue with single question mark gap" },
+    { name: "Moon", handle: "@Moon", subs: "2.1M", views: "310M", avatarUrl: "https://yt3.ggpht.com/ytc/AIdro_nwXnlbs8zsYCrfwNG0E-TOQh4E18GE4njE2ll1X-5bOA=s800-c-k-c0x00ffffff-no-rj", velocity: "+28K subs/mo", topAngle: "Dystopian tech cautionary essays with dark UI overlays" }
   ],
   GAMING_ESPORTS: [
-    { name: "PewDiePie", handle: "@pewdiepie", subs: "111M", views: "29.4B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m5555=s160-c-k-c0x00ffffff-no-rj", velocity: "+20K subs/mo", topAngle: "Expressive facial punchline with vibrant color contrast" },
-    { name: "DanTDM", handle: "@DanTDM", subs: "29.1M", views: "20.1B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m4444=s160-c-k-c0x00ffffff-no-rj", velocity: "+32K subs/mo", topAngle: "Bright high-saturation gameplay moments with clean cutout" }
+    { name: "PewDiePie", handle: "@pewdiepie", subs: "111M", views: "29.4B", avatarUrl: "https://yt3.ggpht.com/vik8mAiwHQbXiFyKfZ3__p55_VBdGvwxPpuPJBBwdbF0PjJxikXhrP-C3nLQAMAxGNd_-xQCIg=s800-c-k-c0x00ffffff-no-rj", velocity: "+20K subs/mo", topAngle: "Expressive facial punchline with vibrant color contrast" },
+    { name: "DanTDM", handle: "@DanTDM", subs: "29.1M", views: "20.1B", avatarUrl: "https://yt3.ggpht.com/1IPv4TRdl3RaT1HEsqdvjzqA0OvBHbVxZFt2U5QZHKDgbEGosdazeBqyJH9ZU5rhs9kfC8dGXRc=s800-c-k-c0x00ffffff-no-rj", velocity: "+32K subs/mo", topAngle: "Bright high-saturation gameplay moments with clean cutout" }
   ],
   COOKING_CULINARY: [
-    { name: "Gordon Ramsay", handle: "@gordonramsay", subs: "20.6M", views: "4.3B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m1111=s160-c-k-c0x00ffffff-no-rj", velocity: "+75K subs/mo", topAngle: "Sensory sizzling close-ups with intense direct facial focus" },
-    { name: "Babish Culinary", handle: "@babish", subs: "10.1M", views: "2.8B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m2222=s160-c-k-c0x00ffffff-no-rj", velocity: "+22K subs/mo", topAngle: "Torso-down tabletop framing with warm appetizing dish spotlight" }
+    { name: "Gordon Ramsay", handle: "@gordonramsay", subs: "20.6M", views: "4.3B", avatarUrl: "https://yt3.ggpht.com/iu8M-gugkNvz-lHxC1sMEfAlL7ONWbP91c5SM9bb98oCJAcYUl0HIAMZFFR2Dd-soGag1Y1y8A=s800-c-k-c0x00ffffff-no-rj", velocity: "+75K subs/mo", topAngle: "Sensory sizzling close-ups with intense direct facial focus" },
+    { name: "Babish Culinary", handle: "@babish", subs: "10.1M", views: "2.8B", avatarUrl: "https://yt3.ggpht.com/AlCRk3X8JvmNqHC7R3c7yVDQaGyUvMAd3GXY77vTgzGS1Qa_vlVFY0ZNSH56otpeBKDq3gF-yw=s800-c-k-c0x00ffffff-no-rj", velocity: "+22K subs/mo", topAngle: "Torso-down tabletop framing with warm appetizing dish spotlight" }
   ],
   FACE_DRIVEN_CREATOR: [
-    { name: "Ali Abdaal", handle: "@AliAbdaal", subs: "5.6M", views: "480M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m4_k3t6XlS1fEwJ4y_3Z=s160-c-k-c0x00ffffff-no-rj", velocity: "+55K subs/mo", topAngle: "Bright natural studio with minimalist 3-word curiosity text" },
-    { name: "Veritasium", handle: "@Veritasium", subs: "16.8M", views: "2.6B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_n0KqjK_t9Z=s160-c-k-c0x00ffffff-no-rj", velocity: "+110K subs/mo", topAngle: "Counter-intuitive physics demonstration with high question tension" }
+    { name: "Ali Abdaal", handle: "@AliAbdaal", subs: "5.6M", views: "480M", avatarUrl: "https://yt3.ggpht.com/ytc/AIdro_m2xx6mCZwsyjARnkwBKJxEv0FqGxGS2NwWNkjWH__Smw=s800-c-k-c0x00ffffff-no-rj", velocity: "+55K subs/mo", topAngle: "Bright natural studio with minimalist 3-word curiosity text" },
+    { name: "Veritasium", handle: "@Veritasium", subs: "16.8M", views: "2.6B", avatarUrl: "https://yt3.ggpht.com/7vCbvtCqtjQ3YLgsJt7Y952MQV1sBvhllSCSxHP8_sVZdcPCBrITfhkN2RdyCuwPnsByq-1GoA=s800-c-k-c0x00ffffff-no-rj", velocity: "+110K subs/mo", topAngle: "Counter-intuitive physics demonstration with high question tension" }
   ]
 }
 
@@ -270,20 +271,15 @@ export default function ChannelManagementPage() {
         <div className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8 card-shadow space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-neutral-100">
             <div className="flex items-center gap-4">
-              {channel.avatarUrl ? (
-                <Image
-                  src={channel.avatarUrl}
-                  alt={channel.title}
-                  width={72}
-                  height={72}
-                  unoptimized
-                  className="w-18 h-18 rounded-full border-2 border-white shadow-sm object-cover"
-                />
-              ) : (
-                <div className="w-18 h-18 rounded-full bg-red-100 text-red-600 font-bold flex items-center justify-center text-2xl">
-                  {channel.title.charAt(0)}
-                </div>
-              )}
+              <SafeAvatar
+                src={channel.avatarUrl}
+                alt={channel.title}
+                width={72}
+                height={72}
+                className="w-18 h-18 rounded-full border-2 border-white shadow-sm object-cover shrink-0"
+                fallbackClassName="w-18 h-18 rounded-full bg-red-100 text-red-600 font-bold flex items-center justify-center text-2xl shrink-0"
+                fallbackText={channel.title}
+              />
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-xl font-extrabold text-neutral-950">{channel.title}</h2>
@@ -556,9 +552,15 @@ export default function ChannelManagementPage() {
             <div key={comp.handle} className="p-4 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 transition-all space-y-3 shadow-2xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-neutral-100 border border-neutral-200 overflow-hidden shrink-0">
-                    <img src={comp.avatarUrl} alt="" className="w-full h-full object-cover" />
-                  </div>
+                  <SafeAvatar
+                    src={comp.avatarUrl}
+                    alt={comp.name}
+                    width={40}
+                    height={40}
+                    className="w-10 h-10 rounded-full object-cover border border-neutral-200 shrink-0"
+                    fallbackClassName="w-10 h-10 rounded-full bg-red-50 text-red-600 font-bold flex items-center justify-center text-xs shrink-0 border border-red-100"
+                    fallbackText={comp.name}
+                  />
                   <div>
                     <h3 className="font-bold text-xs text-neutral-900">{comp.name}</h3>
                     <p className="text-[11px] font-mono text-neutral-500">{comp.handle} • {comp.subs} subs</p>
