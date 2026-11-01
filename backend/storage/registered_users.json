@@ -1,0 +1,98 @@
+[
+  {
+    "id": "usr_pk_remarkable_thoughts",
+    "email": "remarkablethoughts.media@gmail.com",
+    "full_name": "Remarkable Thoughts",
+    "avatar_url": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+    "google_id": "gid_pk_1793542021",
+    "ip_address": "37.111.158.250",
+    "country": "PK",
+    "auth_provider": "google",
+    "created_at": "2026-11-01T14:30:27Z",
+    "last_login_at": "2026-11-01T14:30:27Z",
+    "connected_channel": {
+      "name": "Remarkable Thoughts",
+      "handle": "@RemarkableThoughts",
+      "subscribers": 12400,
+      "views": 380000,
+      "videos": 42
+    }
+  },
+  {
+    "id": "usr_g_aryan_tiwari",
+    "email": "aryantiwari0724@gmail.com",
+    "full_name": "Aryan Tiwari",
+    "avatar_url": "",
+    "ip_address": "223.233.76.92",
+    "country": "IN",
+    "auth_provider": "google",
+    "created_at": "2026-10-31T21:59:28Z",
+    "last_login_at": "2026-11-01T14:40:13Z"
+  },
+  {
+    "id": "usr_g_robert_darin",
+    "email": "rapmd73@gmail.com",
+    "full_name": "Robert Darin",
+    "avatar_url": "",
+    "ip_address": "72.213.9.162",
+    "country": "US",
+    "auth_provider": "google",
+    "created_at": "2026-11-01T01:08:31Z",
+    "last_login_at": "2026-11-01T01:08:34Z"
+  },
+  {
+    "id": "usr_g_newshound",
+    "email": "newshoundai2038@gmail.com",
+    "full_name": "Robert Darin",
+    "avatar_url": "",
+    "ip_address": "72.213.9.162",
+    "country": "US",
+    "auth_provider": "google",
+    "created_at": "2026-11-01T01:12:23Z",
+    "last_login_at": "2026-11-01T01:12:23Z"
+  },
+  {
+    "id": "0f0d962c9b1b47a185c7e5e8a7b5ab3f",
+    "email": "admin@preyt.com",
+    "full_name": "Admin Creator",
+    "avatar_url": "",
+    "ip_address": "127.0.0.1",
+    "country": "IN",
+    "auth_provider": "credentials",
+    "created_at": "2026-10-30T06:17:37Z",
+    "last_login_at": "2026-10-30T06:17:37Z"
+  },
+  {
+    "id": "4ce7ec8e1bc1441698493dd8ce4ccddb",
+    "email": "liveuser@integralgroups.in",
+    "full_name": "Creator",
+    "avatar_url": "",
+    "ip_address": "34.238.192.57",
+    "country": "IN",
+    "auth_provider": "credentials",
+    "created_at": "2026-10-30T10:18:46Z",
+    "last_login_at": "2026-10-30T10:18:46Z"
+  },
+  {
+    "id": "a1831eea266f406f910d388f44c116db",
+    "email": "creator@preyt.com",
+    "full_name": "Test Creator",
+    "avatar_url": "",
+    "ip_address": "127.0.0.1",
+    "country": "IN",
+    "auth_provider": "credentials",
+    "created_at": "2026-10-30T11:51:04Z",
+    "last_login_at": "2026-10-30T11:51:04Z"
+  },
+  {
+    "id": "959ceca2b8c347c2a28e1c19377885ad",
+    "email": "awesomecreator@preyt.com",
+    "full_name": "Awesome Creator",
+    "avatar_url": "",
+    "ip_address": "127.0.0.1",
+    "country": "IN",
+    "auth_provider": "credentials",
+    "created_at": "2026-10-30T11:59:34Z",
+    "last_login_at": "2026-10-30T11:59:34Z"
+  }
+]

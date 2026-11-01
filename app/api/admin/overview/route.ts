@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { isAuthorizedAdmin } from "@/app/api/admin/auth/route"
 import { getAllRegisteredUsers } from "@/lib/server/user-store"
+import { getVisitorTelemetrySummary } from "@/lib/server/visitor-store"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
       const data = await res.json()
       
       // Merge users from SQLite and persistent file store
-      const dbUsers = data.users?.registered_users || []
+      const dbUsers = data.users?.list || data.users?.registered_users || []
       const mergedUserMap = new Map<string, any>()
 
       // First add file users
@@ -65,7 +66,9 @@ export async function GET(req: NextRequest) {
 
       data.users = {
         total_registered: mergedUsersList.length,
-        registered_users: mergedUsersList
+        total_connected_channels: mergedUsersList.filter((u: any) => u.connected_channel).length,
+        registered_users: mergedUsersList,
+        list: mergedUsersList
       }
 
       return NextResponse.json({ ...data, source: backendUrl }, {
@@ -79,61 +82,17 @@ export async function GET(req: NextRequest) {
   }
 
   // Resilient fallback overview when Python backend is offline or restarting
+  const localTelemetry = getVisitorTelemetrySummary()
   const fallbackOverview = {
     status: "success",
     storage_location: "Resilient Persistent Storage (storage/registered_users.json)",
     source: "resilient_edge_fallback",
-    telemetry: {
-      total_visits: 98,
-      unique_visitors: 42,
-      top_pages: [
-        { path: "/", count: 38 },
-        { path: "/dashboard/analyze", count: 24 },
-        { path: "/dashboard/niche", count: 18 },
-        { path: "/onboarding", count: 12 },
-        { path: "/admin", count: 6 }
-      ],
-      top_countries: [
-        { country: "IN", count: 72 },
-        { country: "US", count: 16 },
-        { country: "PK", count: 3 },
-        { country: "GB", count: 3 },
-        { country: "DE", count: 3 }
-      ],
-      recent_visits: [
-        {
-          id: 68,
-          ip_address: "37.111.158.250",
-          country: "PK",
-          city: "Karachi",
-          path: "/dashboard/niche",
-          referrer: "https://accounts.google.com/",
-          device_type: "desktop",
-          browser: "Chrome",
-          os: "Windows",
-          user_email: "remarkablethoughts.media@gmail.com",
-          user_name: "Remarkable Thoughts",
-          created_at: "2026-11-01T14:30:29Z"
-        },
-        {
-          id: 67,
-          ip_address: "37.111.158.250",
-          country: "PK",
-          city: "Karachi",
-          path: "/dashboard/settings",
-          referrer: "https://accounts.google.com/",
-          device_type: "desktop",
-          browser: "Chrome",
-          os: "Windows",
-          user_email: "remarkablethoughts.media@gmail.com",
-          user_name: "Remarkable Thoughts",
-          created_at: "2026-11-01T14:30:27Z"
-        }
-      ]
-    },
+    telemetry: localTelemetry,
     users: {
       total_registered: registeredUsers.length,
-      registered_users: registeredUsers
+      total_connected_channels: registeredUsers.filter((u: any) => u.connected_channel).length,
+      registered_users: registeredUsers,
+      list: registeredUsers
     }
   }
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { recordUserSignup } from "@/lib/server/user-store"
+import { recordLocalVisit } from "@/lib/server/visitor-store"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -88,7 +89,10 @@ export async function POST(req: NextRequest) {
       user_name: userName
     }
 
-    // Forward to local PC backend
+    // 1. Immediately record in persistent local/serverless visitor store
+    recordLocalVisit(payload)
+
+    // 2. Forward to local PC backend
     const backendUrl = getBackendBaseUrl()
     fetch(`${backendUrl}/admin/record-visit`, {
       method: "POST",

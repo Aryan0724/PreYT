@@ -7,7 +7,9 @@ export const dynamic = "force-dynamic"
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}))
-    const { id, type, previousType } = body
+    const id = body.id
+    const type = body.type || body.vote_type || body.vote
+    const previousType = body.previousType || body.previous_type
 
     if (!id || !["up", "down", "clear"].includes(type)) {
       return NextResponse.json({ error: "Invalid voting payload" }, { status: 400 })

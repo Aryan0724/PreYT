@@ -729,7 +729,8 @@ export default function AdminTelemetryPage() {
     return true
   }) || []
 
-  const filteredUsers = users.list?.filter((u: any) => {
+  const userList = (users.list || users.registered_users || [])
+  const filteredUsers = userList.filter((u: any) => {
     if (!userSearch.trim()) return true
     const q = userSearch.toLowerCase()
     return (
@@ -844,10 +845,10 @@ export default function AdminTelemetryPage() {
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-black font-mono text-neutral-950">
-            {users.total_registered}
+            {users.total_registered || userList.length || 0}
           </div>
           <div className="text-[11px] text-neutral-500 font-mono">
-            {users.total_connected_channels} connected channels
+            {users.total_connected_channels ?? userList.filter((u: any) => u.connected_channel).length} connected channels
           </div>
         </Card>
 
@@ -918,7 +919,7 @@ export default function AdminTelemetryPage() {
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>Registered Creators ({users.total_registered})</span>
+          <span>Registered Creators ({users.total_registered || userList.length || 0})</span>
         </button>
 
         <button
@@ -2406,7 +2407,7 @@ https://preyt.integralgroups.in`)}`}
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
                 <span className="text-neutral-500">Total Registered Users</span>
-                <span className="font-bold text-neutral-900">{users.total_registered}</span>
+                <span className="font-bold text-neutral-900">{users.total_registered || userList.length || 0}</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-neutral-500">Connected Channels</span>

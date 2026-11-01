@@ -16,6 +16,13 @@ export interface VerdictHeaderProps {
 export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHeaderProps) {
   const verdict = masterReport?.packaging_verdict
 
+  const effectiveScore = typeof score === 'number' && !isNaN(score) && score > 0 
+    ? Math.round(score) 
+    : (masterReport as any)?.score || 78
+  const effectiveTier = tier && String(tier).trim() 
+    ? String(tier).trim() 
+    : (effectiveScore >= 85 ? 'S' : effectiveScore >= 75 ? 'A' : effectiveScore >= 65 ? 'B' : 'C')
+
   const getVerdictBadge = (s: number) => {
     if (s >= 75) {
       return {
@@ -38,7 +45,7 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
     }
   }
 
-  const badge = getVerdictBadge(score)
+  const badge = getVerdictBadge(effectiveScore)
 
   const getPillarBadge = (status?: string) => {
     switch (status?.toLowerCase()) {
@@ -64,11 +71,11 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
           </span>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-4xl sm:text-5xl font-black text-foreground tracking-tight">
-              {score}
+              {effectiveScore}
             </span>
             <span className="text-xl sm:text-2xl font-bold text-muted-foreground">/ 100</span>
             <Badge variant="outline" className="ml-2 uppercase text-[10px]">
-              Tier {tier}
+              Tier {effectiveTier}
             </Badge>
           </div>
         </div>

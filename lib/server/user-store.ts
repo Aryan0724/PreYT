@@ -80,6 +80,50 @@ const SEED_USERS: RegisteredUserRecord[] = [
     auth_provider: "google",
     created_at: "2026-11-01T01:12:23Z",
     last_login_at: "2026-11-01T01:12:23Z"
+  },
+  {
+    id: "0f0d962c9b1b47a185c7e5e8a7b5ab3f",
+    email: "admin@preyt.com",
+    full_name: "Admin Creator",
+    avatar_url: "",
+    ip_address: "127.0.0.1",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T06:17:37Z",
+    last_login_at: "2026-10-30T06:17:37Z"
+  },
+  {
+    id: "4ce7ec8e1bc1441698493dd8ce4ccddb",
+    email: "liveuser@integralgroups.in",
+    full_name: "Creator",
+    avatar_url: "",
+    ip_address: "34.238.192.57",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T10:18:46Z",
+    last_login_at: "2026-10-30T10:18:46Z"
+  },
+  {
+    id: "a1831eea266f406f910d388f44c116db",
+    email: "creator@preyt.com",
+    full_name: "Test Creator",
+    avatar_url: "",
+    ip_address: "127.0.0.1",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T11:51:04Z",
+    last_login_at: "2026-10-30T11:51:04Z"
+  },
+  {
+    id: "959ceca2b8c347c2a28e1c19377885ad",
+    email: "awesomecreator@preyt.com",
+    full_name: "Awesome Creator",
+    avatar_url: "",
+    ip_address: "127.0.0.1",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T11:59:34Z",
+    last_login_at: "2026-10-30T11:59:34Z"
   }
 ]
 

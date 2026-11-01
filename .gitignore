@@ -54,8 +54,10 @@ __pycache__/
 
 # local database & storage
 *.db
-storage/
+/storage/
 backend/storage/*.db
+backend/storage/thumbnails/
+!backend/storage/*.json
 run_local.bat
 run_local.ps1
 start_live_bridge.bat
