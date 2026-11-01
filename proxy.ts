@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-export function middleware(request: NextRequest) {
+/**
+ * Proxy (formerly middleware) — Next.js 16 convention per /messages/middleware-to-proxy.
+ * Handles auth redirects only; public pages are untouched so crawlers are never redirected.
+ */
+export default function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
   const token = request.cookies.get("preyt_token")?.value
-  const ytChannel = request.cookies.get("preyt_yt_channel")?.value
 
   const isAuthRoute = pathname === "/login" || pathname === "/signup"
   const isDashboardRoute = pathname.startsWith("/dashboard")
@@ -47,10 +50,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/login",
-    "/signup",
-    "/dashboard/:path*",
-    "/onboarding/:path*"
-  ]
+  matcher: ["/login", "/signup", "/dashboard/:path*", "/onboarding/:path*"]
 }

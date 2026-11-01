@@ -65,6 +65,57 @@ function renderInlineMarkdown(text: string): ReactNode[] {
   })
 }
 
+/**
+ * Extracts FAQ pairs from a post whose content includes a
+ * "## Frequently Asked Questions" section followed by "### Question" blocks.
+ * Returns [] when no FAQ section exists.
+ */
+const FAQ_HEADING_TEXT = "Frequently Asked Questions"
+
+function extractPostFaqs(content: string): { question: string; answer: string }[] {
+  const blocks = content.split("\n\n")
+  const faqStartIdx = blocks.findIndex(
+    (b) => b.trim().startsWith("## ") && b.trim().slice(3).trim().toLowerCase() === FAQ_HEADING_TEXT.toLowerCase()
+  )
+  if (faqStartIdx === -1) {
+    return []
+  }
+
+  const faqs: { question: string; answer: string }[] = []
+  let current: { question: string; answer: string } | null = null
+
+  for (const block of blocks.slice(faqStartIdx + 1)) {
+    const t = block.trim()
+    if (t.startsWith("## ")) {
+      break
+    }
+    if (t.startsWith("### ")) {
+      if (current) {
+        faqs.push(current)
+      }
+      current = { question: t.slice(4).trim(), answer: "" }
+      continue
+    }
+    if (!current) {
+      continue
+    }
+    current.answer =
+      (current.answer +
+        " " +
+        t
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+          .replace(/\*\*([^*]+)\*\*/g, "$1")
+          .replace(/\*([^*]+)\*/g, "$1")
+          .replace(/\s+/g, " ")
+          .trim()).trim()
+  }
+  if (current) {
+    faqs.push(current)
+  }
+  return faqs.filter((f) => f.question && f.answer)
+}
+
 interface PageProps {
   params: Promise<{
     slug: string
@@ -130,6 +181,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     .slice(0, 2)
 
   const articleUrl = `https://preyt.integralgroups.in/blog/${post.slug}`
+  const postFaqs = extractPostFaqs(post.content)
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -193,7 +245,20 @@ export default async function BlogPostPage({ params }: PageProps) {
             "item": articleUrl
           }
         ]
-      }
+      },
+      ...(postFaqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${articleUrl}#faq`,
+              mainEntity: postFaqs.map((f) => ({
+                "@type": "Question",
+                name: f.question,
+                acceptedAnswer: { "@type": "Answer", text: f.answer }
+              }))
+            }
+          ]
+        : [])
     ]
   }
 
