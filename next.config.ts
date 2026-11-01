@@ -66,6 +66,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/pricing",
+        destination: "/features",
+        permanent: true,
+      },
+      {
         source: "/sitemap-main.xml",
         destination: "/sitemap.xml",
         permanent: true,

@@ -45,7 +45,7 @@ const USE_CASES = [
       "Dedicated strategist & team seats"
     ],
     ctaText: "Explore Studio Solutions",
-    ctaLink: "/pricing"
+    ctaLink: "/signup"
   }
 ]
 

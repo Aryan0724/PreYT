@@ -299,7 +299,7 @@ export function DashboardShell({
                     </Link>
 
                     <Link
-                      href="/pricing"
+                      href="/dashboard/settings"
                       onClick={() => setUserMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-50 transition-colors"
                     >

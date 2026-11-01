@@ -131,7 +131,7 @@ export function Sidebar({ session, connectedChannel, onOpenConnect }: SidebarPro
           <div className="w-full bg-neutral-200 h-1.5 rounded-full overflow-hidden">
             <div className="bg-red-600 h-full w-[70%]" />
           </div>
-          <Link href="/pricing" className="mt-3 block text-center text-xs font-semibold text-red-600 hover:underline">
+          <Link href="/dashboard/settings" className="mt-3 block text-center text-xs font-semibold text-red-600 hover:underline">
             Upgrade for Unlimited Audits →
           </Link>
         </div>

@@ -82,11 +82,6 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/pricing" className="hover:text-[#EE1122] transition-colors">
-                Pricing Plans
-              </Link>
-            </li>
-            <li>
               <Link href="/signup" className="hover:text-[#EE1122] transition-colors">
                 Start Free Audit
               </Link>

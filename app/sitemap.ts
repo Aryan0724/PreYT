@@ -20,12 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/pricing`,
-      lastModified: new Date("2026-10-30T10:00:00.000Z"),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
       url: `${baseUrl}/intelligence`,
       lastModified: new Date("2026-10-30T10:00:00.000Z"),
       changeFrequency: "weekly",
@@ -123,6 +117,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/legal/privacy`,
+      lastModified: new Date("2026-10-30T10:00:00.000Z"),
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/legal/dpdp`,
       lastModified: new Date("2026-10-30T10:00:00.000Z"),
       changeFrequency: "yearly",
       priority: 0.3,

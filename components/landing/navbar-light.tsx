@@ -62,8 +62,7 @@ export function NavbarLight() {
             { label: "Features", index: "01", href: "/features" },
             { label: "Intelligence", index: "02", href: "/intelligence" },
             { label: "Thumbnail Lab", index: "03", href: "/tools/youtube-feed-preview" },
-            { label: "Pricing", index: "04", href: "/pricing" },
-            { label: "Resources", index: "05", href: "/blog" },
+            { label: "Resources", index: "04", href: "/blog" },
             { label: "Changelog", index: "06", href: "/changelog" }
           ].map((item) => (
             <Link

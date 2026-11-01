@@ -70,12 +70,6 @@ export function Navbar({ variant = "light" }: NavbarProps) {
                 <span>Thumbnail Lab</span>
               </Link>
               <Link
-                href="/pricing"
-                className="px-3.5 py-2 rounded-lg hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
-              >
-                Pricing
-              </Link>
-              <Link
                 href="/blog"
                 className="px-3.5 py-2 rounded-lg hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
               >
@@ -108,12 +102,6 @@ export function Navbar({ variant = "light" }: NavbarProps) {
                 className="action-button action-button--hero-ghost text-sm font-medium text-red-300"
               >
                 Thumbnail Lab
-              </Link>
-              <Link
-                href="/pricing"
-                className="action-button action-button--hero-ghost text-sm font-medium"
-              >
-                Pricing
               </Link>
               <Link
                 href="/blog"
@@ -201,15 +189,6 @@ export function Navbar({ variant = "light" }: NavbarProps) {
             }`}
           >
             Thumbnail Feed Simulator (Free)
-          </Link>
-          <Link
-            href="/pricing"
-            onClick={() => setMobileOpen(false)}
-            className={`block px-3 py-2 text-sm font-medium rounded-lg ${
-              isLight ? "text-neutral-700 hover:bg-neutral-100" : "text-white/80 hover:bg-white/10"
-            }`}
-          >
-            Pricing Plans
           </Link>
           <Link
             href="/blog"
