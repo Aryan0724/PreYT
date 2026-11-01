@@ -90,15 +90,7 @@ function DashboardIndexContent() {
     }
   }
 
-  const handleOAuthConnect = async () => {
-    try {
-      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/dashboard")
-      const data = await res.json()
-      if (data.configured && data.url) {
-        window.location.href = data.url
-      }
-    } catch {}
-  }
+
 
   return (
     <div className="flex flex-col gap-8 pb-12">
@@ -211,16 +203,7 @@ function DashboardIndexContent() {
               </button>
             </div>
 
-            <div className="flex items-center justify-center gap-2 text-xs font-semibold shrink-0">
-              <span className="text-neutral-400 font-mono text-[11px]">or</span>
-              <button
-                type="button"
-                onClick={handleOAuthConnect}
-                className="text-xs font-bold text-red-600 hover:text-red-700 underline cursor-pointer"
-              >
-                Authorize via Google
-              </button>
-            </div>
+
           </div>
 
           {connectError && (

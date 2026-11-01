@@ -50,16 +50,12 @@ export async function GET(req: NextRequest) {
       redirectUri
     )
 
-    // Standard profile/email scopes for login (non-sensitive: zero "not safe" warnings)
+    // Non-sensitive scopes only (profile + email).
+    // NEVER request sensitive scopes (like youtube.readonly) to avoid Google's "Google hasn't verified this app" warning.
     const scopes = [
       "https://www.googleapis.com/auth/userinfo.profile",
       "https://www.googleapis.com/auth/userinfo.email"
     ]
-
-    // Only include YouTube scope when explicitly connecting a YouTube channel
-    if (scopeParam === "youtube") {
-      scopes.push("https://www.googleapis.com/auth/youtube.readonly")
-    }
 
     const statePayload = Buffer.from(JSON.stringify({ redirect: redirectParam })).toString("base64")
 
@@ -68,7 +64,7 @@ export async function GET(req: NextRequest) {
       scope: scopes,
       prompt: "consent select_account",
       state: statePayload,
-      include_granted_scopes: scopeParam === "youtube"
+      include_granted_scopes: false
     })
 
     return NextResponse.json({

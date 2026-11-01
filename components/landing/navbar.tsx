@@ -41,6 +41,7 @@ export function Navbar({ variant = "light" }: NavbarProps) {
             height={36}
             className="h-7 sm:h-8 w-auto object-contain"
             priority
+            unoptimized
           />
         </Link>
 

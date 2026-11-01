@@ -90,7 +90,7 @@ function OnboardingContent() {
   const urlEmail = searchParams.get("email")
   const urlStep = searchParams.get("step")
 
-  const [step, setStep] = useState<OnboardingStep>("connect")
+  const [step, setStep] = useState<OnboardingStep>("setup")
   const [connectedChannel, setChannel] = useState<YouTubeChannel | null>(null)
   const [availableChannels, setAvailableChannels] = useState<YouTubeChannel[]>([])
   const [loadingOAuth, setLoadingOAuth] = useState(false)
@@ -193,15 +193,16 @@ function OnboardingContent() {
     const channel = getConnectedYouTubeChannel() || session?.user?.youtube_channel
     if (channel) {
       setChannel(channel)
-      if (urlStep === "personalize") {
-        setStep("personalize")
-      }
-    } else if (session?.user?.available_channels && session.user.available_channels.length > 1) {
-      setStep("select_channel")
+    }
+
+    if (urlStep === "setup") {
+      setStep("setup")
     } else if (urlStep === "connect") {
       setStep("connect")
     } else if (urlStep === "personalize") {
       setStep("personalize")
+    } else if (session?.user?.available_channels && session.user.available_channels.length > 1) {
+      setStep("select_channel")
     } else {
       setStep("setup")
     }
@@ -617,37 +618,9 @@ function OnboardingContent() {
                 )}
               </div>
 
-              {/* Divider */}
-              <div className="relative flex items-center justify-center">
-                <div className="border-t border-neutral-200 w-full" />
-                <span className="bg-white px-3 text-[11px] font-mono text-neutral-400 uppercase tracking-wider shrink-0">
-                  Or Authorize with Google Account
-                </span>
-                <div className="border-t border-neutral-200 w-full" />
-              </div>
-
-              {/* Option 2: Authorize with Google OAuth */}
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={handleConnectYouTube}
-                  disabled={loadingOAuth}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-6 rounded-xl text-sm font-bold text-neutral-800 bg-white hover:bg-neutral-50 active:bg-neutral-100 border border-neutral-300 shadow-2xs transition-all cursor-pointer group"
-                >
-                  {loadingOAuth ? (
-                    <Loader2 className="w-5 h-5 animate-spin text-red-600" />
-                  ) : (
-                    <>
-                      <Youtube className="w-5 h-5 text-red-600 group-hover:scale-110 transition-transform" />
-                      <span>AUTHORIZE WITH GOOGLE OAUTH</span>
-                      <ArrowRight className="w-4 h-4 text-neutral-400" />
-                    </>
-                  )}
-                </button>
-
-                <p className="text-[11px] text-neutral-400 text-center leading-relaxed">
-                  Tip: If Google displays an &quot;unverified app&quot; screen during beta, click <span className="font-semibold text-neutral-600">Advanced</span> → <span className="font-semibold text-neutral-600">Go to integralgroups.in (unsafe)</span> to proceed.
-                </p>
+              {/* Zero-Friction Notice */}
+              <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-center text-[11px] text-neutral-500">
+                <span>PreYT connects channels via YouTube public metadata. Zero passwords or sensitive account permissions required.</span>
               </div>
 
               {googleUnavailable && (
