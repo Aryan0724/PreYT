@@ -40,6 +40,12 @@ export const metadata: Metadata = {
     creator: "@preYTAI",
     images: ["/preyt-logo-dark.png"],
   },
+  alternates: {
+    canonical: "./",
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  },
   robots: {
     index: true,
     follow: true,
