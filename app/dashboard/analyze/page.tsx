@@ -30,6 +30,7 @@ import { FeedSimulator } from "@/components/dashboard/feed-simulator"
 import { HookStudio } from "@/components/dashboard/hook-studio"
 import { OutcomeTracker } from "@/components/dashboard/outcome-tracker"
 import { OriginalityCard } from "@/components/dashboard/originality-card"
+import { TranscriptPromiseCard } from "@/components/dashboard/transcript-promise-card"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
@@ -69,6 +70,7 @@ function AnalyzeContent() {
     region: string
     includeTopic: boolean
     archetype?: string
+    transcript?: string
   }) => {
     setStatus("ANALYZING")
     setErrorMessage(null)
@@ -303,6 +305,13 @@ function AnalyzeContent() {
                 archetypeName={analysisResult.data.archetype?.name || "General Hybrid"}
                 suggestedAngles={analysisResult.data.master_report?.recommended_angles}
               />
+
+              {/* 3.5 Thumbnail-to-Transcript Promise Audit (USP) */}
+              {analysisResult.data.transcript_promise_audit && (
+                <TranscriptPromiseCard
+                  audit={analysisResult.data.transcript_promise_audit}
+                />
+              )}
 
               {/* 4. Thumbnail Originality & Formula Saturation Check (pHash Intelligence) */}
               {analysisResult.data.originality && (

@@ -14,6 +14,7 @@ export interface AnalyzePackageParams {
   region?: string
   includeTopic?: boolean
   archetype?: string
+  transcript?: string
 }
 
 export async function analyzePackage(params: AnalyzePackageParams): Promise<AnalysisResult> {
@@ -27,6 +28,9 @@ export async function analyzePackage(params: AnalyzePackageParams): Promise<Anal
   formData.append("video_length", "600")
   if (params.archetype) {
     formData.append("archetype", params.archetype)
+  }
+  if (params.transcript) {
+    formData.append("transcript", params.transcript.trim())
   }
 
   // Generate unique request idempotency key

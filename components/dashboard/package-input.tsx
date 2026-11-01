@@ -14,6 +14,7 @@ export interface PackageInputProps {
     region: string
     includeTopic: boolean
     archetype?: string
+    transcript?: string
   }) => void
   isLoading?: boolean
   initialTitle?: string
@@ -68,6 +69,7 @@ export function PackageInput({
   const [category, setCategory] = useState(initialCategory)
   const [region, setRegion] = useState(initialRegion)
   const [archetype, setArchetype] = useState(initialArchetype)
+  const [transcript, setTranscript] = useState("")
   const [includeTopic, setIncludeTopic] = useState(true)
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null)
@@ -162,7 +164,8 @@ export function PackageInput({
       category,
       region,
       includeTopic,
-      archetype: archetype !== "AUTO" ? archetype : undefined
+      archetype: archetype !== "AUTO" ? archetype : undefined,
+      transcript: transcript.trim() || undefined
     })
   }
 
@@ -287,6 +290,26 @@ export function PackageInput({
           </select>
         </div>
         
+        {/* Transcript / Hook Input (USP: Thumbnail-to-Transcript Promise Audit) */}
+        <div className="space-y-2 mb-6">
+          <div className="flex justify-between items-center">
+            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              <span>4. Video Opening Script / Hook (Optional — Retention Audit)</span>
+            </label>
+            <span className="text-[11px] text-muted-foreground font-mono">
+              Checks 30s bounce risk
+            </span>
+          </div>
+          <textarea
+            value={transcript}
+            onChange={(e) => setTranscript(e.target.value)}
+            placeholder="Paste your opening 30–60 seconds script or spoken hook. PreYT will verify whether your intro delivers what the thumbnail hooked or causes early viewer bounce."
+            rows={3}
+            className="w-full p-3 bg-background border rounded-xl text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none font-sans"
+          />
+        </div>
+
         {/* Advanced Settings Toggle */}
         <div className="mb-6">
           <button

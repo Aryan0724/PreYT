@@ -178,6 +178,7 @@ export interface AnalysisData {
   channel_dna?: ChannelDna
   competitor_analysis?: CompetitorAnalysis
   topic_intelligence?: TopicIntelligence
+  transcript_promise_audit?: any
   ai?: {
     status: "success" | "fallback"
     reason?: string
