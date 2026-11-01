@@ -250,6 +250,51 @@ export default function DashboardSettingsPage() {
               </div>
             )}
           </div>
+
+          {/* YouTube Developer Policy Compliance Card */}
+          <div className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-2xs space-y-4">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+              <div>
+                <h2 className="text-sm font-bold text-neutral-900">YouTube API Services &amp; Google Permissions</h2>
+                <p className="text-xs text-neutral-500">Official data use and creator privacy disclosures</p>
+              </div>
+            </div>
+
+            <div className="text-xs text-neutral-600 bg-neutral-50 rounded-xl p-4 border border-neutral-200 space-y-2">
+              <p>
+                PreYT uses official <strong>YouTube API Services</strong>. By connecting your channel, you agree to be bound by the{" "}
+                <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer" className="text-neutral-900 underline font-semibold">
+                  YouTube Terms of Service
+                </a>{" "}
+                and the{" "}
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="text-neutral-900 underline font-semibold">
+                  Google Privacy Policy
+                </a>.
+              </p>
+              <p>
+                • <strong>Read-Only Access:</strong> PreYT only reads public channel statistics and recent video metrics for CTR calibration. We cannot edit, delete, or upload videos.
+              </p>
+              <p>
+                • <strong>Revoke Permissions:</strong> You can revoke PreYT's access at any time via{" "}
+                <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer" className="text-red-600 underline font-semibold">
+                  Google Security Permissions
+                </a>{" "}
+                or using the Disconnect button above.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs font-semibold text-neutral-600 pt-1">
+              <a href="/legal/youtube-api-compliance" className="hover:text-neutral-950 underline flex items-center gap-1">
+                <span>View Full YouTube API Compliance Audit</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <span>·</span>
+              <a href="/legal/dpdp" className="hover:text-neutral-950 underline">
+                DPDP Act Compliance
+              </a>
+            </div>
+          </div>
         </div>
       )}
     </div>
