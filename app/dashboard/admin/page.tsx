@@ -47,7 +47,10 @@ import {
   List,
   Quote,
   ArrowRight,
-  ShieldAlert
+  ShieldAlert,
+  ThumbsUp,
+  ChevronUp,
+  ChevronDown
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -62,7 +65,13 @@ export default function AdminTelemetryPage() {
   const [securityStatus, setSecurityStatus] = useState<any>(null)
 
   // Primary Navigation Tabs
-  const [activeTab, setActiveTab] = useState<"cms" | "visitors" | "users" | "inspector" | "outliers" | "health">("cms")
+  const [activeTab, setActiveTab] = useState<"cms" | "suggestions" | "visitors" | "users" | "inspector" | "outliers" | "health">("cms")
+
+  // Suggestions Management State
+  const [adminSuggestions, setAdminSuggestions] = useState<any[]>([])
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false)
+  const [suggestionStatusFilter, setSuggestionStatusFilter] = useState("all")
+  const [updatingSuggestionId, setUpdatingSuggestionId] = useState<string | null>(null)
 
   // Telemetry & Data State
   const [overview, setOverview] = useState<any>(null)
@@ -157,6 +166,7 @@ export default function AdminTelemetryPage() {
         setIsAdminAuthenticated(true)
         fetchAllData()
         fetchCmsData()
+        fetchAdminSuggestions()
       } else {
         setIsAdminAuthenticated(false)
       }
@@ -188,6 +198,7 @@ export default function AdminTelemetryPage() {
         setAdminPin("")
         fetchAllData()
         fetchCmsData()
+        fetchAdminSuggestions()
       } else {
         setAuthError(data.error || "Incorrect master admin password. Please try again.")
       }
@@ -245,6 +256,54 @@ export default function AdminTelemetryPage() {
       console.warn("[Admin CMS] Failed to fetch CMS data:", err)
     } finally {
       setLoadingCms(false)
+    }
+  }
+
+  // Fetch Suggestions for Admin
+  const fetchAdminSuggestions = async () => {
+    setLoadingSuggestions(true)
+    try {
+      const res = await fetch("/api/admin/suggestions", { cache: "no-store" })
+      const json = await res.json()
+      if (res.ok && json.suggestions) {
+        setAdminSuggestions(json.suggestions)
+      }
+    } catch (err) {
+      console.warn("[Admin Suggestions] Failed to fetch suggestions:", err)
+    } finally {
+      setLoadingSuggestions(false)
+    }
+  }
+
+  const handleUpdateSuggestionStatus = async (id: string, newStatus: string, adminNotes?: string) => {
+    setUpdatingSuggestionId(id)
+    try {
+      const res = await fetch("/api/admin/suggestions", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: newStatus, admin_notes: adminNotes })
+      })
+      if (res.ok) {
+        setAdminSuggestions(prev => prev.map(s => s.id === id ? { ...s, status: newStatus, admin_notes: adminNotes !== undefined ? adminNotes : s.admin_notes } : s))
+      }
+    } catch (err) {
+      console.warn("[Admin Suggestions] Update error:", err)
+    } finally {
+      setUpdatingSuggestionId(null)
+    }
+  }
+
+  const handleDeleteSuggestion = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this community suggestion?")) return
+    try {
+      const res = await fetch(`/api/admin/suggestions?id=${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      })
+      if (res.ok) {
+        setAdminSuggestions(prev => prev.filter(s => s.id !== id))
+      }
+    } catch (err) {
+      console.warn("[Admin Suggestions] Delete error:", err)
     }
   }
 
@@ -774,6 +833,21 @@ export default function AdminTelemetryPage() {
           <span>Dynamic CMS Studio</span>
           <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-bold">
             PRO
+          </span>
+        </button>
+
+        <button
+          onClick={() => { setActiveTab("suggestions"); fetchAdminSuggestions() }}
+          className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            activeTab === "suggestions"
+              ? "border-red-600 text-red-600 font-bold"
+              : "border-transparent text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          <ThumbsUp className="w-4 h-4" />
+          <span>Feature Suggestions &amp; Votes</span>
+          <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono font-bold">
+            {adminSuggestions.length || "5"}
           </span>
         </button>
 
@@ -1638,6 +1712,194 @@ export default function AdminTelemetryPage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
+          TAB: COMMUNITY FEATURE SUGGESTIONS & ROADMAP VOTING
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "suggestions" && (
+        <div className="space-y-6">
+          {/* Header & Public Roadmap Handoff */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-neutral-200 shadow-2xs">
+            <div>
+              <h2 className="text-lg font-bold text-neutral-950 flex items-center gap-2">
+                <ThumbsUp className="w-5 h-5 text-red-600" />
+                <span>Community Feature Suggestions &amp; Roadmap Control</span>
+              </h2>
+              <p className="text-xs text-neutral-500 mt-1">
+                Prioritize product development based on real creator upvotes and feedback.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={fetchAdminSuggestions}
+                disabled={loadingSuggestions}
+                className="px-3 py-1.5 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingSuggestions ? "animate-spin" : ""}`} />
+                <span>Refresh</span>
+              </button>
+              <a
+                href="/roadmap"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+              >
+                <span>View Public Voting Board</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Stats Bar */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Total Suggestions</span>
+              <p className="text-2xl font-black text-neutral-950 mt-1">{adminSuggestions.length}</p>
+            </Card>
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Total Net Upvotes</span>
+              <p className="text-2xl font-black text-red-600 mt-1">
+                +{adminSuggestions.reduce((acc, s) => acc + (s.score || 0), 0)}
+              </p>
+            </Card>
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Planned / In Progress</span>
+              <p className="text-2xl font-black text-amber-600 mt-1">
+                {adminSuggestions.filter(s => ["planned", "in_progress"].includes(s.status)).length}
+              </p>
+            </Card>
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Completed &amp; Live</span>
+              <p className="text-2xl font-black text-emerald-600 mt-1">
+                {adminSuggestions.filter(s => s.status === "completed").length}
+              </p>
+            </Card>
+          </div>
+
+          {/* Filter Bar */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <span className="font-bold text-neutral-500 font-mono text-[11px] uppercase mr-1">Status:</span>
+            {[
+              { id: "all", label: "All Items" },
+              { id: "under_review", label: "Under Review" },
+              { id: "planned", label: "Planned" },
+              { id: "in_progress", label: "In Progress" },
+              { id: "completed", label: "Completed" },
+              { id: "rejected", label: "Rejected" },
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setSuggestionStatusFilter(tab.id)}
+                className={`px-3 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                  suggestionStatusFilter === tab.id
+                    ? "bg-neutral-900 text-white border-neutral-900 font-bold"
+                    : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-300"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Suggestions List Table */}
+          <div className="space-y-3">
+            {adminSuggestions
+              .filter(s => suggestionStatusFilter === "all" || s.status === suggestionStatusFilter)
+              .sort((a, b) => (b.score || 0) - (a.score || 0))
+              .map((item) => (
+                <Card key={item.id} className="p-5 border-neutral-200 bg-white shadow-2xs space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-neutral-50 border border-neutral-200 shrink-0 min-w-[50px]">
+                        <ChevronUp className="w-4 h-4 text-neutral-400" />
+                        <span className="text-sm font-black font-mono text-neutral-950">
+                          {item.score > 0 ? `+${item.score}` : item.score}
+                        </span>
+                        <span className="text-[9px] text-neutral-400 font-mono">
+                          {item.upvotes}↑ {item.downvotes}↓
+                        </span>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-mono font-bold bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded border border-neutral-200">
+                            {item.category}
+                          </span>
+                          <span className="text-xs text-neutral-400 font-mono">
+                            By {item.author_name} {item.author_channel && `(${item.author_channel})`}
+                          </span>
+                          <span className="text-xs text-neutral-300">•</span>
+                          <span className="text-xs text-neutral-400 font-mono">
+                            {new Date(item.created_at).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <h3 className="text-base font-bold text-neutral-950">{item.title}</h3>
+                        <p className="text-xs text-neutral-600 leading-relaxed max-w-3xl">{item.description}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                      <select
+                        value={item.status}
+                        onChange={(e) => handleUpdateSuggestionStatus(item.id, e.target.value)}
+                        disabled={updatingSuggestionId === item.id}
+                        className="px-3 py-1.5 rounded-xl border border-neutral-300 text-xs font-bold bg-neutral-50 text-neutral-800 cursor-pointer focus:outline-none"
+                      >
+                        <option value="under_review">🟣 Under Review</option>
+                        <option value="planned">🔵 Planned</option>
+                        <option value="in_progress">🟡 In Progress</option>
+                        <option value="completed">🟢 Completed</option>
+                        <option value="rejected">⚪ Rejected</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSuggestion(item.id)}
+                        className="p-1.5 rounded-lg border border-neutral-200 text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                        title="Delete suggestion"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {item.admin_notes && (
+                    <div className="p-2.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-700 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-3.5 h-3.5 text-red-600" />
+                        <span><strong>Dev Note:</strong> {item.admin_notes}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const note = prompt("Edit PreYT dev note:", item.admin_notes || "")
+                          if (note !== null) handleUpdateSuggestionStatus(item.id, item.status, note)
+                        }}
+                        className="text-[11px] font-bold text-red-600 hover:underline cursor-pointer"
+                      >
+                        Edit Note
+                      </button>
+                    </div>
+                  )}
+                  {!item.admin_notes && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const note = prompt("Add PreYT dev note (e.g. 'Scheduled for release in v2.4'):")
+                        if (note) handleUpdateSuggestionStatus(item.id, item.status, note)
+                      }}
+                      className="text-[11px] font-semibold text-neutral-500 hover:text-neutral-900 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Add dev note / release target</span>
+                    </button>
+                  )}
+                </Card>
+              ))}
+          </div>
+        </div>
+      )}
+
+            {/* ─────────────────────────────────────────────────────────────
           TAB 2: LIVE VISITORS (TELEMETRY)
           ───────────────────────────────────────────────────────────── */}
       {activeTab === "visitors" && (

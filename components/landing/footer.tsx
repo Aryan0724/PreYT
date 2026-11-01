@@ -170,8 +170,18 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/roadmap" className="hover:text-[#EE1122] transition-colors font-semibold text-red-600">
+                Roadmap &amp; Suggestions
+              </Link>
+            </li>
+            <li>
               <Link href="/legal/privacy" className="hover:text-[#EE1122] transition-colors">
                 Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/legal/youtube-api-compliance" className="hover:text-[#EE1122] transition-colors">
+                YouTube API Compliance
               </Link>
             </li>
             <li>

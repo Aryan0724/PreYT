@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     question: "What is your refund and cancellation policy?",
-    answer: "We offer a Transparent creator plans · Cancel anytime in workspace settings. If you are not satisfied with your packaging diagnostics, simply message support for a full refund. You can cancel your subscription at any time with zero long-term commitments."
+    answer: "We offer transparent, creator-first plans with full flexibility. If you are ever unsatisfied with your packaging diagnostics, simply message support for a full refund or cancel anytime directly in your workspace settings with zero long-term commitments."
   }
 ]
 

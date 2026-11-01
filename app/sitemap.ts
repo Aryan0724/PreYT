@@ -92,6 +92,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     {
+      url: `${baseUrl}/roadmap`,
+      lastModified: new Date("2026-11-01T10:00:00.000Z"),
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/waitlist`,
       lastModified: new Date("2026-11-01T10:00:00.000Z"),
       changeFrequency: "monthly",
@@ -132,6 +138,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date("2026-11-01T10:00:00.000Z"),
       changeFrequency: "yearly",
       priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/legal/youtube-api-compliance`,
+      lastModified: new Date("2026-11-01T10:00:00.000Z"),
+      changeFrequency: "yearly",
+      priority: 0.4,
     },
     {
       url: `${baseUrl}/legal/cookies`,

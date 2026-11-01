@@ -536,10 +536,10 @@ export default function ChannelManagementPage() {
           <div>
             <h2 className="text-base font-bold text-neutral-950 flex items-center gap-2">
               <BarChart2 className="w-5 h-5 text-blue-600" />
-              <span>Competitors in Your Niche (Doing Good or Close to You)</span>
+              <span>Creator Archetype Reference Models (Packaging Benchmarks)</span>
             </h2>
             <p className="text-xs text-neutral-500 mt-0.5">
-              Channels in {activeArchetypeData.label} with high 30-day velocity. Benchmark their packaging angles.
+              Top-performing reference channels in {activeArchetypeData.label}. Study their visual composition and title framing.
             </p>
           </div>
           <span className="text-[11px] font-mono text-neutral-400">
@@ -601,6 +601,17 @@ export default function ChannelManagementPage() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Official YouTube API Services Attribution & Policy Notice */}
+      <div className="p-4 sm:p-5 rounded-2xl border border-neutral-200 bg-neutral-50/90 text-xs text-neutral-600 space-y-2">
+        <div className="flex items-center gap-2 font-bold text-neutral-900">
+          <Youtube className="w-4 h-4 text-red-600 fill-red-600" />
+          <span>YouTube API Services Attribution &amp; Policy Compliance</span>
+        </div>
+        <p className="leading-relaxed">
+          Public subscriber counts and view statistics are retrieved directly via the official YouTube Data API v3. In accordance with Section III.E.4 of the YouTube API Developer Policies, PreYT does not perform unauthorized comparative channel rankings or disparaging analytics. All glanceability scores, mobile truncation indicators, and contrast heuristics are proprietary diagnostic models developed independently by PreYT and do not represent official YouTube LLC metrics. Read our full <a href="/legal/youtube-api-compliance" className="text-red-600 font-bold hover:underline">YouTube API Compliance Statement</a>.
+        </p>
       </div>
 
       {/* Archetype & Heuristic Calibration */}
