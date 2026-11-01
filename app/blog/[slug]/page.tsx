@@ -14,6 +14,54 @@ import {
   Tag,
   BookOpen
 } from "lucide-react"
+import type { ReactNode } from "react"
+
+/**
+ * Inline markdown renderer for blog content.
+ * Supports links [text](href), **bold**, and *italics* inside paragraphs,
+ * list items, and table cells. (The block-level renderer below handles
+ * headings, lists, tables, images, and horizontal rules.)
+ */
+const INLINE_MD_TOKEN = /(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  return text.split(INLINE_MD_TOKEN).map((part, i) => {
+    if (!part) {
+      return null
+    }
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/)
+    if (linkMatch) {
+      const href = linkMatch[2]
+      const className =
+        "text-red-600 font-medium underline underline-offset-2 hover:text-red-700"
+      if (href.startsWith("http")) {
+        return (
+          <a key={i} href={href} target="_blank" rel="noopener noreferrer" className={className}>
+            {linkMatch[1]}
+          </a>
+        )
+      }
+      return (
+        <Link key={i} href={href} className={className}>
+          {linkMatch[1]}
+        </Link>
+      )
+    }
+    const boldMatch = part.match(/^\*\*([^*]+)\*\*$/)
+    if (boldMatch) {
+      return (
+        <strong key={i} className="font-semibold text-neutral-950">
+          {boldMatch[1]}
+        </strong>
+      )
+    }
+    const italicMatch = part.match(/^\*([^*]+)\*$/)
+    if (italicMatch) {
+      return <em key={i}>{italicMatch[1]}</em>
+    }
+    return part
+  })
+}
 
 interface PageProps {
   params: Promise<{
@@ -226,6 +274,25 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {post.content.split("\n\n").map((block, idx) => {
                   const trimmed = block.trim()
 
+                  // Inline image: ![alt text](/path/to/image)
+                  const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/)
+                  if (imageMatch) {
+                    return (
+                      <figure key={idx} className="my-8">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imageMatch[2]}
+                          alt={imageMatch[1]}
+                          className="w-full rounded-xl border border-neutral-200 shadow-xs"
+                          loading="lazy"
+                        />
+                        <figcaption className="mt-2 text-center text-xs font-mono text-neutral-400">
+                          {imageMatch[1]}
+                        </figcaption>
+                      </figure>
+                    )
+                  }
+
                   if (trimmed.startsWith("## ")) {
                     const headingText = trimmed.replace("## ", "")
                     const headingId = headingText
@@ -266,7 +333,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                       <ul key={idx} className="space-y-2 my-4 list-disc pl-5 text-neutral-700">
                         {items.map((item, itemIdx) => (
                           <li key={itemIdx} className="leading-relaxed">
-                            {item}
+                            {renderInlineMarkdown(item)}
                           </li>
                         ))}
                       </ul>
@@ -279,7 +346,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                       <ol key={idx} className="space-y-2 my-4 list-decimal pl-5 text-neutral-700">
                         {items.map((item, itemIdx) => (
                           <li key={itemIdx} className="leading-relaxed">
-                            {item}
+                            {renderInlineMarkdown(item)}
                           </li>
                         ))}
                       </ol>
@@ -308,7 +375,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                               <tr key={rIdx} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50/50">
                                 {row.map((cell, cIdx) => (
                                   <td key={cIdx} className="p-3 text-neutral-700 font-mono text-xs">
-                                    {cell}
+                                    {renderInlineMarkdown(cell)}
                                   </td>
                                 ))}
                               </tr>
@@ -325,7 +392,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
                   return (
                     <p key={idx} className="text-neutral-700 leading-relaxed">
-                      {trimmed}
+                      {renderInlineMarkdown(trimmed)}
                     </p>
                   )
                 })}

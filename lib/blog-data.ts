@@ -948,7 +948,7 @@ Stop optimizing for robotic search bots. Start optimizing for human mobile feed 
       { id: "when-should-you-change-your-youtube-thumbnail", title: "When Should You Change Your YouTube Thumbnail?", level: 2 },
       { id: "why-you-should-test-thumbnails-before-publishing", title: "Why You Should Test Thumbnails Before Publishing", level: 2 },
       { id: "how-preyt-helps-you-analyse-thumbnails-before-uploading", title: "How PreYT Helps You Analyse Thumbnails Before Uploading", level: 2 },
-      { id: "faq", title: "Frequently Asked Questions", level: 2 }
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## Can You Change a YouTube Thumbnail After Publishing?
@@ -967,21 +967,25 @@ Requirements for a custom thumbnail on a standard video:
 
 So the real question is not *whether* you can change it. It is **when a change helps, when it quietly damages momentum, and how to avoid needing one in the first place.**
 
-📸 **Screenshot to add:** YouTube Studio → Content → hover any video row → click the pencil icon in the thumbnail cell.
-
 ---
 
 ## How to Change Your YouTube Thumbnail
 
 ### On Desktop (YouTube Studio)
 
+![Opening YouTube Studio from the profile menu on YouTube](/blog-images/studio-content-pencil.jpg)
+
 1. Open **YouTube Studio** and go to **Content**.
+
+![YouTube Studio Content tab, hovering a video row with the pencil Details icon](/blog-images/studio-dashboard.jpg)
+
 2. Hover over the video and click the pencil (Details) icon.
-3. In the **Thumbnail** box, click **Upload file** to use an image from your computer, or select one of the auto-generated frames.
+3. In the **Thumbnail** box, click **Upload thumbnail** (shown as **Upload file** in some interface versions) to use an image from your computer, or select one of the auto-generated frames.
+
+![Video Details page showing the Thumbnail section and the Upload thumbnail button — screenshot via invideo.io](/blog-images/studio-details-thumbnail.jpg)
+
 4. Check the preview carefully, especially the **bottom-right corner**, where the video duration badge sits.
 5. Click **Save**. The change usually appears within minutes, but caches on different devices and apps can delay the updated image for up to several hours.
-
-📸 **Screenshot to add:** the thumbnail upload dialog showing the drag-and-drop area and the 2 MB / 1280 x 720 note.
 
 ### On Mobile (YouTube Studio App)
 
@@ -1008,8 +1012,6 @@ What it *can* affect — and this is the honest part:
 * **Ongoing momentum.** After publishing, YouTube shows your video to impression batches and learns from how viewers respond. Changing packaging during that learning phase interrupts the feedback loop the algorithm is currently working with. A single deliberate swap after enough data is fine; rapid churn is not.
 * **Clean attribution.** Once you swap, the CTR graph mixes the old and new designs. Unless you note the exact date of every change, you lose the ability to say which image produced which performance.
 * **Returning-viewer trust.** If someone recognized your video by its thumbnail and it looks completely different the next day, that recognition disappears.
-
-📸 **Screenshot to add:** a CTR graph in YouTube Studio Analytics, noting where thumbnail changes happened.
 
 The practical rule: **decide with data, not anxiety.** One change made for a specific reason beats five changes made while worried.
 
