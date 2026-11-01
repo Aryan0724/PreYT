@@ -29,11 +29,27 @@ export function VisitorTracker() {
       visitorId = `vis_${Date.now()}`
     }
 
+    // Extract logged in creator email if present
+    let userEmail: string | undefined = undefined
+    let userName: string | undefined = undefined
+    try {
+      const match = document.cookie.match(/(?:^|;\s*)preyt_session_data=([^;]+)/)
+      if (match && match[1]) {
+        const decoded = JSON.parse(atob(decodeURIComponent(match[1])))
+        if (decoded?.user?.email) {
+          userEmail = decoded.user.email
+          userName = decoded.user.full_name
+        }
+      }
+    } catch {}
+
     const payload = {
       visitor_id: visitorId,
       path: pathname || "/",
       referrer: typeof document !== "undefined" ? document.referrer : "",
-      screen_resolution: typeof window !== "undefined" ? `${window.innerWidth}x${window.innerHeight}` : ""
+      screen_resolution: typeof window !== "undefined" ? `${window.innerWidth}x${window.innerHeight}` : "",
+      user_email: userEmail,
+      user_name: userName
     }
 
     try {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { recordUserSignup } from "@/lib/server/user-store"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -52,6 +53,18 @@ export async function POST(req: NextRequest) {
         if (decoded.user) {
           userEmail = decoded.user.email || null
           userName = decoded.user.full_name || null
+
+          if (userEmail) {
+            recordUserSignup({
+              id: decoded.user.id,
+              email: userEmail,
+              full_name: userName || undefined,
+              avatar_url: decoded.user.avatar_url || undefined,
+              ip_address: clientIp,
+              country: country,
+              connected_channel: decoded.user.youtube_channel
+            }).catch(() => {})
+          }
         }
       } catch {
         // Ignore session parse error

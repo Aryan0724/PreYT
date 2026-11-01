@@ -7,6 +7,7 @@ import { CompetitorProblems } from "@/components/landing/competitor-problems"
 import { WhyPreYT } from "@/components/landing/why-preyt"
 import { CoreCapabilities } from "@/components/landing/core-capabilities"
 import { ResourcesSection } from "@/components/landing/resources-section"
+import { CommunityRoadmapBanner } from "@/components/landing/community-roadmap-banner"
 import { ContactSection } from "@/components/landing/contact-section"
 import { Footer } from "@/components/landing/footer"
 
@@ -93,6 +94,9 @@ export default function LandingPage() {
 
           {/* Section 5: PreYT Features */}
           <CoreCapabilities />
+
+          {/* Community Suggestions & Roadmap Banner */}
+          <CommunityRoadmapBanner />
 
           {/* Section 6: Resources & SEO Blog */}
           <ResourcesSection />

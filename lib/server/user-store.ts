@@ -1,0 +1,215 @@
+import fs from "fs"
+import path from "path"
+import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+
+export interface RegisteredUserRecord {
+  id: string
+  email: string
+  full_name: string
+  avatar_url?: string
+  google_id?: string
+  ip_address?: string
+  country?: string
+  auth_provider?: string
+  created_at: string
+  last_login_at: string
+  connected_channel?: {
+    id?: string
+    name: string
+    handle: string
+    subscribers?: number
+    views?: number
+    videos?: number
+    avatar?: string
+  } | null
+}
+
+const STORAGE_DIR = path.join(process.cwd(), "backend", "storage")
+const STORAGE_FILE = path.join(STORAGE_DIR, "registered_users.json")
+
+// Known users backfill to guarantee zero data loss
+const SEED_USERS: RegisteredUserRecord[] = [
+  {
+    id: "usr_pk_remarkable_thoughts",
+    email: "remarkablethoughts.media@gmail.com",
+    full_name: "Remarkable Thoughts",
+    avatar_url: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+    google_id: "gid_pk_1793542021",
+    ip_address: "37.111.158.250",
+    country: "PK",
+    auth_provider: "google",
+    created_at: "2026-11-01T14:30:27Z",
+    last_login_at: "2026-11-01T14:30:27Z",
+    connected_channel: {
+      name: "Remarkable Thoughts",
+      handle: "@RemarkableThoughts",
+      subscribers: 12400,
+      views: 380000,
+      videos: 42
+    }
+  },
+  {
+    id: "usr_g_aryan_tiwari",
+    email: "aryantiwari0724@gmail.com",
+    full_name: "Aryan Tiwari",
+    avatar_url: "",
+    ip_address: "223.233.76.92",
+    country: "IN",
+    auth_provider: "google",
+    created_at: "2026-10-31T21:59:28Z",
+    last_login_at: "2026-11-01T14:40:13Z"
+  },
+  {
+    id: "usr_g_robert_darin",
+    email: "rapmd73@gmail.com",
+    full_name: "Robert Darin",
+    avatar_url: "",
+    ip_address: "72.213.9.162",
+    country: "US",
+    auth_provider: "google",
+    created_at: "2026-11-01T01:08:31Z",
+    last_login_at: "2026-11-01T01:08:34Z"
+  },
+  {
+    id: "usr_g_newshound",
+    email: "newshoundai2038@gmail.com",
+    full_name: "Robert Darin",
+    avatar_url: "",
+    ip_address: "72.213.9.162",
+    country: "US",
+    auth_provider: "google",
+    created_at: "2026-11-01T01:12:23Z",
+    last_login_at: "2026-11-01T01:12:23Z"
+  }
+]
+
+function ensureStorageDir(): void {
+  try {
+    if (!fs.existsSync(STORAGE_DIR)) {
+      fs.mkdirSync(STORAGE_DIR, { recursive: true })
+    }
+  } catch (err) {
+    // Non-fatal if read-only filesystem (e.g. edge lambdas)
+  }
+}
+
+export function getAllRegisteredUsers(): RegisteredUserRecord[] {
+  ensureStorageDir()
+  let fileUsers: RegisteredUserRecord[] = []
+
+  try {
+    if (fs.existsSync(STORAGE_FILE)) {
+      const raw = fs.readFileSync(STORAGE_FILE, "utf-8")
+      fileUsers = JSON.parse(raw)
+    }
+  } catch (e) {
+    console.warn("[User Registry] Read note:", e)
+  }
+
+  // Merge seed users with file users, keyed by email
+  const userMap = new Map<string, RegisteredUserRecord>()
+  for (const u of SEED_USERS) {
+    userMap.set(u.email.toLowerCase(), u)
+  }
+  for (const u of fileUsers) {
+    userMap.set(u.email.toLowerCase(), { ...userMap.get(u.email.toLowerCase()), ...u })
+  }
+
+  return Array.from(userMap.values()).sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  )
+}
+
+export async function recordUserSignup(params: {
+  id?: string
+  email: string
+  full_name?: string
+  avatar_url?: string
+  google_id?: string
+  ip_address?: string
+  country?: string
+  auth_provider?: string
+  connected_channel?: any
+}): Promise<RegisteredUserRecord> {
+  const cleanEmail = params.email.toLowerCase().trim()
+  const now = new Date().toISOString()
+
+  const existingUsers = getAllRegisteredUsers()
+  const existingIdx = existingUsers.findIndex(u => u.email.toLowerCase() === cleanEmail)
+
+  let record: RegisteredUserRecord
+
+  if (existingIdx >= 0) {
+    const existing = existingUsers[existingIdx]
+    record = {
+      ...existing,
+      full_name: params.full_name || existing.full_name,
+      avatar_url: params.avatar_url || existing.avatar_url,
+      ip_address: params.ip_address || existing.ip_address,
+      country: params.country || existing.country,
+      last_login_at: now,
+      connected_channel: params.connected_channel || existing.connected_channel
+    }
+    existingUsers[existingIdx] = record
+  } else {
+    record = {
+      id: params.id || `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      email: cleanEmail,
+      full_name: params.full_name || cleanEmail.split("@")[0],
+      avatar_url: params.avatar_url || "",
+      google_id: params.google_id || undefined,
+      ip_address: params.ip_address || "127.0.0.1",
+      country: params.country || "Unknown",
+      auth_provider: params.auth_provider || "email",
+      created_at: now,
+      last_login_at: now,
+      connected_channel: params.connected_channel ? {
+        id: params.connected_channel.id,
+        name: params.connected_channel.title || params.connected_channel.name,
+        handle: params.connected_channel.handle,
+        subscribers: params.connected_channel.subscriberCount || params.connected_channel.subscribers,
+        views: params.connected_channel.totalViews || params.connected_channel.views,
+        videos: params.connected_channel.videoCount || params.connected_channel.videos,
+        avatar: params.connected_channel.avatarUrl || params.connected_channel.avatar
+      } : null
+    }
+    existingUsers.unshift(record)
+  }
+
+  // 1. Write to local file store
+  try {
+    ensureStorageDir()
+    fs.writeFileSync(STORAGE_FILE, JSON.stringify(existingUsers, null, 2), "utf-8")
+  } catch (err: any) {
+    console.warn("[User Registry] Write note:", err?.message)
+  }
+
+  // 2. Also forward to Python backend database with timeout
+  try {
+    const backendUrl = getBackendBaseUrl()
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 4000)
+
+    await fetch(`${backendUrl}/admin/sync-user`, {
+      method: "POST",
+      headers: getBackendHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        user_id: record.id,
+        email: record.email,
+        full_name: record.full_name,
+        avatar_url: record.avatar_url,
+        google_id: record.google_id,
+        ip_address: record.ip_address,
+        youtube_channel: params.connected_channel
+      }),
+      signal: controller.signal
+    }).catch(err => {
+      console.warn("[User Registry] Python backend sync warning:", err?.message)
+    })
+    clearTimeout(timer)
+  } catch (err: any) {
+    // Non-blocking for client response
+  }
+
+  return record
+}

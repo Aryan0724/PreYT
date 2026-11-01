@@ -138,7 +138,6 @@ export function DashboardShell({
     { label: "Niche Outliers", icon: Flame, href: "/dashboard/niche" },
     { label: "Idea Sandbox", icon: Lightbulb, href: "/dashboard/ideas" },
     { label: "Analyze Video", icon: ActivitySquare, href: "/dashboard/analyze" },
-    { label: "A/B Lab", icon: FlaskConical, href: "/dashboard/lab" },
     { label: "Channel DNA", icon: Tv, href: "/dashboard/channel" },
     { label: "Audit Archive", icon: History, href: "/dashboard/history" },
     { label: "Creator Onboarding", icon: Sparkles, href: "/onboarding" },

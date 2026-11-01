@@ -23,6 +23,17 @@ export interface PackageInputProps {
   initialArchetype?: string
 }
 
+const ARCHETYPE_CATEGORY_MAP: Record<string, string> = {
+  AUTO: "General",
+  TECH_PRODUCT_REVIEW: "Technology",
+  FACELESS_DOCUMENTARY: "Education",
+  FACE_DRIVEN_CREATOR: "Vlogs & Lifestyle",
+  CARTOON_ANIMATION: "Education",
+  COOKING_CULINARY: "Cooking",
+  GAMING_ESPORTS: "Gaming",
+  GENERAL_HYBRID: "Entertainment"
+}
+
 const ARCHETYPES = [
   { id: "AUTO", label: "Auto-Detect Format" },
   { id: "FACELESS_DOCUMENTARY", label: "Faceless Documentary / Video Essay" },
@@ -279,7 +290,13 @@ export function PackageInput({
           </label>
           <select
             value={archetype}
-            onChange={(e) => setArchetype(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value
+              setArchetype(val)
+              if (ARCHETYPE_CATEGORY_MAP[val]) {
+                setCategory(ARCHETYPE_CATEGORY_MAP[val])
+              }
+            }}
             className="w-full h-11 px-3 bg-background border rounded-xl text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             {ARCHETYPES.map((arch) => (
@@ -318,29 +335,14 @@ export function PackageInput({
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <Settings2 className="w-4 h-4" />
-            {showSettings ? "Hide Advanced Settings" : "Show Advanced Settings (Niche & Region)"}
+            {showSettings ? "Hide Advanced Settings" : "Show Advanced Settings (Region & Topic Intelligence)"}
           </button>
         </div>
 
         {/* Settings Grid */}
         {showSettings && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 p-4 rounded-xl border bg-muted/20">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Category
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 bg-background border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="space-y-4 mb-8 p-4 rounded-xl border bg-muted/20">
+
 
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">

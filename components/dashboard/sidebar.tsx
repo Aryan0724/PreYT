@@ -38,7 +38,6 @@ export function Sidebar({ session, connectedChannel, onOpenConnect }: SidebarPro
     { id: "niche", icon: Flame, label: "Niche Outliers", href: "/dashboard/niche" },
     { id: "ideas", icon: Lightbulb, label: "Idea Sandbox", href: "/dashboard/ideas" },
     { id: "analyze", icon: ActivitySquare, label: "Analyze Video", href: "/dashboard/analyze" },
-    { id: "lab", icon: FlaskConical, label: "A/B Lab", href: "/dashboard/lab" },
     { id: "channel", icon: Tv, label: "Channel DNA", href: "/dashboard/channel" },
     { id: "history", icon: History, label: "Audit Archive", href: "/dashboard/history" },
   ]

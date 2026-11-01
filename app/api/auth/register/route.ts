@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { recordUserSignup } from "@/lib/server/user-store"
 
 export async function POST(req: NextRequest) {
   let body: any = {}
@@ -34,6 +35,14 @@ export async function POST(req: NextRequest) {
 
     if (response.ok) {
       const data = await response.json()
+      try {
+        await recordUserSignup({
+          id: data.user?.id,
+          email: email,
+          full_name: full_name || data.user?.full_name,
+          auth_provider: "credentials"
+        })
+      } catch {}
       return NextResponse.json(data, { status: 201 })
     }
 
@@ -71,6 +80,20 @@ export async function POST(req: NextRequest) {
       role: "owner"
     }
   }
+
+  try {
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1"
+    const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
+
+    await recordUserSignup({
+      id: userId,
+      email: email,
+      full_name: displayName,
+      ip_address: clientIp,
+      country: country,
+      auth_provider: "credentials"
+    })
+  } catch {}
 
   return NextResponse.json(fallbackSession, { status: 201 })
 }

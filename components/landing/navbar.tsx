@@ -75,6 +75,12 @@ export function Navbar({ variant = "light" }: NavbarProps) {
               >
                 Resources
               </Link>
+              <Link
+                href="/roadmap"
+                className="px-3.5 py-2 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors font-bold flex items-center gap-1"
+              >
+                <span>💡 Roadmap &amp; Suggestions</span>
+              </Link>
             </div>
           ) : (
             /* Dark Glassmorphic Pill Rail for Landing Page Hero */
@@ -108,6 +114,12 @@ export function Navbar({ variant = "light" }: NavbarProps) {
                 className="action-button action-button--hero-ghost text-sm font-medium"
               >
                 Resources
+              </Link>
+              <Link
+                href="/roadmap"
+                className="action-button action-button--hero-ghost text-sm font-semibold text-emerald-400 hover:text-emerald-300"
+              >
+                💡 Suggestions
               </Link>
             </div>
           )}

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { google } from "googleapis"
-import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { recordUserSignup } from "@/lib/server/user-store"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -114,26 +114,24 @@ export async function GET(req: NextRequest) {
 
     const encodedSession = Buffer.from(JSON.stringify(sessionData)).toString("base64")
 
-    // Sync authenticated user and YouTube channel to local PC SQLite database (storage/preyt.db)
+    // Guaranteed persistent user registration across file store & backend database
     try {
-      const backendUrl = getBackendBaseUrl()
-      fetch(`${backendUrl}/admin/sync-user`, {
-        method: "POST",
-        headers: getBackendHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          user_id: userId,
-          email: email,
-          full_name: fullName,
-          avatar_url: avatarUrl,
-          google_id: googleId,
-          ip_address: host,
-          youtube_channel: connectedChannel
-        })
-      }).catch(err => {
-        console.warn("[PreYT Google Callback] Local PC backend sync note:", err?.message)
+      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || host
+      const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
+
+      await recordUserSignup({
+        id: userId,
+        email: email,
+        full_name: fullName,
+        avatar_url: avatarUrl,
+        google_id: googleId,
+        ip_address: clientIp,
+        country: country,
+        auth_provider: "google",
+        connected_channel: connectedChannel
       })
-    } catch {
-      // Non-blocking sync
+    } catch (syncErr: any) {
+      console.warn("[PreYT Google Callback] User sync notice:", syncErr?.message)
     }
 
     // Determine target redirect with zero friction

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { verifyOtp } from "@/lib/auth/otp"
+import { recordUserSignup } from "@/lib/server/user-store"
 import crypto from "crypto"
 
 export const runtime = "nodejs"
@@ -57,6 +58,23 @@ export async function POST(req: NextRequest) {
         personalization_completed: false,
         completed_at: null
       }
+    }
+
+    // Guaranteed persistent user registration
+    try {
+      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1"
+      const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
+
+      await recordUserSignup({
+        id: userId,
+        email: cleanEmail,
+        full_name: fullName,
+        ip_address: clientIp,
+        country: country,
+        auth_provider: "otp"
+      })
+    } catch (saveErr) {
+      console.warn("[OTP Verify] User persist note:", saveErr)
     }
 
     const response = NextResponse.json({

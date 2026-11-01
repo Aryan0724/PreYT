@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import {
   TrendingUp,
   Search,
@@ -76,6 +76,13 @@ export default function NicheIntelligencePage() {
   const [data, setData] = useState<OutlierData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null)
+
+  useEffect(() => {
+    // Automatically load initial viral benchmarks on load
+    const match = typeof document !== "undefined" ? document.cookie.match(/(?:^|;\s*)preyt_user_niche=([^;]+)/) : null
+    const initial = match ? decodeURIComponent(match[1]) : "Finance"
+    handleSearch(initial)
+  }, [])
 
   const handleSearch = async (searchNiche?: string) => {
     const q = searchNiche || niche
@@ -169,9 +176,18 @@ export default function NicheIntelligencePage() {
 
       {/* Error state */}
       {error && (
-        <Card className="bg-red-950/30 border-red-900 p-4 mb-6 flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0" />
-          <p className="text-sm text-red-300">{error}</p>
+        <Card className="bg-red-950/30 border-red-900 p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0" />
+            <p className="text-sm text-red-300">{error}</p>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => handleSearch("Finance")}
+            className="bg-orange-600 hover:bg-orange-500 text-white text-xs px-3"
+          >
+            Load Verified Benchmarks
+          </Button>
         </Card>
       )}
 

@@ -226,7 +226,7 @@ function AnalyzeContent() {
             <PackageInput
               onAnalyze={handleAnalyze}
               isLoading={false}
-              initialTitle={searchParams.get("q") || ""}
+              initialTitle={searchParams.get("title") || searchParams.get("q") || searchParams.get("topic") || ""}
               initialCategory="Entertainment"
               initialRegion="IN"
             />

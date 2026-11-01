@@ -29,6 +29,7 @@ import {
 } from "lucide-react"
 import { YouTubeChannel, getConnectedYouTubeChannel, setConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
+import { ChannelWorkingAudit } from "@/components/dashboard/channel-working-audit"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
