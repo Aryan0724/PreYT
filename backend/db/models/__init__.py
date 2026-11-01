@@ -22,6 +22,7 @@ from db.models.oauth_connection import OAuthConnection
 from db.models.user_preference import UserPreference
 from db.models.onboarding_progress import OnboardingProgress
 from db.models.visitor import VisitorEvent
+from db.models.cms import CMSArticle, CMSAnnouncement, CMSTestimonial
 
 __all__ = [
     "Base",
@@ -42,5 +43,8 @@ __all__ = [
     "OAuthConnection",
     "UserPreference",
     "OnboardingProgress",
-    "VisitorEvent"
+    "VisitorEvent",
+    "CMSArticle",
+    "CMSAnnouncement",
+    "CMSTestimonial"
 ]

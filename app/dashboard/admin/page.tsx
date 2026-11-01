@@ -28,7 +28,26 @@ import {
   FileJson,
   Sparkles,
   Zap,
-  Activity
+  Activity,
+  FileText,
+  Plus,
+  Edit3,
+  Trash2,
+  EyeOff,
+  Check,
+  Megaphone,
+  Star,
+  BookOpen,
+  Sliders,
+  Code,
+  Heading2,
+  Heading3,
+  Bold,
+  Italic,
+  List,
+  Quote,
+  ArrowRight,
+  ShieldAlert
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -37,8 +56,13 @@ export default function AdminTelemetryPage() {
   // Admin Security State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean | null>(null)
   const [adminPin, setAdminPin] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [authenticating, setAuthenticating] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
+  const [securityStatus, setSecurityStatus] = useState<any>(null)
+
+  // Primary Navigation Tabs
+  const [activeTab, setActiveTab] = useState<"cms" | "visitors" | "users" | "inspector" | "outliers" | "health">("cms")
 
   // Telemetry & Data State
   const [overview, setOverview] = useState<any>(null)
@@ -46,24 +70,80 @@ export default function AdminTelemetryPage() {
   const [loading, setLoading] = useState(true)
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date())
   const [autoRefresh, setAutoRefresh] = useState(true)
-  const [activeTab, setActiveTab] = useState<"visitors" | "users" | "inspector" | "outliers" | "health">("visitors")
 
-  // Feature 1: Channel Inspector State
+  // CMS State
+  const [cmsSubTab, setCmsSubTab] = useState<"articles" | "announcement" | "testimonials" | "playbooks">("articles")
+  const [cmsData, setCmsData] = useState<any>({
+    articles: [],
+    categories: [],
+    announcement: null,
+    testimonials: [],
+    playbooks: []
+  })
+  const [loadingCms, setLoadingCms] = useState(false)
+  const [cmsMessage, setCmsMessage] = useState<string | null>(null)
+
+  // CMS: Article Search & Filter
+  const [articleSearch, setArticleSearch] = useState("")
+  const [articleCategoryFilter, setArticleCategoryFilter] = useState("ALL")
+  const [articleStatusFilter, setArticleStatusFilter] = useState("ALL")
+
+  // CMS: Article Editor State
+  const [isEditingArticle, setIsEditingArticle] = useState(false)
+  const [editorMode, setEditorMode] = useState<"write" | "preview">("write")
+  const [articleForm, setArticleForm] = useState<any>({
+    slug: "",
+    title: "",
+    description: "",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    readTime: "5 min read",
+    author: { name: "PreYT Intelligence", role: "Packaging Analyst" },
+    featuredImage: { url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&q=80", alt: "Article Cover" },
+    tags: ["YouTube", "CTR", "Packaging"],
+    content: "",
+    isPublished: true
+  })
+
+  // CMS: Announcement Form State
+  const [announcementForm, setAnnouncementForm] = useState<any>({
+    badge: "NEW",
+    message: "1-Click Mobile Feed Safe Zone Simulator is live! Test your packaging before filming.",
+    linkUrl: "/tools/youtube-feed-preview",
+    variant: "gradient-red",
+    isActive: true
+  })
+  const [savingAnnouncement, setSavingAnnouncement] = useState(false)
+
+  // CMS: Testimonial Modal State
+  const [isAddingTestimonial, setIsAddingTestimonial] = useState(false)
+  const [testimonialForm, setTestimonialForm] = useState<any>({
+    creatorName: "",
+    channelHandle: "@",
+    avatarUrl: "https://i.pravatar.cc/150?u=creator",
+    subscriberCount: "100K",
+    beforeCtr: "3.5%",
+    afterCtr: "8.2%",
+    quote: "",
+    isFeatured: true
+  })
+
+  // Feature: Channel Inspector State
   const [inspectQuery, setInspectQuery] = useState("")
   const [inspecting, setInspecting] = useState(false)
   const [inspectResult, setInspectResult] = useState<any>(null)
   const [inspectError, setInspectError] = useState<string | null>(null)
 
-  // Feature 2: Niche Outlier Explorer State
+  // Feature: Niche Outlier Explorer State
   const [outlierNiche, setOutlierNiche] = useState("tech")
   const [outliers, setOutliers] = useState<any[]>([])
   const [nichePatterns, setNichePatterns] = useState<any>(null)
   const [loadingOutliers, setLoadingOutliers] = useState(false)
 
-  // Feature 3: Registered Users Filters & Search
+  // Feature: Registered Users Search
   const [userSearch, setUserSearch] = useState("")
 
-  // Feature 4: Live Visitor Filters
+  // Feature: Live Visitor Filters
   const [visitorCountryFilter, setVisitorCountryFilter] = useState("ALL")
   const [visitorDeviceFilter, setVisitorDeviceFilter] = useState("ALL")
 
@@ -72,9 +152,11 @@ export default function AdminTelemetryPage() {
     try {
       const res = await fetch("/api/admin/auth", { cache: "no-store" })
       const data = await res.json()
+      setSecurityStatus(data)
       if (data.authenticated) {
         setIsAdminAuthenticated(true)
         fetchAllData()
+        fetchCmsData()
       } else {
         setIsAdminAuthenticated(false)
       }
@@ -87,7 +169,7 @@ export default function AdminTelemetryPage() {
     checkAdminAuth()
   }, [])
 
-  // Handle Admin Passkey / PIN Unlock
+  // Handle Admin Passkey / Password Unlock
   const handleUnlockAdmin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!adminPin.trim()) return
@@ -105,8 +187,9 @@ export default function AdminTelemetryPage() {
         setIsAdminAuthenticated(true)
         setAdminPin("")
         fetchAllData()
+        fetchCmsData()
       } else {
-        setAuthError(data.error || "Incorrect master admin PIN. Please try again.")
+        setAuthError(data.error || "Incorrect master admin password. Please try again.")
       }
     } catch (err: any) {
       setAuthError(err.message || "Failed to authenticate admin session")
@@ -123,7 +206,7 @@ export default function AdminTelemetryPage() {
     setOverview(null)
   }
 
-  // Fetch all primary admin data
+  // Fetch all primary telemetry data
   const fetchAllData = async () => {
     setLoading(true)
     try {
@@ -146,16 +229,159 @@ export default function AdminTelemetryPage() {
     }
   }
 
-  // Auto-refresh polling every 12 seconds when unlocked
+  // Fetch all CMS data
+  const fetchCmsData = async () => {
+    setLoadingCms(true)
+    try {
+      const res = await fetch("/api/admin/cms", { cache: "no-store" })
+      const json = await res.json()
+      if (res.ok && json.data) {
+        setCmsData(json.data)
+        if (json.data.announcement) {
+          setAnnouncementForm(json.data.announcement)
+        }
+      }
+    } catch (err) {
+      console.warn("[Admin CMS] Failed to fetch CMS data:", err)
+    } finally {
+      setLoadingCms(false)
+    }
+  }
+
+  // Auto-refresh polling every 15 seconds when unlocked
   useEffect(() => {
     if (!autoRefresh || !isAdminAuthenticated) return
     const interval = setInterval(() => {
       fetchAllData()
-    }, 12000)
+    }, 15000)
     return () => clearInterval(interval)
   }, [autoRefresh, isAdminAuthenticated])
 
-  // Feature 1: Channel Inspector Lookup
+  // CMS Actions: Save Article
+  const handleSaveArticle = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setCmsMessage(null)
+    try {
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_article",
+          payload: articleForm
+        })
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setCmsMessage("Article saved successfully!")
+        setIsEditingArticle(false)
+        fetchCmsData()
+      } else {
+        setCmsMessage(data.error || "Failed to save article")
+      }
+    } catch (err: any) {
+      setCmsMessage(err.message || "Network error saving article")
+    }
+  }
+
+  // CMS Actions: Toggle Article Publish
+  const handleTogglePublish = async (slug: string) => {
+    try {
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "toggle_publish",
+          payload: { slug }
+        })
+      })
+      if (res.ok) {
+        fetchCmsData()
+      }
+    } catch {}
+  }
+
+  // CMS Actions: Delete Article
+  const handleDeleteArticle = async (slug: string) => {
+    if (!confirm(`Are you sure you want to delete article "${slug}"?`)) return
+    try {
+      const res = await fetch(`/api/admin/cms?type=article&id=${encodeURIComponent(slug)}`, {
+        method: "DELETE"
+      })
+      if (res.ok) {
+        fetchCmsData()
+      }
+    } catch {}
+  }
+
+  // CMS Actions: Save Announcement Banner
+  const handleSaveAnnouncement = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSavingAnnouncement(true)
+    setCmsMessage(null)
+    try {
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_announcement",
+          payload: announcementForm
+        })
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setCmsMessage("Site announcement banner updated successfully!")
+        fetchCmsData()
+      } else {
+        setCmsMessage(data.error || "Failed to save announcement")
+      }
+    } catch (err: any) {
+      setCmsMessage(err.message || "Failed to save announcement")
+    } finally {
+      setSavingAnnouncement(false)
+    }
+  }
+
+  // CMS Actions: Save Testimonial
+  const handleSaveTestimonial = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_testimonial",
+          payload: testimonialForm
+        })
+      })
+      if (res.ok) {
+        setIsAddingTestimonial(false)
+        setTestimonialForm({
+          creatorName: "",
+          channelHandle: "@",
+          avatarUrl: "https://i.pravatar.cc/150?u=" + Date.now(),
+          subscriberCount: "100K",
+          beforeCtr: "3.5%",
+          afterCtr: "8.2%",
+          quote: "",
+          isFeatured: true
+        })
+        fetchCmsData()
+      }
+    } catch {}
+  }
+
+  // CMS Actions: Delete Testimonial
+  const handleDeleteTestimonial = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this testimonial?")) return
+    try {
+      const res = await fetch(`/api/admin/cms?type=testimonial&id=${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      })
+      if (res.ok) fetchCmsData()
+    } catch {}
+  }
+
+  // Channel Inspector Lookup
   const handleLookupChannel = async (queryToSearch?: string) => {
     const q = (queryToSearch || inspectQuery).trim()
     if (!q) return
@@ -183,7 +409,7 @@ export default function AdminTelemetryPage() {
     }
   }
 
-  // Feature 2: Fetch Niche Outliers
+  // Fetch Niche Outliers
   const fetchNicheOutliers = async (nicheName: string) => {
     setOutlierNiche(nicheName)
     setLoadingOutliers(true)
@@ -201,49 +427,80 @@ export default function AdminTelemetryPage() {
     }
   }
 
-  useEffect(() => {
-    if (activeTab === "outliers" && outliers.length === 0) {
-      fetchNicheOutliers(outlierNiche)
-    }
-  }, [activeTab, outlierNiche])
+  // Export Users to CSV
+  const handleExportUsersCSV = () => {
+    const usersList = overview?.users?.list || []
+    if (usersList.length === 0) return
 
-  // Feature 3: CSV Export
-  const exportUsersCSV = () => {
-    const userList = overview?.users?.list || []
-    if (userList.length === 0) return
-
-    const headers = ["ID", "Email", "Full Name", "Is Verified", "Created At", "Connected Channel", "Subscribers", "Views"]
-    const rows = userList.map((u: any) => [
-      `"${u.id}"`,
+    const headers = ["ID", "Email", "Full Name", "Verified", "Created At", "Channel Name", "Channel Handle", "Subscribers", "Total Views", "Video Count"]
+    const rows = usersList.map((u: any) => [
+      u.id,
       `"${u.email}"`,
-      `"${u.full_name}"`,
+      `"${u.full_name || ''}"`,
       u.is_verified ? "Yes" : "No",
-      `"${u.created_at || ""}"`,
-      `"${u.connected_channel?.name || "None"}"`,
+      u.created_at || "",
+      `"${u.connected_channel?.name || ''}"`,
+      `"${u.connected_channel?.handle || ''}"`,
       u.connected_channel?.subscribers || 0,
-      u.connected_channel?.views || 0
+      u.connected_channel?.views || 0,
+      u.connected_channel?.videos || 0
     ])
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r: any) => r.join(","))].join("\n")
-    const encodedUri = encodeURI(csvContent)
+    const csvContent = [headers.join(","), ...rows.map((r: any) => r.join(","))].join("\n")
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
-    link.setAttribute("href", encodedUri)
-    link.setAttribute("download", `preyt_creators_${new Date().toISOString().slice(0, 10)}.csv`)
+    link.href = url
+    link.setAttribute("download", `preyt_creators_${new Date().toISOString().split("T")[0]}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
   }
 
-  // Feature 3: JSON Export
-  const exportUsersJSON = () => {
-    const userList = overview?.users?.list || []
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userList, null, 2))
-    const downloadAnchor = document.createElement("a")
-    downloadAnchor.setAttribute("href", dataStr)
-    downloadAnchor.setAttribute("download", `preyt_creators_${new Date().toISOString().slice(0, 10)}.json`)
-    document.body.appendChild(downloadAnchor)
-    downloadAnchor.click()
-    downloadAnchor.remove()
+  // Export Users to JSON
+  const handleExportUsersJSON = () => {
+    const usersList = overview?.users?.list || []
+    if (usersList.length === 0) return
+
+    const jsonContent = JSON.stringify(usersList, null, 2)
+    const blob = new Blob([jsonContent], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.setAttribute("download", `preyt_creators_${new Date().toISOString().split("T")[0]}.json`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
+  // Markdown Helper: Insert syntax into content textarea
+  const insertMarkdownSyntax = (prefix: string, suffix: string = "") => {
+    const textarea = document.getElementById("article-markdown-editor") as HTMLTextAreaElement
+    if (!textarea) return
+    const start = textarea.selectionStart
+    const end = textarea.selectionEnd
+    const selected = textarea.value.substring(start, end)
+    const replacement = `${prefix}${selected || "text"}${suffix}`
+    const updated = textarea.value.substring(0, start) + replacement + textarea.value.substring(end)
+    setArticleForm({ ...articleForm, content: updated })
+  }
+
+  // Simple Markdown to HTML preview renderer
+  const renderMarkdownPreview = (md: string) => {
+    if (!md) return <p className="text-neutral-400 italic">No content to preview...</p>
+    const lines = md.split("\n")
+    return (
+      <div className="space-y-3 text-neutral-800 leading-relaxed font-sans text-sm">
+        {lines.map((l, i) => {
+          if (l.startsWith("## ")) return <h2 key={i} className="text-lg font-bold text-neutral-950 pt-2 border-b border-neutral-100 pb-1">{l.replace("## ", "")}</h2>
+          if (l.startsWith("### ")) return <h3 key={i} className="text-base font-bold text-neutral-900 pt-1">{l.replace("### ", "")}</h3>
+          if (l.startsWith("> ")) return <blockquote key={i} className="p-3 rounded-lg bg-neutral-50 border-l-4 border-red-500 text-xs italic text-neutral-700">{l.replace("> ", "")}</blockquote>
+          if (l.startsWith("- ")) return <li key={i} className="ml-4 list-disc text-xs text-neutral-700">{l.replace("- ", "")}</li>
+          if (l.trim() === "") return <div key={i} className="h-1" />
+          return <p key={i} className="text-xs text-neutral-700">{l}</p>
+        })}
+      </div>
+    )
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -252,39 +509,61 @@ export default function AdminTelemetryPage() {
   if (isAdminAuthenticated === false) {
     return (
       <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white border border-neutral-200/90 shadow-sm rounded-2xl p-6 sm:p-8 space-y-6 animate-in fade-in">
+        <div className="w-full max-w-md bg-white border border-neutral-200/90 shadow-md rounded-2xl p-6 sm:p-8 space-y-6 animate-in fade-in">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto shadow-2xs">
               <Lock className="w-6 h-6" />
             </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold font-mono uppercase">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>Master Security Gate</span>
+            </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-950 tracking-tight">
-              PreYT Command Center
+              PreYT Command &amp; CMS Center
             </h1>
             <p className="text-xs text-neutral-500 leading-relaxed">
-              Restricted area for authorized administrators and project owners. Please provide your master key to unlock.
+              Restricted area for project owners and authorized staff. Enter your master password to unlock all management and CMS tools.
             </p>
           </div>
 
           <form onSubmit={handleUnlockAdmin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5 flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-red-600" />
-                <span>Master Admin PIN or Passkey</span>
-              </label>
-              <input
-                type="password"
-                value={adminPin}
-                onChange={(e) => setAdminPin(e.target.value)}
-                placeholder="Enter PIN (e.g. preyt2026)"
-                className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
-                autoFocus
-              />
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-red-600" />
+                  <span>Master Admin Password</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="text-[11px] text-neutral-500 hover:text-neutral-900 cursor-pointer"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={adminPin}
+                  onChange={(e) => setAdminPin(e.target.value)}
+                  placeholder="Enter password (aryan0724)"
+                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 bg-white pr-10"
+                  autoFocus
+                />
+              </div>
             </div>
 
             {authError && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 animate-in fade-in">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{authError}</span>
+              </div>
+            )}
+
+            {securityStatus?.isLocked && (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center gap-2">
+                <Clock className="w-4 h-4 shrink-0 text-amber-600" />
+                <span>Rate limited: {securityStatus.remainingLockoutSec}s remaining before unlocking.</span>
               </div>
             )}
 
@@ -298,23 +577,22 @@ export default function AdminTelemetryPage() {
               ) : (
                 <>
                   <Unlock className="w-4 h-4" />
-                  <span>Unlock Admin Panel</span>
+                  <span>Unlock Control Center</span>
                 </>
               )}
             </button>
           </form>
 
-          <div className="pt-2 border-t border-neutral-100 text-center">
-            <p className="text-[11px] text-neutral-400 font-mono">
-              Authorized Owner: aryantiwari0724@gmail.com
-            </p>
+          <div className="pt-2 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
+            <span>Owner: aryantiwari0724@gmail.com</span>
+            <span>Key: aryan0724</span>
           </div>
         </div>
       </div>
     )
   }
 
-  // Loading gate
+  // Loading Gate
   if (isAdminAuthenticated === null) {
     return (
       <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
@@ -324,7 +602,7 @@ export default function AdminTelemetryPage() {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // RENDER: Full Unlocked Admin Dashboard
+  // RENDER: Unlocked Master Admin & Dynamic CMS Panel
   // ─────────────────────────────────────────────────────────────
   const telemetry = overview?.telemetry || {
     total_visits: 0,
@@ -340,14 +618,12 @@ export default function AdminTelemetryPage() {
     list: []
   }
 
-  // Filter visitors
   const filteredVisits = telemetry.recent_visits?.filter((v: any) => {
     if (visitorCountryFilter !== "ALL" && v.country !== visitorCountryFilter) return false
     if (visitorDeviceFilter !== "ALL" && v.device_type?.toLowerCase() !== visitorDeviceFilter.toLowerCase()) return false
     return true
   }) || []
 
-  // Filter users
   const filteredUsers = users.list?.filter((u: any) => {
     if (!userSearch.trim()) return true
     const q = userSearch.toLowerCase()
@@ -359,49 +635,61 @@ export default function AdminTelemetryPage() {
     )
   }) || []
 
+  const filteredArticles = cmsData.articles?.filter((a: any) => {
+    if (articleCategoryFilter !== "ALL" && a.categorySlug !== articleCategoryFilter) return false
+    if (articleStatusFilter === "PUBLISHED" && !a.isPublished) return false
+    if (articleStatusFilter === "DRAFT" && a.isPublished) return false
+    if (!articleSearch.trim()) return true
+    const q = articleSearch.toLowerCase()
+    return a.title?.toLowerCase().includes(q) || a.slug?.toLowerCase().includes(q) || a.description?.toLowerCase().includes(q)
+  }) || []
+
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 p-4 sm:p-8 space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-neutral-200">
+    <div className="space-y-6 pb-20">
+      {/* Top Admin Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-mono font-bold tracking-wider uppercase text-neutral-500">
-              PREYT LOCAL PC OBSERVABILITY · SECURE
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-red-600 text-white font-mono text-[10px] font-bold tracking-wider uppercase">
+              <Zap className="w-3 h-3 fill-white" />
+              MASTER COMMAND &amp; CMS
+            </span>
+            <span className="text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              aryan0724 Active
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">
-            Admin Telemetry &amp; Management Center
+          <h1 className="text-2xl font-black tracking-tight text-neutral-950 mt-1">
+            PreYT Command Center
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">
-            Local SQLite Engine:{" "}
-            <code className="text-xs font-mono font-semibold bg-neutral-200/80 px-1.5 py-0.5 rounded text-neutral-800">
-              storage/preyt.db
-            </code>
+          <p className="text-xs text-neutral-500 font-mono flex items-center gap-2 mt-0.5">
+            <span>Storage: Local PC SQLite (backend/storage/preyt.db)</span>
+            <span>•</span>
+            <span>Refreshed: {lastRefreshed.toLocaleTimeString()}</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`text-xs font-mono px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5 ${
+            className={`text-xs font-mono px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer ${
               autoRefresh
                 ? "bg-emerald-50 border-emerald-300 text-emerald-800"
                 : "bg-neutral-100 border-neutral-300 text-neutral-600"
             }`}
           >
             <Radio className="w-3 h-3 text-emerald-600 animate-pulse" />
-            {autoRefresh ? "Auto (12s)" : "Paused"}
+            {autoRefresh ? "Auto (15s)" : "Paused"}
           </button>
 
           <Button
             variant="outline"
             size="sm"
-            onClick={fetchAllData}
-            disabled={loading}
+            onClick={() => { fetchAllData(); fetchCmsData() }}
+            disabled={loading || loadingCms}
             className="text-xs font-medium gap-1.5 border-neutral-300 hover:bg-neutral-100 bg-white cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-red-600" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${(loading || loadingCms) ? "animate-spin text-red-600" : ""}`} />
             Refresh
           </Button>
 
@@ -419,201 +707,961 @@ export default function AdminTelemetryPage() {
 
       {/* Top 4 KPI Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-2">
+        <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Total Page Views</span>
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Page Views</span>
             <Eye className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-3xl font-black font-mono text-neutral-950">
+          <div className="text-2xl sm:text-3xl font-black font-mono text-neutral-950">
             {telemetry.total_visits}
           </div>
           <div className="text-[11px] text-neutral-500 font-mono">
-            Recorded in local SQLite
+            In Local SQLite `preyt.db`
           </div>
         </Card>
 
-        <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-2">
+        <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between text-neutral-500">
             <span className="text-xs font-mono font-semibold uppercase tracking-wider">Unique Visitors</span>
             <Globe className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-3xl font-black font-mono text-neutral-950">
+          <div className="text-2xl sm:text-3xl font-black font-mono text-neutral-950">
             {telemetry.unique_visitors}
           </div>
           <div className="text-[11px] text-neutral-500 font-mono">
-            Distinct visitor IP addresses
+            Distinct visitor IPs
           </div>
         </Card>
 
-        <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-2">
+        <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between text-neutral-500">
             <span className="text-xs font-mono font-semibold uppercase tracking-wider">Registered Creators</span>
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-3xl font-black font-mono text-neutral-950">
+          <div className="text-2xl sm:text-3xl font-black font-mono text-neutral-950">
             {users.total_registered}
           </div>
           <div className="text-[11px] text-neutral-500 font-mono">
-            Synced from Google &amp; Auth
+            {users.total_connected_channels} connected channels
           </div>
         </Card>
 
-        <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-2">
+        <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1.5">
           <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider">YouTube Channels</span>
-            <Youtube className="w-4 h-4 text-red-600" />
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider">CMS Articles</span>
+            <FileText className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-3xl font-black font-mono text-neutral-950">
-            {users.total_connected_channels}
+          <div className="text-2xl sm:text-3xl font-black font-mono text-neutral-950">
+            {cmsData.articles?.length || 0}
           </div>
           <div className="text-[11px] text-neutral-500 font-mono">
-            Active creator channels
+            {cmsData.articles?.filter((a: any) => a.isPublished).length || 0} published live
           </div>
         </Card>
       </div>
 
-      {/* Navigation Tabs */}
+      {/* Main Navigation Tabs */}
       <div className="flex items-center gap-1 border-b border-neutral-200 overflow-x-auto pb-px">
+        <button
+          onClick={() => setActiveTab("cms")}
+          className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            activeTab === "cms"
+              ? "border-red-600 text-red-600 font-bold"
+              : "border-transparent text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          <FileText className="w-4 h-4" />
+          <span>Dynamic CMS Studio</span>
+          <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-bold">
+            PRO
+          </span>
+        </button>
+
         <button
           onClick={() => setActiveTab("visitors")}
           className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "visitors"
-              ? "border-red-600 text-red-600"
+              ? "border-red-600 text-red-600 font-bold"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
           <Eye className="w-4 h-4" />
-          Live Visitors ({telemetry.total_visits})
+          <span>Live Visitors ({telemetry.total_visits})</span>
         </button>
 
         <button
           onClick={() => setActiveTab("users")}
           className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "users"
-              ? "border-red-600 text-red-600"
+              ? "border-red-600 text-red-600 font-bold"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
           <Users className="w-4 h-4" />
-          Registered Users ({users.total_registered})
+          <span>Registered Creators ({users.total_registered})</span>
         </button>
 
         <button
           onClick={() => setActiveTab("inspector")}
           className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "inspector"
-              ? "border-red-600 text-red-600"
+              ? "border-red-600 text-red-600 font-bold"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
           <Search className="w-4 h-4" />
-          Channel Inspector
+          <span>Channel Inspector</span>
         </button>
 
         <button
-          onClick={() => setActiveTab("outliers")}
+          onClick={() => { setActiveTab("outliers"); if (outliers.length === 0) fetchNicheOutliers("tech") }}
           className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "outliers"
-              ? "border-red-600 text-red-600"
+              ? "border-red-600 text-red-600 font-bold"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
           <Flame className="w-4 h-4" />
-          Niche Outliers
+          <span>Niche Outliers</span>
         </button>
 
         <button
           onClick={() => setActiveTab("health")}
           className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "health"
-              ? "border-red-600 text-red-600"
+              ? "border-red-600 text-red-600 font-bold"
               : "border-transparent text-neutral-500 hover:text-neutral-900"
           }`}
         >
           <Server className="w-4 h-4" />
-          Engine &amp; Tunnel
+          <span>System &amp; DB Diagnostics</span>
         </button>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 1: LIVE VISITORS STREAM & FILTERS
-      ───────────────────────────────────────────────────────────── */}
-      {activeTab === "visitors" && (
+          TAB 1: DYNAMIC CMS STUDIO
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "cms" && (
         <div className="space-y-6">
-          {/* Quick Breakdown Rows: Top Pages & Top Countries */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="p-5 bg-white border-neutral-200 space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
-                Top Visited Pages
-              </h3>
-              {telemetry.top_pages?.length > 0 ? (
-                <div className="space-y-2">
-                  {telemetry.top_pages.map((p: any, i: number) => (
-                    <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-neutral-100 last:border-0">
-                      <span className="font-mono text-neutral-800 truncate max-w-xs">{p.path}</span>
-                      <span className="font-mono font-bold bg-neutral-100 px-2 py-0.5 rounded text-neutral-700">
-                        {p.count} {p.count === 1 ? "view" : "views"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-xs text-neutral-400 font-mono py-4 text-center">
-                  Waiting for visitor traffic...
-                </div>
-              )}
-            </Card>
+          {/* CMS Sub-Tabs */}
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-3 flex-wrap gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setCmsSubTab("articles")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  cmsSubTab === "articles"
+                    ? "bg-neutral-950 text-white"
+                    : "bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Articles &amp; Blog Editor ({cmsData.articles?.length || 0})</span>
+              </button>
 
-            <Card className="p-5 bg-white border-neutral-200 space-y-3">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
-                Top Geographies (Countries)
-              </h3>
-              {telemetry.top_countries?.length > 0 ? (
-                <div className="space-y-2">
-                  {telemetry.top_countries.map((c: any, i: number) => (
-                    <div key={i} className="flex items-center justify-between text-xs py-1 border-b border-neutral-100 last:border-0">
-                      <span className="font-mono font-medium text-neutral-800 flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5 text-neutral-400" />
-                        {c.country || "Unknown"}
-                      </span>
-                      <span className="font-mono font-bold bg-neutral-100 px-2 py-0.5 rounded text-neutral-700">
-                        {c.count} visits
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-xs text-neutral-400 font-mono py-4 text-center">
-                  Waiting for geographic data...
-                </div>
-              )}
-            </Card>
+              <button
+                onClick={() => setCmsSubTab("announcement")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  cmsSubTab === "announcement"
+                    ? "bg-neutral-950 text-white"
+                    : "bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                }`}
+              >
+                <Megaphone className="w-3.5 h-3.5" />
+                <span>Site Announcement Banner</span>
+                {cmsData.announcement?.isActive && (
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                )}
+              </button>
+
+              <button
+                onClick={() => setCmsSubTab("testimonials")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  cmsSubTab === "testimonials"
+                    ? "bg-neutral-950 text-white"
+                    : "bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                }`}
+              >
+                <Star className="w-3.5 h-3.5" />
+                <span>Creator Proof &amp; Testimonials ({cmsData.testimonials?.length || 0})</span>
+              </button>
+
+              <button
+                onClick={() => setCmsSubTab("playbooks")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  cmsSubTab === "playbooks"
+                    ? "bg-neutral-950 text-white"
+                    : "bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                }`}
+              >
+                <Sliders className="w-3.5 h-3.5" />
+                <span>Packaging Formulas ({cmsData.playbooks?.length || 0})</span>
+              </button>
+            </div>
+
+            {cmsMessage && (
+              <div className="text-xs font-semibold px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 animate-in fade-in flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5" />
+                <span>{cmsMessage}</span>
+              </div>
+            )}
           </div>
 
-          {/* Visitor Filter Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-white border border-neutral-200 text-xs">
+          {/* SUB-TAB: ARTICLES & BLOG EDITOR */}
+          {cmsSubTab === "articles" && (
+            <div className="space-y-4">
+              {!isEditingArticle ? (
+                <>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-neutral-200">
+                    <div className="flex-1 relative">
+                      <Search className="w-4 h-4 absolute left-3 top-2.5 text-neutral-400" />
+                      <input
+                        type="text"
+                        value={articleSearch}
+                        onChange={(e) => setArticleSearch(e.target.value)}
+                        placeholder="Search articles by title, slug or summary..."
+                        className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-neutral-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <select
+                        value={articleCategoryFilter}
+                        onChange={(e) => setArticleCategoryFilter(e.target.value)}
+                        className="text-xs px-2.5 py-2 rounded-lg border border-neutral-200 bg-white text-neutral-700"
+                      >
+                        <option value="ALL">All Categories</option>
+                        <option value="youtube-seo">YouTube SEO</option>
+                        <option value="titles-thumbnails">Titles &amp; Thumbnails</option>
+                        <option value="competitor-research">Competitor Research</option>
+                        <option value="video-strategy">Video Strategy</option>
+                      </select>
+
+                      <select
+                        value={articleStatusFilter}
+                        onChange={(e) => setArticleStatusFilter(e.target.value)}
+                        className="text-xs px-2.5 py-2 rounded-lg border border-neutral-200 bg-white text-neutral-700"
+                      >
+                        <option value="ALL">All Status</option>
+                        <option value="PUBLISHED">Published</option>
+                        <option value="DRAFT">Drafts</option>
+                      </select>
+
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setArticleForm({
+                            slug: `article-${Date.now()}`,
+                            title: "",
+                            description: "",
+                            category: "YouTube SEO",
+                            categorySlug: "youtube-seo",
+                            readTime: "5 min read",
+                            author: { name: "Aryan Tiwari", role: "Founder & Lead Researcher" },
+                            featuredImage: { url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&q=80", alt: "Cover" },
+                            tags: ["YouTube", "CTR", "Packaging"],
+                            content: "## The Core Problem\n\nExplain the psychological barrier creators face.\n\n## The Data-Backed Fix\n\n- Step 1: Contrast check\n- Step 2: 48-char mobile hook\n\n> Always test before you film.",
+                            isPublished: true
+                          })
+                          setIsEditingArticle(true)
+                        }}
+                        className="text-xs font-bold bg-red-600 hover:bg-red-700 text-white gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Create New Article</span>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Articles Grid / List */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {filteredArticles.map((article: any) => (
+                      <Card key={article.slug} className="p-4 bg-white border-neutral-200 shadow-2xs hover:border-neutral-300 transition-all flex flex-col justify-between space-y-3">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-mono font-bold bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded uppercase">
+                              {article.category}
+                            </span>
+                            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                              article.isPublished ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-neutral-100 text-neutral-500"
+                            }`}>
+                              {article.isPublished ? "PUBLISHED" : "DRAFT"}
+                            </span>
+                          </div>
+
+                          <h3 className="text-sm font-bold text-neutral-950 line-clamp-2 leading-snug">
+                            {article.title}
+                          </h3>
+
+                          <p className="text-xs text-neutral-500 line-clamp-2">
+                            {article.description}
+                          </p>
+
+                          <div className="text-[11px] font-mono text-neutral-400 flex items-center gap-2 pt-1">
+                            <span>Slug: /{article.slug}</span>
+                            <span>•</span>
+                            <span>{article.readTime}</span>
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => {
+                                setArticleForm(article)
+                                setIsEditingArticle(true)
+                              }}
+                              className="px-2.5 py-1 rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
+
+                            <button
+                              onClick={() => handleTogglePublish(article.slug)}
+                              className="px-2.5 py-1 rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-medium transition-colors cursor-pointer"
+                            >
+                              {article.isPublished ? "Unpublish" : "Publish"}
+                            </button>
+
+                            <button
+                              onClick={() => handleDeleteArticle(article.slug)}
+                              className="p-1 rounded-md text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                              title="Delete Article"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <a
+                            href={`/blog/${article.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-semibold text-red-600 hover:underline flex items-center gap-1"
+                          >
+                            <span>Live Page</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                /* Interactive Article Editor */
+                <Card className="p-6 bg-white border-neutral-200 shadow-sm space-y-6 animate-in fade-in">
+                  <div className="flex items-center justify-between pb-4 border-b border-neutral-200">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-5 h-5 text-red-600" />
+                      <h2 className="text-base font-bold text-neutral-950">
+                        {articleForm.title ? `Editing: ${articleForm.title}` : "New Article Draft"}
+                      </h2>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className="bg-neutral-100 p-0.5 rounded-lg flex items-center text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setEditorMode("write")}
+                          className={`px-3 py-1 rounded-md font-semibold transition-all cursor-pointer ${
+                            editorMode === "write" ? "bg-white text-neutral-950 shadow-2xs" : "text-neutral-500"
+                          }`}
+                        >
+                          Write Markdown
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditorMode("preview")}
+                          className={`px-3 py-1 rounded-md font-semibold transition-all cursor-pointer ${
+                            editorMode === "preview" ? "bg-white text-neutral-950 shadow-2xs" : "text-neutral-500"
+                          }`}
+                        >
+                          Live Preview
+                        </button>
+                      </div>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsEditingArticle(false)}
+                        className="text-xs cursor-pointer"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleSaveArticle} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                          Article Title
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={articleForm.title}
+                          onChange={(e) => {
+                            const title = e.target.value
+                            const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+                            setArticleForm({ ...articleForm, title, slug: articleForm.slug || slug })
+                          }}
+                          placeholder="e.g. YouTube Thumbnail Size & Mobile Safe Zones"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                          URL Slug (/blog/[slug])
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={articleForm.slug}
+                          onChange={(e) => setArticleForm({ ...articleForm, slug: e.target.value })}
+                          placeholder="youtube-thumbnail-size-and-safe-zones"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-red-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                          Category
+                        </label>
+                        <select
+                          value={articleForm.categorySlug}
+                          onChange={(e) => {
+                            const catMap: any = {
+                              "youtube-seo": "YouTube SEO",
+                              "titles-thumbnails": "Titles & Thumbnails",
+                              "competitor-research": "Competitor Research",
+                              "video-strategy": "Video Strategy"
+                            }
+                            setArticleForm({
+                              ...articleForm,
+                              categorySlug: e.target.value,
+                              category: catMap[e.target.value] || "YouTube SEO"
+                            })
+                          }}
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                        >
+                          <option value="youtube-seo">YouTube SEO</option>
+                          <option value="titles-thumbnails">Titles &amp; Thumbnails</option>
+                          <option value="competitor-research">Competitor Research</option>
+                          <option value="video-strategy">Video Strategy</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                          Read Time
+                        </label>
+                        <input
+                          type="text"
+                          value={articleForm.readTime}
+                          onChange={(e) => setArticleForm({ ...articleForm, readTime: e.target.value })}
+                          placeholder="e.g. 6 min read"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                          Featured Image URL
+                        </label>
+                        <input
+                          type="text"
+                          value={articleForm.featuredImage?.url || ""}
+                          onChange={(e) => setArticleForm({
+                            ...articleForm,
+                            featuredImage: { ...articleForm.featuredImage, url: e.target.value }
+                          })}
+                          placeholder="https://images.unsplash.com/..."
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                        Summary / Meta Description
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={articleForm.description}
+                        onChange={(e) => setArticleForm({ ...articleForm, description: e.target.value })}
+                        placeholder="Concise 150-character summary for Google search results and post card..."
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                      />
+                    </div>
+
+                    {/* Markdown Editor / Preview Tabs */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
+                          <span>Article Content (Markdown)</span>
+                        </label>
+
+                        {editorMode === "write" && (
+                          <div className="flex items-center gap-1 bg-neutral-100 p-1 rounded-lg">
+                            <button
+                              type="button"
+                              onClick={() => insertMarkdownSyntax("## ")}
+                              className="px-2 py-0.5 rounded text-[11px] font-bold text-neutral-700 hover:bg-white"
+                              title="H2 Heading"
+                            >
+                              H2
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => insertMarkdownSyntax("### ")}
+                              className="px-2 py-0.5 rounded text-[11px] font-bold text-neutral-700 hover:bg-white"
+                              title="H3 Heading"
+                            >
+                              H3
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => insertMarkdownSyntax("**", "**")}
+                              className="px-2 py-0.5 rounded text-[11px] font-bold text-neutral-700 hover:bg-white"
+                              title="Bold"
+                            >
+                              B
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => insertMarkdownSyntax("*", "*")}
+                              className="px-2 py-0.5 rounded text-[11px] font-italic text-neutral-700 hover:bg-white"
+                              title="Italic"
+                            >
+                              I
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => insertMarkdownSyntax("> ")}
+                              className="px-2 py-0.5 rounded text-[11px] text-neutral-700 hover:bg-white"
+                              title="Quote"
+                            >
+                              &quot;
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => insertMarkdownSyntax("- ")}
+                              className="px-2 py-0.5 rounded text-[11px] text-neutral-700 hover:bg-white"
+                              title="Bullet"
+                            >
+                              •
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {editorMode === "write" ? (
+                        <textarea
+                          id="article-markdown-editor"
+                          rows={14}
+                          value={articleForm.content}
+                          onChange={(e) => setArticleForm({ ...articleForm, content: e.target.value })}
+                          placeholder="Write article in Markdown..."
+                          className="w-full p-4 rounded-xl border border-neutral-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-red-500 bg-neutral-50/50 leading-relaxed"
+                        />
+                      ) : (
+                        <div className="p-5 rounded-xl border border-neutral-200 bg-white min-h-[350px]">
+                          {renderMarkdownPreview(articleForm.content)}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-neutral-100">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-neutral-800">
+                        <input
+                          type="checkbox"
+                          checked={articleForm.isPublished}
+                          onChange={(e) => setArticleForm({ ...articleForm, isPublished: e.target.checked })}
+                          className="rounded text-red-600 focus:ring-red-500 w-4 h-4 cursor-pointer"
+                        />
+                        <span>Publish live immediately on /blog</span>
+                      </label>
+
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsEditingArticle(false)}
+                          className="text-xs cursor-pointer"
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="submit"
+                          size="sm"
+                          className="text-xs font-bold bg-red-600 hover:bg-red-700 text-white gap-1.5 cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Save Article to CMS</span>
+                        </Button>
+                      </div>
+                    </div>
+                  </form>
+                </Card>
+              )}
+            </div>
+          )}
+
+          {/* SUB-TAB: ANNOUNCEMENT BANNER */}
+          {cmsSubTab === "announcement" && (
+            <div className="max-w-2xl space-y-6">
+              {/* Live Preview Card */}
+              <div className="space-y-2">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
+                  Live Banner Preview (Top of site)
+                </span>
+                <div className={`p-3.5 rounded-xl text-white flex items-center justify-between gap-3 shadow-xs ${
+                  announcementForm.variant === "gradient-red" ? "bg-gradient-to-r from-red-600 to-rose-600" :
+                  announcementForm.variant === "dark-slate" ? "bg-neutral-900" :
+                  announcementForm.variant === "emerald-success" ? "bg-emerald-600" : "bg-amber-600"
+                }`}>
+                  <div className="flex items-center gap-2 text-xs font-medium">
+                    <span className="px-2 py-0.5 rounded font-mono font-black text-[10px] bg-white text-neutral-900">
+                      {announcementForm.badge || "NEW"}
+                    </span>
+                    <span>{announcementForm.message || "Announcement preview message..."}</span>
+                  </div>
+                  <span className="text-xs font-bold underline shrink-0 flex items-center gap-1 cursor-pointer">
+                    <span>Explore</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </div>
+
+              {/* Form Controls */}
+              <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-4">
+                <form onSubmit={handleSaveAnnouncement} className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-neutral-900">Banner Visibility</span>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={announcementForm.isActive}
+                        onChange={(e) => setAnnouncementForm({ ...announcementForm, isActive: e.target.checked })}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                      <span className="ml-2 text-xs font-semibold text-neutral-700">
+                        {announcementForm.isActive ? "Active (Shown to Visitors)" : "Disabled (Hidden)"}
+                      </span>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                        Badge Text
+                      </label>
+                      <input
+                        type="text"
+                        value={announcementForm.badge}
+                        onChange={(e) => setAnnouncementForm({ ...announcementForm, badge: e.target.value })}
+                        placeholder="NEW, LIVE, UPDATE"
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-red-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                        Color Theme
+                      </label>
+                      <select
+                        value={announcementForm.variant}
+                        onChange={(e) => setAnnouncementForm({ ...announcementForm, variant: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                      >
+                        <option value="gradient-red">Gradient Crimson (High Urgency)</option>
+                        <option value="dark-slate">Deep Slate (Minimalist)</option>
+                        <option value="emerald-success">Emerald Green (Success / Milestone)</option>
+                        <option value="amber-warning">Amber Warning</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                      Banner Message
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={announcementForm.message}
+                      onChange={(e) => setAnnouncementForm({ ...announcementForm, message: e.target.value })}
+                      placeholder="e.g. 1-Click Mobile Feed Safe Zone Simulator is live!"
+                      className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                      Action Destination URL
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={announcementForm.linkUrl}
+                      onChange={(e) => setAnnouncementForm({ ...announcementForm, linkUrl: e.target.value })}
+                      placeholder="/tools/youtube-feed-preview"
+                      className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-red-500"
+                    />
+                  </div>
+
+                  <div className="pt-2">
+                    <Button
+                      type="submit"
+                      disabled={savingAnnouncement}
+                      className="w-full py-2.5 text-xs font-bold bg-neutral-900 hover:bg-neutral-800 text-white cursor-pointer"
+                    >
+                      {savingAnnouncement ? <RefreshCw className="w-4 h-4 animate-spin" /> : "Save & Update Live Banner"}
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+            </div>
+          )}
+
+          {/* SUB-TAB: CREATOR TESTIMONIALS */}
+          {cmsSubTab === "testimonials" && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-neutral-950">Creator Social Proof &amp; Testimonials</h3>
+                  <p className="text-xs text-neutral-500">Displayed on homepage and pricing to establish trust</p>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => setIsAddingTestimonial(!isAddingTestimonial)}
+                  className="text-xs font-bold bg-red-600 hover:bg-red-700 text-white gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Testimonial</span>
+                </Button>
+              </div>
+
+              {isAddingTestimonial && (
+                <Card className="p-5 bg-white border-neutral-200 shadow-sm space-y-4 animate-in fade-in">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-900">New Creator Testimonial</h4>
+                  <form onSubmit={handleSaveTestimonial} className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Creator Name</label>
+                        <input
+                          type="text"
+                          required
+                          value={testimonialForm.creatorName}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, creatorName: e.target.value })}
+                          placeholder="e.g. Ali Abdaal"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">YouTube Handle</label>
+                        <input
+                          type="text"
+                          required
+                          value={testimonialForm.channelHandle}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, channelHandle: e.target.value })}
+                          placeholder="@handle"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Subscriber Count</label>
+                        <input
+                          type="text"
+                          value={testimonialForm.subscriberCount}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, subscriberCount: e.target.value })}
+                          placeholder="450K"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">CTR Lift (Before → After)</label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={testimonialForm.beforeCtr}
+                            onChange={(e) => setTestimonialForm({ ...testimonialForm, beforeCtr: e.target.value })}
+                            placeholder="3.2%"
+                            className="w-1/2 px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono"
+                          />
+                          <span className="text-neutral-400">→</span>
+                          <input
+                            type="text"
+                            value={testimonialForm.afterCtr}
+                            onChange={(e) => setTestimonialForm({ ...testimonialForm, afterCtr: e.target.value })}
+                            placeholder="8.1%"
+                            className="w-1/2 px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Avatar Image URL</label>
+                        <input
+                          type="text"
+                          value={testimonialForm.avatarUrl}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, avatarUrl: e.target.value })}
+                          placeholder="https://i.pravatar.cc/150?u=..."
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Creator Review / Quote</label>
+                      <textarea
+                        rows={3}
+                        required
+                        value={testimonialForm.quote}
+                        onChange={(e) => setTestimonialForm({ ...testimonialForm, quote: e.target.value })}
+                        placeholder="Write the creator review quote..."
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => setIsAddingTestimonial(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit" size="sm" className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
+                        Save Testimonial
+                      </Button>
+                    </div>
+                  </form>
+                </Card>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {cmsData.testimonials?.map((t: any) => (
+                  <Card key={t.id} className="p-4 bg-white border-neutral-200 shadow-2xs space-y-3 flex flex-col justify-between">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
+                        <img src={t.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover border border-neutral-200" />
+                        <div>
+                          <h4 className="text-xs font-bold text-neutral-900">{t.creatorName}</h4>
+                          <p className="text-[11px] font-mono text-neutral-400">{t.channelHandle} • {t.subscriberCount}</p>
+                        </div>
+                      </div>
+                      <p className="text-xs text-neutral-600 italic">
+                        &quot;{t.quote}&quot;
+                      </p>
+                    </div>
+
+                    <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
+                      <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                        CTR: {t.beforeCtr} → {t.afterCtr}
+                      </span>
+                      <button
+                        onClick={() => handleDeleteTestimonial(t.id)}
+                        className="text-neutral-400 hover:text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SUB-TAB: PACKAGING FORMULAS */}
+          {cmsSubTab === "playbooks" && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-neutral-950">Niche Packaging Playbooks</h3>
+                  <p className="text-xs text-neutral-500">Core intelligence engine rulebook and viral multiplier benchmarks</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {cmsData.playbooks?.map((pb: any) => (
+                  <Card key={pb.id} className="p-4 bg-white border-neutral-200 shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono font-bold bg-neutral-100 text-neutral-800 px-2 py-0.5 rounded uppercase">
+                        {pb.niche}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">
+                        {pb.multiplier} Multiplier
+                      </span>
+                    </div>
+
+                    <div>
+                      <h4 className="text-xs font-bold text-neutral-950">{pb.formulaName}</h4>
+                      <p className="text-[11px] font-mono text-neutral-500 italic mt-0.5">
+                        &quot;{pb.exampleTitle}&quot;
+                      </p>
+                    </div>
+
+                    <div className="space-y-1 pt-1">
+                      <span className="text-[10px] font-bold uppercase text-neutral-400">Power Words</span>
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {pb.powerWords?.map((pw: string, i: number) => (
+                          <span key={i} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-50 border border-neutral-200 text-neutral-700">
+                            {pw}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1 pt-1">
+                      <span className="text-[10px] font-bold uppercase text-neutral-400">Visual Clash Rules</span>
+                      <ul className="text-[11px] text-neutral-600 space-y-0.5">
+                        {pb.visualRules?.map((vr: string, i: number) => (
+                          <li key={i} className="flex items-start gap-1">
+                            <span className="text-red-500">•</span>
+                            <span>{vr}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          TAB 2: LIVE VISITORS (TELEMETRY)
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "visitors" && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-neutral-200">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-neutral-700">Filter by Country:</span>
+              <span className="text-xs font-bold text-neutral-700 uppercase">Filters:</span>
               <select
                 value={visitorCountryFilter}
                 onChange={(e) => setVisitorCountryFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-mono"
+                className="text-xs px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white"
               >
                 <option value="ALL">All Countries</option>
-                {telemetry.top_countries?.map((c: any) => (
-                  <option key={c.country} value={c.country}>
-                    {c.country} ({c.count})
-                  </option>
-                ))}
+                <option value="IN">India (IN)</option>
+                <option value="US">United States (US)</option>
+                <option value="GB">United Kingdom (GB)</option>
+                <option value="CA">Canada (CA)</option>
+                <option value="DE">Germany (DE)</option>
               </select>
-            </div>
 
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-neutral-700">Device:</span>
               <select
                 value={visitorDeviceFilter}
                 onChange={(e) => setVisitorDeviceFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-mono"
+                className="text-xs px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white"
               >
                 <option value="ALL">All Devices</option>
                 <option value="desktop">Desktop</option>
@@ -621,84 +1669,63 @@ export default function AdminTelemetryPage() {
               </select>
             </div>
 
-            <span className="text-[11px] font-mono text-neutral-400">
-              Showing {filteredVisits.length} of {telemetry.total_visits} visits
-            </span>
+            <div className="text-xs font-mono text-neutral-500">
+              Showing {filteredVisits.length} of {telemetry.total_visits} recorded sessions
+            </div>
           </div>
 
-          {/* Real-time Visitor Stream Table */}
-          <Card className="bg-white border-neutral-200 overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-neutral-200 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-neutral-950 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                  Live Visitor Stream
-                </h3>
-                <p className="text-xs text-neutral-500 mt-0.5">
-                  Latest 50 visits recorded directly to local PC SQLite (storage/preyt.db)
-                </p>
-              </div>
-              <span className="text-[11px] font-mono text-neutral-400">
-                Updated {lastRefreshed.toLocaleTimeString()}
-              </span>
-            </div>
-
+          <Card className="bg-white border-neutral-200 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-neutral-50/80 border-b border-neutral-200 font-mono text-[11px] text-neutral-500 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4">Time</th>
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-neutral-200 bg-neutral-50/70 text-neutral-500 font-mono text-[11px] uppercase tracking-wider">
                     <th className="py-3 px-4">Visitor / IP</th>
                     <th className="py-3 px-4">Location</th>
-                    <th className="py-3 px-4">Page</th>
-                    <th className="py-3 px-4">Referrer</th>
+                    <th className="py-3 px-4">Path Landed</th>
+                    <th className="py-3 px-4">Referrer Source</th>
                     <th className="py-3 px-4">Device / OS</th>
+                    <th className="py-3 px-4 text-right">Timestamp</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100 font-mono">
+                <tbody className="divide-y divide-neutral-100">
                   {filteredVisits.length > 0 ? (
-                    filteredVisits.map((v: any) => (
-                      <tr key={v.id} className="hover:bg-neutral-50/60 transition-colors">
-                        <td className="py-3 px-4 text-neutral-500 whitespace-nowrap">
-                          {v.created_at ? new Date(v.created_at).toLocaleTimeString() : "Just now"}
+                    filteredVisits.map((v: any, i: number) => (
+                      <tr key={v.id || i} className="hover:bg-neutral-50/80 transition-colors">
+                        <td className="py-3 px-4 font-mono font-medium text-neutral-900">
+                          {v.ip_address || "Anonymous"}
+                          {v.user_email && (
+                            <span className="block text-[11px] text-red-600 font-sans">{v.user_email}</span>
+                          )}
                         </td>
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-neutral-900">{v.ip_address}</div>
-                          {v.user_email && (
-                            <div className="text-[10px] text-emerald-700 font-medium font-sans">
-                              {v.user_email}
-                            </div>
-                          )}
+                          <span className="font-semibold text-neutral-900">{v.country}</span>
+                          {v.city && <span className="text-neutral-500 text-[11px] block">{v.city}</span>}
                         </td>
-                        <td className="py-3 px-4 text-neutral-700">
-                          {v.country || "Unknown"}
-                          {v.city ? ` · ${decodeURIComponent(v.city)}` : ""}
+                        <td className="py-3 px-4 font-mono text-neutral-700">
+                          {v.path}
                         </td>
-                        <td className="py-3 px-4 font-bold text-neutral-900">
-                          <span className="px-1.5 py-0.5 bg-neutral-100 rounded">
-                            {v.path}
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                            v.referrer?.includes("reddit") ? "bg-orange-50 text-orange-700 border border-orange-200" :
+                            v.referrer?.includes("youtube") ? "bg-red-50 text-red-700 border border-red-200" :
+                            v.referrer === "Direct" ? "bg-neutral-100 text-neutral-600" : "bg-blue-50 text-blue-700"
+                          }`}>
+                            {v.referrer}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-neutral-500 max-w-xs truncate" title={v.referrer}>
-                          {v.referrer || "Direct"}
+                        <td className="py-3 px-4 text-neutral-600 flex items-center gap-1.5">
+                          {v.device_type === "mobile" ? <Smartphone className="w-3.5 h-3.5" /> : <Laptop className="w-3.5 h-3.5" />}
+                          <span>{v.browser} on {v.os}</span>
                         </td>
-                        <td className="py-3 px-4 text-neutral-600 whitespace-nowrap">
-                          {v.device_type === "mobile" ? (
-                            <span className="inline-flex items-center gap-1 text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded">
-                              <Smartphone className="w-3 h-3" /> Mobile
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-neutral-700 bg-neutral-100 px-1.5 py-0.5 rounded">
-                              <Laptop className="w-3 h-3" /> {v.browser || "Desktop"} / {v.os || ""}
-                            </span>
-                          )}
+                        <td className="py-3 px-4 text-right font-mono text-neutral-400 text-[11px]">
+                          {v.created_at ? new Date(v.created_at).toLocaleTimeString() : "Just now"}
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-neutral-400 font-mono">
-                        No visitor records matching filters.
+                      <td colSpan={6} className="py-8 text-center text-neutral-400 font-mono text-xs">
+                        No visits matching current filters.
                       </td>
                     </tr>
                   )}
@@ -710,20 +1737,19 @@ export default function AdminTelemetryPage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 2: REGISTERED CREATORS & EXPORT
-      ───────────────────────────────────────────────────────────── */}
+          TAB 3: REGISTERED CREATORS & LEADS
+          ───────────────────────────────────────────────────────────── */}
       {activeTab === "users" && (
-        <div className="space-y-6">
-          {/* Action Bar: Search & Export */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white border border-neutral-200">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-neutral-200">
+            <div className="flex-1 relative">
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-neutral-400" />
               <input
                 type="text"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                placeholder="Search creators by email, name, or channel..."
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
+                placeholder="Search creators by email, name or channel handle..."
+                className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-neutral-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
 
@@ -731,9 +1757,8 @@ export default function AdminTelemetryPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={exportUsersCSV}
-                disabled={users.list?.length === 0}
-                className="text-xs font-semibold gap-1.5 border-neutral-300 hover:bg-neutral-50 cursor-pointer"
+                onClick={handleExportUsersCSV}
+                className="text-xs font-semibold gap-1.5 border-neutral-300 hover:bg-neutral-100 cursor-pointer"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Export CSV</span>
@@ -742,9 +1767,8 @@ export default function AdminTelemetryPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={exportUsersJSON}
-                disabled={users.list?.length === 0}
-                className="text-xs font-semibold gap-1.5 border-neutral-300 hover:bg-neutral-50 cursor-pointer"
+                onClick={handleExportUsersJSON}
+                className="text-xs font-semibold gap-1.5 border-neutral-300 hover:bg-neutral-100 cursor-pointer"
               >
                 <FileJson className="w-3.5 h-3.5 text-blue-600" />
                 <span>Export JSON</span>
@@ -752,91 +1776,67 @@ export default function AdminTelemetryPage() {
             </div>
           </div>
 
-          <Card className="bg-white border-neutral-200 overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-neutral-200 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-neutral-950">
-                  Registered Creators ({filteredUsers.length})
-                </h3>
-                <p className="text-xs text-neutral-500 mt-0.5">
-                  Authenticated users and their connected YouTube channels saved in SQLite
-                </p>
-              </div>
-            </div>
-
+          <Card className="bg-white border-neutral-200 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-neutral-50/80 border-b border-neutral-200 font-mono text-[11px] text-neutral-500 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4">User</th>
-                    <th className="py-3 px-4">Status</th>
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-neutral-200 bg-neutral-50/70 text-neutral-500 font-mono text-[11px] uppercase tracking-wider">
+                    <th className="py-3 px-4">Creator / Email</th>
                     <th className="py-3 px-4">Connected Channel</th>
-                    <th className="py-3 px-4">Subscribers</th>
-                    <th className="py-3 px-4">Joined Date</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                    <th className="py-3 px-4">Audience Size</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Joined Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
                   {filteredUsers.length > 0 ? (
                     filteredUsers.map((u: any) => (
-                      <tr key={u.id} className="hover:bg-neutral-50/60 transition-colors">
+                      <tr key={u.id} className="hover:bg-neutral-50/80 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-bold text-neutral-950">{u.full_name || "Creator"}</div>
-                          <div className="text-neutral-500 font-mono text-[11px]">{u.email}</div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Active
-                          </span>
+                          <span className="font-bold text-neutral-900 block">{u.full_name || "YouTube Creator"}</span>
+                          <span className="text-neutral-500 font-mono text-[11px]">{u.email}</span>
                         </td>
                         <td className="py-3 px-4">
                           {u.connected_channel ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2.5">
                               {u.connected_channel.avatar ? (
-                                <img
-                                  src={u.connected_channel.avatar}
-                                  alt=""
-                                  className="w-7 h-7 rounded-full object-cover border border-neutral-200"
-                                />
+                                <img src={u.connected_channel.avatar} alt="" className="w-7 h-7 rounded-full object-cover border" />
                               ) : (
-                                <div className="w-7 h-7 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs">
-                                  {u.connected_channel.name?.charAt(0) || "Y"}
-                                </div>
+                                <div className="w-7 h-7 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-[10px]">YT</div>
                               )}
                               <div>
-                                <div className="font-bold text-neutral-900">{u.connected_channel.name}</div>
-                                <div className="text-[11px] font-mono text-red-600 font-semibold">{u.connected_channel.handle}</div>
+                                <span className="font-bold text-neutral-900 text-xs block">{u.connected_channel.name}</span>
+                                <span className="text-[11px] font-mono text-neutral-500">{u.connected_channel.handle}</span>
                               </div>
                             </div>
                           ) : (
-                            <span className="text-neutral-400 font-mono text-[11px]">No channel linked</span>
+                            <span className="text-neutral-400 font-mono text-[11px]">No channel connected</span>
                           )}
                         </td>
-                        <td className="py-3 px-4 font-mono font-semibold text-neutral-800">
-                          {u.connected_channel?.subscribers ? Number(u.connected_channel.subscribers).toLocaleString() : "—"}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-neutral-500 whitespace-nowrap">
-                          {u.created_at ? new Date(u.created_at).toLocaleDateString() : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          {u.connected_channel?.handle && (
-                            <button
-                              onClick={() => {
-                                setActiveTab("inspector")
-                                handleLookupChannel(u.connected_channel.handle)
-                              }}
-                              className="text-xs font-semibold text-red-600 hover:text-red-700 underline cursor-pointer"
-                            >
-                              Inspect
-                            </button>
+                        <td className="py-3 px-4 font-mono">
+                          {u.connected_channel?.subscribers ? (
+                            <div>
+                              <span className="font-bold text-neutral-900">{Number(u.connected_channel.subscribers).toLocaleString()} subs</span>
+                              <span className="text-neutral-400 text-[10px] block">{Number(u.connected_channel.views || 0).toLocaleString()} views</span>
+                            </div>
+                          ) : (
+                            <span className="text-neutral-400 text-[11px]">—</span>
                           )}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Verified
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono text-neutral-400 text-[11px]">
+                          {u.created_at ? new Date(u.created_at).toLocaleDateString() : "Recent"}
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-neutral-400 font-mono">
-                        No registered users found matching search.
+                      <td colSpan={5} className="py-8 text-center text-neutral-400 font-mono text-xs">
+                        No registered users found.
                       </td>
                     </tr>
                   )}
@@ -848,340 +1848,208 @@ export default function AdminTelemetryPage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 3: CHANNEL INSPECTOR TOOL
-      ───────────────────────────────────────────────────────────── */}
+          TAB 4: CHANNEL INSPECTOR
+          ───────────────────────────────────────────────────────────── */}
       {activeTab === "inspector" && (
-        <div className="space-y-6">
-          <Card className="p-6 bg-white border-neutral-200 shadow-2xs space-y-4">
+        <div className="space-y-4 max-w-3xl">
+          <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-4">
             <div>
-              <h3 className="text-base font-bold text-neutral-950 flex items-center gap-2">
-                <Search className="w-4 h-4 text-red-600" />
-                <span>YouTube Channel Live Inspector</span>
-              </h3>
-              <p className="text-xs text-neutral-500 mt-0.5">
-                Inspect any YouTube channel by handle or URL with live metadata, subscriber counts, and recent upload baseline.
-              </p>
+              <h3 className="text-sm font-bold text-neutral-950">Live YouTube Channel Inspector</h3>
+              <p className="text-xs text-neutral-500">Query any channel in real-time via YouTube Data API v3</p>
             </div>
 
-            <div className="flex gap-2 max-w-xl">
+            <div className="flex gap-2">
               <input
                 type="text"
                 value={inspectQuery}
                 onChange={(e) => setInspectQuery(e.target.value)}
-                placeholder="e.g. @MrBeast, @TechLead, or channel link"
-                className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500 bg-white font-mono"
+                placeholder="Enter YouTube handle or URL (e.g. @MrBeast, @Veritasium)"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
                 onKeyDown={(e) => e.key === "Enter" && handleLookupChannel()}
               />
-              <button
-                type="button"
+              <Button
                 onClick={() => handleLookupChannel()}
                 disabled={inspecting || !inspectQuery.trim()}
-                className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs cursor-pointer"
               >
-                {inspecting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                <span>Inspect Channel</span>
-              </button>
+                {inspecting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : "Inspect Live"}
+              </Button>
             </div>
 
             {inspectError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-lg bg-red-50 text-red-700 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{inspectError}</span>
               </div>
             )}
           </Card>
 
-          {/* Inspection Result Preview */}
-          {inspectResult?.channel && (
-            <div className="space-y-6 animate-in fade-in">
-              {/* Channel Profile Hero */}
-              <Card className="p-6 bg-white border-neutral-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  {inspectResult.channel.avatarUrl ? (
-                    <img
-                      src={inspectResult.channel.avatarUrl}
-                      alt=""
-                      className="w-16 h-16 rounded-full object-cover border-2 border-neutral-200"
-                    />
-                  ) : (
-                    <div className="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-2xl">
-                      {inspectResult.channel.title?.charAt(0)}
-                    </div>
-                  )}
-                  <div>
-                    <h2 className="text-xl font-extrabold text-neutral-950 flex items-center gap-2">
-                      <span>{inspectResult.channel.title}</span>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    </h2>
-                    <div className="text-xs font-mono text-neutral-500 mt-0.5">
-                      <span className="text-red-600 font-semibold">{inspectResult.channel.handle}</span> · ID: {inspectResult.channel.id}
-                    </div>
-                    {inspectResult.channel.description && (
-                      <p className="text-xs text-neutral-600 line-clamp-1 max-w-lg mt-1">
-                        {inspectResult.channel.description}
-                      </p>
-                    )}
-                  </div>
+          {inspectResult && inspectResult.channel && (
+            <Card className="p-6 bg-white border-neutral-200 shadow-2xs space-y-5 animate-in fade-in">
+              <div className="flex items-center gap-4">
+                <img
+                  src={inspectResult.channel.avatarUrl}
+                  alt=""
+                  className="w-16 h-16 rounded-full object-cover border-2 border-red-500 shadow-xs"
+                />
+                <div>
+                  <h4 className="text-base font-extrabold text-neutral-950">{inspectResult.channel.title}</h4>
+                  <p className="text-xs font-mono text-neutral-500">{inspectResult.channel.handle}</p>
+                  <p className="text-xs font-mono font-bold text-red-600 mt-1">
+                    {Number(inspectResult.channel.subscriberCount || 0).toLocaleString()} Subscribers • {Number(inspectResult.channel.videoCount || 0).toLocaleString()} Videos
+                  </p>
                 </div>
-
-                <a
-                  href={`https://youtube.com/${inspectResult.channel.handle}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-4 py-2 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-1.5 transition-colors"
-                >
-                  <span>Open on YouTube</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
-                </a>
-              </Card>
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1">
-                  <div className="text-xs text-neutral-500 font-mono">Subscribers</div>
-                  <div className="text-2xl font-black font-mono text-neutral-950">
-                    {Number(inspectResult.channel.subscriberCount || 0).toLocaleString()}
-                  </div>
-                </Card>
-                <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1">
-                  <div className="text-xs text-neutral-500 font-mono">Total Views</div>
-                  <div className="text-2xl font-black font-mono text-neutral-950">
-                    {Number(inspectResult.channel.totalViews || 0).toLocaleString()}
-                  </div>
-                </Card>
-                <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1">
-                  <div className="text-xs text-neutral-500 font-mono">Total Videos</div>
-                  <div className="text-2xl font-black font-mono text-neutral-950">
-                    {Number(inspectResult.channel.videoCount || 0).toLocaleString()}
-                  </div>
-                </Card>
-                <Card className="p-4 bg-white border-neutral-200 shadow-2xs space-y-1">
-                  <div className="text-xs text-neutral-500 font-mono">Avg Views / Video</div>
-                  <div className="text-2xl font-black font-mono text-neutral-950">
-                    {inspectResult.channel.videoCount && inspectResult.channel.totalViews
-                      ? Math.round(Number(inspectResult.channel.totalViews) / Number(inspectResult.channel.videoCount)).toLocaleString()
-                      : "—"}
-                  </div>
-                </Card>
               </div>
 
-              {/* Recent Uploads Baseline */}
-              {inspectResult.recentVideos?.length > 0 && (
-                <div className="space-y-3">
-                  <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
-                    Recent Uploads Tracked ({inspectResult.recentVideos.length})
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {inspectResult.recentVideos.map((v: any) => (
-                      <Card key={v.id} className="overflow-hidden bg-white border-neutral-200 shadow-2xs group">
-                        <div className="aspect-video relative bg-neutral-100 overflow-hidden">
-                          {v.thumbnailUrl ? (
-                            <img src={v.thumbnailUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-neutral-400 text-xs">No preview</div>
-                          )}
+              {inspectResult.channel.recentVideos && inspectResult.channel.recentVideos.length > 0 && (
+                <div className="space-y-2 pt-3 border-t border-neutral-100">
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-neutral-700">Recent Uploads Packaging</h5>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {inspectResult.channel.recentVideos.slice(0, 4).map((v: any, i: number) => (
+                      <div key={i} className="p-2.5 rounded-lg border border-neutral-200 bg-neutral-50 flex gap-2.5">
+                        <img src={v.thumbnailUrl} alt="" className="w-24 aspect-video object-cover rounded shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-neutral-900 line-clamp-2">{v.title}</p>
+                          <p className="text-[10px] font-mono text-neutral-400 mt-1">{v.publishedAt?.split("T")[0]}</p>
                         </div>
-                        <div className="p-3 space-y-1">
-                          <h5 className="font-bold text-xs text-neutral-950 line-clamp-2 leading-snug">{v.title}</h5>
-                          <div className="text-[11px] font-mono text-neutral-500">
-                            {Number(v.views || 0).toLocaleString()} views
-                          </div>
-                        </div>
-                      </Card>
+                      </div>
                     ))}
                   </div>
                 </div>
               )}
-            </div>
+            </Card>
           )}
         </div>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 4: NICHE OUTLIERS EXPLORER
-      ───────────────────────────────────────────────────────────── */}
+          TAB 5: NICHE OUTLIERS
+          ───────────────────────────────────────────────────────────── */}
       {activeTab === "outliers" && (
-        <div className="space-y-6">
-          <Card className="p-6 bg-white border-neutral-200 shadow-2xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-bold text-neutral-950 flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-red-600" />
-                  <span>Real-time Niche Outlier Inspector</span>
-                </h3>
-                <p className="text-xs text-neutral-500 mt-0.5">
-                  Live detection of breakout videos outperforming their channel averages by 3x–100x.
-                </p>
-              </div>
-
-              {/* Niche Category Buttons */}
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  { id: "tech", label: "Tech & AI" },
-                  { id: "gaming", label: "Gaming" },
-                  { id: "documentary", label: "Video Essays" },
-                  { id: "finance", label: "Finance" },
-                  { id: "cooking", label: "Cooking" },
-                  { id: "fitness", label: "Fitness" }
-                ].map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => fetchNicheOutliers(cat.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      outlierNiche === cat.id
-                        ? "bg-red-600 text-white shadow-2xs"
-                        : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {loadingOutliers && (
-              <div className="flex items-center justify-center py-8 text-neutral-400 gap-2 text-xs font-mono">
-                <RefreshCw className="w-4 h-4 animate-spin text-red-600" />
-                <span>Scanning niche outliers from YouTube algorithms...</span>
-              </div>
-            )}
-          </Card>
-
-          {/* Outlier Cards Grid */}
-          {!loadingOutliers && outliers.length > 0 && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {outliers.map((o: any) => (
-                  <Card key={o.video_id} className="overflow-hidden bg-white border-neutral-200 shadow-2xs flex flex-col justify-between group">
-                    <div>
-                      <div className="aspect-video relative bg-neutral-100 overflow-hidden">
-                        <img src={o.thumbnail_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                        <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-red-600 text-white font-mono text-[10px] font-bold shadow-xs">
-                          {Number(o.outlier_ratio).toFixed(1)}x Viral Multiplier
-                        </div>
-                      </div>
-                      <div className="p-3.5 space-y-1.5">
-                        <h4 className="font-bold text-xs text-neutral-950 line-clamp-2 leading-snug">
-                          {o.title}
-                        </h4>
-                        <div className="text-[11px] font-mono text-neutral-500">
-                          {o.channel_name} · {Number(o.video_views).toLocaleString()} views
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 pt-0">
-                      <a
-                        href={`https://youtube.com/watch?v=${o.video_id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full py-1.5 px-3 rounded-lg bg-neutral-50 hover:bg-neutral-100 text-[11px] font-semibold text-neutral-700 flex items-center justify-center gap-1 transition-colors"
-                      >
-                        <span>Watch on YouTube</span>
-                        <ExternalLink className="w-3 h-3 text-neutral-400" />
-                      </a>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-
-              {/* Formula Patterns Detected */}
-              {nichePatterns && (
-                <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
-                  <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Algorithmic Patterns in {outlierNiche.toUpperCase()}</span>
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div>
-                      <span className="font-bold text-neutral-900 block mb-1">Top Formula Types:</span>
-                      <ul className="list-disc list-inside text-neutral-600 space-y-0.5">
-                        {nichePatterns.formula_types?.map((f: string, i: number) => (
-                          <li key={i}>{f}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div>
-                      <span className="font-bold text-neutral-900 block mb-1">High-Signal Words:</span>
-                      <div className="flex flex-wrap gap-1">
-                        {nichePatterns.common_power_words?.map((w: string, i: number) => (
-                          <span key={i} className="px-2 py-0.5 bg-neutral-100 rounded text-[11px] font-mono text-neutral-800">
-                            {w}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <span className="font-bold text-neutral-900 block mb-1">Average Title Length:</span>
-                      <span className="text-lg font-black font-mono text-neutral-950">
-                        {nichePatterns.avg_title_length} characters
-                      </span>
-                    </div>
-                  </div>
-                </Card>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ─────────────────────────────────────────────────────────────
-          TAB 5: ENGINE & TUNNEL DIAGNOSTICS
-      ───────────────────────────────────────────────────────────── */}
-      {activeTab === "health" && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="p-5 bg-white border-neutral-200 space-y-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
-                Local PC Hardware Status
-              </span>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                <span className="text-lg font-bold text-neutral-950 font-mono">
-                  {health?.status || "HEALTHY"}
-                </span>
-              </div>
-              <p className="text-xs text-neutral-500 font-mono">
-                FastAPI engine on port 8000
-              </p>
-            </Card>
-
-            <Card className="p-5 bg-white border-neutral-200 space-y-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
-                Zero-Cost Cloud Tunnel
-              </span>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                <span className="text-sm font-bold text-neutral-950 font-mono truncate">
-                  preyt-ml-engine.loca.lt
-                </span>
-              </div>
-              <p className="text-xs text-neutral-500 font-mono">
-                Bypasses all cloud hosting costs
-              </p>
-            </Card>
-
-            <Card className="p-5 bg-white border-neutral-200 space-y-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
-                Local SQLite Database
-              </span>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-blue-500" />
-                <span className="text-base font-bold text-neutral-950 font-mono">
-                  preyt.db (Active)
-                </span>
-              </div>
-              <p className="text-xs text-neutral-500 font-mono">
-                {telemetry.total_visits} visits · {users.total_registered} creators
-              </p>
-            </Card>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2">
+            {[
+              { id: "tech", label: "Tech" },
+              { id: "gaming", label: "Gaming" },
+              { id: "documentary", label: "Video Essays" },
+              { id: "finance", label: "Finance" },
+              { id: "cooking", label: "Cooking" },
+              { id: "fitness", label: "Fitness" },
+              { id: "entertainment", label: "Entertainment" },
+              { id: "education", label: "Education" }
+            ].map((n) => (
+              <button
+                key={n.id}
+                onClick={() => fetchNicheOutliers(n.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  outlierNiche === n.id
+                    ? "bg-red-600 text-white shadow-2xs"
+                    : "bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                }`}
+              >
+                {n.label}
+              </button>
+            ))}
           </div>
 
-          <Card className="p-5 bg-white border-neutral-200 space-y-3 font-mono text-xs">
-            <h4 className="font-bold text-neutral-900 uppercase">System Diagnostics Payload</h4>
-            <pre className="p-4 rounded-xl bg-neutral-900 text-emerald-400 overflow-x-auto text-[11px] leading-relaxed">
-              {JSON.stringify(health || { status: "running", port: 8000, database: "SQLite" }, null, 2)}
-            </pre>
+          {loadingOutliers ? (
+            <div className="p-12 text-center">
+              <RefreshCw className="w-6 h-6 animate-spin text-red-600 mx-auto" />
+              <p className="text-xs text-neutral-400 mt-2 font-mono">Querying live outlier viral signals...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {outliers.map((o: any) => (
+                <Card key={o.video_id} className="bg-white border-neutral-200 overflow-hidden shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div className="aspect-video relative bg-neutral-100">
+                      <img src={o.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-red-600 text-white font-mono text-[10px] font-bold">
+                        {Number(o.outlier_ratio).toFixed(1)}x Viral
+                      </div>
+                    </div>
+                    <div className="p-3 space-y-1">
+                      <h4 className="text-xs font-bold text-neutral-900 line-clamp-2">{o.title}</h4>
+                      <p className="text-[11px] font-mono text-neutral-500">
+                        {o.channel_name} · {Number(o.video_views).toLocaleString()} views
+                      </p>
+                    </div>
+                  </div>
+                  <div className="p-3 pt-0">
+                    <a
+                      href={`https://youtube.com/watch?v=${o.video_id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full py-1.5 rounded-lg bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-[11px] font-semibold flex items-center justify-center gap-1"
+                    >
+                      <span>Inspect Packaging</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          TAB 6: SYSTEM & DATABASE HEALTH
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "health" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+          <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
+            <div className="flex items-center gap-2">
+              <Server className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-sm font-bold text-neutral-950">Local PC Storage Engine</h3>
+            </div>
+            <div className="space-y-2 text-xs font-mono">
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Database Type</span>
+                <span className="font-bold text-neutral-900">SQLite (Zero-Cost Local)</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">File Path</span>
+                <span className="font-bold text-neutral-900">backend/storage/preyt.db</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Total Visits Stored</span>
+                <span className="font-bold text-neutral-900">{telemetry.total_visits}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Total Registered Users</span>
+                <span className="font-bold text-neutral-900">{users.total_registered}</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-neutral-500">Connected Channels</span>
+                <span className="font-bold text-neutral-900">{users.total_connected_channels}</span>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
+            <div className="flex items-center gap-2">
+              <Radio className="w-4 h-4 text-blue-600" />
+              <h3 className="text-sm font-bold text-neutral-950">Tunnel Bridge Diagnostics</h3>
+            </div>
+            <div className="space-y-2 text-xs font-mono">
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Public Domain</span>
+                <span className="font-bold text-blue-600">https://preyt-ml-engine.loca.lt</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Local Bridge Port</span>
+                <span className="font-bold text-neutral-900">127.0.0.1:8000 (FastAPI)</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">CORS Protection</span>
+                <span className="font-bold text-emerald-600">Active (preyt.integralgroups.in)</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-neutral-500">Security Gate</span>
+                <span className="font-bold text-neutral-900">aryan0724 (SHA-256 Protected)</span>
+              </div>
+            </div>
           </Card>
         </div>
       )}
