@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, Suspense } from "react"
+import React, { useState, useEffect, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   Sparkles,
@@ -18,6 +18,7 @@ import {
 
 import { analyzePackage } from "@/lib/api/analysis"
 import { AnalysisResult, AnalysisStatus } from "@/lib/types/analysis"
+import { getSamplePackage, SAMPLE_PACKAGES } from "@/lib/sample-analyses"
 import { PackageInput } from "@/components/dashboard/package-input"
 import { AnalysisLoading } from "@/components/dashboard/analysis-loading"
 import { VerdictHeader } from "@/components/dashboard/verdict-header"
@@ -48,6 +49,18 @@ function AnalyzeContent() {
   const [status, setStatus] = useState<AnalysisStatus>("IDLE")
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  // 1-Click Sample Demo Auto-Loader (Instant Try-Before-Commit Flow)
+  useEffect(() => {
+    const sampleKey = searchParams.get("sample") || searchParams.get("demo")
+    if (sampleKey && status === "IDLE") {
+      const sample = getSamplePackage(sampleKey)
+      setAnalysisResult(sample.result)
+      setThumbnailPreviewUrl(sample.thumbnailSvgUrl)
+      setAnalyzedTitle(sample.title)
+      setStatus("SUCCESS")
+    }
+  }, [searchParams, status])
 
   // Local preview state for live feed simulation
   const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState<string | null>(null)
@@ -225,6 +238,13 @@ function AnalyzeContent() {
           {status === "IDLE" && (
             <PackageInput
               onAnalyze={handleAnalyze}
+              onLoadSample={(sampleKey) => {
+                const sample = getSamplePackage(sampleKey)
+                setAnalysisResult(sample.result)
+                setThumbnailPreviewUrl(sample.thumbnailSvgUrl)
+                setAnalyzedTitle(sample.title)
+                setStatus("SUCCESS")
+              }}
               isLoading={false}
               initialTitle={searchParams.get("title") || searchParams.get("q") || searchParams.get("topic") || ""}
               initialCategory="Entertainment"
@@ -321,9 +341,11 @@ function AnalyzeContent() {
               )}
 
               {/* 5. #1 Primary Bottleneck */}
-              <PrimaryBottleneck
+              <div id="primary-bottleneck-section">
+                <PrimaryBottleneck
                 masterReport={analysisResult.data.master_report}
-              />
+                />
+              </div>
 
               {/* 6. Actionable Content Angles */}
               {analysisResult.data.master_report?.recommended_angles && (
@@ -334,9 +356,11 @@ function AnalyzeContent() {
 
               {/* 7. Topic Intelligence Sparkline */}
               {analysisResult.data.topic_intelligence && (
+                <div id="topic-intelligence-section">
                 <TopicIntelligenceView
                   topicData={analysisResult.data.topic_intelligence}
                 />
+              </div>
               )}
 
               {/* 8. Prioritized Optimization Checklist */}
@@ -353,13 +377,15 @@ function AnalyzeContent() {
               />
 
               {/* 10. Technical Evidence Drawer */}
-              <ExpandableEvidence
+              <div id="expandable-evidence-section">
+                <ExpandableEvidence
                 factors={analysisResult.data.factors}
                 strengths={analysisResult.data.strengths}
                 weaknesses={analysisResult.data.weaknesses}
                 channelDna={analysisResult.data.channel_dna}
                 engineVersion={analysisResult.data.engine_version}
-              />
+                />
+              </div>
             </div>
           )}
         </div>

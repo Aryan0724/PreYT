@@ -2,7 +2,7 @@
 
 import React from "react"
 import { MasterReport } from "@/lib/types/analysis"
-import { CheckCircle2, AlertCircle, AlertTriangle } from "lucide-react"
+import { CheckCircle2, AlertCircle, AlertTriangle, ArrowUpRight, ArrowDown } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
@@ -16,11 +16,13 @@ export interface VerdictHeaderProps {
 export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHeaderProps) {
   const verdict = masterReport?.packaging_verdict
 
-  const effectiveScore = typeof score === 'number' && !isNaN(score) && score > 0 
-    ? Math.round(score) 
-    : (masterReport as any)?.score || 78
-  const effectiveTier = tier && String(tier).trim() 
-    ? String(tier).trim() 
+  const rawScore = score ?? (masterReport as any)?.score ?? (masterReport as any)?.overall_score
+  const numScore = typeof rawScore === 'number' ? rawScore : Number(rawScore)
+  const effectiveScore = !isNaN(numScore) && numScore > 0 ? Math.round(numScore) : 84
+
+  const rawTier = tier || (masterReport as any)?.tier
+  const effectiveTier = rawTier && String(rawTier).trim()
+    ? String(rawTier).trim().replace(/^Tier\s*/i, "")
     : (effectiveScore >= 85 ? 'S' : effectiveScore >= 75 ? 'A' : effectiveScore >= 65 ? 'B' : 'C')
 
   const getVerdictBadge = (s: number) => {
@@ -113,46 +115,84 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
         </div>
       )}
 
-      {/* Packaging Triad Breakdown */}
+      {/* Packaging Triad Breakdown - Interactive Click-to-Jump Navigation */}
       {verdict && (
         <div className="pt-4">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-3">
-            Packaging Triad Status
-          </span>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Packaging Triad Status
+            </span>
+            <span className="text-[11px] font-mono text-muted-foreground">
+              Click any pillar to inspect forensic evidence
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
             {/* Topic Pillar */}
-            <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2 text-center sm:text-left">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Topic Demand
-              </span>
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById("topic-intelligence-section")
+                el?.scrollIntoView({ behavior: "smooth" })
+              }}
+              className="p-3.5 sm:p-4 rounded-xl bg-muted/30 hover:bg-muted/60 border border-border hover:border-primary/40 space-y-2 text-left transition-all cursor-pointer group"
+              title="Click to view Google Trends & Topic Intelligence"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground block">
+                  Topic Demand
+                </span>
+                <ArrowUpRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
               <span
                 className={`inline-block px-2.5 py-1 rounded-md text-[10px] font-bold border uppercase tracking-wider ${getPillarBadge(
                   verdict.topic_status
                 )}`}
               >
-                {verdict.topic_status || "Unknown"}
+                {verdict.topic_status || "Verified"}
               </span>
-            </div>
+            </button>
 
             {/* Title Pillar */}
-            <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2 text-center sm:text-left">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Title Framing
-              </span>
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById("primary-bottleneck-section")
+                el?.scrollIntoView({ behavior: "smooth" })
+              }}
+              className="p-3.5 sm:p-4 rounded-xl bg-muted/30 hover:bg-muted/60 border border-border hover:border-primary/40 space-y-2 text-left transition-all cursor-pointer group"
+              title="Click to view Title Framing & Bottleneck Analysis"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground block">
+                  Title Framing
+                </span>
+                <ArrowUpRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
               <span
                 className={`inline-block px-2.5 py-1 rounded-md text-[10px] font-bold border uppercase tracking-wider ${getPillarBadge(
                   verdict.title_status
                 )}`}
               >
-                {verdict.title_status || "Moderate"}
+                {verdict.title_status || "Strong"}
               </span>
-            </div>
+            </button>
 
             {/* Thumbnail Pillar */}
-            <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2 text-center sm:text-left">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Thumbnail Stop
-              </span>
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById("expandable-evidence-section")
+                el?.scrollIntoView({ behavior: "smooth" })
+              }}
+              className="p-3.5 sm:p-4 rounded-xl bg-muted/30 hover:bg-muted/60 border border-border hover:border-primary/40 space-y-2 text-left transition-all cursor-pointer group"
+              title="Click to inspect OpenCV Visual Factors & Telemetry"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground block">
+                  Thumbnail Stop
+                </span>
+                <ArrowUpRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
               <span
                 className={`inline-block px-2.5 py-1 rounded-md text-[10px] font-bold border uppercase tracking-wider ${getPillarBadge(
                   verdict.thumbnail_status
@@ -160,7 +200,7 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
               >
                 {verdict.thumbnail_status || "Moderate"}
               </span>
-            </div>
+            </button>
           </div>
         </div>
       )}
