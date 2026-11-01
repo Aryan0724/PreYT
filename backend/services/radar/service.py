@@ -149,7 +149,10 @@ class RadarService:
         for c in candidates:
             # Measure candidate trend via TopicService
             result = None
-            if provider_configured:
+            # Only query external API during batch feed if using commercial batch provider (DataForSEO)
+            # Otherwise use instant deterministic generator for 0ms feed latency and zero rate-limiting
+            is_commercial = getattr(self.topic_service.provider, "provider_name", "") == "dataforseo_google_trends"
+            if provider_configured and is_commercial:
                 try:
                     result = self.topic_service.get_topic_intelligence(
                         raw_topic=c["canonical_name"],

@@ -175,6 +175,126 @@ class DataForSEOProvider(TopicDataProvider):
         return self._fetch_from_api(keyword, region, period)
 
 
+class PyTrendsProvider(TopicDataProvider):
+    """
+    100% FREE Google Trends provider using pytrends (unofficial Google Trends API).
+    No API key required. No cost. Pulls real YouTube search trend data directly
+    from Google Trends. Rate-limited by Google — uses per-keyword caching to stay safe.
+    """
+
+    # Map ISO region codes to pytrends geo codes
+    REGION_GEO_MAP = {
+        "IN": "IN",
+        "US": "US",
+        "GB": "GB",
+        "CA": "CA",
+        "AU": "AU",
+        "GLOBAL": "",
+        "ALL": "",
+    }
+
+    # Map period strings to pytrends timeframe strings
+    TIMEFRAME_MAP = {
+        "12m": "today 12-m",
+        "3m": "today 3-m",
+        "1m": "today 1-m",
+        "30d": "today 1-m",
+        "5y": "today 5-y",
+    }
+
+    def __init__(self):
+        self._lock = None  # Will use threading.Lock lazily
+        self._cache: Dict[str, Any] = {}
+
+    @property
+    def provider_name(self) -> str:
+        return "pytrends_google_trends"
+
+    def is_configured(self) -> bool:
+        # pytrends is always available — no credentials needed
+        try:
+            from pytrends.request import TrendReq  # noqa
+            return True
+        except ImportError:
+            return False
+
+    def get_topic_data(self, keyword: str, region: str = "IN", period: str = "12m") -> Dict[str, Any]:
+        import time
+        cache_key = f"{keyword.lower()}:{region.upper()}:{period}"
+        if cache_key in self._cache:
+            return self._cache[cache_key]
+
+        try:
+            from pytrends.request import TrendReq
+        except ImportError:
+            logger.warning("pytrends not installed — pip install pytrends")
+            return {"data_points": [], "metadata": {"error": "pytrends_not_installed"}}
+
+        geo = self.REGION_GEO_MAP.get(region.upper(), "IN")
+        timeframe = self.TIMEFRAME_MAP.get(period, "today 12-m")
+
+        try:
+            import urllib3.util.retry
+            if not getattr(urllib3.util.retry.Retry, "_pytrends_patched", False):
+                orig_init = urllib3.util.retry.Retry.__init__
+                def _patched_retry_init(self, *args, **kwargs):
+                    if "method_whitelist" in kwargs:
+                        kwargs["allowed_methods"] = kwargs.pop("method_whitelist")
+                    orig_init(self, *args, **kwargs)
+                urllib3.util.retry.Retry.__init__ = _patched_retry_init
+                urllib3.util.retry.Retry._pytrends_patched = True
+        except Exception:
+            pass
+
+        try:
+            pytrends = TrendReq(hl="en-US", tz=330, timeout=(10, 25), retries=2, backoff_factor=0.5)
+            pytrends.build_payload(
+                [keyword],
+                cat=0,
+                timeframe=timeframe,
+                geo=geo,
+                gprop="youtube"
+            )
+            df = pytrends.interest_over_time()
+
+            if df is None or df.empty:
+                logger.info(f"[PyTrends] No data for '{keyword}' in {region}")
+                result = {"data_points": [], "metadata": {"keyword": keyword, "geo": geo, "source": "pytrends"}}
+                self._cache[cache_key] = result
+                return result
+
+            # Drop the isPartial column
+            if "isPartial" in df.columns:
+                df = df.drop(columns=["isPartial"])
+
+            data_points = []
+            for ts, row in df.iterrows():
+                val = int(row[keyword]) if keyword in row else 0
+                data_points.append({
+                    "date": ts.strftime("%Y-%m-%d"),
+                    "value": max(0, min(100, val))
+                })
+
+            result = {
+                "data_points": data_points,
+                "metadata": {
+                    "keyword": keyword,
+                    "geo": geo,
+                    "timeframe": timeframe,
+                    "source": "pytrends_google_trends",
+                    "points": len(data_points)
+                }
+            }
+            self._cache[cache_key] = result
+            # Small polite delay to avoid Google rate limiting
+            time.sleep(0.4)
+            return result
+
+        except Exception as e:
+            logger.warning(f"[PyTrends] Failed for '{keyword}': {e}")
+            return {"data_points": [], "metadata": {"error": str(e), "keyword": keyword}}
+
+
 class MockTopicDataProvider(TopicDataProvider):
     """
     Mock provider strictly for isolated unit testing.

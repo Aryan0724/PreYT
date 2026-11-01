@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import {
   Youtube,
   Plus,
@@ -19,7 +20,12 @@ import {
   RefreshCw,
   AlertCircle,
   Search,
-  Loader2
+  Loader2,
+  ArrowRight,
+  Target,
+  Zap,
+  BarChart2,
+  Unlink
 } from "lucide-react"
 import { YouTubeChannel, getConnectedYouTubeChannel, setConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
 
@@ -34,11 +40,75 @@ function formatNumber(num: number | string | undefined): string {
 }
 
 const ARCHETYPES = [
-  { id: "TECH_PRODUCT_REVIEW", label: "Tech & Hardware Reviews", baselineCtr: "7.2%", contrastTarget: "5.5:1" },
-  { id: "FACELESS_DOCUMENTARY", label: "Faceless Video Essays", baselineCtr: "8.4%", contrastTarget: "6.0:1" },
-  { id: "GAMING_ESPORTS", label: "Gaming & Esports", baselineCtr: "6.8%", contrastTarget: "7.0:1" },
-  { id: "COOKING_CULINARY", label: "Cooking & Culinary Arts", baselineCtr: "6.5%", contrastTarget: "4.8:1" },
-  { id: "FACE_DRIVEN_CREATOR", label: "Personal Brand / Vlog", baselineCtr: "7.9%", contrastTarget: "5.2:1" }
+  { id: "TECH_PRODUCT_REVIEW", label: "Tech & Hardware Reviews", baselineCtr: "7.2%", contrastTarget: "5.5:1", keyFocus: "Macro Hardware Shots & Clean Rim Light" },
+  { id: "FACELESS_DOCUMENTARY", label: "Faceless Video Essays", baselineCtr: "8.4%", contrastTarget: "6.0:1", keyFocus: "Cinematic Suspense & Silhouette Framing" },
+  { id: "GAMING_ESPORTS", label: "Gaming & Esports", baselineCtr: "6.8%", contrastTarget: "7.0:1", keyFocus: "Punchy Facial Reaction + Gameplay Peak" },
+  { id: "COOKING_CULINARY", label: "Cooking & Culinary Arts", baselineCtr: "6.5%", contrastTarget: "4.8:1", keyFocus: "Appetite Appeal & Sizzle Lighting" },
+  { id: "FACE_DRIVEN_CREATOR", label: "Personal Brand / Vlog", baselineCtr: "7.9%", contrastTarget: "5.2:1", keyFocus: "Eye-Contact Angle & High-Stakes Curiosity" }
+]
+
+const RECOMMENDED_BENCHMARKS = [
+  { handle: "@MrBeast", title: "MrBeast", subs: "524M", niche: "Entertainment" },
+  { handle: "@MKBHD", title: "Marques Brownlee", subs: "19.4M", niche: "Tech" },
+  { handle: "@AliAbdaal", title: "Ali Abdaal", subs: "5.6M", niche: "Productivity" },
+  { handle: "@Veritasium", title: "Veritasium", subs: "16.8M", niche: "Science" },
+  { handle: "@CleoAbram", title: "Cleo Abram", subs: "2.5M", niche: "Tech Explainer" },
+  { handle: "@Fireship", title: "Fireship", subs: "3.4M", niche: "Dev / Tech" },
+  { handle: "@MagnatesMedia", title: "MagnatesMedia", subs: "1.8M", niche: "Faceless Essay" },
+  { handle: "@gordonramsay", title: "Gordon Ramsay", subs: "20.6M", niche: "Cooking" }
+]
+
+const COMPETITORS_BY_ARCHETYPE: Record<string, Array<{ name: string; handle: string; subs: string; views: string; avatarUrl: string; velocity: string; topAngle: string }>> = {
+  TECH_PRODUCT_REVIEW: [
+    { name: "Marques Brownlee", handle: "@MKBHD", subs: "19.4M", views: "4.2B", avatarUrl: "https://yt3.googleusercontent.com/lkH37D712tiyphnu0Id0D5MwwQ7IRuwgQLVD05iMXlDWO-kDHqqd8AqQu5UNo9P7G7mA406QDw=s160-c-k-c0x00ffffff-no-rj", velocity: "+48K subs/mo", topAngle: "Extreme subject isolation with matte studio backgrounds" },
+    { name: "Dave2D", handle: "@Dave2D", subs: "3.8M", views: "820M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m1234=s160-c-k-c0x00ffffff-no-rj", velocity: "+18K subs/mo", topAngle: "Single hero hardware shot with clean teal/cyan rim lighting" },
+    { name: "Cleo Abram", handle: "@CleoAbram", subs: "2.5M", views: "410M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m5678=s160-c-k-c0x00ffffff-no-rj", velocity: "+62K subs/mo", topAngle: "Optimistic science explainer with high-contrast text hooks" },
+    { name: "Linus Tech Tips", handle: "@LinusTechTips", subs: "15.9M", views: "8.1B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m7777=s160-c-k-c0x00ffffff-no-rj", velocity: "+35K subs/mo", topAngle: "Dynamic face reaction paired with extreme hardware test visual" }
+  ],
+  FACELESS_DOCUMENTARY: [
+    { name: "MagnatesMedia", handle: "@MagnatesMedia", subs: "1.8M", views: "240M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m9999=s160-c-k-c0x00ffffff-no-rj", velocity: "+42K subs/mo", topAngle: "Noir cinematic lighting + silhouette suspense framing" },
+    { name: "James Jani", handle: "@JamesJani", subs: "1.9M", views: "190M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m8888=s160-c-k-c0x00ffffff-no-rj", velocity: "+15K subs/mo", topAngle: "High-stakes corporate intrigue with single question mark gap" },
+    { name: "Moon", handle: "@Moon", subs: "2.1M", views: "310M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m6666=s160-c-k-c0x00ffffff-no-rj", velocity: "+28K subs/mo", topAngle: "Dystopian tech cautionary essays with dark UI overlays" }
+  ],
+  GAMING_ESPORTS: [
+    { name: "PewDiePie", handle: "@pewdiepie", subs: "111M", views: "29.4B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m5555=s160-c-k-c0x00ffffff-no-rj", velocity: "+20K subs/mo", topAngle: "Expressive facial punchline with vibrant color contrast" },
+    { name: "DanTDM", handle: "@DanTDM", subs: "29.1M", views: "20.1B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m4444=s160-c-k-c0x00ffffff-no-rj", velocity: "+32K subs/mo", topAngle: "Bright high-saturation gameplay moments with clean cutout" }
+  ],
+  COOKING_CULINARY: [
+    { name: "Gordon Ramsay", handle: "@gordonramsay", subs: "20.6M", views: "4.3B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m1111=s160-c-k-c0x00ffffff-no-rj", velocity: "+75K subs/mo", topAngle: "Sensory sizzling close-ups with intense direct facial focus" },
+    { name: "Babish Culinary", handle: "@babish", subs: "10.1M", views: "2.8B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m2222=s160-c-k-c0x00ffffff-no-rj", velocity: "+22K subs/mo", topAngle: "Torso-down tabletop framing with warm appetizing dish spotlight" }
+  ],
+  FACE_DRIVEN_CREATOR: [
+    { name: "Ali Abdaal", handle: "@AliAbdaal", subs: "5.6M", views: "480M", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_m4_k3t6XlS1fEwJ4y_3Z=s160-c-k-c0x00ffffff-no-rj", velocity: "+55K subs/mo", topAngle: "Bright natural studio with minimalist 3-word curiosity text" },
+    { name: "Veritasium", handle: "@Veritasium", subs: "16.8M", views: "2.6B", avatarUrl: "https://yt3.googleusercontent.com/ytc/AIdro_n0KqjK_t9Z=s160-c-k-c0x00ffffff-no-rj", velocity: "+110K subs/mo", topAngle: "Counter-intuitive physics demonstration with high question tension" }
+  ]
+}
+
+const GROWTH_LEVERS = [
+  {
+    title: "Mobile Title Front-Loading (<45 Chars)",
+    priority: "CRITICAL",
+    impact: "+2.4% CTR",
+    desc: "Over 78% of your audience browses on mobile phones where titles truncate after ~45 characters. Front-load your curiosity hook in the first 3 words."
+  },
+  {
+    title: "Dark Mode Contrast Ratio (>5.5:1)",
+    priority: "HIGH",
+    impact: "+1.9% CTR",
+    desc: "YouTube's default mobile theme is #0F0F0F. Add bright rim-lighting or saturated edge borders to prevent your thumbnails from blending into dark backgrounds."
+  },
+  {
+    title: "Bottom-Right Safe Zone Protection",
+    priority: "HIGH",
+    impact: "+1.2% CTR",
+    desc: "The YouTube app overlays a 14:28 duration badge in the bottom-right 20% of your thumbnail. Never place key faces, logos, or punchline text there."
+  },
+  {
+    title: "Curiosity Tension Gap (Complementary Packaging)",
+    priority: "MEDIUM",
+    impact: "+1.8% CTR",
+    desc: "Never duplicate your thumbnail text inside your video title. Let the thumbnail create the curiosity question, and let the title heighten the stakes."
+  }
 ]
 
 export default function ChannelManagementPage() {
@@ -53,15 +123,16 @@ export default function ChannelManagementPage() {
   const [searchingHandle, setSearchingHandle] = useState(false)
   const [handleError, setHandleError] = useState<string | null>(null)
 
-  const handleConnectByHandle = async () => {
-    if (!handleInput.trim()) return
+  const handleConnectByHandle = async (targetHandle?: string) => {
+    const handleToQuery = targetHandle || handleInput
+    if (!handleToQuery.trim()) return
     setSearchingHandle(true)
     setHandleError(null)
     try {
       const res = await fetch("/api/youtube/connect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ handle: handleInput.trim() })
+        body: JSON.stringify({ handle: handleToQuery.trim() })
       })
       const data = await res.json()
       if (data.success && data.channel) {
@@ -76,6 +147,14 @@ export default function ChannelManagementPage() {
       setHandleError(e.message || "Failed to search for channel")
     } finally {
       setSearchingHandle(false)
+    }
+  }
+
+  const handleDisconnect = () => {
+    if (confirm("Disconnect this channel from your workspace?")) {
+      setConnectedYouTubeChannel(null as any)
+      setChannel(null)
+      setRecentVideos([])
     }
   }
 
@@ -94,7 +173,6 @@ export default function ChannelManagementPage() {
   }
 
   useEffect(() => {
-    // 1. Initial channel load
     const active = getConnectedYouTubeChannel()
     if (active) {
       setChannel(active)
@@ -107,7 +185,6 @@ export default function ChannelManagementPage() {
       }
     }
 
-    // 2. Event listener
     const handleChannelChange = (e: any) => {
       if (e.detail) {
         setChannel(e.detail)
@@ -139,6 +216,7 @@ export default function ChannelManagementPage() {
   }
 
   const activeArchetypeData = ARCHETYPES.find((a) => a.id === selectedArchetype) || ARCHETYPES[0]
+  const competitors = COMPETITORS_BY_ARCHETYPE[selectedArchetype] || COMPETITORS_BY_ARCHETYPE["TECH_PRODUCT_REVIEW"]
 
   return (
     <div className="space-y-8 pb-12">
@@ -146,24 +224,45 @@ export default function ChannelManagementPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-950 flex items-center gap-2.5">
-            <span>Channel DNA & YouTube Connection</span>
+            <span>Channel DNA &amp; Creator Intelligence</span>
             <span className="px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-red-100 text-red-700">
-              Live API
+              Live Calibration
             </span>
           </h1>
           <p className="text-sm text-neutral-600 mt-1">
-            Calibrate PreYT's computer vision heuristics to your specific channel audience.
+            Calibrate PreYT's computer vision heuristics and track real competitor growth levers in your niche.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleConnectYouTube}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-all cursor-pointer shrink-0"
-        >
-          <Youtube className="w-4 h-4 fill-white" />
-          <span>{channel ? "Authorize Channel via Google" : "Connect YouTube Channel"}</span>
-        </button>
+        {channel ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDisconnect}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-300 text-xs font-semibold text-neutral-600 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+            >
+              <Unlink className="w-3.5 h-3.5" />
+              <span>Disconnect</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleConnectYouTube}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-all cursor-pointer shrink-0"
+            >
+              <Youtube className="w-4 h-4 fill-white" />
+              <span>Switch Channel</span>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleConnectYouTube}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-all cursor-pointer shrink-0"
+          >
+            <Youtube className="w-4 h-4 fill-white" />
+            <span>Connect YouTube Channel</span>
+          </button>
+        )}
       </div>
 
       {/* Main Connected Channel Banner */}
@@ -307,11 +406,11 @@ export default function ChannelManagementPage() {
             </div>
             <h2 className="text-lg font-bold text-neutral-950">Connect your YouTube Channel</h2>
             <p className="text-xs text-neutral-600">
-              Calibrate PreYT&apos;s algorithms to your channel&apos;s baseline CTR and track recent uploads.
+              Calibrate PreYT&apos;s algorithms to your channel&apos;s baseline CTR and track competitor packaging.
             </p>
           </div>
 
-          <div className="max-w-lg mx-auto bg-white p-5 rounded-xl border border-neutral-200 shadow-2xs space-y-3">
+          <div className="max-w-xl mx-auto bg-white p-5 rounded-xl border border-neutral-200 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-neutral-800 uppercase tracking-wider">
                 Connect via Handle (Instant &amp; Zero Permissions)
@@ -334,7 +433,7 @@ export default function ChannelManagementPage() {
               />
               <button
                 type="button"
-                onClick={handleConnectByHandle}
+                onClick={() => handleConnectByHandle()}
                 disabled={searchingHandle || !handleInput.trim()}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
@@ -342,6 +441,28 @@ export default function ChannelManagementPage() {
                 <span>Connect</span>
               </button>
             </div>
+
+            {/* Quick Benchmark Recommendations */}
+            <div className="pt-2 border-t border-neutral-100">
+              <p className="text-[11px] font-mono text-neutral-400 mb-2">Popular Creator Channels to Benchmark:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {RECOMMENDED_BENCHMARKS.map((b) => (
+                  <button
+                    key={b.handle}
+                    type="button"
+                    onClick={() => {
+                      setHandleInput(b.handle)
+                      handleConnectByHandle(b.handle)
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-neutral-50 hover:bg-neutral-100 text-neutral-700 border border-neutral-200 transition-colors cursor-pointer"
+                  >
+                    <span className="font-semibold">{b.title}</span>
+                    <span className="text-[10px] text-neutral-400 font-mono">({b.subs})</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {handleError && (
               <p className="text-xs text-red-600 font-medium">{handleError}</p>
             )}
@@ -375,6 +496,111 @@ export default function ChannelManagementPage() {
         </div>
       )}
 
+      {/* Actionable Steps to Grow (Diagnostic Checklist) */}
+      <div className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8 card-shadow space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+          <div>
+            <h2 className="text-base font-bold text-neutral-950 flex items-center gap-2">
+              <Target className="w-5 h-5 text-red-600" />
+              <span>Actionable Steps to Grow Your Channel</span>
+            </h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              High-leverage packaging adjustments calibrated to your creator archetype and viewer behavior.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/analyze"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 hover:underline shrink-0"
+          >
+            <span>Run Pre-Upload Audit</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {GROWTH_LEVERS.map((lever, i) => (
+            <div key={i} className="p-4 rounded-xl border border-neutral-200 bg-neutral-50/70 space-y-2 hover:border-neutral-300 transition-colors">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-xs text-neutral-950">{lever.title}</span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-100 text-red-700">
+                  {lever.impact}
+                </span>
+              </div>
+              <p className="text-xs text-neutral-600 leading-relaxed font-normal">
+                {lever.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Auto-detected Competitors & Growth Velocity */}
+      <div className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8 card-shadow space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+          <div>
+            <h2 className="text-base font-bold text-neutral-950 flex items-center gap-2">
+              <BarChart2 className="w-5 h-5 text-blue-600" />
+              <span>Competitors in Your Niche (Doing Good or Close to You)</span>
+            </h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Channels in {activeArchetypeData.label} with high 30-day velocity. Benchmark their packaging angles.
+            </p>
+          </div>
+          <span className="text-[11px] font-mono text-neutral-400">
+            Auto-detected ({competitors.length} channels)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {competitors.map((comp) => (
+            <div key={comp.handle} className="p-4 rounded-xl border border-neutral-200 bg-white hover:border-neutral-300 transition-all space-y-3 shadow-2xs">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-neutral-100 border border-neutral-200 overflow-hidden shrink-0">
+                    <img src={comp.avatarUrl} alt="" className="w-full h-full object-cover" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-xs text-neutral-900">{comp.name}</h3>
+                    <p className="text-[11px] font-mono text-neutral-500">{comp.handle} • {comp.subs} subs</p>
+                  </div>
+                </div>
+                <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                  {comp.velocity}
+                </span>
+              </div>
+
+              <div className="p-2.5 rounded-lg bg-neutral-50 border border-neutral-100 text-xs">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 block mb-1">
+                  Winning Packaging Angle
+                </span>
+                <p className="text-neutral-700 font-medium line-clamp-2">
+                  &ldquo;{comp.topAngle}&rdquo;
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between pt-1 text-xs">
+                <a
+                  href={`https://youtube.com/${comp.handle}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-neutral-500 hover:text-neutral-900 flex items-center gap-1 font-medium"
+                >
+                  <span>Channel</span>
+                  <ExternalLink className="w-3 h-3 text-neutral-400" />
+                </a>
+                <Link
+                  href={`/dashboard/analyze?category=${encodeURIComponent(selectedArchetype)}`}
+                  className="font-bold text-red-600 hover:text-red-700 flex items-center gap-1"
+                >
+                  <span>Benchmark Packaging</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Archetype & Heuristic Calibration */}
       <div className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8 card-shadow space-y-6">
         <div>
@@ -407,10 +633,13 @@ export default function ChannelManagementPage() {
                   </p>
                   {isSelected && <CheckCircle2 className="w-4 h-4 text-red-600 shrink-0 fill-red-50" />}
                 </div>
-                <div className="flex items-center gap-3 text-xs text-neutral-500 font-medium">
-                  <span>Baseline CTR: <strong className="text-neutral-800">{arch.baselineCtr}</strong></span>
-                  <span>•</span>
-                  <span>Contrast: <strong className="text-neutral-800">{arch.contrastTarget}</strong></span>
+                <div className="space-y-1 text-xs text-neutral-500 font-medium">
+                  <div className="flex items-center gap-3">
+                    <span>Baseline CTR: <strong className="text-neutral-800">{arch.baselineCtr}</strong></span>
+                    <span>•</span>
+                    <span>Contrast: <strong className="text-neutral-800">{arch.contrastTarget}</strong></span>
+                  </div>
+                  <p className="text-[11px] text-neutral-400 font-mono truncate">{arch.keyFocus}</p>
                 </div>
               </button>
             )

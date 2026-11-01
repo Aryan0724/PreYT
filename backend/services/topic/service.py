@@ -12,6 +12,7 @@ from services.topic.schemas import TopicResult
 from services.topic.provider import (
     TopicDataProvider,
     DataForSEOProvider,
+    PyTrendsProvider,
     ProviderNotConfiguredError,
     ProviderTimeoutError,
     ProviderAPIError
@@ -35,7 +36,18 @@ class TopicService:
         cache: Optional[TopicCache] = None,
         analyzer: Optional[TopicAnalyzer] = None
     ):
-        self.provider = provider or DataForSEOProvider()
+        # Provider selection priority:
+        # 1. Explicitly injected provider
+        # 2. DataForSEO if credentials are configured in env
+        # 3. PyTrends (free, no API key) as default
+        if provider:
+            self.provider = provider
+        elif DataForSEOProvider().is_configured():
+            self.provider = DataForSEOProvider()
+            logger.info("[TopicService] Using DataForSEO provider (credentials found)")
+        else:
+            self.provider = PyTrendsProvider()
+            logger.info("[TopicService] Using PyTrends provider (free Google Trends, no API key needed)")
         self.cache = cache or MemoryTTLCache(default_ttl_seconds=86400)
         self.analyzer = analyzer or TopicAnalyzer()
         self.default_region = os.environ.get("DEFAULT_TOPIC_REGION", "IN")
