@@ -40,7 +40,6 @@ export function Sidebar({ session, connectedChannel, onOpenConnect }: SidebarPro
     { id: "lab", icon: FlaskConical, label: "A/B Lab", href: "/dashboard/lab" },
     { id: "channel", icon: Tv, label: "Channel DNA", href: "/dashboard/channel" },
     { id: "history", icon: History, label: "Audit Archive", href: "/dashboard/history" },
-    { id: "admin", icon: ShieldCheck, label: "Admin & Telemetry", href: "/dashboard/admin" },
   ]
 
   const bottomNav = [
@@ -79,6 +78,7 @@ export function Sidebar({ session, connectedChannel, onOpenConnect }: SidebarPro
                   alt={connectedChannel.title}
                   width={32}
                   height={32}
+                  unoptimized
                   className="w-8 h-8 rounded-full object-cover border border-neutral-200 shrink-0"
                 />
               ) : (

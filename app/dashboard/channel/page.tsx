@@ -177,6 +177,7 @@ export default function ChannelManagementPage() {
                   alt={channel.title}
                   width={72}
                   height={72}
+                  unoptimized
                   className="w-18 h-18 rounded-full border-2 border-white shadow-sm object-cover"
                 />
               ) : (

@@ -3,7 +3,8 @@ import Image from "next/image"
 
 export function Footer() {
   return (
-    <footer className="landing-col pt-16 pb-20 border-t border-neutral-200 bg-white">
+    <footer className="w-full border-t border-neutral-200 bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10">
 
         {/* Brand Information (Col 1-4) */}
@@ -205,8 +206,9 @@ export function Footer() {
         </div>
         <div className="flex items-center gap-6">
           <span>YouTube is a registered trademark of Google LLC.</span>
-        </div>
       </div>
-    </footer>
+      </div>
+    </div>
+  </footer>
   )
 }

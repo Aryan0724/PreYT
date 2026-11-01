@@ -546,7 +546,7 @@ export default function AdminTelemetryPage() {
                   type={showPassword ? "text" : "password"}
                   value={adminPin}
                   onChange={(e) => setAdminPin(e.target.value)}
-                  placeholder="Enter password (aryan0724)"
+                  placeholder="Enter master admin password"
                   className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 bg-white pr-10"
                   autoFocus
                 />
@@ -584,8 +584,8 @@ export default function AdminTelemetryPage() {
           </form>
 
           <div className="pt-2 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
-            <span>Owner: aryantiwari0724@gmail.com</span>
-            <span>Key: aryan0724</span>
+            <span>PreYT Security Gateway</span>
+            <span>Zero-Trust Admin Vault</span>
           </div>
         </div>
       </div>
@@ -656,7 +656,7 @@ export default function AdminTelemetryPage() {
             </span>
             <span className="text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              aryan0724 Active
+              Master Session Active
             </span>
           </div>
           <h1 className="text-2xl font-black tracking-tight text-neutral-950 mt-1">
@@ -2047,7 +2047,7 @@ export default function AdminTelemetryPage() {
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-neutral-500">Security Gate</span>
-                <span className="font-bold text-neutral-900">aryan0724 (SHA-256 Protected)</span>
+                <span className="font-bold text-neutral-900">Role-Based (HMAC SHA-256 Vault)</span>
               </div>
             </div>
           </Card>
