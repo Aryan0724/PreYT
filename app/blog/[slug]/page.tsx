@@ -16,6 +16,8 @@ import {
 } from "lucide-react"
 import type { ReactNode } from "react"
 
+/* Blog inline/blocked markdown renderer: images, links, bold, italics (used by every /blog page). */
+
 /**
  * Inline markdown renderer for blog content.
  * Supports links [text](href), **bold**, and *italics* inside paragraphs,
