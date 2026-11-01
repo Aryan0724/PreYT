@@ -1,5 +1,6 @@
 import fs from "fs"
 import path from "path"
+import os from "os"
 
 export interface FeatureSuggestion {
   id: string
@@ -19,119 +20,126 @@ export interface FeatureSuggestion {
   admin_notes?: string
 }
 
-const STORAGE_DIR = path.join(process.cwd(), "backend", "storage")
-const SUGGESTIONS_FILE = path.join(STORAGE_DIR, "suggestions.json")
+const LOCAL_STORAGE_DIR = path.join(process.cwd(), "backend", "storage")
+const LOCAL_SUGGESTIONS_FILE = path.join(LOCAL_STORAGE_DIR, "suggestions.json")
+const TMP_SUGGESTIONS_FILE = path.join(os.tmpdir(), "preyt_suggestions.json")
 
-const INITIAL_SUGGESTIONS: FeatureSuggestion[] = [
-  {
-    id: "sug_01_transcript_retention",
-    title: "Thumbnail-to-Transcript Promise & Retention Audit",
-    description: "Scan whether the video script or transcript actually delivers on what the thumbnail hook promised in the first 60 seconds, preventing early drop-offs.",
-    category: "Transcript & Retention",
-    status: "planned",
-    upvotes: 52,
-    downvotes: 1,
-    score: 51,
-    author_name: "Marcus V. (Science Explainer)",
-    author_channel: "@MarcusExplains",
-    created_at: "2026-10-28T14:30:00.000Z",
-    updated_at: "2026-11-01T10:00:00.000Z",
-    is_featured: true,
-    admin_notes: "Prioritized for Sprint v2.4 based on community demand."
-  },
-  {
-    id: "sug_02_mobile_timestamp_notch",
-    title: "Mobile Safe-Area Timestamp & Phone Notch Simulator",
-    description: "Overlay the live 14:28 duration badge and phone notches on draft thumbnails so crucial faces and punchline text are never obscured.",
-    category: "Mobile Simulator",
-    status: "in_progress",
-    upvotes: 41,
-    downvotes: 2,
-    score: 39,
-    author_name: "Elena R. (Tech Reviews)",
-    author_channel: "@ElenaTech",
-    created_at: "2026-10-25T11:20:00.000Z",
-    updated_at: "2026-10-31T09:15:00.000Z",
-    is_featured: true,
-    admin_notes: "Engineered in A/B Lab v1.8, refining mobile notch models."
-  },
-  {
-    id: "sug_03_ab_contrast_split_tester",
-    title: "Side-by-Side A/B Title & Thumbnail Feed Split Tester",
-    description: "Simulate two packaging variants (Title A vs Title B) in a simulated #0F0F0F dark mode feed to predict winning glanceability before filming.",
-    category: "A/B Lab",
-    status: "in_progress",
-    upvotes: 34,
-    downvotes: 0,
-    score: 34,
-    author_name: "David K. (Gaming)",
-    author_channel: "@DavidPlays",
-    created_at: "2026-10-26T16:45:00.000Z",
-    updated_at: "2026-10-30T18:00:00.000Z",
-    is_featured: false
-  },
-  {
-    id: "sug_04_niche_outlier_trends",
-    title: "Niche Outlier Packaging Trends (Last 7 Days)",
-    description: "Surface videos in your niche that achieved 3x–10x their channel median views, with a visual breakdown of their thumbnail style and curiosity angle.",
-    category: "Creator Radar",
-    status: "planned",
-    upvotes: 28,
-    downvotes: 1,
-    score: 27,
-    author_name: "Sarah T. (Food & Cooking)",
-    author_channel: "@SarahCooks",
-    created_at: "2026-10-29T08:10:00.000Z",
-    updated_at: "2026-10-29T08:10:00.000Z",
-    is_featured: false
-  },
-  {
-    id: "sug_05_dark_mode_rim_light_meter",
-    title: "Automated Rim-Lighting & Dark UI Contrast Scorer",
-    description: "Check if your thumbnail's main subject has sufficient edge rim-lighting (>5.5:1 contrast) to prevent blending into YouTube dark mode.",
-    category: "Thumbnail Forensics",
-    status: "completed",
-    upvotes: 24,
-    downvotes: 0,
-    score: 24,
-    author_name: "PreYT Research Team",
-    created_at: "2026-10-20T10:00:00.000Z",
-    updated_at: "2026-10-31T12:00:00.000Z",
-    is_featured: false,
-    admin_notes: "Live in Thumbnail Analyzer and A/B Lab."
-  }
-]
+// In-memory runtime cache to ensure instant persistence across serverless invocations
+let memorySuggestions: FeatureSuggestion[] | null = null
 
-export function getAllSuggestions(): FeatureSuggestion[] {
+function getWritableFilePath(): string {
   try {
-    if (!fs.existsSync(STORAGE_DIR)) {
-      fs.mkdirSync(STORAGE_DIR, { recursive: true })
+    if (!fs.existsSync(LOCAL_STORAGE_DIR)) {
+      fs.mkdirSync(LOCAL_STORAGE_DIR, { recursive: true })
     }
-    if (!fs.existsSync(SUGGESTIONS_FILE)) {
-      fs.writeFileSync(SUGGESTIONS_FILE, JSON.stringify(INITIAL_SUGGESTIONS, null, 2), "utf-8")
-      return INITIAL_SUGGESTIONS
-    }
-    const raw = fs.readFileSync(SUGGESTIONS_FILE, "utf-8")
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed
-    }
-    return INITIAL_SUGGESTIONS
-  } catch (err) {
-    console.warn("[SuggestionsData] Storage read note:", err)
-    return INITIAL_SUGGESTIONS
+    // Test if writable
+    fs.accessSync(LOCAL_STORAGE_DIR, fs.constants.W_OK)
+    return LOCAL_SUGGESTIONS_FILE
+  } catch {
+    return TMP_SUGGESTIONS_FILE
   }
 }
 
-export function saveAllSuggestions(suggestions: FeatureSuggestion[]): boolean {
-  try {
-    if (!fs.existsSync(STORAGE_DIR)) {
-      fs.mkdirSync(STORAGE_DIR, { recursive: true })
-    }
-    fs.writeFileSync(SUGGESTIONS_FILE, JSON.stringify(suggestions, null, 2), "utf-8")
-    return true
-  } catch (err) {
-    console.warn("[SuggestionsData] Storage write error:", err)
-    return false
+export function getAllSuggestions(): FeatureSuggestion[] {
+  if (memorySuggestions !== null) {
+    return memorySuggestions
   }
+
+  const pathsToTry = [LOCAL_SUGGESTIONS_FILE, TMP_SUGGESTIONS_FILE]
+  for (const filePath of pathsToTry) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, "utf-8")
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed)) {
+          memorySuggestions = parsed
+          return parsed
+        }
+      }
+    } catch {
+      // Try next path
+    }
+  }
+
+  // Start with clean empty suggestions list (ZERO mock data)
+  memorySuggestions = []
+  return memorySuggestions
+}
+
+export function saveAllSuggestions(suggestions: FeatureSuggestion[]): boolean {
+  memorySuggestions = suggestions
+  const targetPath = getWritableFilePath()
+
+  try {
+    const dir = path.dirname(targetPath)
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true })
+    }
+    fs.writeFileSync(targetPath, JSON.stringify(suggestions, null, 2), "utf-8")
+  } catch (err: any) {
+    console.warn(`[SuggestionsData] Failed writing to ${targetPath}:`, err?.message)
+  }
+
+  // Always write to /tmp as redundant backup on Vercel
+  try {
+    if (targetPath !== TMP_SUGGESTIONS_FILE) {
+      fs.writeFileSync(TMP_SUGGESTIONS_FILE, JSON.stringify(suggestions, null, 2), "utf-8")
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  return true
+}
+
+export function applyVote(id: string, type: "up" | "down" | "clear", previousType?: "up" | "down" | null): { success: boolean; suggestion?: FeatureSuggestion; error?: string } {
+  const items = getAllSuggestions()
+  const target = items.find(s => s.id === id)
+
+  if (!target) {
+    return { success: false, error: "Suggestion not found" }
+  }
+
+  // Revert previous vote if exists
+  if (previousType === "up") {
+    target.upvotes = Math.max(0, (target.upvotes || 0) - 1)
+  } else if (previousType === "down") {
+    target.downvotes = Math.max(0, (target.downvotes || 0) - 1)
+  }
+
+  // Apply new vote
+  if (type === "up") {
+    target.upvotes = (target.upvotes || 0) + 1
+  } else if (type === "down") {
+    target.downvotes = (target.downvotes || 0) + 1
+  }
+
+  target.score = (target.upvotes || 0) - (target.downvotes || 0)
+  target.updated_at = new Date().toISOString()
+
+  saveAllSuggestions(items)
+  return { success: true, suggestion: target }
+}
+
+export function deleteSuggestionById(id: string): boolean {
+  const items = getAllSuggestions()
+  const filtered = items.filter(s => s.id !== id)
+  saveAllSuggestions(filtered)
+  return true
+}
+
+export function updateSuggestionStatusById(id: string, status: string, adminNotes?: string): FeatureSuggestion | null {
+  const items = getAllSuggestions()
+  const target = items.find(s => s.id === id)
+  if (!target) return null
+
+  if (["under_review", "planned", "in_progress", "completed", "rejected"].includes(status)) {
+    target.status = status as any
+  }
+  if (adminNotes !== undefined) {
+    target.admin_notes = adminNotes
+  }
+  target.updated_at = new Date().toISOString()
+  saveAllSuggestions(items)
+  return target
 }

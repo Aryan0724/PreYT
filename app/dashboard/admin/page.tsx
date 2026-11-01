@@ -325,6 +325,34 @@ export default function AdminTelemetryPage() {
     }
   }
 
+  const handleAdminVote = async (id: string, type: "up" | "down") => {
+    try {
+      const res = await fetch("/api/suggestions/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, type })
+      })
+      const json = await res.json()
+      if (json.success && json.suggestion) {
+        setAdminSuggestions(prev => prev.map(s => s.id === id ? json.suggestion : s))
+      }
+    } catch (err) {
+      console.warn("[Admin Suggestions] Vote error:", err)
+    }
+  }
+
+  const handleClearAllSuggestions = async () => {
+    if (!confirm("Are you sure you want to remove all suggestions? The list will be wiped completely clean.")) return
+    try {
+      const res = await fetch("/api/admin/suggestions?clear_all=true", { method: "DELETE" })
+      if (res.ok) {
+        setAdminSuggestions([])
+      }
+    } catch (err) {
+      console.warn("[Admin Suggestions] Clear error:", err)
+    }
+  }
+
   // Auto-refresh polling every 15 seconds when unlocked
   useEffect(() => {
     if (!autoRefresh || !isAdminAuthenticated) return
@@ -1816,6 +1844,15 @@ export default function AdminTelemetryPage() {
                 {tab.label}
               </button>
             ))}
+            {adminSuggestions.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAllSuggestions}
+                className="ml-auto px-3 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              >
+                Clear All Suggestions
+              </button>
+            )}
           </div>
 
           {/* Suggestions List Table */}
@@ -1827,13 +1864,28 @@ export default function AdminTelemetryPage() {
                 <Card key={item.id} className="p-5 border-neutral-200 bg-white shadow-2xs space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="flex items-start gap-3.5">
-                      <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-neutral-50 border border-neutral-200 shrink-0 min-w-[50px]">
-                        <ChevronUp className="w-4 h-4 text-neutral-400" />
-                        <span className="text-sm font-black font-mono text-neutral-950">
+                      <div className="flex flex-col items-center justify-center p-1.5 rounded-xl bg-neutral-50 border border-neutral-200 shrink-0 min-w-[56px]">
+                        <button
+                          type="button"
+                          onClick={() => handleAdminVote(item.id, "up")}
+                          className="p-1 rounded hover:bg-neutral-200 text-neutral-500 hover:text-red-600 transition-colors cursor-pointer"
+                          title="Upvote (+1)"
+                        >
+                          <ChevronUp className="w-4 h-4" />
+                        </button>
+                        <span className="text-sm font-black font-mono text-neutral-950 my-0.5">
                           {item.score > 0 ? `+${item.score}` : item.score}
                         </span>
-                        <span className="text-[9px] text-neutral-400 font-mono">
-                          {item.upvotes}↑ {item.downvotes}↓
+                        <button
+                          type="button"
+                          onClick={() => handleAdminVote(item.id, "down")}
+                          className="p-1 rounded hover:bg-neutral-200 text-neutral-400 hover:text-neutral-700 transition-colors cursor-pointer"
+                          title="Downvote (-1)"
+                        >
+                          <ChevronDown className="w-4 h-4" />
+                        </button>
+                        <span className="text-[9px] text-neutral-400 font-mono mt-0.5">
+                          {item.upvotes || 0}↑ {item.downvotes || 0}↓
                         </span>
                       </div>
 
@@ -1913,6 +1965,17 @@ export default function AdminTelemetryPage() {
                   )}
                 </Card>
               ))}
+            {adminSuggestions.filter(s => suggestionStatusFilter === "all" || s.status === suggestionStatusFilter).length === 0 && (
+              <Card className="p-12 text-center bg-white border-neutral-200 shadow-2xs space-y-3 rounded-2xl">
+                <div className="w-12 h-12 rounded-xl bg-neutral-100 flex items-center justify-center mx-auto text-neutral-400">
+                  <Megaphone className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-neutral-900">No suggestions in this category</h3>
+                <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+                  All mock suggestions have been cleared. When creators submit feature requests via the Roadmap page, they will appear here with live upvotes and downvotes.
+                </p>
+              </Card>
+            )}
           </div>
         </div>
       )}
