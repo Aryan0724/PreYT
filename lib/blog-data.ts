@@ -1097,6 +1097,157 @@ Shorts have reduced thumbnail options compared to long-form videos. You can typi
 The same logic applies: you can change titles any time, and historically expressed data is never reset. Creators commonly change a title and thumbnail as one coordinated packaging update. The difference between a coordinated update and anxious churn is a written reason and enough impression data behind the decision.
 
 `
+  },
+  {
+    slug: "what-is-a-good-youtube-ctr",
+    title: "What Is a Good CTR on YouTube? Honest Benchmarks for 2026",
+    description: "What counts as a good click-through rate on YouTube, why your own channel median is the benchmark that matters, and the traps that make CTR numbers misleading.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-02",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "What Is a Good CTR on YouTube — Benchmarks and Interpretation"
+    },
+    tags: ["YouTube CTR", "Impressions", "Benchmarks", "Thumbnail Packaging"],
+    relatedSlugs: [
+      "how-to-improve-youtube-thumbnail-ctr",
+      "change-youtube-thumbnail-after-upload",
+      "how-to-test-thumbnails-before-publishing",
+      "youtube-seo-vs-suggested-browse-algorithm"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-is-ctr-on-youtube", title: "What Is CTR on YouTube?", level: 2 },
+      { id: "what-is-a-good-ctr-on-youtube", title: "What Is a Good CTR on YouTube?", level: 2 },
+      { id: "how-to-check-your-youtube-ctr", title: "How to Check Your YouTube CTR in YouTube Studio", level: 2 },
+      { id: "why-is-my-youtube-ctr-so-low", title: "Why Is My YouTube CTR So Low?", level: 2 },
+      { id: "does-a-high-ctr-guarantee-views", title: "Does a High CTR Guarantee Views?", level: 2 },
+      { id: "how-to-improve-your-ctr-before-you-publish", title: "How to Improve Your CTR Before You Publish", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Is CTR on YouTube?
+
+CTR — click-through rate — is the share of people who clicked your video after YouTube showed them its thumbnail:
+
+CTR = views from those impressions divided by impressions
+
+Two precision points that most articles skip:
+
+* **Impressions are only recorded in certain placements.** YouTube counts impressions where a thumbnail card is actually displayed: Home, Suggested, search results, and subscriber feeds. Views that arrive from external links or from Shorts-style surfaces do not always produce impression records, so videos that get most views from outside sources can show surprisingly low CTR math.
+* **CTR is a packaging statistic, not a popularity statistic.** It measures whether the title-and-thumbnail card stops the scroll. It says nothing about what happens after the click.
+
+That second point is the reason CTR gets misread everywhere, so this article keeps coming back to it.
+
+---
+
+## What Is a Good CTR on YouTube?
+
+Honest answer first: **a good CTR is not one universal number — it is a comparison against your own channel's baseline.**
+
+The industry benchmark often referenced places many channels somewhere between roughly **2% and 10%** average impression CTR, with an enormous spread by niche, channel size, and traffic source. Treat that range as orientation, not gospel. The same number means opposite things in different contexts:
+
+| Situation | Typical CTR context | Caution |
+| :--- | :--- | :--- |
+| A small channel's first impressions | Lower and noisier — subscriber and niche-testing batches | Small samples swing wildly; do not judge on the first few hundred impressions |
+| Search traffic | Usually higher — the viewer asked a question and your card answers it | High search CTR does not transfer to browse performance |
+| Home and Suggested feeds | Usually lower — the viewer never asked for your video; packaging alone stops the scroll | This is where packaging quality is actually tested |
+| Shorts | Shorts surfaces measure performance differently | Do not compare Shorts numbers to long-form CTR directly |
+
+Read the table this way: if a video gets 3% CTR on search and 6% CTR on Home and Suggested, the *feed* number is the stronger packaging signal — not the weaker one, even though 3% sounds small.
+
+The practical benchmarking routine:
+
+1. **Find your channel's own median CTR** in Studio Analytics across your recent published videos.
+2. **Compare each new video against that baseline** — not against a celebrity channel or a listicle.
+3. **Judge after a meaningful impression base.** A difference of half a percentage point means nothing at the first few hundred impressions.
+4. **Read CTR together with retention.** A look-at-me card with a behind-the-curve video is a later problem: weak retention tells YouTube to stop showing the video, and impressions fall even though CTR looked fine.
+
+---
+
+## How to Check Your YouTube CTR in YouTube Studio
+
+1. Open **YouTube Studio**, then **Analytics**, then the **Reach** tab.
+2. Look at the **Impressions and click-through rate** card — that number is your channel-wide average impression CTR.
+3. Open a specific video and its **Reach** tab to see that video's own impression timeline.
+4. If you changed the packaging at some point (see our guide on [changing a thumbnail after upload](/blog/change-youtube-thumbnail-after-upload)), note the date prominently. The CTR graph mixes designs otherwise, and Studio will not separate them for you.
+
+---
+
+## Why Is My YouTube CTR So Low?
+
+When CTR underperforms your own median, it is almost always one of six causes — and notice that five of them are checkable before publishing, for free:
+
+* **Mobile title truncation.** If the hook sits past roughly 48 characters, phone feeds cut it with an ellipsis and the tension disappears.
+* **Weak contrast in the dark feed.** Dark thumbnails bleed into YouTube's dark-theme background. A design that looks punchy on a bright editing monitor can dissolve among other cards at night.
+* **Subject too small or too busy at feed scale.** A composition that reads at full size becomes an unrecognizable blob scaled down to phone-card size. Zoom out and squint — that is closer to real viewing conditions.
+* **Title-and-thumbnail mismatch.** The picture says one thing, the words say another. Both suffer: fewer clicks now, worse retention later.
+* **Niche sameness.** If the card looks like every other card in your niche — same palette, same fonts, same overlay — nothing gives the eye a reason to pause on it. The fix is a sharper idea or a different composition, not a color swap.
+* **Weak or absent curiosity tension.** A card that fully answers its own question earns no click. The gap between what is shown and what is unknown is what pulls the thumb.
+
+None of these are fixed by shifting a hue. They are fixed with a deliberate pre-upload check against the feed you are about to appear in.
+
+---
+
+## Does a High CTR Guarantee Views?
+
+**No — and chasing CTR alone backfires.**
+
+Recommendation systems weigh the whole experience: did people click, and did the video hold up in accountability terms afterward. Misleading or shock-loaded packaging can spike CTR above your channel median briefly — and then retention reports the mismatch, and distribution collapses. You end up with the worst of both worlds: high CTR, low trust, no sustained impressions.
+
+The practical mechanic:
+
+* **CTR combined with retention and satisfaction describes the outcome far better than CTR alone.**
+* A *sustainable* packaging win raises CTR while retention stays flat or better.
+* A *baiting* packaging win raises CTR and craters retention — and it teaches returning viewers to scroll past your card next time, which costs more than one video's stumble.
+
+So the good CTR you should actually chase is: **above your own channel median while retention stays flat or better.** Everything else is borrowed time.
+
+---
+
+## How to Improve Your CTR Before You Publish
+
+Improvement is cheapest when change is free — before upload. The full list takes minutes:
+
+1. **Keep the hook inside the first 48 characters of the title** so mobile truncation shows the actual tension. Check the cutoff with the [YouTube Title Analyzer](/youtube-title-analyzer).
+2. **Run a dark-theme contrast check** on the thumbnail — edge separation against both the light and dark feed themes. The [Thumbnail Analyzer](/youtube-thumbnail-analyzer) does the mechanical checks and explains what each score does and does not measure.
+3. **Preview the card at real feed sizes** with the 120-pixel squint standard, and compare variants side by side in the [Thumbnail Tester](/youtube-thumbnail-tester).
+4. **State the promise exactly once, consistently.** Title and thumbnail must describe the same video. If the thumbnail could belong to three different videos, narrow it.
+5. **Check the bottom-right safe zone.** The duration badge lives there; make sure it overlaps nothing essential.
+6. **Benchmark against your own last several videos.** If your three weakest-CTR videos share packaging elements, that shared pattern is the first thing to redesign — not the newest card.
+
+Publishing is the part where packaging changes start costing exposed impressions. Before publishing, every experiment costs nothing. That asymmetry is the entire pre-upload argument.
+
+---
+
+## Frequently Asked Questions
+
+### What is impression CTR versus regular CTR on YouTube?
+
+Impression CTR is the metric Studio reports across placements where a thumbnail was displayed as a card — Home, Suggested, search, subscriber feeds. There is no separate universal "regular CTR": any click-divided-by-views fraction you compute over a different denominator, such as external link clicks, is a private calculation that is not comparable to Studio's impression CTR.
+
+### What is the average CTR on YouTube Shorts?
+
+Shorts performance is not measured as thumbnail-card impressions the way long-form videos are, so the usual long-form benchmarks do not transfer. Judge Shorts by watch-through and by their own reported reach patterns instead.
+
+### Why does my CTR drop after the first days?
+
+The early impression pool contains a higher share of warm audiences — subscribers and returning viewers — who click more readily. As the distribution broadens toward colder audiences, CTR typically settles at a lower steady level. A stabilizing dip is normal; a continuous collapse usually indicates a retention problem rather than a packaging one.
+
+### Can you see a competitor's CTR?
+
+No. CTR is private analytics data, visible only inside the channel that owns the video. Everything published about a competitor's CTR is guesswork. You can only compare your CTR against your own baseline — which is anyway the comparison that actually improves decisions.
+
+### Should I optimize for CTR or for impressions?
+
+Neither directly. Impressions follow from packaging performance combined with retention performance, and chasing either head-on produces distortions. The controllable inputs are the pre-upload checks: hook visibility, contrast, promise consistency, safe zones, and the strength of the idea itself. Publish the best-prepared packaging variant you have and let honest data accumulate.
+`
   }
 ]
 
