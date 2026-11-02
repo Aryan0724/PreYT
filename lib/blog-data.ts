@@ -1527,6 +1527,135 @@ Yes — the ratio needs only public surface data: recent videos, their view coun
 
 "Viral" is absolute: everyone saw the video. An outlier is relative: the video overperformed *its own channel's* typical range — often without any mass recognition. For a small channel, a 1,000-view video over a 30-view median is exactly as informative as a viral hit on MrBeast, arguably more so, because the packaging gap is proportionally similar and far easier to study one-to-one.
 `
+  },
+  {
+    slug: "why-is-my-youtube-video-not-getting-impressions",
+    title: "Why Is My YouTube Video Not Getting Impressions? (2026)",
+    description: "What YouTube impressions actually measure, why a video stops being tested on new audiences, and the inputs that earn wider distribution — impressions explained honestly.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-03",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Why Is My YouTube Video Not Getting Impressions"
+    },
+    tags: ["Impressions", "Recommendation Systems", "Diagnostics", "Packaging"],
+    relatedSlugs: [
+      "why-is-my-youtube-video-flopping",
+      "what-is-a-good-youtube-ctr",
+      "youtube-seo-vs-suggested-browse-algorithm",
+      "how-to-audit-youtube-video-packaging-before-filming"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-are-impressions-on-youtube", title: "What Are Impressions on YouTube?", level: 2 },
+      { id: "why-is-my-youtube-video-not-getting-impressions", title: "Why Is My Video Not Getting Impressions?", level: 2 },
+      { id: "how-impressions-actually-grow", title: "How Impressions Actually Grow", level: 2 },
+      { id: "how-to-earn-more-impressions", title: "How to Earn More Impressions", level: 2 },
+      { id: "impressions-low-but-views-exist", title: "Impressions Look Low but Views Exist", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Are Impressions on YouTube?
+
+An impression is counted every time YouTube displays your **thumbnail card** to a viewer in a feed: the home page, the Suggested rail next to another video, search results, or the subscriber feed. Impressions are the top of every non-external funnel: no impression, no click; no click, no view.
+
+Three measurement facts that stop misreads later:
+
+* **Not every view produces impressions.** Views arriving from outside links — Discord shares, WhatsApp forwards, embeds, newsletters — mostly do not generate impression records. A video promoted externally can show a decent view count beside a tiny impression count, and that combination is healthy, not buggy.
+* **Search impressions age differently.** A video answering a search question keeps earning impressions on search for months or years, while browse impressions taper as the feed moves on. Compare impressions across the same *source* variable when you judge growth.
+* **Impressions are a display stat, not a quality score.** High impressions with low CTR means YouTube keeps testing you and viewers keep passing. Low impressions means the testing itself narrowed. The action you take differs completely between the two.
+
+---
+
+## Why Is My Video Not Getting Impressions?
+
+When a video's impressions are low and flat rather than missing entirely, it is almost always one of these six causes — and the first two are fixable before you upload, which makes the rest rarer than creators assume:
+
+1. **The earliest test audiences didn't click.** YouTube starts small: it shows the card first to a slice of subscribers and likely matches. If that first group's click and retention signals look weak compared with your channel's past videos, the system widens less. Impressions are *earned wider*, not granted.
+2. **The packaging underperforms your own median.** Even once impressions exist, weak CTR tells the recommendation layer not to bother expanding the audience. [Our CTR guide](/blog/what-is-a-good-youtube-ctr) covers this; the honest minimum is: compare heart-to-heart with your last several videos.
+3. **The video matched nobody cleanly.** Packaging works on the edge of a real demand: an idea with a defined audience. A vague video ("AI content," "motivation," "my life") gives the system no audience to match it against. Specific beats broad for impressions — [our flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers the idea layer in depth.
+4. **The channel's own distribution state is cold.** After weeks without uploads, recommendation systems typically start a new video on a smaller test than usual. Channels that publish regularly tend to get initial test batches that grow faster than dormant ones. This is a channel-level pattern, not a per-video punishment.
+5. **The topic is too old or too seasonal.** A video about last year's announcement, or a specific holiday done on the wrong side of it, has no current demand for the feed to spend impressions on. Timing failures at topic level, not packaging.
+6. **Duplicated coverage.** If your new video substantially repeats a video that performed terribly two weeks ago, its baseline opens conservative. Wait, diversify angle, or merge topics before re-testing.
+
+Not on the list, despite widespread belief: **posting time.** Upload hour matters slightly for the *first few hours* of the first audience, and barely at all later. If impressions died in the first three days, upload time was likely not the deciding factor.
+
+---
+
+## How Impressions Actually Grow
+
+YouTube does not gift impressions; it stages them:
+
+**Stage 1 — the warm slice.** Subscribers, recent viewers, likely matches. This is the proving ground; the first impressions are small on purpose, and a small opening is not punishment.
+
+**Stage 2 — expansion.** If Stage 1's click-through and watch behavior make sense relative to your own past videos, the system shows the card to more of the same profile, then to adjacencies.
+
+**Stage 3 — steady state.** Browse impressions settle, search impressions accumulate slowly over weeks and months, and the video reaches its natural shelf.
+
+Two implications matter:
+
+* **Impression growth looks like a steep day 1–3, then a plateau** for many videos. A plateau, by itself, is not failure — it is the normal completed run.
+* **The plateau is the diagnosis point.** For a video that made it through Stage 1 but stalled there, the question is whether Stage 1 showed a good sign (that's Step 2 of the [flop diagnosis](/blog/why-is-my-youtube-video-flopping)) or a mismatched first crowd.
+
+And one honest note on "the algorithm": each impression batch is a consequence, not a judgment. Perform against your own median consistently and the batches widen. Fail twice in a row and the next upload opens tighter — not as punishment, just as uncertainty about your audience.
+
+---
+
+## How to Earn More Impressions
+
+Inputs, ranked by how deep the evidence runs — note that the top two are packaging-adjacent, not "algorithm hacks":
+
+1. **A clearing, specify your intended viewer before you record.** "PropTech investors under 30" beats "tech." The recommendation system matches audiences; give it a real target to match.
+2. **Beat your channel median on packaging** — hook-forward title (first 48 characters), believable contrast in the thumbnail, promise consistency. The [Thumbnail Analyzer](/youtube-thumbnail-analyzer), [Title Analyzer](/youtube-title-analyzer), and [Thumbnail Tester](/youtube-thumbnail-tester) check the mechanical bits in minutes.
+3. **Deliver early retention.** Start the payoff in the first 30 seconds, skip self-introductions, justify the thumbnail within the video itself. Retention is what the algorithm uses to decide whether expansion costs are worth it.
+4. **Keep a publishing heartbeat.** You do not need a schedule locked to the hour; you need the channel to not go dormant. Weekly-plus beats monthly-plus for distribution momentum.
+5. **Cover the same audience question from multiple angles** (instead of many unrelated topics). Consistent audiences make consistent test batches, which produce faster expansion for each new video.
+6. **Let winners earn their shelf.** Don't delete or re-edit mid-flight unless there's clear evidence: changing a thumbnail or title repeatedly makes your own signals harder to read.
+
+What doesn't earn impressions, honest version: hashtags on long-form, keyword-stuffed descriptions, all-caps thumbnails, upload-minute superstitions, and pre-release "premiere" tactics. These change nothing about which audiences actually want what you made.
+
+---
+
+## Impressions Look Low but Views Exist
+
+Sometimes the impression graph looks weak while the bycount looks alive. Before panicking, separate the sources (Studio → Analytics → Reach → "Traffic sources"):
+
+* **Mostly external traffic** (shares, embeds, direct) — the video is doing fine on its own; impressions will not reflect it. The graph is measuring the wrong thing for that video's funnel.
+* **Mostly browse/search impressions that are genuinely thin** — the video is under-distributed and the diagnosis above applies.
+* **Mostly Shorts** — Shorts surfaces have their own distribution logic, so compare only against other Shorts, never to long-form.
+
+A video can also start browse-heavy and switch to search-heavy as the feed interest cools but a search demand persists. Track by source before declaring failure.
+
+---
+
+## Frequently Asked Questions
+
+### Why did my video get impressions on the first day and then stop?
+
+The first batch is the opening test — small and warm by design. If impressions then go flat, that opening test's signals (CTR and retention against your channel median) did not justify further expansion. A flat line after day one is usually reality's verdict on the packaging-plus-idea combination, and it improves by changing what the next video offers, not by reediting this one.
+
+### Are low impressions or low CTR the bigger problem?
+
+They compound the cause — low CTR. That requires enough impressions to measure. Impressions by themselves are only a distribution budget. If you have lots of impressions but hardly any clicks, fix packaging. If clicks were fine but impressions stay tiny, fix the audience-fit and retention half. Both fixes are pre-upload work.
+
+### Does the upload time of day matter for impressions?
+
+Marginally. The first hours show your video to whoever is active then, and that test audience composition can swing outcome shapes slightly. It does not deserve an impression obsession; if your channel's traffic lives in one or two time zones, a reasonable local posting time is worth following — as a small, not a fix.
+
+### Can deleted or privated videos cost my channel impressions?
+
+Deleting rarely helps. The algorithm's impression behavior is driven by how your existing videos perform and how your channel's recent history compares. Removing a lagging upload removes your own diagnostic data without healing whatever caused it. See [our flop-diagnosis guide](/blog/why-is-my-youtube-video-flopping) for the diagnostic approach instead.
+
+### Do subscribers matter for impressions at all?
+
+Warm-audience behavior matters — subscribers usually click more, which strengthens Stage 1 tests. But the subs number itself is not the lever; the click behavior of whoever YouTube shows the card to is. A smaller, more engaged subscriber base can out-test a larger dormant one, and the recommendation system cannot tell the difference in advance.
+`
   }
 ]
 
