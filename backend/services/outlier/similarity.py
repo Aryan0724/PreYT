@@ -13,7 +13,7 @@ Protects creators from:
 
 import io
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 import cv2
 import numpy as np
 from PIL import Image
