@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
+import { RelatedGuides } from "@/components/landing/related-guides"
 import { TitleAnalyzer } from "@/components/tools/title-analyzer"
 import { ArrowRight, CheckCircle2, ShieldCheck, Smartphone, Sparkles, BookOpen } from "lucide-react"
 
@@ -169,6 +170,16 @@ export default function YouTubeTitleAnalyzerPage() {
             </div>
           </div>
         </section>
+
+        <RelatedGuides
+          slugs={[
+            "what-is-the-best-youtube-title-length",
+            "mobile-viewport-truncation-youtube-titles",
+            "youtube-seo-vs-suggested-browse-algorithm",
+            "how-to-improve-youtube-thumbnail-ctr"
+          ]}
+          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+        />
       </main>
 
       <Footer />

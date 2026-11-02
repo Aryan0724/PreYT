@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
+import { RelatedGuides } from "@/components/landing/related-guides"
 import { IdeaGenerator } from "@/components/tools/idea-generator"
 import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Lightbulb, Target } from "lucide-react"
 
@@ -165,6 +166,16 @@ export default function YouTubeVideoIdeaGeneratorPage() {
             </div>
           </div>
         </section>
+
+        <RelatedGuides
+          slugs={[
+            "how-to-find-youtube-content-gaps",
+            "reverse-engineering-competitor-comment-demand-gaps",
+            "how-to-audit-youtube-video-packaging-before-filming",
+            "why-is-my-youtube-video-flopping"
+          ]}
+          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+        />
       </main>
 
       <Footer />

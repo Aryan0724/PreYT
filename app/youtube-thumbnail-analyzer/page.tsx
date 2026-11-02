@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
+import { RelatedGuides } from "@/components/landing/related-guides"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight, CheckCircle2, ShieldCheck, Eye, Layers, Smartphone } from "lucide-react"
 
@@ -169,6 +170,16 @@ export default function YouTubeThumbnailAnalyzerPage() {
             </div>
           </div>
         </section>
+
+        <RelatedGuides
+          slugs={[
+            "youtube-thumbnail-size-and-safe-zones",
+            "how-to-test-thumbnails-before-publishing",
+            "how-to-improve-youtube-thumbnail-ctr",
+            "what-is-a-good-youtube-ctr"
+          ]}
+          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+        />
       </main>
 
       <Footer />

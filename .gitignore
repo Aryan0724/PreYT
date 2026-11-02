@@ -65,3 +65,6 @@ start_live_bridge.ps1
 
 .vercel
 .env*
+
+# local experiment scripts (keep locally, never commit)
+scratch/

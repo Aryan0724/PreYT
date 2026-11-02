@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
+import { RelatedGuides } from "@/components/landing/related-guides"
 import { ThumbnailTester } from "@/components/tools/thumbnail-tester"
 import { ArrowRight, CheckCircle2, ShieldCheck, Trophy, Layers } from "lucide-react"
 
@@ -165,6 +166,16 @@ export default function YouTubeThumbnailTesterPage() {
             </div>
           </div>
         </section>
+
+        <RelatedGuides
+          slugs={[
+            "how-to-test-thumbnails-before-publishing",
+            "how-to-improve-youtube-thumbnail-ctr",
+            "change-youtube-thumbnail-after-upload",
+            "what-is-a-good-youtube-ctr"
+          ]}
+          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+        />
       </main>
 
       <Footer />

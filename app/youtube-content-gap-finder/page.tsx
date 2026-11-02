@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
+import { RelatedGuides } from "@/components/landing/related-guides"
 import { ContentGapFinder } from "@/components/tools/content-gap-finder"
 import { ArrowRight, CheckCircle2, ShieldCheck, Compass, Search, Sparkles } from "lucide-react"
 
@@ -165,6 +166,16 @@ export default function YouTubeContentGapFinderPage() {
             </div>
           </div>
         </section>
+
+        <RelatedGuides
+          slugs={[
+            "how-to-find-youtube-content-gaps",
+            "reverse-engineering-competitor-comment-demand-gaps",
+            "how-to-audit-youtube-video-packaging-before-filming",
+            "youtube-seo-vs-suggested-browse-algorithm"
+          ]}
+          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+        />
       </main>
 
       <Footer />
