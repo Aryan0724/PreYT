@@ -6,3 +6,4 @@ scratch
 *.tar.gz
 *.zip
 backend
+!backend/storage
