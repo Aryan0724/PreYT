@@ -79,6 +79,7 @@ export default function AdminTelemetryPage() {
   // Telemetry & Data State
   const [overview, setOverview] = useState<any>(null)
   const [health, setHealth] = useState<any>(null)
+  const [quotaData, setQuotaData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date())
   const [autoRefresh, setAutoRefresh] = useState(true)
@@ -239,9 +240,10 @@ export default function AdminTelemetryPage() {
   const fetchAllData = async () => {
     setLoading(true)
     try {
-      const [resOverview, resHealth] = await Promise.all([
+      const [resOverview, resHealth, resQuota] = await Promise.all([
         fetch("/api/admin/overview", { cache: "no-store" }).catch(() => null),
-        fetch("/api/admin/health", { cache: "no-store" }).catch(() => null)
+        fetch("/api/admin/health", { cache: "no-store" }).catch(() => null),
+        fetch("/api/admin/quota", { cache: "no-store" }).catch(() => null)
       ])
 
       if (resOverview && resOverview.ok) {
@@ -249,6 +251,9 @@ export default function AdminTelemetryPage() {
       }
       if (resHealth && resHealth.ok) {
         setHealth(await resHealth.json())
+      }
+      if (resQuota && resQuota.ok) {
+        setQuotaData(await resQuota.json())
       }
       setLastRefreshed(new Date())
     } catch (err) {
@@ -2077,6 +2082,52 @@ export default function AdminTelemetryPage() {
               </table>
             </div>
           </Card>
+
+          <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Youtube className="w-4 h-4 text-red-600 fill-red-600" />
+                <h3 className="text-sm font-bold text-neutral-950">YouTube API Quota Guard</h3>
+              </div>
+              <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                (quotaData?.quota?.units_used_today || 0) > 8000
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+              }`}>
+                {(quotaData?.quota?.units_used_today || 0) > 8000 ? "Quota Warning" : "Healthy"}
+              </span>
+            </div>
+            <div className="space-y-2 text-xs font-mono">
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Daily Quota Budget</span>
+                <span className="font-bold text-neutral-900">10,000 units</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Units Consumed Today</span>
+                <span className="font-bold text-neutral-900">{quotaData?.quota?.units_used_today || 0} units</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Quota Remaining</span>
+                <span className="font-bold text-emerald-600">{10000 - (quotaData?.quota?.units_used_today || 0)} units</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-neutral-500">Proxy Cache TTL</span>
+                <span className="font-bold text-neutral-900">15m – 60m (Zero-Loss)</span>
+              </div>
+            </div>
+            <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
+              <span className="text-[10px] text-neutral-400 font-mono">Google Quota Policy</span>
+              <a
+                href={quotaData?.thresholds?.quota_extension_url || "https://support.google.com/youtube/contact/yt_api_form"}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[11px] font-bold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Apply for Extension</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </Card>
         </div>
       )}
 
@@ -2149,7 +2200,14 @@ export default function AdminTelemetryPage() {
                       <tr key={u.id} className="hover:bg-neutral-50/80 transition-colors">
                         <td className="py-3 px-4">
                           <span className="font-bold text-neutral-900 block">{u.full_name || "YouTube Creator"}</span>
-                          <span className="text-neutral-500 font-mono text-[11px]">{u.email}</span>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <span className="text-neutral-500 font-mono text-[11px]">{u.email}</span>
+                            {u.country && (
+                              <span className="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
+                                {u.country}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-3 px-4">
                           {u.connected_channel ? (
@@ -2231,6 +2289,52 @@ https://preyt.integralgroups.in`)}`}
                   )}
                 </tbody>
               </table>
+            </div>
+          </Card>
+
+          <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Youtube className="w-4 h-4 text-red-600 fill-red-600" />
+                <h3 className="text-sm font-bold text-neutral-950">YouTube API Quota Guard</h3>
+              </div>
+              <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                (quotaData?.quota?.units_used_today || 0) > 8000
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+              }`}>
+                {(quotaData?.quota?.units_used_today || 0) > 8000 ? "Quota Warning" : "Healthy"}
+              </span>
+            </div>
+            <div className="space-y-2 text-xs font-mono">
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Daily Quota Budget</span>
+                <span className="font-bold text-neutral-900">10,000 units</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Units Consumed Today</span>
+                <span className="font-bold text-neutral-900">{quotaData?.quota?.units_used_today || 0} units</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Quota Remaining</span>
+                <span className="font-bold text-emerald-600">{10000 - (quotaData?.quota?.units_used_today || 0)} units</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-neutral-500">Proxy Cache TTL</span>
+                <span className="font-bold text-neutral-900">15m – 60m (Zero-Loss)</span>
+              </div>
+            </div>
+            <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
+              <span className="text-[10px] text-neutral-400 font-mono">Google Quota Policy</span>
+              <a
+                href={quotaData?.thresholds?.quota_extension_url || "https://support.google.com/youtube/contact/yt_api_form"}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[11px] font-bold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Apply for Extension</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
           </Card>
         </div>
@@ -2386,7 +2490,7 @@ https://preyt.integralgroups.in`)}`}
           TAB 6: SYSTEM & DATABASE HEALTH
           ───────────────────────────────────────────────────────────── */}
       {activeTab === "health" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl">
           <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
             <div className="flex items-center gap-2">
               <Server className="w-4 h-4 text-emerald-600" />
@@ -2438,6 +2542,52 @@ https://preyt.integralgroups.in`)}`}
                 <span className="text-neutral-500">Security Gate</span>
                 <span className="font-bold text-neutral-900">Role-Based (HMAC SHA-256 Vault)</span>
               </div>
+            </div>
+          </Card>
+
+          <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Youtube className="w-4 h-4 text-red-600 fill-red-600" />
+                <h3 className="text-sm font-bold text-neutral-950">YouTube API Quota Guard</h3>
+              </div>
+              <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                (quotaData?.quota?.units_used_today || 0) > 8000
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+              }`}>
+                {(quotaData?.quota?.units_used_today || 0) > 8000 ? "Quota Warning" : "Healthy"}
+              </span>
+            </div>
+            <div className="space-y-2 text-xs font-mono">
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Daily Quota Budget</span>
+                <span className="font-bold text-neutral-900">10,000 units</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Units Consumed Today</span>
+                <span className="font-bold text-neutral-900">{quotaData?.quota?.units_used_today || 0} units</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Quota Remaining</span>
+                <span className="font-bold text-emerald-600">{10000 - (quotaData?.quota?.units_used_today || 0)} units</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-neutral-500">Proxy Cache TTL</span>
+                <span className="font-bold text-neutral-900">15m – 60m (Zero-Loss)</span>
+              </div>
+            </div>
+            <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
+              <span className="text-[10px] text-neutral-400 font-mono">Google Quota Policy</span>
+              <a
+                href={quotaData?.thresholds?.quota_extension_url || "https://support.google.com/youtube/contact/yt_api_form"}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[11px] font-bold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Apply for Extension</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
           </Card>
         </div>

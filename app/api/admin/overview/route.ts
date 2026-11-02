@@ -41,12 +41,8 @@ export async function GET(req: NextRequest) {
       // First add file users
       for (const u of registeredUsers) {
         mergedUserMap.set(u.email.toLowerCase(), {
-          id: u.id,
-          email: u.email,
-          full_name: u.full_name,
-          is_verified: true,
-          created_at: u.created_at,
-          connected_channel: u.connected_channel
+          ...u,
+          is_verified: true
         })
       }
 

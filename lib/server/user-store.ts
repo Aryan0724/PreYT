@@ -1,6 +1,8 @@
 import fs from "fs"
 import path from "path"
+import os from "os"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { getAllVisitorEvents } from "@/lib/server/visitor-store"
 
 export interface RegisteredUserRecord {
   id: string
@@ -26,6 +28,43 @@ export interface RegisteredUserRecord {
 
 const STORAGE_DIR = path.join(process.cwd(), "backend", "storage")
 const STORAGE_FILE = path.join(STORAGE_DIR, "registered_users.json")
+const TMP_STORAGE_FILE = path.join(os.tmpdir(), "preyt_registered_users.json")
+
+// Multi-tier memory cache to survive serverless invocations
+let memoryUsers: RegisteredUserRecord[] | null = null
+
+function getWritableFilePath(): string {
+  try {
+    if (!fs.existsSync(STORAGE_DIR)) {
+      fs.mkdirSync(STORAGE_DIR, { recursive: true })
+    }
+    fs.accessSync(STORAGE_DIR, fs.constants.W_OK)
+    return STORAGE_FILE
+  } catch {
+    return TMP_STORAGE_FILE
+  }
+}
+
+function persistUsers(users: RegisteredUserRecord[]): void {
+  memoryUsers = users
+  const targetPath = getWritableFilePath()
+  try {
+    const dir = path.dirname(targetPath)
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true })
+    }
+    fs.writeFileSync(targetPath, JSON.stringify(users, null, 2), "utf-8")
+  } catch (err: any) {
+    console.warn("[User Registry] Persistent write error:", err?.message)
+  }
+
+  // Backup to /tmp if target is local file
+  try {
+    if (targetPath !== TMP_STORAGE_FILE) {
+      fs.writeFileSync(TMP_STORAGE_FILE, JSON.stringify(users, null, 2), "utf-8")
+    }
+  } catch {}
+}
 
 // Known users backfill to guarantee zero data loss
 const SEED_USERS: RegisteredUserRecord[] = [
@@ -138,16 +177,27 @@ function ensureStorageDir(): void {
 }
 
 export function getAllRegisteredUsers(): RegisteredUserRecord[] {
+  if (memoryUsers !== null && memoryUsers.length > 0) {
+    return memoryUsers
+  }
+
   ensureStorageDir()
   let fileUsers: RegisteredUserRecord[] = []
 
-  try {
-    if (fs.existsSync(STORAGE_FILE)) {
-      const raw = fs.readFileSync(STORAGE_FILE, "utf-8")
-      fileUsers = JSON.parse(raw)
+  const pathsToTry = [STORAGE_FILE, TMP_STORAGE_FILE]
+  for (const filePath of pathsToTry) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, "utf-8")
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          fileUsers = parsed
+          break
+        }
+      }
+    } catch (e) {
+      // Continue to next path
     }
-  } catch (e) {
-    console.warn("[User Registry] Read note:", e)
   }
 
   // Merge seed users with file users, keyed by email
@@ -156,12 +206,41 @@ export function getAllRegisteredUsers(): RegisteredUserRecord[] {
     userMap.set(u.email.toLowerCase(), u)
   }
   for (const u of fileUsers) {
-    userMap.set(u.email.toLowerCase(), { ...userMap.get(u.email.toLowerCase()), ...u })
+    const existing = userMap.get(u.email.toLowerCase())
+    userMap.set(u.email.toLowerCase(), { ...existing, ...u })
   }
 
-  return Array.from(userMap.values()).sort(
+  // Cross-reference visitor telemetry events for zero-loss recovery of authenticated users
+  try {
+    const visitorEvents = getAllVisitorEvents()
+    for (const v of visitorEvents) {
+      if (v.user_email && v.user_email.trim() && v.user_email.includes("@")) {
+        const cleanEmail = v.user_email.toLowerCase().trim()
+        if (!userMap.has(cleanEmail)) {
+          userMap.set(cleanEmail, {
+            id: `usr_v_${cleanEmail.replace(/[^a-z0-9]/g, "_")}`,
+            email: cleanEmail,
+            full_name: v.user_name || cleanEmail.split("@")[0],
+            ip_address: v.ip_address,
+            country: v.country || "Unknown",
+            auth_provider: v.referrer?.includes("google") ? "google" : "email",
+            created_at: v.created_at,
+            last_login_at: v.created_at,
+            connected_channel: null
+          })
+        }
+      }
+    }
+  } catch (err: any) {
+    // Non-fatal
+  }
+
+  const merged = Array.from(userMap.values()).sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   )
+
+  memoryUsers = merged
+  return merged
 }
 
 export async function recordUserSignup(params: {
@@ -220,13 +299,8 @@ export async function recordUserSignup(params: {
     existingUsers.unshift(record)
   }
 
-  // 1. Write to local file store
-  try {
-    ensureStorageDir()
-    fs.writeFileSync(STORAGE_FILE, JSON.stringify(existingUsers, null, 2), "utf-8")
-  } catch (err: any) {
-    console.warn("[User Registry] Write note:", err?.message)
-  }
+  // 1. Write to multi-tier persistent store
+persistUsers(existingUsers)
 
   // 2. Also forward to Python backend database with timeout
   try {
@@ -268,13 +342,8 @@ export async function purgeUserChannel(userEmailOrId: string): Promise<boolean> 
   target.connected_channel = null
   target.last_login_at = new Date().toISOString()
 
-  // 1. Write to local file store
-  try {
-    ensureStorageDir()
-    fs.writeFileSync(STORAGE_FILE, JSON.stringify(users, null, 2), "utf-8")
-  } catch (err: any) {
-    console.warn("[User Registry] Purge write note:", err?.message)
-  }
+  // 1. Write to multi-tier persistent store
+persistUsers(users)
 
   // 2. Also forward purge to Python backend database
   try {
