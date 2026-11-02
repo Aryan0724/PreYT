@@ -1,0 +1,32 @@
+{
+  "usr_user1": {
+    "userId": "usr_user1",
+    "onboarding_completed": true,
+    "onboarding_completed_at": "2026-11-02T15:35:53.897Z",
+    "onboarding_skipped": true,
+    "current_step": 2,
+    "selected_objective": "improve_video",
+    "authenticationCompleted": true,
+    "youtubeConnected": false,
+    "channelSelected": false,
+    "personalizationCompleted": false,
+    "completedAt": null,
+    "connectedChannel": null,
+    "preferences": null
+  },
+  "usr_user2": {
+    "userId": "usr_user2",
+    "onboarding_completed": false,
+    "onboarding_completed_at": null,
+    "onboarding_skipped": false,
+    "current_step": 1,
+    "selected_objective": null,
+    "authenticationCompleted": true,
+    "youtubeConnected": false,
+    "channelSelected": false,
+    "personalizationCompleted": false,
+    "completedAt": null,
+    "connectedChannel": null,
+    "preferences": null
+  }
+}

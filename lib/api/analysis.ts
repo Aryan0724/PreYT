@@ -108,47 +108,84 @@ export interface PersistedAuditRecord {
   timestamp: number
   status: "READY" | "NEEDS_IMPROVEMENT"
   thumbnailUrl?: string
+  userId?: string
 }
 
-export function savePersistedAuditRecord(result: AnalysisResult): void {
+function getActiveUserId(): string {
+  if (typeof window === "undefined") return "anonymous"
+  try {
+    const rawUser = localStorage.getItem("preyt_user")
+    if (rawUser) {
+      const parsed = JSON.parse(rawUser)
+      if (parsed?.id) return parsed.id
+    }
+  } catch (_) {}
+  return "anonymous"
+}
+
+export function savePersistedAuditRecord(result: AnalysisResult, explicitUserId?: string): void {
   if (typeof window === "undefined") return
   try {
-    const key = "preyt_persisted_audits"
+    const userId = explicitUserId || getActiveUserId()
+    const storageKey = `preyt_audits_${userId}`
     const score = Number(result.predictions?.score ?? result.predictions?.ctr ?? 70)
+    
     const record: PersistedAuditRecord = {
       id: result.metadata?.analysis_id || `audit_${Date.now()}`,
       title: result.metadata?.video_title || "Untitled Video Package",
       score: Math.round(score),
       tier: score >= 85 ? "S" : score >= 75 ? "A" : score >= 60 ? "B" : "C",
       timestamp: Date.now(),
-      status: score >= 75 ? "READY" : "NEEDS_IMPROVEMENT"
+      status: score >= 75 ? "READY" : "NEEDS_IMPROVEMENT",
+      userId
     }
 
-    const existingRaw = localStorage.getItem(key)
+    // 1. Isolated user cache in localStorage
+    const existingRaw = localStorage.getItem(storageKey)
     const existing: PersistedAuditRecord[] = existingRaw ? JSON.parse(existingRaw) : []
     const updated = [record, ...existing.filter((item) => item.id !== record.id)].slice(0, 25)
-    localStorage.setItem(key, JSON.stringify(updated))
+    localStorage.setItem(storageKey, JSON.stringify(updated))
+
+    // 2. Server-side persistence via authenticated history API (fire & forget)
+    fetch("/api/creator/history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(record)
+    }).catch(() => {})
   } catch (e) {
-    console.warn("Could not save audit to localStorage:", e)
+    console.warn("Could not save audit to storage:", e)
   }
 }
 
-export function getPersistedAudits(): PersistedAuditRecord[] {
+export function getPersistedAudits(explicitUserId?: string): PersistedAuditRecord[] {
   if (typeof window === "undefined") return []
   try {
-    const key = "preyt_persisted_audits"
-    const raw = localStorage.getItem(key)
+    const userId = explicitUserId || getActiveUserId()
+    const storageKey = `preyt_audits_${userId}`
+    const raw = localStorage.getItem(storageKey)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) return parsed
     }
-    const legacyRaw = localStorage.getItem("preyt_recent_analyses")
-    if (legacyRaw) {
-      const legacyParsed = JSON.parse(legacyRaw)
-      if (Array.isArray(legacyParsed) && legacyParsed.length > 0) return legacyParsed
-    }
     return []
   } catch (e) {
     return []
   }
+}
+
+export async function fetchServerAudits(explicitUserId?: string): Promise<PersistedAuditRecord[]> {
+  if (typeof window === "undefined") return []
+  try {
+    const userId = explicitUserId || getActiveUserId()
+    const res = await fetch("/api/creator/history?limit=10")
+    if (res.ok) {
+      const data = await res.json()
+      if (data.success && Array.isArray(data.audits)) {
+        // Sync into user-scoped cache
+        localStorage.setItem(`preyt_audits_${userId}`, JSON.stringify(data.audits))
+        return data.audits
+      }
+    }
+  } catch (_) {}
+  return getPersistedAudits(explicitUserId)
 }

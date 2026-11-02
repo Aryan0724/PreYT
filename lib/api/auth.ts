@@ -154,6 +154,15 @@ export function clearSession(): void {
     localStorage.removeItem(USER_KEY)
     localStorage.removeItem(ACTIVE_WORKSPACE_KEY)
     localStorage.removeItem(ACTIVE_CHANNEL_KEY)
+    
+    // Clear user-scoped audit caches to prevent cross-account leakage
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i)
+      if (k && (k.startsWith("preyt_audits_") || k.startsWith("preyt_persisted_audits") || k.startsWith("preyt_onboarding_"))) {
+        localStorage.removeItem(k)
+      }
+    }
+    
     sessionStorage.clear()
   } catch {
     // Ignore storage errors

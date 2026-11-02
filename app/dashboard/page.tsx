@@ -20,7 +20,7 @@ import {
   ChevronRight
 } from "lucide-react"
 import { getStoredSession, AuthSession } from "@/lib/api/auth"
-import { getPersistedAudits, PersistedAuditRecord } from "@/lib/api/analysis"
+import { getPersistedAudits, fetchServerAudits, PersistedAuditRecord } from "@/lib/api/analysis"
 import { Card } from "@/components/ui/card"
 
 interface OutlierItem {
@@ -73,10 +73,18 @@ function DashboardOverviewContent() {
       .catch(() => {})
       .finally(() => setLoadingOutliers(false))
 
-    // Load persisted activity from localStorage (max 3 audits)
+    // Load persisted activity isolated to authenticated user (strictly latest 3)
+    const userId = s?.user?.id
     try {
-      const persisted = getPersistedAudits()
-      setRecentAudits(persisted.slice(0, 3))
+      const cached = getPersistedAudits(userId)
+      setRecentAudits(cached.slice(0, 3))
+
+      // Async server sync for cross-device persistence
+      fetchServerAudits(userId).then((fresh) => {
+        if (Array.isArray(fresh)) {
+          setRecentAudits(fresh.slice(0, 3))
+        }
+      })
     } catch (_) {
       setRecentAudits([])
     }
