@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { fetchProtectedYouTubeApi, YOUTUBE_COMPLIANCE_METADATA } from "@/lib/server/youtube-api-guard"
 
 export const runtime = "nodejs"
 
@@ -59,35 +60,61 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing YouTube channel handle or URL" }, { status: 400 })
     }
 
-    const apiKey = process.env.YOUTUBE_API_KEY
-    if (!apiKey) {
-      return NextResponse.json({ error: "YouTube Data API key is not configured" }, { status: 500 })
-    }
-
     const clean = extractHandle(rawInput)
 
-    // 1. Fetch channel metadata by handle
-    let channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&forHandle=${encodeURIComponent(clean)}&key=${apiKey}`
-    let channelRes = await fetch(channelUrl, { next: { revalidate: 300 } })
-    let channelData = await channelRes.json()
+    // 1. Fetch channel metadata by handle with Quota & Partial Response Protection
+    let channelData: any = null
+    try {
+      const result = await fetchProtectedYouTubeApi({
+        endpoint: "channels",
+        params: {
+          part: "snippet,statistics,contentDetails",
+          forHandle: clean,
+          fields: "items(id,snippet(title,description,customUrl,thumbnails,country),statistics(subscriberCount,videoCount,viewCount),contentDetails(relatedPlaylists/uploads))"
+        },
+        costUnits: 1,
+        ttlSeconds: 1800 // 30 min cache
+      })
+      channelData = result.data
+    } catch (e: any) {
+      console.warn("[PreYT Connect] Handle lookup notice:", e?.message)
+    }
 
-    // Fallback: If not found by forHandle, try searching by query
-    if (!channelData.items || channelData.items.length === 0) {
-      const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(clean)}&maxResults=1&key=${apiKey}`
-      const searchRes = await fetch(searchUrl, { next: { revalidate: 300 } })
-      const searchData = await searchRes.json()
-
-      if (searchData.items && searchData.items.length > 0) {
-        const foundChannelId = searchData.items[0].snippet?.channelId || searchData.items[0].id?.channelId
+    // Fallback: If not found by forHandle, try searching by query (costs 100 quota units, cached for 1 hour)
+    if (!channelData?.items || channelData.items.length === 0) {
+      try {
+        const searchResult = await fetchProtectedYouTubeApi({
+          endpoint: "search",
+          params: {
+            part: "snippet",
+            type: "channel",
+            q: clean,
+            maxResults: "1",
+            fields: "items(id/channelId,snippet/channelId)"
+          },
+          costUnits: 100,
+          ttlSeconds: 3600 // 1 hour cache
+        })
+        const foundChannelId = searchResult.data.items?.[0]?.snippet?.channelId || searchResult.data.items?.[0]?.id?.channelId
         if (foundChannelId) {
-          channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${foundChannelId}&key=${apiKey}`
-          channelRes = await fetch(channelUrl, { next: { revalidate: 300 } })
-          channelData = await channelRes.json()
+          const idResult = await fetchProtectedYouTubeApi({
+            endpoint: "channels",
+            params: {
+              part: "snippet,statistics,contentDetails",
+              id: foundChannelId,
+              fields: "items(id,snippet(title,description,customUrl,thumbnails,country),statistics(subscriberCount,videoCount,viewCount),contentDetails(relatedPlaylists/uploads))"
+            },
+            costUnits: 1,
+            ttlSeconds: 1800
+          })
+          channelData = idResult.data
         }
+      } catch (err: any) {
+        console.warn("[PreYT Connect] Channel search notice:", err?.message)
       }
     }
 
-    if (!channelData.items || channelData.items.length === 0) {
+    if (!channelData?.items || channelData.items.length === 0) {
       return NextResponse.json(
         { error: `No YouTube channel found for "@${clean}". Check the handle spelling.` },
         { status: 404 }
@@ -116,12 +143,20 @@ export async function POST(req: NextRequest) {
     let recentVideos: any[] = []
     if (channel.uploadsPlaylistId) {
       try {
-        const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${channel.uploadsPlaylistId}&maxResults=4&key=${apiKey}`
-        const playlistRes = await fetch(playlistUrl, { next: { revalidate: 600 } })
-        const playlistData = await playlistRes.json()
+        const playlistResult = await fetchProtectedYouTubeApi({
+          endpoint: "playlistItems",
+          params: {
+            part: "snippet,contentDetails",
+            playlistId: channel.uploadsPlaylistId,
+            maxResults: "4",
+            fields: "items(id,contentDetails/videoId,snippet(title,publishedAt,thumbnails))"
+          },
+          costUnits: 1,
+          ttlSeconds: 1800
+        })
 
-        if (playlistData.items && Array.isArray(playlistData.items)) {
-          recentVideos = playlistData.items.map((v: any) => ({
+        if (playlistResult.data.items && Array.isArray(playlistResult.data.items)) {
+          recentVideos = playlistResult.data.items.map((v: any) => ({
             id: v.contentDetails?.videoId || v.id,
             title: v.snippet?.title || "Untitled Video",
             publishedAt: v.snippet?.publishedAt,
@@ -176,7 +211,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       channel,
-      recentVideos
+      recentVideos,
+      compliance: YOUTUBE_COMPLIANCE_METADATA
     })
   } catch (err: any) {
     return NextResponse.json(

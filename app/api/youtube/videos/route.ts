@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { fetchProtectedYouTubeApi, YOUTUBE_COMPLIANCE_METADATA } from "@/lib/server/youtube-api-guard"
 
 export const runtime = "nodejs"
 
@@ -29,81 +30,64 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
     const playlistId = searchParams.get("playlistId") || ""
-    const maxResults = Math.min(parseInt(searchParams.get("maxResults") || "10"), 25)
+    const maxResults = Math.min(parseInt(searchParams.get("maxResults") || "10", 10), 25)
 
     if (!playlistId) {
       return NextResponse.json({ error: "Missing playlistId" }, { status: 400 })
     }
 
-    const apiKey = process.env.YOUTUBE_API_KEY
-    if (!apiKey) {
-      return NextResponse.json({ error: "YouTube API key not configured" }, { status: 500 })
-    }
+    // 1. Fetch uploads playlist items with Quota & Partial Response Protection (1 Unit)
+    const playlistResult = await fetchProtectedYouTubeApi({
+      endpoint: "playlistItems",
+      params: {
+        part: "snippet,contentDetails",
+        playlistId,
+        maxResults: String(maxResults),
+        fields: "items(contentDetails/videoId,snippet(title,publishedAt,thumbnails))"
+      },
+      costUnits: 1,
+      ttlSeconds: 3600 // 1 hour cache
+    })
 
-    // ------------------------------------------------------------------
-    // 1. Fetch uploads playlist items (recent videos)
-    // ------------------------------------------------------------------
-    const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(playlistId)}&maxResults=${maxResults}&key=${apiKey}`
-    const playlistRes = await fetch(playlistUrl, { next: { revalidate: 3600 } })
-    const playlistData = await playlistRes.json()
-
-    if (!playlistRes.ok || playlistData.error) {
-      console.error("YouTube Playlist API error:", playlistData.error)
-      return NextResponse.json(
-        { error: playlistData.error?.message || "Failed to fetch playlist", ytError: playlistData.error },
-        { status: playlistRes.ok ? 500 : playlistRes.status }
-      )
-    }
-
+    const playlistData = playlistResult.data
     if (!playlistData.items || playlistData.items.length === 0) {
-      return NextResponse.json({ success: true, videos: [] })
+      return NextResponse.json({ success: true, videos: [], compliance: YOUTUBE_COMPLIANCE_METADATA })
     }
 
-    // Extract video IDs
+    // Extract video IDs for comma-separated batching (Section 5 Quota Optimization)
     const videoIds: string[] = playlistData.items
       .map((item: any) => item.contentDetails?.videoId)
       .filter(Boolean)
 
     if (videoIds.length === 0) {
-      return NextResponse.json({ success: true, videos: [] })
+      return NextResponse.json({ success: true, videos: [], compliance: YOUTUBE_COMPLIANCE_METADATA })
     }
 
-    // ------------------------------------------------------------------
-    // 2. Batch fetch video statistics (view count, like count, duration)
-    // ------------------------------------------------------------------
-    const videosUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics,contentDetails,snippet&id=${videoIds.join(",")}&key=${apiKey}`
-    const videosRes = await fetch(videosUrl, { next: { revalidate: 3600 } })
-    const videosData = await videosRes.json()
+    // 2. Batch fetch video statistics (viewCount, likeCount, duration) in ONE call (1 Unit)
+    const videosResult = await fetchProtectedYouTubeApi({
+      endpoint: "videos",
+      params: {
+        part: "statistics,contentDetails,snippet",
+        id: videoIds.join(","),
+        fields: "items(id,snippet(title,publishedAt,thumbnails),statistics(viewCount,likeCount,commentCount),contentDetails(duration))"
+      },
+      costUnits: 1,
+      ttlSeconds: 3600
+    })
 
-    if (!videosRes.ok || videosData.error) {
-      console.error("YouTube Videos API error:", videosData.error)
-      return NextResponse.json(
-        { error: videosData.error?.message || "Failed to fetch video stats", ytError: videosData.error },
-        { status: videosRes.ok ? 500 : videosRes.status }
-      )
-    }
-
+    const videosData = videosResult.data
     const statsMap: Record<string, any> = {}
     for (const item of (videosData.items || [])) {
       statsMap[item.id] = {
-        viewCount: parseInt(item.statistics?.viewCount || "0"),
-        likeCount: parseInt(item.statistics?.likeCount || "0"),
-        commentCount: parseInt(item.statistics?.commentCount || "0"),
+        viewCount: parseInt(item.statistics?.viewCount || "0", 10),
+        likeCount: parseInt(item.statistics?.likeCount || "0", 10),
+        commentCount: parseInt(item.statistics?.commentCount || "0", 10),
         duration: item.contentDetails?.duration || "",
       }
     }
 
-    // ------------------------------------------------------------------
-    // 3. Build enriched video list, compute relative performance
-    // ------------------------------------------------------------------
-    const rawVideos: Array<{
-      videoId: string
-      title: string
-      thumbnailUrl: string | null
-      publishedAt: string
-      viewCount: number
-      likeCount: number
-    }> = playlistData.items.map((item: any) => {
+    // 3. Build enriched video list (Zero server image caching - direct YouTube CDN URLs)
+    const rawVideos = playlistData.items.map((item: any) => {
       const videoId = item.contentDetails?.videoId || ""
       const snippet = item.snippet || {}
       const stats = statsMap[videoId] || {}
@@ -114,19 +98,18 @@ export async function GET(req: Request) {
           snippet.thumbnails?.maxres?.url ||
           snippet.thumbnails?.high?.url ||
           snippet.thumbnails?.medium?.url ||
-          null,
-        publishedAt: snippet.publishedAt || snippet.videoPublishedAt || "",
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        publishedAt: snippet.publishedAt || "",
         viewCount: stats.viewCount || 0,
         likeCount: stats.likeCount || 0,
       }
     })
 
-    // Calculate average view count for relative performance
     const avgViews = rawVideos.length > 0
-      ? rawVideos.reduce((sum, v) => sum + v.viewCount, 0) / rawVideos.length
+      ? rawVideos.reduce((sum: number, v: any) => sum + v.viewCount, 0) / rawVideos.length
       : 0
 
-    const videos = rawVideos.map((v) => {
+    const videos = rawVideos.map((v: any) => {
       const ratio = avgViews > 0 ? v.viewCount / avgViews : 1
       let status: string
       let statusColor: string
@@ -157,7 +140,12 @@ export async function GET(req: Request) {
       }
     })
 
-    return NextResponse.json({ success: true, videos, avgViews: Math.round(avgViews) })
+    return NextResponse.json({
+      success: true,
+      videos,
+      avgViews: Math.round(avgViews),
+      compliance: YOUTUBE_COMPLIANCE_METADATA
+    })
   } catch (err: any) {
     console.error("YouTube videos route error:", err)
     return NextResponse.json({ error: err.message || "Internal server error" }, { status: 500 })
