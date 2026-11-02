@@ -6,6 +6,12 @@
  */
 
 export type FunnelEvent =
+  | "landing_page_view"
+  | "hero_cta_clicked"
+  | "demo_started"
+  | "demo_completed"
+  | "signup_started"
+  | "signup_completed"
   | "login_page_viewed"
   | "google_login_clicked"
   | "google_login_success"
@@ -62,7 +68,17 @@ export function trackFunnelEvent(
     // Non-blocking telemetry
   }
 
-  // 3. Debug logging in dev mode
+  // 3. Microsoft Clarity
+  try {
+    const w = window as any
+    if (typeof w.clarity === "function") {
+      w.clarity("event", event)
+    }
+  } catch (e) {
+    // Non-blocking telemetry
+  }
+
+  // 4. Debug logging in dev mode
   if (process.env.NODE_ENV !== "production") {
     console.log(`[Telemetry] ${event}`, payload)
   }

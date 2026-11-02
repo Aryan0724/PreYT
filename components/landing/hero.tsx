@@ -2,259 +2,163 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, Sparkles, Smartphone, CheckCircle2, Play, Flame, Zap } from "lucide-react"
-
-const LINES = [
-  "Get more clicks on every video",
-  "you publish."
-]
-
-const SAMPLE_DEMOS = [
-  {
-    id: "tech_docker",
-    label: "Tech & Coding",
-    title: "Why 90% of Local AI Deployments Fail in Production",
-    score: 84,
-    tier: "Tier A",
-    ctr: "8.4% – 11.2%",
-    risk: "Low Risk",
-    thumbnailText: "LOCAL AI IN PROD"
-  },
-  {
-    id: "finance_cloud",
-    label: "SaaS & Finance",
-    title: "The $0 Cloud Architecture Powering My Startup in 2026",
-    score: 89,
-    tier: "Tier S",
-    ctr: "9.6% – 12.8%",
-    risk: "High Velocity",
-    thumbnailText: "$0 CLOUD STACK"
-  },
-  {
-    id: "doc_media",
-    label: "Documentary",
-    title: "How Netflix Accidentally Destroyed Traditional Cable TV",
-    score: 91,
-    tier: "Tier S",
-    ctr: "10.2% – 13.5%",
-    risk: "Viral Hook",
-    thumbnailText: "THE END OF CABLE"
-  }
-]
+import { ArrowRight, Sparkles, CheckCircle2, ShieldCheck, Play, ArrowDown, ChevronRight, Layers } from "lucide-react"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 export function Hero() {
-  const [displayedChars, setDisplayedChars] = useState<number[]>([
-    LINES[0].length,
-    LINES[1].length
-  ])
-  const [showChips, setShowChips] = useState(true)
-  const [selectedDemo, setSelectedDemo] = useState(0)
+  const [mounted, setMounted] = useState(false)
 
-  // Smooth typewriter reveal on load
   useEffect(() => {
-    setDisplayedChars([0, 0])
-    setShowChips(false)
-
-    let lineIdx = 0
-    let charIdx = 0
-
-    const interval = setInterval(() => {
-      if (lineIdx < LINES.length) {
-        if (charIdx <= LINES[lineIdx].length) {
-          setDisplayedChars((prev) => {
-            const next = [...prev]
-            next[lineIdx] = charIdx
-            return next
-          })
-          charIdx++
-        } else {
-          lineIdx++
-          charIdx = 0
-        }
-      } else {
-        setShowChips(true)
-        clearInterval(interval)
-      }
-    }, 24)
-
-    return () => clearInterval(interval)
+    setMounted(true)
+    trackFunnelEvent("landing_page_view", { source: "hero" })
   }, [])
 
-  const currentDemo = SAMPLE_DEMOS[selectedDemo]
+  const handleHeroCta = () => {
+    trackFunnelEvent("hero_cta_clicked", {
+      cta: "Try Your First Audit",
+      source: "hero_primary"
+    })
+  }
+
+  const handleExploreClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    const target = document.getElementById("demo") || document.getElementById("how-it-works")
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" })
+    }
+  }
 
   return (
-    <section className="landing-col pt-12 pb-16 md:pt-18 md:pb-24 relative z-10">
-      {/* Product-Led Announcement Badge */}
-      <div
-        className={`mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/10 text-white text-xs font-semibold uppercase tracking-wider border border-red-500/30 backdrop-blur-md transition-all duration-700 ${
-          showChips ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-        }`}
-      >
-        <Sparkles className="w-3.5 h-3.5 text-red-500" />
-        <span>Try 1-Click Interactive Demo · Zero Signup Required</span>
-      </div>
-
-      {/* Terms.so Stacked Typewriter Headline */}
-      <h1
-        className="landing-headline min-h-[120px] sm:min-h-[160px] md:min-h-[190px] max-w-4xl"
-        aria-label="Get more clicks on every video you publish."
-      >
-        <span className="landing-headline-line landing-headline-dark">
-          <span>{LINES[0].slice(0, displayedChars[0])}</span>
-          {displayedChars[0] < LINES[0].length && (
-            <span className="inline-block w-0.5 h-8 sm:h-11 md:h-14 bg-white ml-1 animate-pulse align-middle" />
-          )}
-        </span>
-        <span className="landing-headline-line text-[#EE1122]">
-          <span>{LINES[1].slice(0, displayedChars[1])}</span>
-          {displayedChars[0] >= LINES[0].length && (
-            <span
-              className={`inline-block w-0.5 h-8 sm:h-11 md:h-14 bg-[#EE1122] ml-1 animate-pulse align-middle transition-opacity duration-500 ${
-                showChips ? "opacity-0" : "opacity-100"
-              }`}
-            />
-          )}
-        </span>
-      </h1>
-
-      {/* Benefit-driven Subhead */}
-      <p
-        className={`mt-6 text-base sm:text-lg md:text-xl text-white/95 max-w-2xl font-normal leading-relaxed drop-shadow-xs transition-all duration-700 ${
-          showChips ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-        }`}
-      >
-        Test your title cutoffs, thumbnail dark-mode contrast, and 30-second transcript hook on real mobile feeds before you film. Eliminate scroll drop-off in seconds.
-      </p>
-
-      {/* Dual High-Converting CTAs (Value-First PLG Model) */}
-      <div
-        className={`mt-8 md:mt-10 flex flex-wrap items-center gap-3.5 transition-all duration-700 ${
-          showChips ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-        }`}
-      >
-        {/* Primary Action */}
-        <Link
-          href="/dashboard/analyze"
-          className="action-button action-button--hero-solid px-8 py-4 text-base font-bold shadow-lg hover:scale-102 active:scale-98 transition-transform inline-flex items-center gap-2 cursor-pointer"
-        >
-          <span>Audit Your Video Package Free</span>
-          <ArrowRight className="w-4 h-4 ml-0.5" />
-        </Link>
-
-        {/* 1-Click Sample Demo (Zero Signup Friction) */}
-        <Link
-          href={`/dashboard/analyze?sample=${currentDemo.id}`}
-          className="px-6 py-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm border border-white/20 backdrop-blur-md transition-colors inline-flex items-center gap-2 cursor-pointer"
-        >
-          <Zap className="w-4 h-4 text-amber-400" />
-          <span>Try Live Sample Demo</span>
-        </Link>
-
-        {/* Simulator Shortcut */}
-        <Link
-          href="/tools/youtube-feed-preview"
-          className="px-4 py-4 rounded-xl text-white/80 hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
-        >
-          <Smartphone className="w-3.5 h-3.5 text-neutral-400" />
-          <span>Mobile Simulator</span>
-        </Link>
-      </div>
-
-      {/* Trust & Guarantee Line */}
-      <div
-        className={`mt-6 flex flex-wrap items-center gap-3 text-xs text-white/90 font-medium drop-shadow-xs transition-all duration-700 ${
-          showChips ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-        }`}
-      >
-        <span className="flex items-center gap-1.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Instant access · No credit card</span>
-        </span>
-        <span className="text-white/40">•</span>
-        <span className="flex items-center gap-1.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>No channel connection needed for audits</span>
-        </span>
-        <span className="text-white/40">•</span>
-        <span className="flex items-center gap-1.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Official YouTube API Compliant</span>
-        </span>
-      </div>
-
-      {/* INTERACTIVE SAMPLE-FIRST PREVIEW CARD (Eliminates Homepage Dead Clicks & Shows Immediate Value) */}
-      <div
-        className={`mt-10 max-w-3xl w-full rounded-2xl bg-white/95 backdrop-blur-xl border border-white/20 p-5 sm:p-6 text-neutral-900 shadow-2xl transition-all duration-700 ${
-          showChips ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
-        }`}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-200">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-600 font-mono">
-              Interactive Sample Preview:
-            </span>
-          </div>
-          {/* Sample Niche Picker */}
-          <div className="flex items-center gap-1.5">
-            {SAMPLE_DEMOS.map((d, idx) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setSelectedDemo(idx)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  selectedDemo === idx
-                    ? "bg-red-600 text-white shadow-2xs font-bold"
-                    : "bg-neutral-100 hover:bg-neutral-200 text-neutral-700"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
+    <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 z-10 overflow-hidden">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+        
+        {/* Value Proposition Badge */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/10 text-red-500 text-xs font-semibold uppercase tracking-wider border border-red-500/30 backdrop-blur-md mb-6 animate-fade-in">
+          <Sparkles className="w-3.5 h-3.5 text-red-500" />
+          <span>Pre-Upload YouTube Packaging Assistant</span>
         </div>
 
-        {/* Live Output Simulation with 1-Click Drilldown */}
-        <div className="pt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          <div className="md:col-span-8 space-y-2">
-            <span className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest block">
-              Draft Title &amp; Topic Evaluated
-            </span>
-            <h4 className="text-sm sm:text-base font-bold text-neutral-950 leading-snug">
-              {currentDemo.title}
-            </h4>
-            <div className="flex items-center gap-3 text-xs font-mono text-neutral-500">
-              <span>Predicted CTR: <strong className="text-neutral-900">{currentDemo.ctr}</strong></span>
-              <span>•</span>
-              <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                {currentDemo.risk}
+        {/* Primary Headline */}
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.12] max-w-4xl">
+          Know whether your YouTube packaging is{" "}
+          <span className="text-[#EE1122]">ready before you publish.</span>
+        </h1>
+
+        {/* Supporting Text */}
+        <p className="mt-6 text-base sm:text-lg md:text-xl text-neutral-300 max-w-2xl font-normal leading-relaxed">
+          Analyze your video titles and thumbnails, discover content opportunities, and make smarter publishing decisions with AI-powered YouTube intelligence.
+        </p>
+
+        {/* Primary & Secondary Dual CTAs */}
+        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
+          <Link
+            href="/signup?intent=first_audit"
+            onClick={handleHeroCta}
+            className="w-full sm:w-auto px-8 py-4 rounded-xl bg-red-600 hover:bg-red-500 active:scale-98 text-white font-bold text-base shadow-xl shadow-red-600/25 transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer group"
+          >
+            <span>Try Your First Audit</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
+
+          <a
+            href="#demo"
+            onClick={handleExploreClick}
+            className="w-full sm:w-auto px-6 py-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/20 backdrop-blur-md transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Explore How It Works</span>
+            <ArrowDown className="w-4 h-4 text-neutral-400" />
+          </a>
+        </div>
+
+        {/* Credibility & Guarantee Strip */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-y-2 gap-x-5 text-xs text-neutral-400 font-medium">
+          <span className="flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>Instant access · No card required</span>
+          </span>
+          <span className="hidden sm:inline text-neutral-600">•</span>
+          <span className="flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>Zero channel permissions required</span>
+          </span>
+          <span className="hidden sm:inline text-neutral-600">•</span>
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>Official YouTube Data API Compliant</span>
+          </span>
+        </div>
+
+        {/* Hero Visual Anchor: Actual PreYT Packaging Verdict Preview */}
+        <div className="mt-12 w-full max-w-4xl relative group">
+          <div className="absolute -inset-1 bg-gradient-to-r from-red-600/30 via-red-500/10 to-amber-500/20 rounded-2xl blur-xl opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200" />
+          
+          <div className="relative rounded-2xl bg-neutral-900/90 border border-neutral-800 backdrop-blur-xl p-4 sm:p-6 text-left shadow-2xl">
+            {/* Window bar */}
+            <div className="flex items-center justify-between pb-4 border-b border-neutral-800 text-xs text-neutral-400 font-mono">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
+                <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
+                <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
+                <span className="ml-2 text-neutral-500 hidden sm:inline">PreYT Intelligence Engine · Diagnostic Preview</span>
+              </div>
+              <span className="px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20 text-[11px] font-bold">
+                Live Analysis Studio
               </span>
             </div>
-          </div>
 
-          <div className="md:col-span-4 flex flex-row md:flex-col items-center md:items-end justify-between gap-2 border-t md:border-t-0 md:border-l border-neutral-100 pt-3 md:pt-0 md:pl-4">
-            <div className="text-left md:text-right">
-              <span className="text-[10px] font-mono text-neutral-400 font-bold block">PACKAGE SCORE</span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-2xl sm:text-3xl font-black text-neutral-950 font-mono">
-                  {currentDemo.score}
-                </span>
-                <span className="text-xs font-bold text-neutral-400 font-mono">/ 100</span>
-                <span className="ml-1 text-[10px] font-bold font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                  {currentDemo.tier}
-                </span>
+            {/* Verdict Snapshot */}
+            <div className="pt-4 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <div className="md:col-span-8 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono font-bold text-red-400 uppercase tracking-wider">
+                    EVALUATED PACKAGING
+                  </span>
+                  <span className="text-neutral-500 text-xs">•</span>
+                  <span className="text-xs text-neutral-400 font-mono">Niche: Software &amp; Tech</span>
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
+                  Why 90% of Local AI Deployments Fail in Production
+                </h3>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                  <span className="text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2 py-0.5 rounded">
+                    ✓ 51 Chars (Mobile Safe)
+                  </span>
+                  <span className="text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2 py-0.5 rounded">
+                    ✓ 84% Dark Feed Contrast
+                  </span>
+                  <span className="text-amber-400 bg-amber-950/60 border border-amber-800/80 px-2 py-0.5 rounded">
+                    ⚡ Front-loaded Tension
+                  </span>
+                </div>
+              </div>
+
+              <div className="md:col-span-4 flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 md:border-l border-neutral-800 pt-3 md:pt-0 md:pl-5">
+                <div className="text-left md:text-right">
+                  <span className="text-[10px] font-mono font-bold text-neutral-400 block uppercase">
+                    Readiness Score
+                  </span>
+                  <div className="flex items-baseline gap-1 mt-0.5">
+                    <span className="text-3xl sm:text-4xl font-black text-white font-mono">87</span>
+                    <span className="text-xs text-neutral-500 font-mono">/ 100</span>
+                    <span className="ml-1 text-[11px] font-bold font-mono text-emerald-400 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-800">
+                      TIER A+
+                    </span>
+                  </div>
+                </div>
+
+                <a
+                  href="#demo"
+                  onClick={handleExploreClick}
+                  className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs inline-flex items-center gap-1.5 transition-colors shadow-sm"
+                >
+                  <span>Test Your Own Title</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </a>
               </div>
             </div>
-
-            <Link
-              href={`/dashboard/analyze?sample=${currentDemo.id}`}
-              className="px-4 py-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-            >
-              <span>Inspect Full Report</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
+
       </div>
     </section>
   )

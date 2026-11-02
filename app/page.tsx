@@ -1,33 +1,37 @@
 import type { Metadata } from "next"
 import { Navbar } from "@/components/landing/navbar"
 import { Hero } from "@/components/landing/hero"
-import { StatsBar } from "@/components/landing/stats-bar"
-import { VideoSection } from "@/components/landing/video-section"
+import { ProductDemonstration } from "@/components/landing/product-demonstration"
 import { CompetitorProblems } from "@/components/landing/competitor-problems"
-import { WhyPreYT } from "@/components/landing/why-preyt"
-import { CoreCapabilities } from "@/components/landing/core-capabilities"
-import { ResourcesSection } from "@/components/landing/resources-section"
-import { CommunityRoadmapBanner } from "@/components/landing/community-roadmap-banner"
-import { ContactSection } from "@/components/landing/contact-section"
+import { HowItWorks } from "@/components/landing/how-it-works"
+import { PackagingCapabilities } from "@/components/landing/packaging-capabilities"
+import { DiscoveryCapabilities } from "@/components/landing/discovery-capabilities"
+import { ExampleAnalysis } from "@/components/landing/example-analysis"
+import { PricingSection } from "@/components/landing/pricing-section"
+import { FaqSection } from "@/components/landing/faq-section"
+import { FinalCta } from "@/components/landing/final-cta"
 import { Footer } from "@/components/landing/footer"
 
 export const metadata: Metadata = {
-  title: "PreYT — YouTube Content Intelligence & Video Analysis",
-  description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",
+  title: "PreYT — YouTube Packaging Assistant & Pre-Upload Diagnostics",
+  description:
+    "Know whether your YouTube packaging is ready before you publish. Analyze video titles and thumbnails, test mobile 54-char cutoffs, check dark mode contrast, and discover content opportunities with AI creator intelligence.",
   alternates: {
     canonical: "https://preyt.integralgroups.in",
   },
   openGraph: {
-    title: "PreYT — YouTube Content Intelligence & Video Analysis",
-    description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",
+    title: "PreYT — YouTube Packaging Assistant & Pre-Upload Diagnostics",
+    description:
+      "Know whether your YouTube packaging is ready before you publish. Analyze video titles and thumbnails, test mobile 54-char cutoffs, check dark mode contrast, and discover content opportunities with AI creator intelligence.",
     url: "https://preyt.integralgroups.in",
     siteName: "PreYT",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT — YouTube Content Intelligence & Video Analysis",
-    description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",
+    title: "PreYT — YouTube Packaging Assistant & Pre-Upload Diagnostics",
+    description:
+      "Know whether your YouTube packaging is ready before you publish. Analyze video titles and thumbnails, test mobile 54-char cutoffs, check dark mode contrast, and discover content opportunities with AI creator intelligence.",
   }
 }
 
@@ -44,7 +48,7 @@ export default function LandingPage() {
           "@type": "ImageObject",
           "url": "https://preyt.integralgroups.in/preyt-logo-dark.png"
         },
-        "description": "YouTube intelligence and pre-upload packaging audit platform for creators.",
+        "description": "YouTube packaging assistant and pre-upload packaging audit platform for creators.",
         "sameAs": ["https://twitter.com/preYTAI"]
       },
       {
@@ -52,7 +56,7 @@ export default function LandingPage() {
         "@id": "https://preyt.integralgroups.in/#website",
         "url": "https://preyt.integralgroups.in",
         "name": "PreYT",
-        "description": "YouTube Growth Analytics & Pre-Upload Packaging Intelligence",
+        "description": "YouTube Packaging Assistant & Pre-Upload Creator Intelligence",
         "publisher": {
           "@id": "https://preyt.integralgroups.in/#organization"
         }
@@ -61,49 +65,53 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="landing-page-container">
-      {/* Structured Data for SEO */}
+    <div className="landing-page-container min-h-screen bg-neutral-950 text-white selection:bg-red-900 selection:text-white">
+      {/* Structured Data for Search Engines */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Exact Terms.so Non-Linear 32-Stop Gradient infused with pure YouTube Red */}
+      {/* Hero Ambient Gradient Backdrop */}
       <div className="hero-background-gradient">
-        {/* Electric YouTube Red Radial Aura directly behind the headline */}
         <div className="hero-radial-glow" />
       </div>
 
       <div className="landing relative z-10">
-        <Navbar />
+        <Navbar variant="dark" />
+
         <main className="w-full">
-          {/* Section 1: Hero — preserved exactly as-is */}
+          {/* Section A: Hero & Primary CTA */}
           <Hero />
 
-          {/* Social Proof & Scale Metrics Bar */}
-          <StatsBar />
+          {/* Section B: Interactive Product Demonstration (Immediately Below Hero) */}
+          <ProductDemonstration />
 
-          {/* Section 2: YouTube Introduction Video */}
-          <VideoSection />
-
-          {/* Section 3: Competitor Problems & PreYT's Response */}
+          {/* Section C: The Problem (Real Creator Packaging Challenges) */}
           <CompetitorProblems />
 
-          {/* Section 4: Why PreYT / USP */}
-          <WhyPreYT />
+          {/* Section D: How PreYT Works (Analyse · Understand · Improve) */}
+          <HowItWorks />
 
-          {/* Section 5: PreYT Features */}
-          <CoreCapabilities />
+          {/* Section E: Core Packaging Capabilities (Title, Thumbnail, Synergy, Niche) */}
+          <PackagingCapabilities />
 
-          {/* Community Suggestions & Roadmap Banner */}
-          <CommunityRoadmapBanner />
+          {/* Section F: Discovery Capabilities (Outliers, Radar, Sandbox, Channel DNA) */}
+          <DiscoveryCapabilities />
 
-          {/* Section 6: Resources & SEO Blog */}
-          <ResourcesSection />
+          {/* Section G: Example Analysis (Concrete Before & After Case Study) */}
+          <ExampleAnalysis />
 
-          {/* Section 7: Contact Form */}
-          <ContactSection />
+          {/* Section H: Transparent Pricing (Early Access $0 Free Forever + Future Tiers Hedge) */}
+          <PricingSection />
+
+          {/* Section I: Frequently Asked Questions (Privacy, Heuristics, Formats) */}
+          <FaqSection />
+
+          {/* Section J: High-Converting Final Call to Action */}
+          <FinalCta />
         </main>
+
         <Footer />
       </div>
     </div>
