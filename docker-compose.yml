@@ -1,0 +1,54 @@
+services:
+  preyt_backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: preyt_backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8005:8000"
+    environment:
+      - PORT=8000
+      - CORS_ORIGINS=https://preyt.integralgroups.in,http://localhost:3000,http://127.0.0.1:3005
+    volumes:
+      - preyt_backend_storage:/app/storage
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    networks:
+      - preyt-network
+
+  preyt_frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BACKEND_URL: https://preyt.integralgroups.in/api/backend
+    container_name: preyt_frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3005:3000"
+    env_file:
+      - .env.local
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - PYTHON_BACKEND_URL=http://preyt_backend:8000
+      - BACKEND_INTERNAL_URL=http://preyt_backend:8000
+      - NEXT_PUBLIC_BACKEND_URL=https://preyt.integralgroups.in/api/backend
+    depends_on:
+      - preyt_backend
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    networks:
+      - preyt-network
+
+volumes:
+  preyt_backend_storage:
+
+networks:
+  preyt-network:
+    driver: bridge

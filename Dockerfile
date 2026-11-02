@@ -8,10 +8,9 @@ RUN npm ci
 
 # Copy source code and build
 COPY . .
-ENV NEXT_PUBLIC_BACKEND_URL=https://api.preyt.integralgroups.in
-# Note: For this deployment, API requests should ideally be routed through Nginx, 
-# or NextJS server actions/API routes call http://api:8000 internally.
-# But client-side fetches need the public URL.
+ARG NEXT_PUBLIC_BACKEND_URL=https://preyt.integralgroups.in/api/backend
+ENV NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL
+ENV NODE_OPTIONS="--max-old-space-size=2048"
 RUN npm run build
 
 # Production image

@@ -24,7 +24,8 @@ import {
   FlaskConical,
   History,
   ShieldCheck,
-  HelpCircle
+  HelpCircle,
+  Compass
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -134,14 +135,11 @@ export function DashboardShell({
 
   const mobileNav = [
     { label: "Overview", icon: Home, href: "/dashboard" },
-    { label: "Creator Radar", icon: Radar, href: "/dashboard/radar" },
-    { label: "Niche Outliers", icon: Flame, href: "/dashboard/niche" },
-    { label: "Idea Sandbox", icon: Lightbulb, href: "/dashboard/ideas" },
-    { label: "Analyze Video", icon: ActivitySquare, href: "/dashboard/analyze" },
-    { label: "Channel DNA", icon: Tv, href: "/dashboard/channel" },
-    { label: "Audit Archive", icon: History, href: "/dashboard/history" },
-    { label: "Creator Onboarding", icon: Sparkles, href: "/onboarding" },
+    { label: "Analyze", icon: ActivitySquare, href: "/dashboard/analyze" },
+    { label: "Discover", icon: Compass, href: "/dashboard/discover" },
+    { label: "My Channel", icon: Tv, href: "/dashboard/channel" },
     { label: "Settings", icon: SettingsIcon, href: "/dashboard/settings" },
+    { label: "Help & Docs", icon: HelpCircle, href: "/help-center" },
   ]
 
   return (

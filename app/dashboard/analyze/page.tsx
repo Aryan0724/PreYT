@@ -13,8 +13,10 @@ import {
   Trash2,
   Trophy,
   Upload,
-  Layers
+  Layers,
+  History
 } from "lucide-react"
+import Link from "next/link"
 
 import { analyzePackage } from "@/lib/api/analysis"
 import { AnalysisResult, AnalysisStatus } from "@/lib/types/analysis"
@@ -229,6 +231,20 @@ function AnalyzeContent() {
             <GitCompare className="w-3.5 h-3.5" />
             A/B Split Test
           </button>
+          <Link
+            href="/dashboard/history"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
+          >
+            <History className="w-3.5 h-3.5" />
+            Audit Archive
+          </Link>
+          <Link
+            href="/dashboard/history"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
+          >
+            <History className="w-3.5 h-3.5" />
+            Audit Archive
+          </Link>
         </div>
       </div>
 
