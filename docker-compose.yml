@@ -39,6 +39,8 @@ services:
       - NEXT_PUBLIC_BACKEND_URL=https://preyt.integralgroups.in/api/backend
     depends_on:
       - preyt_backend
+    volumes:
+      - preyt_backend_storage:/app/backend/storage
     deploy:
       resources:
         limits:

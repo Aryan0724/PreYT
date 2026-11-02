@@ -22,6 +22,7 @@ import {
 import { getStoredSession, AuthSession } from "@/lib/api/auth"
 import { getPersistedAudits, fetchServerAudits, PersistedAuditRecord } from "@/lib/api/analysis"
 import { Card } from "@/components/ui/card"
+import { ActivationWizard } from "@/components/dashboard/activation-wizard"
 
 interface OutlierItem {
   id?: string
@@ -415,6 +416,18 @@ function DashboardOverviewContent() {
           </div>
         )}
       </section>
+
+      {/* ─── ACTIVATION WIZARD (FIRST-TIME USER 60-SEC VALUE FLOW) ─── */}
+      <ActivationWizard
+        userId={session?.user?.id}
+        userNiche={session?.user?.niche}
+        onComplete={() => {
+          const userId = session?.user?.id
+          fetchServerAudits(userId).then((fresh) => {
+            if (Array.isArray(fresh)) setRecentAudits(fresh.slice(0, 3))
+          })
+        }}
+      />
     </div>
   )
 }

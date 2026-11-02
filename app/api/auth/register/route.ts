@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { recordUserSignup } from "@/lib/server/user-store"
+import { signJwt } from "@/lib/server/token-crypto"
 
 export async function POST(req: NextRequest) {
   let body: any = {}
@@ -62,8 +63,8 @@ export async function POST(req: NextRequest) {
   const displayName = full_name || email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
 
   const fallbackSession = {
-    access_token: `preyt_tok_${userId}_${Date.now()}`,
-    refresh_token: `preyt_ref_${userId}_${Date.now()}`,
+    access_token: signJwt({ sub: userId, email }),
+    refresh_token: signJwt({ sub: userId, email, type: "refresh" }, 30 * 86400),
     token_type: "bearer",
     expires_in: 86400,
     user: {

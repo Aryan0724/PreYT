@@ -1,29 +1,20 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getOnboardingState, updateOnboardingState, OnboardingState } from "@/lib/onboarding/store"
+import { extractAuthenticatedUserId } from "@/lib/server/token-crypto"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 function extractUserId(req: NextRequest): string {
-  const userIdCookie = req.cookies.get("preyt_user_id")?.value
-  if (userIdCookie && userIdCookie.startsWith("usr_")) {
-    return userIdCookie
-  }
-
   const token = req.cookies.get("preyt_token")?.value || req.headers.get("authorization")?.replace(/^Bearer\s+/, "")
-  if (token && (token.startsWith("preyt_tok_") || token.startsWith("preyt_g_"))) {
-    const parts = token.split("_")
-    if (parts.length >= 4) {
-      return parts.slice(2, parts.length - 1).join("_")
-    }
-  }
+  const sessionData = req.cookies.get("preyt_session_data")?.value
+  const explicitUserId = req.cookies.get("preyt_user_id")?.value
 
-  const sessionCookie = req.cookies.get("preyt_session_data")?.value
-  if (sessionCookie) {
-    try {
-      const decoded = JSON.parse(Buffer.from(decodeURIComponent(sessionCookie), "base64").toString("utf-8"))
-      if (decoded?.user?.id) return decoded.user.id
-    } catch (_) {}
+  const authenticatedId = extractAuthenticatedUserId(token, sessionData)
+  if (authenticatedId) return authenticatedId
+
+  if (explicitUserId && explicitUserId.startsWith("usr_")) {
+    return explicitUserId
   }
 
   return "usr_default"
@@ -65,8 +56,8 @@ export async function POST(req: NextRequest) {
     if (action === "skip") {
       updates = {
         onboarding_skipped: true,
-        onboarding_completed: true,
-        onboarding_completed_at: new Date().toISOString()
+        onboarding_completed: false,
+        onboarding_completed_at: null
       }
     } else if (action === "step") {
       updates = {

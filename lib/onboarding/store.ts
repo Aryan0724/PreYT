@@ -126,7 +126,7 @@ export function updateOnboardingState(
   const isCompleted =
     updates.onboarding_completed !== undefined
       ? updates.onboarding_completed
-      : Boolean(updates.onboarding_completed_at || updates.completedAt || updates.onboarding_skipped || current.onboarding_completed)
+      : Boolean(updates.onboarding_completed_at || updates.completedAt || current.onboarding_completed)
 
   const updated: OnboardingState = {
     ...current,
