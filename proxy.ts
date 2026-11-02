@@ -7,7 +7,7 @@ import type { NextRequest } from "next/server"
  */
 export default function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
-  const token = request.cookies.get("preyt_token")?.value || (searchParams.get("preview") === "true" ? "preview_token" : undefined)
+  const token = request.cookies.get("preyt_token")?.value
 
   const isAuthRoute = pathname === "/login" || pathname === "/signup"
   const isDashboardRoute = pathname.startsWith("/dashboard")

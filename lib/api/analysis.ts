@@ -55,9 +55,10 @@ export async function analyzePackage(params: AnalyzePackageParams): Promise<Anal
 
   const result: AnalysisResult = await response.json()
   
-  // Persist into session storage for deep linking and refresh resilience
+  // Persist into session and local storage for deep linking and long-term activity
   if (result.metadata?.analysis_id && typeof window !== "undefined") {
     saveAnalysisToSession(result)
+    savePersistedAuditRecord(result)
   }
 
   return result
@@ -96,5 +97,58 @@ export function getAnalysisFromSession(analysisId?: string): AnalysisResult | nu
     return raw ? JSON.parse(raw) : null
   } catch (e) {
     return null
+  }
+}
+
+export interface PersistedAuditRecord {
+  id: string
+  title: string
+  score: number
+  tier: string
+  timestamp: number
+  status: "READY" | "NEEDS_IMPROVEMENT"
+  thumbnailUrl?: string
+}
+
+export function savePersistedAuditRecord(result: AnalysisResult): void {
+  if (typeof window === "undefined") return
+  try {
+    const key = "preyt_persisted_audits"
+    const score = Number(result.predictions?.score ?? result.predictions?.ctr ?? 70)
+    const record: PersistedAuditRecord = {
+      id: result.metadata?.analysis_id || `audit_${Date.now()}`,
+      title: result.metadata?.video_title || "Untitled Video Package",
+      score: Math.round(score),
+      tier: score >= 85 ? "S" : score >= 75 ? "A" : score >= 60 ? "B" : "C",
+      timestamp: Date.now(),
+      status: score >= 75 ? "READY" : "NEEDS_IMPROVEMENT"
+    }
+
+    const existingRaw = localStorage.getItem(key)
+    const existing: PersistedAuditRecord[] = existingRaw ? JSON.parse(existingRaw) : []
+    const updated = [record, ...existing.filter((item) => item.id !== record.id)].slice(0, 25)
+    localStorage.setItem(key, JSON.stringify(updated))
+  } catch (e) {
+    console.warn("Could not save audit to localStorage:", e)
+  }
+}
+
+export function getPersistedAudits(): PersistedAuditRecord[] {
+  if (typeof window === "undefined") return []
+  try {
+    const key = "preyt_persisted_audits"
+    const raw = localStorage.getItem(key)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    }
+    const legacyRaw = localStorage.getItem("preyt_recent_analyses")
+    if (legacyRaw) {
+      const legacyParsed = JSON.parse(legacyRaw)
+      if (Array.isArray(legacyParsed) && legacyParsed.length > 0) return legacyParsed
+    }
+    return []
+  } catch (e) {
+    return []
   }
 }

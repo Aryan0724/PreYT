@@ -20,6 +20,7 @@ import {
   ChevronRight
 } from "lucide-react"
 import { getStoredSession, AuthSession } from "@/lib/api/auth"
+import { getPersistedAudits, PersistedAuditRecord } from "@/lib/api/analysis"
 import { Card } from "@/components/ui/card"
 
 interface OutlierItem {
@@ -52,8 +53,8 @@ function DashboardOverviewContent() {
   const [outliers, setOutliers] = useState<OutlierItem[]>([])
   const [loadingOutliers, setLoadingOutliers] = useState(true)
 
-  // Recent Audits from local storage
-  const [recentAudits, setRecentAudits] = useState<RecentAuditItem[]>([])
+  // Recent Audits from persisted audit history (strictly latest 3)
+  const [recentAudits, setRecentAudits] = useState<PersistedAuditRecord[]>([])
 
   useEffect(() => {
     const s = getStoredSession()
@@ -72,16 +73,13 @@ function DashboardOverviewContent() {
       .catch(() => {})
       .finally(() => setLoadingOutliers(false))
 
-    // Load recent activity from storage
+    // Load persisted activity from localStorage (max 3 audits)
     try {
-      const recentKey = "preyt_recent_analyses"
-      const rawSession = sessionStorage.getItem(recentKey)
-      const rawLocal = localStorage.getItem(recentKey)
-      const parsed = rawSession ? JSON.parse(rawSession) : (rawLocal ? JSON.parse(rawLocal) : [])
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        setRecentAudits(parsed.slice(0, 5))
-      }
-    } catch (_) {}
+      const persisted = getPersistedAudits()
+      setRecentAudits(persisted.slice(0, 3))
+    } catch (_) {
+      setRecentAudits([])
+    }
   }, [])
 
   const nicheName = session?.user?.niche
