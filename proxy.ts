@@ -45,7 +45,7 @@ export default function proxy(request: NextRequest) {
   }
 
   // 2. If user possesses an INVALID, FORGED, or EXPIRED token, wipe the bad cookie and redirect to /login
-  if ((isDashboardRoute || isOnboardingRoute) && !isAuthenticated && !pathname.startsWith("/dashboard/admin")) {
+  if ((isDashboardRoute || isOnboardingRoute) && !isAuthenticated) {
     const loginUrl = new URL("/login", request.url)
     loginUrl.searchParams.set("redirect", pathname)
     const response = NextResponse.redirect(loginUrl)

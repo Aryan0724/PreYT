@@ -32,7 +32,8 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       authenticated: true,
-      onboarding: state
+      onboarding: state,
+      state
     })
   } catch (error: any) {
     console.error("[Onboarding Status Error]", error)
@@ -49,7 +50,8 @@ export async function POST(req: NextRequest) {
 
     const userId = extractUserId(req)
     const body = await req.json()
-    const { action, step, objective, preferences } = body
+    const { action, step, preferences } = body
+    const objective = body.objective || body.selected_objective
 
     let updates: Partial<OnboardingState> = {}
 
@@ -78,7 +80,8 @@ export async function POST(req: NextRequest) {
     const updated = updateOnboardingState(userId, updates)
     return NextResponse.json({
       success: true,
-      onboarding: updated
+      onboarding: updated,
+      state: updated
     })
   } catch (error: any) {
     console.error("[Onboarding Update Error]", error)
