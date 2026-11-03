@@ -1656,6 +1656,120 @@ Deleting rarely helps. The algorithm's impression behavior is driven by how your
 
 Warm-audience behavior matters — subscribers usually click more, which strengthens Stage 1 tests. But the subs number itself is not the lever; the click behavior of whoever YouTube shows the card to is. A smaller, more engaged subscriber base can out-test a larger dormant one, and the recommendation system cannot tell the difference in advance.
 `
+  },
+  {
+    slug: "why-are-my-youtube-views-dropping",
+    title: "Why Are My YouTube Views Dropping? Honest Causes (2026)",
+    description: "Views falling is usually decay, not damage. The real causes — natural shelf decay, seasonality, comparison-window illusions, cannibalization — and the diagnostic routine that separates them.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-03",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Why Are My YouTube Views Dropping — Honest Causes"
+    },
+    tags: ["Views", "Analytics", "Diagnostics", "Channel Strategy"],
+    relatedSlugs: [
+      "why-is-my-youtube-video-not-getting-impressions",
+      "why-is-my-youtube-video-flopping",
+      "what-is-a-good-youtube-ctr",
+      "youtube-seo-vs-suggested-browse-algorithm"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "views-have-a-shelf", title: "Views Have a Shelf — That's Normal", level: 2 },
+      { id: "why-are-my-youtube-views-dropping", title: "Why Are My Views Dropping? The Real Causes", level: 2 },
+      { id: "how-to-diagnose-a-views-drop", title: "How to Diagnose a Views Drop", level: 2 },
+      { id: "what-to-do-about-decay", title: "What To Do About Decay", level: 2 },
+      { id: "when-a-views-drop-is-really-a-channel-problem", title: "When It's Really a Channel Problem", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Views Have a Shelf — That's Normal
+
+The most calming fact in all of YouTube analytics: **views on almost every video decline over time, and that is the designed behavior, not a punishment.** Browse feeds move on, search interest for the topic shifts, and each new upload takes a share of the channel's own audience attention. A daily-views curve that started hot, softened over weeks, and now trickles is not "dying" — it is descending its shelf in the ordinary way.
+
+So the first diagnostic question is not "why did views drop?" but **"dropped from what, compared to what?"** A video at 40 views/day that used to do 400 is living a normal long tail. A channel-wide halving inside one month, with no comparable dip in prior periods, is a signal worth diagnosing. Everything below is about telling those apart.
+
+---
+
+## Why Are My Views Dropping? The Real Causes
+
+The honest causes, ordered from most common to least:
+
+* **Natural shelf decay.** The default explanation, and usually the right one. Browse interest peaked; search demand persists at a slower drip; new content absorbed your returning viewers.
+* **The comparison-window illusion.** "My views dropped 50%" often means comparing launch-week numbers against week-twelve numbers, or a Sunday against a Wednesday. Day-of-week and public-holiday rhythms move daily views substantially for many channels. Compare like periods — last 28 days vs. the previous 28 — never launch week vs. cruise week.
+* **Seasonality.** Most niches breathe. School calendars, festivals, sports seasons, product-launch cycles, tax season: if your topic tracks the calendar, your views will too. A dip across your whole library in the same window is seasonality until proven otherwise.
+* **Cannibalization from your own uploads.** Each new video draws attention from your existing catalog — healthy internally, since the same viewers clicked *something*, but it reads as "older videos losing views" on the per-video graph.
+* **A traffic-source right-shift.** A video that lived on browse feeds when it launched can keep accumulating through search long after. The total looks like decline if you ignore that the *mix* changed — which is why the diagnose step below always starts at traffic sources.
+* **External-traffic echo fading.** A video boosted by a share wave (social, newsletter, a big subreddit) declines once the echo dies. The decay is real but was never organic-browse decay in the first place.
+* **Rare: platform-side view filtering.** YouTube reviews and filters out views it classifies as artificially generated. This touches a negligible share of ordinary channels; if it happens, the video's lifetime total dips visibly at once, not gradually. If your drop is gradual, this is not it.
+
+Notice what is on the list and what is not: "the algorithm turned against my channel" has no mechanistic equivalent in this list. Every ordinary cause on that list is a measurable thing — a shelf, a calendar, a mix shift, a comparison error.
+
+---
+
+## How to Diagnose a Views Drop
+
+Ten minutes in Studio, in order:
+
+1. **Frame the window honestly.** Compare the last 28 days to the 28 before it — not launch week to today. If you're eyeballing one video, use daily granularity.
+2. **Split by traffic source** (Reach → Traffic sources). Ask: which *source* fell? Browse fading is shelf decay. Search falling on a how-to usually means competing content or shrinking query interest. External fading is an echo dying — expected.
+3. **Check whether one video or the whole library fell.** Whole-library declines are typically calendar, seasonality, or publishing-rhythm effects. One-video declines are shelf effects specific to that video's topic.
+4. **Look at the shape.** A slow gentle slope down = decay. A cliff = something changed on a specific date: a re-edit, a deleted video that shared suggested traffic, a distribution event ending, or a platform-wide pattern (check any creator community; platform-wide dips often cluster).
+5. **Compare against your channel's own norm, then park the emotion.** If the curve matches the shape your library always traces, the decline *is* your channel's shelf — nothing is wrong; the next section is about extending the shelf, not fixing a fault.
+
+---
+
+## What To Do About Decay
+
+Decay is managed, not cured:
+
+* **Keep publishing.** New uploads re-expose your library through Suggested and the "more from" rows; the healthiest fix for falling total views is another card in the feed (see [our impressions guide](/blog/why-is-my-youtube-video-not-getting-impressions)).
+* **Build series and interlinked formats** so each upload trails viewers into two or three older ones — link chains beat isolated uploads on lifetime views.
+* **Refresh selectively.** A thumbnail or title change can reopen a stale card in browse for a channel whose audience is still active (see [changing a thumbnail after upload](/blog/change-youtube-thumbnail-after-upload)). Refresh the *packaging* of durable topics, not flop re-edits.
+* **Re-time seasonal topics deliberately.** If your niche has a calendar, plan the corresponding uploads to land *before* the crest, and let them ride it while views accumulate.
+* **Price the shelf into topic selection.** News-adjacent and announcement content is expiry-prone. Keep a durable share of your catalog evergreen so the library holds a week-to-week floor.
+
+## When It's Really a Channel Problem
+
+Three patterns that suggest something deeper than shelf decay — and each has a check:
+
+* **Every new video starts with smaller test audiences than the one before**, and shelf height keeps shrinking. That's the distribution-cold-start spiral described in our [impressions guide](/blog/why-is-my-youtube-video-not-getting-impressions): rebuild packaging consistency and publish rhythm, and watch new-video first-72-hours numbers rather than the total-library graph.
+* **Retention fell channel-wide** (compare audience-retention curves across recent uploads). Views drop is the symptom; the cause lives in the videos themselves — see the retention checks in [our flop diagnosis](/blog/why-is-my-youtube-video-flopping).
+* **The subscriber feed is silent.** Subscribers not showing up at all — check notification and format decisions (longs vs. Shorts mix changes can jar returning viewers).
+
+If none of the three patterns match, you are looking at a calendar. Publishing through the dip has historically beaten pausing and hoping: the channels that keep an even heartbeat give each new video normal test batches, and that's what resets totals.
+
+---
+
+## Frequently Asked Questions
+
+### Do YouTube views get deleted?
+
+Rarely. YouTube removes views it classifies as artificially generated, and this affects a small minority of videos, usually with an abrupt one-time total adjustment rather than a gradual decline. Ordinary channels seeing day-over-day slides are seeing decay, not deletion.
+
+### Why are my old videos losing views?
+
+Three stacking reasons: browse feeds have long moved on (shelf decay), search interest in the specific query drifts, and each new upload absorbs some share of your returning-viewer attention. This is normal across virtually every library; the fix is publishing rhythm and series links, not deletions.
+
+### Does deleting a video hurt my channel's views?
+
+Mechanically, deleting removes that video's ongoing views and any suggested-traffic it was lending to neighbors — a small but real loss. It does not "reset" or punish your channel, but it destroys your best data for spotting patterns. Keep videos unless they are actively harmful to the channel's positioning.
+
+### Is it normal for views to drop after the first week?
+
+Yes, and usually dramatically. The first week contains launch-window distribution — subscriber feeds, initial browse tests, sometimes an external push — that later weeks do not repeat. The relevant comparisons are same-period-over-same-period, not week-one vs. week-four.
+
+### Can I predict future views from the current rate?
+
+Extremely approximately. Daily-view curves escalate early and taper on a power-like curve for most videos, so naive linear extrapolation massively overestimates totals. Channels with consistent catalogs can forecast within ranges using their own historical shelf shapes; that self-baseline is the only honest predictor, and even then treat forecasts as ranges.
+`
   }
 ]
 
