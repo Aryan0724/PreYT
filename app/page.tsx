@@ -1,28 +1,24 @@
 import type { Metadata } from "next"
-import { Navbar } from "@/components/landing/navbar"
-import { Hero } from "@/components/landing/hero"
-import { ProductDemonstration } from "@/components/landing/product-demonstration"
-import { CompetitorProblems } from "@/components/landing/competitor-problems"
-import { HowItWorks } from "@/components/landing/how-it-works"
-import { PackagingCapabilities } from "@/components/landing/packaging-capabilities"
-import { DiscoveryCapabilities } from "@/components/landing/discovery-capabilities"
-import { ExampleAnalysis } from "@/components/landing/example-analysis"
-import { PricingSection } from "@/components/landing/pricing-section"
-import { FaqSection } from "@/components/landing/faq-section"
-import { FinalCta } from "@/components/landing/final-cta"
-import { Footer } from "@/components/landing/footer"
+import { NotionNavbar } from "@/components/landing/notion-navbar"
+import { NotionHeroShowcase } from "@/components/landing/notion-hero-showcase"
+import { NotionFeatures } from "@/components/landing/notion-features"
+import { NotionCaseStudy } from "@/components/landing/notion-case-study"
+import { NotionPricing } from "@/components/landing/notion-pricing"
+import { NotionFaq } from "@/components/landing/notion-faq"
+import { NotionCta } from "@/components/landing/notion-cta"
+import { NotionFooter } from "@/components/landing/notion-footer"
 
 export const metadata: Metadata = {
   title: "PreYT — YouTube Packaging Assistant & Pre-Upload Diagnostics",
   description:
-    "Know whether your YouTube packaging is ready before you publish. Analyze video titles and thumbnails, test mobile 54-char cutoffs, check dark mode contrast, and discover content opportunities with AI creator intelligence.",
+    "The connected workspace for YouTube packaging. Test video titles, mobile 54-char cutoffs, dark mode contrast, and outlier patterns before you publish.",
   alternates: {
     canonical: "https://preyt.integralgroups.in",
   },
   openGraph: {
     title: "PreYT — YouTube Packaging Assistant & Pre-Upload Diagnostics",
     description:
-      "Know whether your YouTube packaging is ready before you publish. Analyze video titles and thumbnails, test mobile 54-char cutoffs, check dark mode contrast, and discover content opportunities with AI creator intelligence.",
+      "The connected workspace for YouTube packaging. Test video titles, mobile 54-char cutoffs, dark mode contrast, and outlier patterns before you publish.",
     url: "https://preyt.integralgroups.in",
     siteName: "PreYT",
     type: "website",
@@ -31,7 +27,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PreYT — YouTube Packaging Assistant & Pre-Upload Diagnostics",
     description:
-      "Know whether your YouTube packaging is ready before you publish. Analyze video titles and thumbnails, test mobile 54-char cutoffs, check dark mode contrast, and discover content opportunities with AI creator intelligence.",
+      "The connected workspace for YouTube packaging. Test video titles, mobile 54-char cutoffs, dark mode contrast, and outlier patterns before you publish.",
   }
 }
 
@@ -46,7 +42,7 @@ export default function LandingPage() {
         "url": "https://preyt.integralgroups.in",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://preyt.integralgroups.in/preyt-logo-dark.png"
+          "url": "https://preyt.integralgroups.in/preyt-logo-light.png"
         },
         "description": "YouTube packaging assistant and pre-upload packaging audit platform for creators.",
         "sameAs": ["https://twitter.com/preYTAI"]
@@ -65,54 +61,39 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="landing-page-container min-h-screen bg-neutral-950 text-white selection:bg-red-900 selection:text-white">
+    <div className="landing-page-container min-h-screen bg-white text-[#191919] selection:bg-[#F0EFEA] selection:text-[#111111]">
       {/* Structured Data for Search Engines */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero Ambient Gradient Backdrop */}
-      <div className="hero-background-gradient">
-        <div className="hero-radial-glow" />
-      </div>
-
-      <div className="landing relative z-10">
-        <Navbar variant="dark" />
+      <div className="relative z-10">
+        {/* Notion Style Top Navigation with Product, Solutions, Resources, Pricing */}
+        <NotionNavbar />
 
         <main className="w-full">
-          {/* Section A: Hero & Primary CTA */}
-          <Hero />
+          {/* Hero Section & Interactive Tabs Showcase (Audit, Simulator, Synergy, Outliers, AI) */}
+          <NotionHeroShowcase />
 
-          {/* Section B: Interactive Product Demonstration (Immediately Below Hero) */}
-          <ProductDemonstration />
+          {/* Modular Feature Blocks (54-Char Cutoff, Dark Feed Contrast, Timestamp Margin, Synergy) */}
+          <NotionFeatures />
 
-          {/* Section C: The Problem (Real Creator Packaging Challenges) */}
-          <CompetitorProblems />
+          {/* Before & After Real Video Packaging Teardown */}
+          <NotionCaseStudy />
 
-          {/* Section D: How PreYT Works (Analyse · Understand · Improve) */}
-          <HowItWorks />
+          {/* Transparent Notion-Style Pricing Tiers */}
+          <NotionPricing />
 
-          {/* Section E: Core Packaging Capabilities (Title, Thumbnail, Synergy, Niche) */}
-          <PackagingCapabilities />
+          {/* Minimalist Expandable FAQ */}
+          <NotionFaq />
 
-          {/* Section F: Discovery Capabilities (Outliers, Radar, Sandbox, Channel DNA) */}
-          <DiscoveryCapabilities />
-
-          {/* Section G: Example Analysis (Concrete Before & After Case Study) */}
-          <ExampleAnalysis />
-
-          {/* Section H: Transparent Pricing (Early Access $0 Free Forever + Future Tiers Hedge) */}
-          <PricingSection />
-
-          {/* Section I: Frequently Asked Questions (Privacy, Heuristics, Formats) */}
-          <FaqSection />
-
-          {/* Section J: High-Converting Final Call to Action */}
-          <FinalCta />
+          {/* Warm Bottom Call to Action */}
+          <NotionCta />
         </main>
 
-        <Footer />
+        {/* Organized Notion-Style Multi-Column Footer */}
+        <NotionFooter />
       </div>
     </div>
   )
