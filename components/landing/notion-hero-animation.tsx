@@ -1,0 +1,337 @@
+"use client"
+
+import React, { useState, useEffect } from "react"
+import Link from "next/link"
+import {
+  ArrowRight,
+  Terminal,
+  CheckCircle2,
+  Cpu,
+  Layers,
+  Sparkles,
+  ChevronRight,
+  ShieldCheck,
+  RefreshCw,
+  Zap,
+  Activity
+} from "lucide-react"
+
+interface DemoPipeline {
+  title: string
+  tokens: { text: string; role: string; score: string; type: "tension" | "subject" | "hook" | "safe" }[]
+  length: number
+  safeLength: boolean
+  luminanceDelta: number
+  dangerZoneOverlap: number
+  readinessScore: number
+  tier: string
+  pattern: string
+}
+
+const DEMO_PIPELINES: DemoPipeline[] = [
+  {
+    title: "Why 90% of Local AI Setups Fail in Production",
+    tokens: [
+      { text: "Why 90%", role: "Curiosity Anchor", score: "+0.24", type: "tension" },
+      { text: "of Local AI Setups", role: "Core Subject Noun", score: "+0.15", type: "subject" },
+      { text: "Fail in Production", role: "Risk / Payoff Loop", score: "+0.28", type: "hook" }
+    ],
+    length: 48,
+    safeLength: true,
+    luminanceDelta: 88,
+    dangerZoneOverlap: 0.0,
+    readinessScore: 92,
+    tier: "Tier A+ (Optimal)",
+    pattern: "Contrarian Warning"
+  },
+  {
+    title: "The Silent Death of Open Source Software (2026)",
+    tokens: [
+      { text: "The Silent Death", role: "High-Intensity Hook", score: "+0.31", type: "tension" },
+      { text: "of Open Source", role: "Category Noun", score: "+0.12", type: "subject" },
+      { text: "Software (2026)", role: "Freshness Anchor", score: "+0.18", type: "hook" }
+    ],
+    length: 49,
+    safeLength: true,
+    luminanceDelta: 84,
+    dangerZoneOverlap: 0.0,
+    readinessScore: 89,
+    tier: "Tier A (High)",
+    pattern: "Revelation Narrative"
+  },
+  {
+    title: "Stop Building RAG Pipelines Like This Mistake",
+    tokens: [
+      { text: "Stop Building", role: "Urgent Command", score: "+0.26", type: "tension" },
+      { text: "RAG Pipelines", role: "Technical Entity", score: "+0.16", type: "subject" },
+      { text: "Like This Mistake", role: "Payoff Withheld", score: "+0.29", type: "hook" }
+    ],
+    length: 45,
+    safeLength: true,
+    luminanceDelta: 91,
+    dangerZoneOverlap: 0.0,
+    readinessScore: 94,
+    tier: "Tier A+ (Optimal)",
+    pattern: "Direct Intervention"
+  }
+]
+
+export function NotionHeroAnimation() {
+  const [pipelineIndex, setPipelineIndex] = useState(0)
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true)
+  const current = DEMO_PIPELINES[pipelineIndex]
+
+  // Auto-cycle through engineering pipelines smoothly if user hasn't paused
+  useEffect(() => {
+    if (!isAutoPlaying) return
+    const timer = setInterval(() => {
+      setPipelineIndex((prev) => (prev + 1) % DEMO_PIPELINES.length)
+    }, 4500)
+    return () => clearInterval(timer)
+  }, [isAutoPlaying])
+
+  return (
+    <section className="pt-20 pb-20 md:pt-28 md:pb-24 bg-white text-[#191919] overflow-hidden">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+        
+        {/* Notion Eyebrow Chip */}
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7F6F5] border border-[#E8E7E4] text-xs font-medium text-[#4D4D4D] mb-8">
+          <span className="w-2 h-2 rounded-full bg-[#111111]" />
+          <span className="font-semibold text-[#111111]">PreYT Forensics 2.0</span>
+          <span className="text-[#999999]">/</span>
+          <span>Algorithmic Packaging Engine</span>
+        </div>
+
+        {/* Big Bold Notion Hero Headline */}
+        <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-[#111111] leading-[1.03] max-w-5xl">
+          The packaging intelligence engine for YouTube.
+        </h1>
+
+        {/* Crisp Subhead */}
+        <p className="mt-7 text-lg sm:text-2xl text-[#5A5A5A] max-w-3xl font-normal leading-relaxed">
+          Algorithmic title forensics, dark-feed saliency computation, and statistical outlier detection in one connected workspace.
+        </p>
+
+        {/* Dual Actions */}
+        <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+          <Link
+            href="/signup?intent=hero_engine"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-medium text-sm transition-all shadow-sm flex items-center justify-center gap-2"
+          >
+            <span>Run Free Heuristic Audit</span>
+            <ArrowRight className="w-4 h-4 text-neutral-400" />
+          </Link>
+
+          <a
+            href="#architecture"
+            className="w-full sm:w-auto px-6 py-3.5 rounded-lg bg-white hover:bg-[#F7F6F5] text-[#2F3437] font-medium text-sm border border-[#E8E7E4] transition-colors flex items-center justify-center gap-2"
+          >
+            <span>Inspect Engine Architecture</span>
+            <ChevronRight className="w-4 h-4 text-[#787774]" />
+          </a>
+        </div>
+
+        {/* Core Guarantees */}
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-[#787774] font-medium font-mono">
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+            <span>0 Channel Credentials Stored</span>
+          </span>
+          <span className="text-[#D0D0CD]">•</span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+            <span>Sub-100ms Heuristic Pipeline</span>
+          </span>
+          <span className="text-[#D0D0CD]">•</span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+            <span>Official YouTube Data API Compliant</span>
+          </span>
+        </div>
+
+        {/* ==================================================================== */}
+        {/* THE NOTION HERO ANIMATION CANVAS (Pure Software UI & Engineering)     */}
+        {/* ==================================================================== */}
+        <div className="mt-14 w-full max-w-5xl rounded-2xl border border-[#E5E5E0] bg-white shadow-[0_12px_40px_rgba(0,0,0,0.06)] overflow-hidden text-left">
+          
+          {/* Top Terminal Bar */}
+          <div className="px-5 py-3.5 bg-[#FAF9F6] border-b border-[#EFEFEF] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-[11px] font-bold bg-[#EFEFEF] text-[#191919] px-2 py-0.5 rounded">
+                HEURISTIC_PIPELINE.EXE
+              </span>
+              <span className="text-[#D0D0CD]">/</span>
+              <span className="font-mono text-[#787774] text-[11px]">
+                Pattern: <strong className="text-[#191919]">{current.pattern}</strong>
+              </span>
+            </div>
+
+            {/* Pipeline Selector Pills */}
+            <div className="flex items-center gap-1">
+              <span className="text-[11px] text-[#999999] mr-1 hidden sm:inline">Stream:</span>
+              {DEMO_PIPELINES.map((p, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    setPipelineIndex(idx)
+                    setIsAutoPlaying(false)
+                  }}
+                  className={`px-2.5 py-1 rounded text-[11px] font-mono transition-colors cursor-pointer ${
+                    pipelineIndex === idx
+                      ? "bg-[#191919] text-white font-semibold"
+                      : "bg-white border border-[#E8E7E4] text-[#4D4D4D] hover:bg-[#F0EFEA]"
+                  }`}
+                >
+                  0{idx + 1}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Interactive Pipeline Execution Grid */}
+          <div className="p-6 sm:p-8 space-y-6">
+            
+            {/* Title Stream Display */}
+            <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E8E7E4] space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#787774] flex items-center gap-1.5">
+                  <Activity className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+                  <span>Input Stream Payload</span>
+                </span>
+                <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#DEF7EC] text-[#03543F]">
+                  {current.length} / 54 chars (Mobile Safe)
+                </span>
+              </div>
+              <p className="text-base sm:text-lg font-bold text-[#111111] tracking-tight">
+                "{current.title}"
+              </p>
+            </div>
+
+            {/* Step 1: Real-Time Token Forensics (Animated Tokens) */}
+            <div>
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#787774] block mb-2.5">
+                Stage 01 · Lexical Syntax Decomposition
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {current.tokens.map((tok, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-xl bg-white border border-[#E8E7E4] shadow-xs flex flex-col justify-between space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono font-bold uppercase text-[#787774]">
+                        Token #{idx + 1}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#EBF5EE] text-[#1E7E34]">
+                        {tok.score} Impact
+                      </span>
+                    </div>
+
+                    <div className="font-mono text-xs font-bold text-[#111111] bg-[#F7F6F5] p-2 rounded border border-[#EFEFEF]">
+                      {tok.text}
+                    </div>
+
+                    <div className="text-[11px] text-[#5A5A5A] font-medium flex items-center justify-between">
+                      <span>Role:</span>
+                      <strong className="text-[#191919]">{tok.role}</strong>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Step 2: Saliency Geometry & Mathematical Telemetry */}
+            <div>
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#787774] block mb-2.5">
+                Stage 02 · Geometric Safe-Zone &amp; Saliency Telemetry
+              </span>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                {/* Metric A: Bounding Box Intersection */}
+                <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E8E7E4] space-y-2">
+                  <span className="text-xs font-medium text-[#787774] block">
+                    Timestamp Overlay Occlusion
+                  </span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold font-mono text-[#111111]">
+                      {current.dangerZoneOverlap.toFixed(2)}%
+                    </span>
+                    <span className="text-xs text-[#1E7E34] font-semibold bg-[#DEF7EC] px-1.5 py-0.5 rounded">
+                      Passed [0.75, 0.75, 1.0, 1.0]
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#5A5A5A] leading-relaxed">
+                    Zero visual subject overlap within YouTube's 180×60px time badge bounding box.
+                  </p>
+                </div>
+
+                {/* Metric B: Dark-Feed Luminance Delta */}
+                <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E8E7E4] space-y-2">
+                  <span className="text-xs font-medium text-[#787774] block">
+                    Dark Feed Luminance Delta (ΔL)
+                  </span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold font-mono text-[#111111]">
+                      +{current.luminanceDelta}%
+                    </span>
+                    <span className="text-xs text-[#1E7E34] font-semibold bg-[#DEF7EC] px-1.5 py-0.5 rounded">
+                      High Edge Separation
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#5A5A5A] leading-relaxed">
+                    Foreground subject separation tested against YouTube native dark mode (#0F0F0F).
+                  </p>
+                </div>
+
+                {/* Metric C: Algorithmic Readiness Verdict */}
+                <div className="p-4 rounded-xl bg-[#111111] text-white border border-[#262626] space-y-2 flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs font-mono text-neutral-400 block uppercase tracking-wider">
+                      Composite Readiness
+                    </span>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-3xl font-extrabold font-mono text-white">
+                        {current.readinessScore}
+                      </span>
+                      <span className="text-xs text-neutral-400">/ 100</span>
+                      <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-mono">
+                        {current.tier}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-neutral-800 text-[11px] text-neutral-300 flex items-center justify-between">
+                    <span>Probability of Mobile Cutoff:</span>
+                    <strong className="text-emerald-400 font-mono">0.0%</strong>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          {/* Engine Status Bar */}
+          <div className="px-5 py-3 bg-[#FAF9F6] border-t border-[#EFEFEF] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#787774]">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="font-mono text-[11px]">Real-time execution latency: 42ms · Heuristics v4.0</span>
+            </div>
+
+            <Link
+              href="/signup?intent=hero_audit_cta"
+              className="font-medium text-[#191919] hover:underline flex items-center gap-1 font-mono text-[11px]"
+            >
+              <span>Test your own title string</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  )
+}
