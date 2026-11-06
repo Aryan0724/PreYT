@@ -5,9 +5,12 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   ArrowRight,
-  ChevronRight,
+  ShieldCheck,
+  Zap,
+  CheckCircle2,
   Activity
 } from "lucide-react"
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 
 interface DemoPipeline {
   title: string
@@ -98,19 +101,19 @@ export function NotionHeroAnimation() {
     <section className="pt-6 pb-16 md:pt-10 md:pb-20 bg-white text-[#191919] overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
         
-        {/* Big Bold Notion Hero Headline with Animated Cycling Word */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-[#111111] leading-[1.08] max-w-5xl">
-          YouTube packaging <br className="hidden sm:inline" />
-          powered by{" "}
+        {/* High-Converting Notion Headline with Red Animated Word */}
+        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-[#111111] leading-[1.06] max-w-5xl">
+          Stop publishing blind. <br className="hidden sm:inline" />
+          Package with{" "}
           <span className="inline-block relative">
             <AnimatePresence mode="wait">
               <motion.span
                 key={ROTATING_WORDS[wordIndex]}
-                initial={{ y: 28, opacity: 0 }}
+                initial={{ y: 26, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -28, opacity: 0 }}
+                exit={{ y: -26, opacity: 0 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="inline-block text-[#111111] underline decoration-[#EE1122]/40 decoration-wavy decoration-2 sm:decoration-4 underline-offset-8"
+                className="inline-block text-[#EE1122] underline decoration-[#EE1122]/40 decoration-wavy decoration-2 sm:decoration-4 underline-offset-8"
               >
                 {ROTATING_WORDS[wordIndex]}
               </motion.span>
@@ -118,46 +121,46 @@ export function NotionHeroAnimation() {
           </span>
         </h1>
 
-        {/* Clear, High-Converting Subhead */}
+        {/* High-Converting Subhead */}
         <p className="mt-5 text-base sm:text-xl text-[#5A5A5A] max-w-3xl font-normal leading-relaxed">
-          PreYT audits your titles, measures thumbnail contrast, and flags mobile cutoffs before you press publish. Know if your video will click before you upload.
+          Don't let a bad title kill 40 hours of filming. PreYT audits mobile character cutoffs, tests thumbnail contrast against dark feeds, and predicts click readiness before you publish.
         </p>
 
-        {/* Dual Actions */}
+        {/* Action Row: Start Free Audit + Direct Google Sign In */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
           <Link
             href="/signup?intent=hero_engine"
-            className="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-medium text-sm transition-all shadow-sm flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2 h-11 shrink-0"
           >
             <span>Start Free Audit</span>
             <ArrowRight className="w-4 h-4 text-neutral-400" />
           </Link>
 
-          <a
-            href="#architecture"
-            className="w-full sm:w-auto px-6 py-3.5 rounded-lg bg-white hover:bg-[#F7F6F5] text-[#2F3437] font-medium text-sm border border-[#E8E7E4] transition-colors flex items-center justify-center gap-2"
-          >
-            <span>Inspect Engine Architecture</span>
-            <ChevronRight className="w-4 h-4 text-[#787774]" />
-          </a>
+          <div className="w-full sm:w-auto shrink-0">
+            <GoogleSignInButton
+              label="Sign in with Google"
+              redirect="/dashboard"
+              className="w-full sm:w-auto py-2.5 px-5 rounded-xl text-sm font-semibold border border-[#E8E7E4] hover:bg-[#FAF9F6] text-[#2F3437] h-11 flex items-center justify-center shadow-xs"
+            />
+          </div>
         </div>
 
-        {/* Core Guarantees */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-[#787774] font-medium font-mono">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span>0 Channel Credentials Stored</span>
-          </span>
-          <span className="text-[#D0D0CD]">•</span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span>Sub-100ms Heuristic Pipeline</span>
-          </span>
-          <span className="text-[#D0D0CD]">•</span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span>Official YouTube Data API Compliant</span>
-          </span>
+        {/* Notion Style Trust Badges (3 Polished Micro-Pill Cards) */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF9F6] border border-[#E8E7E4] shadow-xs hover:border-[#111111] transition-all">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="text-xs font-medium text-[#2F3437]">0 Channel Credentials Stored</span>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF9F6] border border-[#E8E7E4] shadow-xs hover:border-[#111111] transition-all">
+            <Zap className="w-4 h-4 text-amber-600 shrink-0" />
+            <span className="text-xs font-medium text-[#2F3437]">Sub-100ms Heuristic Pipeline</span>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF9F6] border border-[#E8E7E4] shadow-xs hover:border-[#111111] transition-all">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="text-xs font-medium text-[#2F3437]">Official YouTube Data API Compliant</span>
+          </div>
         </div>
 
         {/* ==================================================================== */}
