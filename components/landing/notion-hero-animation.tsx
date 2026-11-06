@@ -2,17 +2,10 @@
 
 import React, { useState, useEffect } from "react"
 import Link from "next/link"
+import { motion, AnimatePresence } from "framer-motion"
 import {
   ArrowRight,
-  Terminal,
-  CheckCircle2,
-  Cpu,
-  Layers,
-  Sparkles,
   ChevronRight,
-  ShieldCheck,
-  RefreshCw,
-  Zap,
   Activity
 } from "lucide-react"
 
@@ -27,6 +20,8 @@ interface DemoPipeline {
   tier: string
   pattern: string
 }
+
+const ROTATING_WORDS = ["intelligence.", "analysis.", "forensics.", "precision."]
 
 const DEMO_PIPELINES: DemoPipeline[] = [
   {
@@ -77,9 +72,18 @@ const DEMO_PIPELINES: DemoPipeline[] = [
 ]
 
 export function NotionHeroAnimation() {
+  const [wordIndex, setWordIndex] = useState(0)
   const [pipelineIndex, setPipelineIndex] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
   const current = DEMO_PIPELINES[pipelineIndex]
+
+  // Rotate hero words every 2.6 seconds smoothly
+  useEffect(() => {
+    const wordTimer = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % ROTATING_WORDS.length)
+    }, 2600)
+    return () => clearInterval(wordTimer)
+  }, [])
 
   // Auto-cycle through engineering pipelines smoothly if user hasn't paused
   useEffect(() => {
@@ -91,34 +95,41 @@ export function NotionHeroAnimation() {
   }, [isAutoPlaying])
 
   return (
-    <section className="pt-20 pb-20 md:pt-28 md:pb-24 bg-white text-[#191919] overflow-hidden">
+    <section className="pt-6 pb-16 md:pt-10 md:pb-20 bg-white text-[#191919] overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
         
-        {/* Notion Eyebrow Chip */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7F6F5] border border-[#E8E7E4] text-xs font-medium text-[#4D4D4D] mb-8">
-          <span className="w-2 h-2 rounded-full bg-[#111111]" />
-          <span className="font-semibold text-[#111111]">PreYT Forensics 2.0</span>
-          <span className="text-[#999999]">/</span>
-          <span>Algorithmic Packaging Engine</span>
-        </div>
-
-        {/* Big Bold Notion Hero Headline */}
-        <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-[#111111] leading-[1.03] max-w-5xl">
-          The packaging intelligence engine for YouTube.
+        {/* Big Bold Notion Hero Headline with Animated Cycling Word */}
+        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-[#111111] leading-[1.08] max-w-5xl">
+          YouTube packaging <br className="hidden sm:inline" />
+          powered by{" "}
+          <span className="inline-block relative">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={ROTATING_WORDS[wordIndex]}
+                initial={{ y: 28, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -28, opacity: 0 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="inline-block text-[#111111] underline decoration-[#EE1122]/40 decoration-wavy decoration-2 sm:decoration-4 underline-offset-8"
+              >
+                {ROTATING_WORDS[wordIndex]}
+              </motion.span>
+            </AnimatePresence>
+          </span>
         </h1>
 
-        {/* Crisp Subhead */}
-        <p className="mt-7 text-lg sm:text-2xl text-[#5A5A5A] max-w-3xl font-normal leading-relaxed">
-          Algorithmic title forensics, dark-feed saliency computation, and statistical outlier detection in one connected workspace.
+        {/* Clear, High-Converting Subhead */}
+        <p className="mt-5 text-base sm:text-xl text-[#5A5A5A] max-w-3xl font-normal leading-relaxed">
+          PreYT audits your titles, measures thumbnail contrast, and flags mobile cutoffs before you press publish. Know if your video will click before you upload.
         </p>
 
         {/* Dual Actions */}
-        <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
           <Link
             href="/signup?intent=hero_engine"
             className="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-medium text-sm transition-all shadow-sm flex items-center justify-center gap-2"
           >
-            <span>Run Free Heuristic Audit</span>
+            <span>Start Free Audit</span>
             <ArrowRight className="w-4 h-4 text-neutral-400" />
           </Link>
 
@@ -132,7 +143,7 @@ export function NotionHeroAnimation() {
         </div>
 
         {/* Core Guarantees */}
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-[#787774] font-medium font-mono">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-[#787774] font-medium font-mono">
           <span className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
             <span>0 Channel Credentials Stored</span>
@@ -152,7 +163,7 @@ export function NotionHeroAnimation() {
         {/* ==================================================================== */}
         {/* THE NOTION HERO ANIMATION CANVAS (Pure Software UI & Engineering)     */}
         {/* ==================================================================== */}
-        <div className="mt-14 w-full max-w-5xl rounded-2xl border border-[#E5E5E0] bg-white shadow-[0_12px_40px_rgba(0,0,0,0.06)] overflow-hidden text-left">
+        <div className="mt-12 w-full max-w-5xl rounded-2xl border border-[#E5E5E0] bg-white shadow-[0_12px_40px_rgba(0,0,0,0.06)] overflow-hidden text-left">
           
           {/* Top Terminal Bar */}
           <div className="px-5 py-3.5 bg-[#FAF9F6] border-b border-[#EFEFEF] flex flex-wrap items-center justify-between gap-3 text-xs">
