@@ -1897,6 +1897,134 @@ Only if quality survives it. More uploads mean more attempts, but rushed, unfocu
 
 Only when a simultaneous shared moment genuinely serves your audience — community milestones, significant releases worth watching live. For routine content, the premiere adds friction for the casual on-demand viewer, and any benefit depends more on your community showing up live than on any recommendation-system boost.
 `
+  },
+  {
+    slug: "what-is-a-good-audience-retention-rate-on-youtube",
+    title: "What Is a Good Audience Retention Rate on YouTube? (2026 Honest Answer)",
+    description: "What audience retention measures, why there is no universal 'good' percentage, how to read your retention curve — cliffs, slides, spikes — and the pre-upload fixes that move it.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-05",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "What Is a Good Audience Retention Rate on YouTube"
+    },
+    tags: ["Audience Retention", "Analytics", "Benchmarks", "Video Editing"],
+    relatedSlugs: [
+      "why-is-my-youtube-video-flopping",
+      "why-is-my-youtube-video-not-getting-impressions",
+      "why-are-my-youtube-views-dropping",
+      "what-is-a-good-youtube-ctr"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-is-audience-retention", title: "What Is Audience Retention?", level: 2 },
+      { id: "what-is-a-good-audience-retention-rate", title: "What Is a Good Retention Rate?", level: 2 },
+      { id: "how-to-read-your-retention-curve", title: "How to Read Your Retention Curve", level: 2 },
+      { id: "why-retention-decides-your-next-video", title: "Why Retention Decides Your Next Video", level: 2 },
+      { id: "how-to-improve-retention-before-you-film", title: "How to Improve Retention Before You Film", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Is Audience Retention?
+
+Audience retention measures **what share of a video's viewers are still watching at each moment** of the video. It is shown two ways in YouTube Studio:
+
+* **The retention curve** (Engagement → Audience retention): the percentage of the audience remaining at every point from start to finish. This is the diagnostic view — the shape is the story.
+* **Average view duration / average percentage viewed**: a single summary number per video. Convenient for sorting your catalog; too blunt to diagnose anything.
+
+Retention is the demand-side counterpart of CTR. CTR measures whether your packaging earns the click; retention measures whether the video earns the watch. Their pairing is what feed systems actually weigh — a high-CTR, low-retention video teaches the algorithm to distrust the card (the full pairing logic is in [our CTR guide](/blog/what-is-a-good-youtube-ctr)).
+
+---
+
+## What Is a Good Retention Rate?
+
+The honest answer mirrors our advice on CTR: **there is no universal "good" retention percentage — the benchmark is your own channel, your own similar-length formats, and the shape of the curve.**
+
+Why a single number fails as a benchmark:
+
+* **Percentage viewed is mathematically tied to length.** A 2-minute video holding "50%" and a 20-minute video holding "50%" describe wildly different viewer experiences. Absolute percentages across different lengths are not comparable.
+* **Format shifts the baseline.** Tutorials, commentary, vlogs, and documentaries have different natural retention shapes; comparing a tutorial to a story video misleads in both directions.
+* **Niche and traffic source matter.** Search traffic often arrives with high intent (retention skews upward), while browse traffic tests cold audiences (retention skews downward). The same video can post different numbers by source.
+
+For orientation only: the ranges commonly referenced across the creator ecosystem for long-form average percentage viewed fall somewhere between roughly **30% and 60%**, with an enormous spread by format and channel size. Treat that as a hallway, not a target — the number you should actually chase is **better than your own last several videos of a similar format and length.**
+
+That channel-relative comparison is the entire honest method:
+
+1. Pick your last 5–10 uploads of the same format family.
+2. Sort them by average percentage viewed.
+3. Ask what the best few did — in the first minute, in the middle, at the end — that the worst few did not. That difference is your channel-specific "good retention."
+
+---
+
+## How to Read Your Retention Curve
+
+The curve's shape is more informative than its average. The patterns that repeat across nearly every channel:
+
+* **The opening cliff.** A steep drop inside the first 30 seconds usually means one of: an introduction that delays the payoff, a packaging promise the opening did not confirm, or the wrong audience being won by the card. This is the single most expensive segment; everything after it inherits whatever happens here.
+* **The gradual slide.** Content slower than the promise implied. Viewers do not quit angrily — they drift away through padding, repetition, or segments that belong in another video. Fixes are editorial: cut, reorder, tighten (see [our flop diagnosis](/blog/why-is-my-youtube-video-flopping) for when slide-versus-cliff changes the playbook).
+* **The spike.** A bump *upward* during the video means viewers rewound or rewatched a moment. Spikes mark the content your audience actually came for — study them; they are often the format your next video should center.
+* **The mid-video dip.** A specific segment losing people faster than its surroundings — usually a visible structure problem: a digression, an ad-break-shaped lull, or a technique that stopped being interesting. Find the timestamp; the fix is local, not global.
+* **The end-of-video level.** What remains at the finish line tells you how the ending worked. Faded finales — long outros, "thanks for watching" speeches — bleed the last percentage points; endings that loop cleanly back to the promise or set up the next relevant video hold better.
+
+One Studio tool that multiplies this: **"relative retention"** (compare mode), which overlays your video's curve against similar-length videos on YouTube. Your curve becomes a deviation-from-peer-shape story instead of an isolated line.
+
+---
+
+## Why Retention Decides Your Next Video
+
+Retention is not only a per-video stat — it is the channel-level distribution input:
+
+* **Expansion logic.** When a video holds its audience well against similar videos, the feed system widens its testing; when it loses viewers early, the expansion gates close. The whole [impressions model](/blog/why-is-my-youtube-video-not-getting-impressions) runs on this pairing.
+* **Catalog health.** Retention decay is one of the three patterns that distinguish a channel problem from a shelf problem in [our views-dropping diagnosis](/blog/why-are-my-youtube-views-dropping). If retention is slipping across recent uploads, the views graph is the messenger, not the message.
+* **Returning-viewer trust.** Packaging that keeps over-delivering in the video trains your audience to click your next card faster — the compounding effect that no thumbnail tweak can buy.
+
+So a "good" retention rate, in the sense that actually compounds: **one that stays flat or improves relative to your own catalog, with a curve whose opening segment holds.** Chase that, and the recommendation layer does the rest quietly.
+
+---
+
+## How to Improve Retention Before You Film
+
+Almost all meaningful retention improvement is pre-production work — changes made after publishing cost real impressions (that asymmetry is the core of our whole approach):
+
+1. **Open inside the promise.** The first 15–30 seconds should reference the expectation the thumbnail and title set — in action or statement, not in preamble. Cut introductions, channel logos, "hey guys" cold starts, and rewind-rehash openings.
+2. **Edit for the curve's most dangerous segment.** If openings are your channel's weak spot, storyboard the first minute shot-by-shot before filming. No edit after the fact reliably buys back a viewer lost in the first 20 seconds.
+3. **Structure in questions, not sections.** Build the video so each segment opens a small question the next resolves. Lists and timestamps help viewers navigate, but curiosity between segments is what keeps them seated.
+4. **Cut to the second-strongest moment early.** Teasing the payoff without fully showing it — one earned beat of payoff early — holds people into the deep middle. Empty teases ("I'll show you later") do the opposite.
+5. **Plan the ending while scripting the opening.** Endings that point cleanly to the next relevant video convert the finish line into a handoff instead of a fall-off — the cheapest retained-percentage in the entire list.
+6. **Verify with a preview, not a hope.** Watch cut-down drafts at 1× before publishing; find your own slide segments while they are still free to fix. Our thumbnail and title tools ([analyzer](/youtube-thumbnail-analyzer), [title checker](/youtube-title-analyzer)) handle the packaging half of this loop; the script half is this checklist.
+
+None of these guarantee a great number — retention is also downstream of idea-audience fit, and no editing fixes the wrong idea (the [flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers that failure mode). They remove the self-inflicted losses so the remaining number is an honest reading of your idea, not your intro.
+
+---
+
+## Frequently Asked Questions
+
+### Is 50% audience retention good?
+
+For some formats and lengths, comfortably; for others, concerning — which is why the number alone can't answer it. A 20-minute video holding 50% is remarkably strong; a 90-second clip holding 50% routinely means the opening is losing half the room instantly. Compare against your own similar-format uploads and the relative-retention peer overlay instead of a fixed percentage.
+
+### Does audience retention include rewatches?
+
+A viewer rewinding a segment does not change the percentage-viewed curve, though replay-heavy moments often show as visible spikes where the curve rises mid-video. Those spikes are diagnostic gold: they mark content that earned a second look.
+
+### Why is my retention low even though views are high?
+
+Views measure arrivals; retention measures fit. High views with weak retention usually means the packaging cast a wide net — cold audiences clicked, then left. The card worked; the video under-delivered for the wider audience it attracted. Tighten the packaging toward who the video actually serves, and both numbers stabilize (see the CTR-retention pairing in [our CTR guide](/blog/what-is-a-good-youtube-ctr)).
+
+### Are Shorts retention and long-form retention comparable?
+
+No. Shorts surfaces measure watch-through and swipe behavior with different mechanics, and the percentages are not interchangeable with long-form curves. Judge Shorts against other Shorts, and never mix the two into one benchmark.
+
+### What's more important: average view duration or average percentage viewed?
+
+For diagnosis, the curve; for catalog comparisons, average percentage viewed — because it normalizes across lengths (unlike raw duration). Average view duration matters most in ads-like and watch-time-dependent contexts. None of them replaces reading the actual shape of your retention.
+`
   }
 ]
 
