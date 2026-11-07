@@ -19,22 +19,25 @@ export function NotionBottomCta() {
 
         {/* Subhead */}
         <p className="mt-4 text-base sm:text-lg text-[#5A5A5A] max-w-lg leading-relaxed">
-          No credit card required. Free forever for individual creators. Test your titles and thumbnails in under two minutes.
+          Zero login required to try. Test your title and thumbnail in under 30 seconds straight from the dashboard.
         </p>
 
         {/* Button */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
           <Link
-            href="/signup?intent=bottom_cta"
-            className="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-medium text-sm transition-all shadow-sm flex items-center justify-center gap-2"
+            href="/dashboard/analyze"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2 group"
           >
-            <span>Get PreYT free</span>
-            <ArrowRight className="w-4 h-4 text-neutral-400" />
+            <span>Start Free Audit</span>
+            <span className="text-[11px] font-normal text-neutral-300 bg-neutral-800 px-2 py-0.5 rounded-md hidden sm:inline">
+              Skip to Dashboard
+            </span>
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           <Link
             href="/tools/youtube-feed-preview"
-            className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-white hover:bg-[#F7F6F5] text-[#2F3437] font-medium text-sm border border-[#E8E7E4] transition-colors flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white hover:bg-[#F7F6F5] text-[#2F3437] font-medium text-sm border border-[#E8E7E4] transition-colors flex items-center justify-center gap-2"
           >
             <span>Try Feed Simulator</span>
           </Link>
@@ -43,18 +46,18 @@ export function NotionBottomCta() {
         {/* Checklist */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-[#787774] font-medium">
           <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#107C41]" />
-            <span>Instant setup</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>No account required</span>
           </span>
           <span className="hidden sm:inline text-[#D0D0CD]">•</span>
           <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#107C41]" />
-            <span>Zero permissions required</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Sub-second mobile cutoff checks</span>
           </span>
           <span className="hidden sm:inline text-[#D0D0CD]">•</span>
           <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#107C41]" />
-            <span>YouTube Data API Compliant</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Official YouTube Data API Compliant</span>
           </span>
         </div>
 

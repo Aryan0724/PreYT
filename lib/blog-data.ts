@@ -2025,6 +2025,125 @@ No. Shorts surfaces measure watch-through and swipe behavior with different mech
 
 For diagnosis, the curve; for catalog comparisons, average percentage viewed — because it normalizes across lengths (unlike raw duration). Average view duration matters most in ads-like and watch-time-dependent contexts. None of them replaces reading the actual shape of your retention.
 `
+  },
+  {
+    slug: "can-you-see-who-viewed-your-youtube-video",
+    title: "Can You See Who Viewed Your YouTube Video? (What Analytics Do Show)",
+    description: "The short answer is no — and the boundary is deliberate. What YouTube analytics do reveal about viewers (aggregates, demographics, geographies) and what they will never show you.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-07",
+    readTime: "5 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Can You See Who Viewed Your YouTube Video"
+    },
+    tags: ["Privacy", "Analytics", "Audience Insights", "YouTube Studio"],
+    relatedSlugs: [
+      "what-is-a-good-audience-retention-rate-on-youtube",
+      "why-is-my-youtube-video-not-getting-impressions",
+      "why-are-my-youtube-views-dropping",
+      "what-is-a-good-youtube-ctr"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "can-you-see-who-viewed-your-youtube-video", title: "Can You See Who Viewed Your YouTube Video?", level: 2 },
+      { id: "what-youtube-analytics-do-show-you", title: "What YouTube Analytics Do Show You", level: 2 },
+      { id: "why-youtube-keeps-viewer-identities-private", title: "Why YouTube Keeps Viewer Identities Private", level: 2 },
+      { id: "what-about-third-party-tools", title: "What About Third-Party Tools Claiming to Show Viewers?", level: 2 },
+      { id: "how-to-get-what-you-really-want", title: "How to Get What You're Really After", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Can You See Who Viewed Your YouTube Video?
+
+**No.** No YouTube feature — Studio, Analytics, or any official tool — shows the identities or account names of individual viewers. No dashboard lists "who watched," and no notification tells creators who pressed play. This applies to subscriber views, anonymous views, repeated views, and everything in between: views are counted as events, not attributed to people in anything visible to creators.
+
+That boundary is the same across every major video platform, and it is not a temporary limitation — it is the design. This guide covers what the boundary keeps from you, and the (surprisingly rich) data YouTube *does* surface about your audience.
+
+---
+
+## What YouTube Analytics Do Show You
+
+Aggregates — shapes of your audience without its names. Inside Studio → Analytics:
+
+* **View counts and their sources** (browse, suggested, search, external) — [which decide your impressions picture](/blog/why-is-my-youtube-video-not-getting-impressions).
+* **Geography:** country- and city-level totals — a strong signal for upload-time decisions.
+* **Age and gender demographics:** age bands (13–17, 18–24, 25–34, etc.) and gender splits, shown only when enough viewers exist on the video for anonymity to hold. Small videos show these as unavailable rather than revealing a tiny pool.
+* **Audience retention:** what kept people watching and where they left — the highest-bandwidth audience signal, covered fully in [our retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube).
+* **Watch time, impressions, CTR, returning vs. new viewers, subscriber sources** — the diagnostic set that powers [our impressions model](/blog/why-is-my-youtube-video-not-getting-impressions).
+* **Comments and community interactions** — the only place specific viewers surface visibly, because those people chose to speak publicly.
+
+One subtle but useful feature: **"Returning viewers" and "New viewers"** counts tell you whether your growth is coming from fresh discovery or familiar faces — identity-blind, but strategically it answers most of what people hope to learn from "who is watching."
+
+**Every one of these is an aggregate.** As soon as a slice would identify or nearly identify people (small groups), YouTube withholds it. That is why demographics "disappear" on smaller videos.
+
+---
+
+## Why YouTube Keeps Viewer Identities Private
+
+The rules behind this boundary are structural, not cosmetic:
+
+* **Platform-level privacy.** Viewers' watch activity is treated as personal account behavior across every major platform. Creators seeing a list of who watched would expose private browsing behavior the viewer never consented to share — including for sensitive topics, where "someone watched" is itself personal information.
+* **Abuse prevention.** Creator-visible viewer lists enable targeted harassment and pressure-to-watch dynamics. Aggregate-only reporting removes the practical payoff of watch-tracking.
+* **Data protection law.** Watch histories tied to accounts are personal data under frameworks like GDPR and (in India) the DPDP Act; exposure to arbitrary third parties would demand consent flows the viewing experience simply doesn't have.
+* **Consistency with ads.** Even advertising systems built on this data report through audience *aggregates* and Cohorts rather than identity lists — the platform's own monetization respects the same wall.
+
+If you want to know viewers **as people**, the sanctioned doors are: comments, community posts, polls, live chats, and any links where viewers voluntarily identify themselves (yours, not YouTube's — for example, a newsletter your channel runs).
+
+---
+
+## What About Third-Party Tools Claiming to Show Viewers?
+
+Treat products claiming to identify individual viewers of any YouTube video as **false or unsafe**:
+
+* No legitimate analytics integration can access watch identities, because YouTube's own data-sharing doesn't expose them — to anyone outside the viewer's own account.
+* Tools promising "see your private profile visitors / who watched your video" almost always harvest credentials, run ad-fraud, or scrape publicly visible signals (commenters, likers) and re-package them as "viewers." Commenters and likers are public actions — not watch records — and conflating the two is misleading.
+* Anything demanding your channel credentials to "unlock" viewer insights is a credential-phishing risk. [Complying tools](/youtube-thumbnail-analyzer) work only with data you or public surfaces already expose — the same boundary Studio itself uses.
+
+For comparison: legitimate creator tools (like PreYT) analyze **your own content and public aggregate behavior** — contrast, packaging, gap-finding from publicly visible catalogs — never private viewer identities, because those don't exist to collect.
+
+---
+
+## How to Get What You're Really After
+
+Usually, "who viewed?" is a proxy question for a real goal. Route each to its working data:
+
+* *"Are my videos reaching my intended audience?"* → Demographics + returning-vs-new viewers cover this: if your age bands and geographies match the intended viewer, the answer is yes — [with the funnel diagnosis for when they don't](/blog/why-is-my-youtube-video-not-getting-impressions).
+* *"Why did views slow down?"* → Traffic sources and shelf analysis ([the diagnosis here](/blog/why-are-my-youtube-views-dropping)), not viewer lists.
+* *"Which exact moments interest viewers?"* → Retention spikes, covered in [the retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube) — content people rewind is your signal.
+* *"How do I talk to actual viewers?"* → Comments, community polls, and live chats — the platforms where viewers *chose* to be visible to you.
+
+You learn more about your audience from these aggregates than most creators ever extract from knowing three usernames. The identities were never where the leverage was.
+
+---
+
+## Frequently Asked Questions
+
+### Can YouTubers see who dislike their videos?
+
+No. Dislikes are anonymous (public dislike counts were removed, and the per-video dislike total is private to creators now). A dislike event is only counted in aggregate, never attributed.
+
+### Can I see which subscribers watched my video?
+
+No — you can see that a video earned subscriber-feed impressions, and overall categories like returning-vs-new viewers, but never which named accounts watched. Subscriber lists and watch events stay separate by design.
+
+### Does YouTube show you who subscribed to your channel?
+
+You can see subscription events in Studio (a counter and recent-subscriber list when numbers permit), but that surface shows people who subscribed — not who *watched* particular videos. Subscribing is a public-ish action the subscriber chose; watching is private.
+
+### Can viewers see that I watched their videos?
+
+The symmetry holds: viewers and creators see the same privacy wall in both directions. Your watch history is visible only to you (and to the person on your shared account, possibly), never to creators you watch.
+
+### Do incognito views count, and can they be identified?
+
+They count as views if the platform-recognized quality threshold is met, and appear as anonymous events in your totals. They cannot be attributed to individuals by creators — an anonymous view is the same privacy category as any other view: aggregate-only.
+`
   }
 ]
 

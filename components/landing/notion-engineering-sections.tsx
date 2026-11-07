@@ -2,20 +2,30 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import {
-  Cpu,
-  Layers,
-  Code2,
-  TrendingUp,
-  ArrowRight,
-  ShieldCheck,
+  Smartphone,
+  ShieldAlert,
+  Eye,
+  Sparkles,
   CheckCircle2,
+  ArrowRight,
   Copy,
-  Check
+  Check,
+  Sun,
+  Moon,
+  AlertTriangle,
+  Flame,
+  CheckCircle
 } from "lucide-react"
 
 export function NotionEngineeringSections() {
+  const [activeTab, setActiveTab] = useState<"cutoff" | "timestamp" | "darkmode" | "synergy">("cutoff")
+  
+  // Interactive mini-tester state for Tab 1 (Title Cutoff)
+  const [testTitle, setTestTitle] = useState("I Spent 100 Days Building an Underground Bunker in Secret")
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [feedTheme, setFeedTheme] = useState<"dark" | "light">("dark")
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text)
@@ -23,49 +33,53 @@ export function NotionEngineeringSections() {
     setTimeout(() => setCopiedId(null), 2000)
   }
 
+  const titleLength = testTitle.length
+  const isCutoff = titleLength > 52
+  const visibleMobileTitle = isCutoff ? testTitle.slice(0, 50) + "..." : testTitle
+
   return (
-    <div className="bg-white text-[#191919]" id="architecture">
+    <div className="bg-white text-[#191919]" id="how-it-works">
       
       {/* ==================================================================== */}
-      {/* 1. ENGINEERING METRICS STRIP                                         */}
+      {/* 1. SIMPLE VALUE STRIP (4 Direct Facts)                               */}
       {/* ==================================================================== */}
-      <section className="py-12 bg-[#FAF9F6] border-t border-b border-[#E8E7E4]">
+      <section className="py-10 bg-[#FAF9F6] border-t border-b border-[#E8E7E4]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-left">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-left">
             
-            <div className="border-l-2 border-[#111111] pl-4">
-              <span className="text-3xl sm:text-4xl font-black font-mono text-[#111111] block">
-                2.4M+
+            <div className="border-l-2 border-[#111111] pl-3.5">
+              <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#111111] block">
+                70%+
               </span>
-              <span className="text-xs text-[#787774] mt-1 block font-medium">
-                Title strings parsed through heuristic syntax pipeline
-              </span>
-            </div>
-
-            <div className="border-l-2 border-[#111111] pl-4">
-              <span className="text-3xl sm:text-4xl font-black font-mono text-[#111111] block">
-                &lt; 80ms
-              </span>
-              <span className="text-xs text-[#787774] mt-1 block font-medium">
-                End-to-end tokenization and contrast execution latency
+              <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
+                Of YouTube views happen on mobile phones
               </span>
             </div>
 
-            <div className="border-l-2 border-[#111111] pl-4">
-              <span className="text-3xl sm:text-4xl font-black font-mono text-[#111111] block">
-                0 Auth
+            <div className="border-l-2 border-[#111111] pl-3.5">
+              <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#111111] block">
+                50 Chars
               </span>
-              <span className="text-xs text-[#787774] mt-1 block font-medium">
-                Channel permissions or Google OAuth tokens required
+              <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
+                Where YouTube truncates titles on small screens
               </span>
             </div>
 
-            <div className="border-l-2 border-[#111111] pl-4">
-              <span className="text-3xl sm:text-4xl font-black font-mono text-[#111111] block">
-                3.4x
+            <div className="border-l-2 border-[#111111] pl-3.5">
+              <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#111111] block">
+                1.5 Sec
               </span>
-              <span className="text-xs text-[#787774] mt-1 block font-medium">
-                Average browse CTR multiplier for validated outlier packages
+              <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
+                Time viewers take to decide whether to click
+              </span>
+            </div>
+
+            <div className="border-l-2 border-[#111111] pl-3.5">
+              <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#111111] block">
+                0 Login
+              </span>
+              <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
+                Needed to test your packaging right now
               </span>
             </div>
 
@@ -74,268 +88,455 @@ export function NotionEngineeringSections() {
       </section>
 
       {/* ==================================================================== */}
-      {/* 2. TITLE FORENSICS & SYNTAX INTELLIGENCE                             */}
+      {/* 2. WHAT WE DO & HOW WE MAKE SURE IT WORKS                            */}
       {/* ==================================================================== */}
-      <section className="py-24 border-b border-[#E8E7E4]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-14 items-center">
-            
-            {/* Text Column (Left) */}
-            <div className="md:col-span-5 space-y-5 text-left">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F1F1EF] text-xs font-mono font-medium text-[#4D4D4D]">
-                <span>MODULE 01 · SYNTAX FORENSICS</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#111111] leading-tight">
-                Lexical tension. Without clickbait penalty.
-              </h2>
-
-              <p className="text-sm sm:text-base text-[#5A5A5A] leading-relaxed">
-                Modern YouTube algorithms penalize deceptive clickbait while aggressively promoting curiosity loops that withholding the payoff until the viewer watches.
-              </p>
-
-              <p className="text-sm sm:text-base text-[#5A5A5A] leading-relaxed">
-                PreYT's forensic engine tokenizes candidate titles into semantic classes: extracting tension coefficients, penalizing generic filler nouns, and validating mobile character thresholds.
-              </p>
-
-              <div className="pt-2 space-y-2 font-mono text-xs text-[#37352F]">
-                <div className="flex items-center justify-between p-2 rounded bg-[#FAF9F6] border border-[#E8E7E4]">
-                  <span>Power Words Weight Matrix</span>
-                  <span className="text-emerald-700 font-bold">EXPOSED (+0.18) · SECRET (+0.15)</span>
-                </div>
-                <div className="flex items-center justify-between p-2 rounded bg-[#FAF9F6] border border-[#E8E7E4]">
-                  <span>Generic Noun Penalty</span>
-                  <span className="text-red-700 font-bold">TUTORIAL (-0.05) · VLOG (-0.05)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Visual Column (Right): Architecture Card */}
-            <div className="md:col-span-7">
-              <div className="p-6 sm:p-7 rounded-2xl border border-[#E5E5E0] bg-[#FAF9F6] shadow-sm space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#E8E7E4] text-xs font-mono text-[#787774]">
-                  <span>forensics_analyzer.py · AST Breakdown</span>
-                  <span className="text-emerald-700 font-bold">Status: Parsed</span>
-                </div>
-
-                {/* Structured JSON / Code readout */}
-                <div className="rounded-xl bg-white border border-[#E8E7E4] p-4 font-mono text-xs space-y-2 text-[#191919] overflow-x-auto">
-                  <div className="text-[#787774]">// Heuristic Syntax Output</div>
-                  <div>{"{"}</div>
-                  <div className="pl-4">
-                    <span className="text-purple-700">"pattern"</span>: <span className="text-emerald-700">"Contrarian Warning"</span>,
-                  </div>
-                  <div className="pl-4">
-                    <span className="text-purple-700">"mobile_cutoff_chars"</span>: <span className="text-blue-700">48</span>, <span className="text-[#787774]">// Safe threshold: 54</span>
-                  </div>
-                  <div className="pl-4">
-                    <span className="text-purple-700">"reveals_payoff"</span>: <span className="text-blue-700">false</span>, <span className="text-[#787774]">// Curiosity loop maintained</span>
-                  </div>
-                  <div className="pl-4">
-                    <span className="text-purple-700">"total_word_impact"</span>: <span className="text-blue-700">+0.67</span>,
-                  </div>
-                  <div className="pl-4">
-                    <span className="text-purple-700">"recommendation"</span>: <span className="text-emerald-700">"OPTIMAL: Tension front-loaded in first 3 words."</span>
-                  </div>
-                  <div>{"}"}</div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-white border border-[#E8E7E4] flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#787774]">Mobile Truncation Probability:</span>
-                  <span className="font-bold text-emerald-700">0.00% (48 &lt; 54 Chars)</span>
-                </div>
-              </div>
-            </div>
-
+      <section className="py-20 border-b border-[#E8E7E4]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+          
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F1F1EF] text-xs font-semibold text-[#4D4D4D] mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-[#EE1122]" />
+            <span>WHAT WE DO &amp; HOW IT WORKS</span>
           </div>
-        </div>
-      </section>
 
-      {/* ==================================================================== */}
-      {/* 3. DANGER ZONE GEOMETRY & LUMINANCE DELTA                            */}
-      {/* ==================================================================== */}
-      <section className="py-24 border-b border-[#E8E7E4] bg-[#FAF9F6]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-14 items-center">
-            
-            {/* Visual Column (Left): Coordinate Grid */}
-            <div className="md:col-span-7 order-2 md:order-1">
-              <div className="p-6 sm:p-7 rounded-2xl border border-[#E5E5E0] bg-white shadow-sm space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#E8E7E4] text-xs font-mono text-[#787774]">
-                  <span>ui_clash_engine.py · Coordinate Matrix</span>
-                  <span className="text-emerald-700 font-bold">1280 × 720 px</span>
-                </div>
+          <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[#111111] leading-tight max-w-3xl">
+            What we test before you publish — and how we make sure it works.
+          </h2>
 
-                {/* Vector Geometry Canvas */}
-                <div className="relative aspect-video rounded-xl bg-[#0F0F0F] border border-neutral-800 p-4 flex flex-col justify-between overflow-hidden">
-                  
-                  {/* Grid overlay */}
-                  <div className="absolute inset-0 bg-[linear-gradient(to_right,#262626_1px,transparent_1px),linear-gradient(to_bottom,#262626_1px,transparent_1px)] bg-[size:32px_32px] opacity-40 pointer-events-none" />
+          <p className="mt-4 text-base sm:text-lg text-[#5A5A5A] max-w-2xl leading-relaxed">
+            You spend 40 hours shooting and editing. Don't let a bad title cutoff or covered thumbnail ruin the launch. Here is exactly what PreYT does in direct, simple language:
+          </p>
 
-                  {/* Top Safe Area */}
-                  <div className="relative z-10 flex justify-between items-start text-[10px] font-mono text-neutral-400">
-                    <span className="bg-neutral-900/90 px-2 py-0.5 rounded border border-neutral-700">
-                      Primary Saliency Zone [0.0, 0.0, 0.75, 0.75]
-                    </span>
-                    <span className="text-emerald-400 font-bold">
-                      Luminance Δ: +88%
-                    </span>
-                  </div>
+          {/* Interactive Feature Tabs ("Only what's important") */}
+          <div className="mt-10 w-full">
+            <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 bg-[#FAF9F6] border border-[#E8E7E4] rounded-2xl max-w-2xl mx-auto">
+              <button
+                onClick={() => setActiveTab("cutoff")}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "cutoff"
+                    ? "bg-[#111111] text-white shadow-sm"
+                    : "text-[#5A5A5A] hover:text-[#111111] hover:bg-white"
+                }`}
+              >
+                <Smartphone className="w-4 h-4" />
+                <span>1. Mobile Cutoff</span>
+              </button>
 
-                  {/* Bottom Right UI Danger Zone */}
-                  <div className="relative z-10 self-end w-36 h-14 rounded border-2 border-dashed border-red-500 bg-red-500/20 flex flex-col items-center justify-center text-center p-1">
-                    <span className="text-[10px] font-mono font-bold text-red-300 uppercase">
-                      YouTube Timestamp Zone
-                    </span>
-                    <span className="text-[9px] font-mono text-neutral-300">
-                      [0.75, 0.75, 1.0, 1.0]
-                    </span>
-                  </div>
+              <button
+                onClick={() => setActiveTab("timestamp")}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "timestamp"
+                    ? "bg-[#111111] text-white shadow-sm"
+                    : "text-[#5A5A5A] hover:text-[#111111] hover:bg-white"
+                }`}
+              >
+                <ShieldAlert className="w-4 h-4" />
+                <span>2. Safe Zones</span>
+              </button>
 
-                </div>
+              <button
+                onClick={() => setActiveTab("darkmode")}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "darkmode"
+                    ? "bg-[#111111] text-white shadow-sm"
+                    : "text-[#5A5A5A] hover:text-[#111111] hover:bg-white"
+                }`}
+              >
+                <Eye className="w-4 h-4" />
+                <span>3. Feed Contrast</span>
+              </button>
 
-                <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                  <div className="p-3 rounded-lg bg-[#FAF9F6] border border-[#E8E7E4]">
-                    <span className="text-[10px] text-[#787774] block">Bounding Box Collision</span>
-                    <strong className="text-emerald-700 block mt-0.5">0.00% Intersection (SAFE)</strong>
-                  </div>
-                  <div className="p-3 rounded-lg bg-[#FAF9F6] border border-[#E8E7E4]">
-                    <span className="text-[10px] text-[#787774] block">Dark Mode Contrast ΔL</span>
-                    <strong className="text-emerald-700 block mt-0.5">+88% vs #0F0F0F Background</strong>
-                  </div>
-                </div>
-              </div>
+              <button
+                onClick={() => setActiveTab("synergy")}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  activeTab === "synergy"
+                    ? "bg-[#111111] text-white shadow-sm"
+                    : "text-[#5A5A5A] hover:text-[#111111] hover:bg-white"
+                }`}
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>4. Title + Art Synergy</span>
+              </button>
             </div>
 
-            {/* Text Column (Right) */}
-            <div className="md:col-span-5 order-1 md:order-2 space-y-5 text-left">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F1F1EF] text-xs font-mono font-medium text-[#4D4D4D]">
-                <span>MODULE 02 · GEOMETRIC DANGER ZONES</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#111111] leading-tight">
-                The math of where YouTube renders over your art.
-              </h2>
-
-              <p className="text-sm sm:text-base text-[#5A5A5A] leading-relaxed">
-                YouTube’s UI overlays (timestamps, playlist badges, watch-later icons) are permanently rendered over the bottom-right and top-right coordinates of your video thumbnail.
-              </p>
-
-              <p className="text-sm sm:text-base text-[#5A5A5A] leading-relaxed">
-                PreYT maps the exact bounding box danger zone <code className="font-mono text-xs bg-[#EFEFEF] px-1 py-0.5 rounded">[0.75, 0.75, 1.0, 1.0]</code> to verify that facial expressions, critical numbers, and visual hooks never get blocked.
-              </p>
-
-              <div className="pt-2 text-xs font-mono text-[#37352F] space-y-2">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#107C41]" />
-                  <span>Calculates intersection over union (IoU) with subject coordinates</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#107C41]" />
-                  <span>Calculates peripheral luminance delta against #0F0F0F canvas</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ==================================================================== */}
-      {/* 4. STATISTICAL OUTLIER DETECTION                                     */}
-      {/* ==================================================================== */}
-      <section className="py-24 border-b border-[#E8E7E4]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-14 items-center">
-            
-            {/* Text Column (Left) */}
-            <div className="md:col-span-5 space-y-5 text-left">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F1F1EF] text-xs font-mono font-medium text-[#4D4D4D]">
-                <span>MODULE 03 · OUTLIER RATIO MATHEMATICS</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#111111] leading-tight">
-                Statistical outlier isolation. Not competitor stalking.
-              </h2>
-
-              <p className="text-sm sm:text-base text-[#5A5A5A] leading-relaxed">
-                Raw view counts are deceptive. A 500K view video on a 10M subscriber channel is an underperforming failure; on a 25K channel, it is a 20x viral breakout.
-              </p>
-
-              <p className="text-sm sm:text-base text-[#5A5A5A] leading-relaxed">
-                PreYT computes the authentic asymmetric multiplier:
-              </p>
-
-              <div className="p-3 rounded-lg bg-[#FAF9F6] border border-[#E8E7E4] font-mono text-xs text-[#111111]">
-                Outlier_Ratio = Video_Views / Channel_Baseline_Mean
-              </div>
-
-              <p className="text-xs text-[#787774] leading-relaxed">
-                Videos above 3.0x are flagged as significant outliers; above 5.0x as major breakouts; above 10.0x as viral anomalies.
-              </p>
-            </div>
-
-            {/* Visual Column (Right): Notion Database Table View */}
-            <div className="md:col-span-7">
-              <div className="rounded-xl border border-[#E8E7E4] bg-white shadow-sm overflow-hidden text-xs">
-                <div className="px-4 py-3 bg-[#FAF9F6] border-b border-[#E8E7E4] flex items-center justify-between text-[#787774] font-mono">
-                  <span className="font-bold text-[#111111]">outlier_detector.py · Niche Anomaly Stream</span>
-                  <span>min_ratio &ge; 3.0x</span>
-                </div>
-
-                <div className="divide-y divide-[#EFEFEF]">
-                  {[
-                    {
-                      id: "o1",
-                      title: "I Replaced My Entire Engineering Team With 4 Local AI Models",
-                      ratio: "7.4x",
-                      views: "642K",
-                      baseline: "86K",
-                      pattern: "Extreme Contrast + Exact Number"
-                    },
-                    {
-                      id: "o2",
-                      title: "The Silent Death of Open Source Software (2026)",
-                      ratio: "5.2x",
-                      views: "410K",
-                      baseline: "78K",
-                      pattern: "Contrarian Doom Framing"
-                    },
-                    {
-                      id: "o3",
-                      title: "Stop Running Local LLMs Like This (Production Mistake)",
-                      ratio: "4.8x",
-                      views: "385K",
-                      baseline: "80K",
-                      pattern: "Direct Urgency Intervention"
-                    }
-                  ].map((row) => (
-                    <div key={row.id} className="p-3.5 hover:bg-[#FAF9F6] transition-colors flex items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <p className="font-semibold text-[#111111] text-xs">{row.title}</p>
-                        <div className="flex items-center gap-2 text-[11px] font-mono text-[#787774]">
-                          <span className="px-1.5 py-0.2 rounded bg-[#DEF7EC] text-[#03543F] font-bold">
-                            {row.ratio} Outlier
-                          </span>
-                          <span>•</span>
-                          <span>Views: {row.views} (Baseline: {row.baseline})</span>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => handleCopy(row.title, row.id)}
-                        className="px-2.5 py-1 rounded bg-[#F1F1EF] hover:bg-[#191919] hover:text-white text-[11px] font-mono transition-colors shrink-0 cursor-pointer flex items-center gap-1"
+            {/* TAB CONTENT CARDS */}
+            <div className="mt-8 text-left bg-white border border-[#E8E7E4] rounded-2xl shadow-sm p-6 sm:p-8">
+              
+              {/* TAB 1: Mobile Cutoff */}
+              {activeTab === "cutoff" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                  <div className="md:col-span-6 space-y-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
+                      Direct Check #1 · Mobile Screen Cutoff
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
+                      Stop losing your best hook behind "..."
+                    </h3>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>What we do:</strong> Over 70% of viewers scroll on a phone. On phones, YouTube cuts off titles at around 50 characters. If your main intrigue or keyword is at character 60, nobody ever reads it.
+                    </p>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>How we make sure it works:</strong> We test your title in real-time, showing you the exact character cutoff mark so your punchline is always visible on every smartphone screen.
+                    </p>
+                    
+                    <div className="pt-2 flex items-center gap-3">
+                      <Link
+                        href="/dashboard/analyze"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#333333] transition-colors"
                       >
-                        {copiedId === row.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                        <span>{copiedId === row.id ? "Copied" : "Copy"}</span>
+                        <span>Audit Your Full Video Now</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <span className="text-xs text-[#787774]">No login needed</span>
+                    </div>
+                  </div>
+
+                  {/* Interactive Live Title Playground */}
+                  <div className="md:col-span-6 bg-[#FAF9F6] border border-[#E8E7E4] rounded-xl p-5 space-y-4">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#111111]">Try typing a title below:</span>
+                      <span className={`font-mono font-bold px-2 py-0.5 rounded ${
+                        isCutoff ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"
+                      }`}>
+                        {titleLength} / 50 Chars {isCutoff ? "(Truncated on phones)" : "(Fully Visible)"}
+                      </span>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={testTitle}
+                      onChange={(e) => setTestTitle(e.target.value)}
+                      className="w-full text-sm font-medium px-3.5 py-2.5 rounded-lg border border-[#D0D0CD] bg-white focus:outline-none focus:ring-2 focus:ring-[#111111]"
+                      placeholder="Type any video title..."
+                    />
+
+                    {/* Quick Presets */}
+                    <div className="flex flex-wrap gap-1.5 items-center">
+                      <span className="text-[11px] text-[#787774]">Test examples:</span>
+                      <button
+                        onClick={() => setTestTitle("Why 90% of Local AI Setups Fail in Production")}
+                        className="text-[11px] bg-white hover:bg-[#F0EFEA] border border-[#E8E7E4] px-2 py-1 rounded text-[#2F3437]"
+                      >
+                        Short &amp; Punchy (48 chars)
+                      </button>
+                      <button
+                        onClick={() => setTestTitle("How I Built a Profitable SaaS in 30 Days Without Any Prior Coding Knowledge")}
+                        className="text-[11px] bg-white hover:bg-[#F0EFEA] border border-[#E8E7E4] px-2 py-1 rounded text-[#2F3437]"
+                      >
+                        Too Long (77 chars)
                       </button>
                     </div>
-                  ))}
+
+                    {/* Live Mobile Feed Card Simulation */}
+                    <div className="mt-3 p-3.5 rounded-lg bg-white border border-[#E8E7E4] space-y-2">
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#787774] uppercase">
+                        <Smartphone className="w-3.5 h-3.5" />
+                        <span>Simulated Phone Feed Preview</span>
+                      </div>
+                      <p className="text-sm font-semibold text-[#111111] leading-snug">
+                        {visibleMobileTitle}
+                      </p>
+                      {isCutoff && (
+                        <div className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                          <span>The end of your title gets hidden behind an ellipsis on mobile!</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
+              )}
+
+              {/* TAB 2: Timestamp Safe Zones */}
+              {activeTab === "timestamp" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                  <div className="md:col-span-6 space-y-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
+                      Direct Check #2 · YouTube UI Safe Zones
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
+                      Don't let the YouTube time badge cover your face or text.
+                    </h3>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>What we do:</strong> YouTube automatically slaps a solid black duration badge (like <code>14:20</code>) in the bottom-right corner of every video thumbnail.
+                    </p>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>How we make sure it works:</strong> We overlay YouTube's exact duration badge coordinates on your thumbnail before you upload. You immediately see if critical words, arrows, or faces are hidden under the timestamp.
+                    </p>
+
+                    <div className="space-y-2 text-xs text-[#2F3437]">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <span>Detects bottom-right timestamp badge collision</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <span>Flags top-right "Watch Later" button overlay</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Visual Simulation of Safe Zone */}
+                  <div className="md:col-span-6">
+                    <div className="relative aspect-video rounded-xl bg-neutral-900 border border-neutral-700 overflow-hidden p-4 flex flex-col justify-between">
+                      <div className="text-xs font-mono text-emerald-400 bg-neutral-900/80 px-2.5 py-1 rounded w-fit border border-emerald-500/30">
+                        SAFE ZONE (Put your subject &amp; text here)
+                      </div>
+
+                      <div className="text-center text-neutral-400 text-xs">
+                        [Thumbnail Artwork Canvas · 1280 × 720]
+                      </div>
+
+                      {/* YouTube Duration Badge Simulation */}
+                      <div className="self-end bg-black text-white text-xs font-semibold px-2 py-1 rounded shadow-md border border-neutral-700 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                        <span>14:25</span>
+                        <span className="text-[10px] text-red-300 font-mono">(DANGER ZONE)</span>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs text-[#787774] text-center">
+                      Never place key punchline text or faces in the bottom-right corner.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: Feed Contrast */}
+              {activeTab === "darkmode" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                  <div className="md:col-span-6 space-y-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
+                      Direct Check #3 · Dark Mode Contrast
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
+                      Make sure your thumbnail pops off the dark feed.
+                    </h3>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>What we do:</strong> Over 70% of viewers scroll in YouTube Dark Mode. If your thumbnail has dark grey or black outer borders without rim lighting, it dissolves into the feed background.
+                    </p>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>How we make sure it works:</strong> We test edge luminance separation against YouTube native dark mode (#0F0F0F). We ensure your colors and subjects have enough contrast to stand out instantly.
+                    </p>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <span className="text-xs font-medium text-[#787774]">Toggle Feed Theme:</span>
+                      <button
+                        onClick={() => setFeedTheme("dark")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                          feedTheme === "dark" ? "bg-black text-white" : "bg-neutral-100 text-neutral-700"
+                        }`}
+                      >
+                        <Moon className="w-3.5 h-3.5" />
+                        <span>Dark Mode</span>
+                      </button>
+                      <button
+                        onClick={() => setFeedTheme("light")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                          feedTheme === "light" ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-700"
+                        }`}
+                      >
+                        <Sun className="w-3.5 h-3.5" />
+                        <span>Light Mode</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Feed Mockup */}
+                  <div className="md:col-span-6">
+                    <div className={`p-4 rounded-xl border transition-colors ${
+                      feedTheme === "dark" ? "bg-[#0F0F0F] text-white border-neutral-800" : "bg-[#F9F9F9] text-[#0F0F0F] border-[#E8E7E4]"
+                    }`}>
+                      <div className="text-[11px] font-mono mb-2 opacity-70">
+                        YouTube Feed Simulator ({feedTheme.toUpperCase()})
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div className="aspect-video rounded-lg bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center p-4 text-center font-bold text-white shadow-sm relative overflow-hidden">
+                          <span className="text-lg sm:text-xl drop-shadow-md">
+                            HIGH-CONTRAST THUMBNAIL
+                          </span>
+                          <span className="absolute bottom-2 right-2 bg-black/80 text-white text-[10px] px-1.5 py-0.5 rounded">
+                            08:12
+                          </span>
+                        </div>
+                        <div>
+                          <p className="font-semibold text-sm line-clamp-2">
+                            Why 90% of Local AI Setups Fail in Production
+                          </p>
+                          <p className="text-xs opacity-60 mt-0.5">
+                            Tech Breakthroughs • 420K views • 2 days ago
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: Synergy */}
+              {activeTab === "synergy" && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                  <div className="md:col-span-6 space-y-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
+                      Direct Check #4 · Title + Art Synergy
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
+                      Two elements. One irresistible story.
+                    </h3>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>What we do:</strong> The biggest mistake creators make is repeating the exact same words in both the thumbnail and title (e.g. Title: "How to Build a Bunker", Thumbnail text: "Build a Bunker").
+                    </p>
+                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
+                      <strong>How we make sure it works:</strong> We test whether your title and thumbnail complement each other: the title creates the curiosity question, and the thumbnail shows the emotional proof or stakes.
+                    </p>
+
+                    <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E8E7E4] space-y-1.5 text-xs text-[#2F3437]">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span><strong>Title's Job:</strong> Raise high curiosity or a contrarian hook</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span><strong>Thumbnail's Job:</strong> Deliver visual proof, emotion, or tension</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-6 space-y-3">
+                    <div className="p-4 rounded-xl border border-red-200 bg-red-50/60 space-y-1">
+                      <span className="text-xs font-bold text-red-700 flex items-center gap-1.5">
+                        <span>❌ The Common Mistake (Repetition)</span>
+                      </span>
+                      <p className="text-xs text-[#5A5A5A]">Title: "I Traveled to Japan for 7 Days"</p>
+                      <p className="text-xs text-[#5A5A5A]">Thumbnail Text: "7 Days in Japan"</p>
+                      <p className="text-[11px] text-red-600 italic">Verdict: Low curiosity. Wastes precious thumbnail real estate.</p>
+                    </div>
+
+                    <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 space-y-1">
+                      <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>✅ High-Performing Synergy</span>
+                      </span>
+                      <p className="text-xs text-[#111111] font-semibold">Title: "Why Nobody Lives in Japan's Secret City"</p>
+                      <p className="text-xs text-[#111111]">Thumbnail: Drone shot of empty skyscraper with "ABANDONED?" tag</p>
+                      <p className="text-[11px] text-emerald-700 font-medium">Verdict: Title builds the mystery, thumbnail proves the reality.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+            {/* DIRECT CTA TO DASHBOARD (FREE AUDIT) */}
+            <div className="mt-8 p-6 rounded-2xl bg-[#FAF9F6] border border-[#E8E7E4] flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+              <div>
+                <h4 className="text-base font-bold text-[#111111]">
+                  Want to test your video right now?
+                </h4>
+                <p className="text-xs sm:text-sm text-[#5A5A5A] mt-0.5">
+                  Skip the signup form. Test your title &amp; thumbnail directly in the dashboard.
+                </p>
               </div>
+
+              <Link
+                href="/dashboard/analyze"
+                className="px-6 py-3 rounded-xl bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-semibold transition-all shrink-0 flex items-center gap-2 group shadow-sm"
+              >
+                <span>Skip to Dashboard (Free)</span>
+                <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
             </div>
 
           </div>
+
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 3. PROVEN OUTLIERS (Real Formats that 5x'd Views)                    */}
+      {/* ==================================================================== */}
+      <section className="py-20 border-b border-[#E8E7E4] bg-[#FAF9F6]" id="outliers">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F1F1EF] text-xs font-mono font-medium text-[#4D4D4D] mb-2">
+                <Flame className="w-3.5 h-3.5 text-amber-600" />
+                <span>OUTLIER DETECTION</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-black text-[#111111]">
+                Videos that beat channel averages by 5x to 10x.
+              </h2>
+              <p className="mt-2 text-sm text-[#5A5A5A] max-w-xl">
+                Raw view counts lie. A 500K view video on a 10M subscriber channel is an underperformer. But on an 80K subscriber channel, it's a 7x breakout. Here are recent proven outliers:
+              </p>
+            </div>
+
+            <Link
+              href="/dashboard/discover"
+              className="text-xs sm:text-sm font-semibold text-[#111111] hover:underline flex items-center gap-1 shrink-0"
+            >
+              <span>Explore Outlier Database</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {/* Outlier Rows */}
+          <div className="rounded-2xl border border-[#E8E7E4] bg-white shadow-sm divide-y divide-[#EFEFEF] overflow-hidden">
+            {[
+              {
+                id: "o1",
+                title: "I Replaced My Entire Engineering Team With 4 Local AI Models",
+                ratio: "7.4x",
+                views: "642K views",
+                baseline: "Channel average: 86K",
+                why: "Extreme contrast between massive traditional team vs. solo local AI."
+              },
+              {
+                id: "o2",
+                title: "The Silent Death of Open Source Software (2026)",
+                ratio: "5.2x",
+                views: "410K views",
+                baseline: "Channel average: 78K",
+                why: "Contrarian warning that threatens the viewer's current worldview."
+              },
+              {
+                id: "o3",
+                title: "Stop Running Local LLMs Like This (Production Mistake)",
+                ratio: "4.8x",
+                views: "385K views",
+                baseline: "Channel average: 80K",
+                why: "Direct urgency command that triggers fear of making a costly mistake."
+              }
+            ].map((row) => (
+              <div key={row.id} className="p-4 sm:p-5 hover:bg-[#FAF9F6] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold font-mono">
+                      {row.ratio} Outlier Multiplier
+                    </span>
+                    <span className="text-xs text-[#787774]">
+                      {row.views} • {row.baseline}
+                    </span>
+                  </div>
+                  <h4 className="font-bold text-sm sm:text-base text-[#111111]">
+                    "{row.title}"
+                  </h4>
+                  <p className="text-xs text-[#5A5A5A]">
+                    <strong>Why it worked:</strong> {row.why}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => handleCopy(row.title, row.id)}
+                  className="self-start sm:self-center px-3 py-1.5 rounded-lg bg-[#FAF9F6] hover:bg-[#111111] hover:text-white border border-[#E8E7E4] text-xs font-mono transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
+                >
+                  {copiedId === row.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedId === row.id ? "Copied" : "Copy Title"}</span>
+                </button>
+              </div>
+            ))}
+          </div>
+
         </div>
       </section>
 

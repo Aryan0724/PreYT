@@ -24,7 +24,7 @@ interface DemoPipeline {
   pattern: string
 }
 
-const ROTATING_WORDS = ["intelligence.", "analysis.", "forensics.", "precision."]
+const ROTATING_WORDS = ["precision.", "analysis.", "intelligence.", "confidence."]
 
 const DEMO_PIPELINES: DemoPipeline[] = [
   {
@@ -101,10 +101,10 @@ export function NotionHeroAnimation() {
     <section className="pt-6 pb-16 md:pt-10 md:pb-20 bg-white text-[#191919] overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
         
-        {/* High-Converting Notion Headline with Red Animated Word */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-[#111111] leading-[1.06] max-w-5xl">
-          Stop publishing blind. <br className="hidden sm:inline" />
-          Package with{" "}
+        {/* High-Converting Notion Headline with Red Animated Word - Strictly 3 Lines */}
+        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-[#111111] leading-[1.08] max-w-4xl mx-auto">
+          Stop publishing blind. <br />
+          Package with <br />
           <span className="inline-block relative">
             <AnimatePresence mode="wait">
               <motion.span
@@ -126,14 +126,17 @@ export function NotionHeroAnimation() {
           Don't let a bad title kill 40 hours of filming. PreYT audits mobile character cutoffs, tests thumbnail contrast against dark feeds, and predicts click readiness before you publish.
         </p>
 
-        {/* Action Row: Start Free Audit + Direct Google Sign In */}
+        {/* Action Row: Skip to Dashboard (Free Audit) + Direct Google Sign In */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
           <Link
-            href="/signup?intent=hero_engine"
-            className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2 h-11 shrink-0"
+            href="/dashboard/analyze"
+            className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#050505] hover:bg-[#262626] active:scale-[0.98] text-white font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2.5 h-11 shrink-0 group"
           >
             <span>Start Free Audit</span>
-            <ArrowRight className="w-4 h-4 text-neutral-400" />
+            <span className="text-[11px] font-normal text-neutral-300 bg-neutral-800 px-2 py-0.5 rounded-md hidden sm:inline">
+              Skip to Dashboard
+            </span>
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           <div className="w-full sm:w-auto shrink-0">
@@ -144,6 +147,10 @@ export function NotionHeroAnimation() {
             />
           </div>
         </div>
+
+        <p className="mt-2.5 text-xs text-[#787774]">
+          Zero login required to audit. Try your title &amp; thumbnail immediately.
+        </p>
 
         {/* Notion Style Trust Badges (3 Polished Micro-Pill Cards) */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
@@ -335,7 +342,7 @@ export function NotionHeroAnimation() {
             </div>
 
             <Link
-              href="/signup?intent=hero_audit_cta"
+              href="/dashboard/analyze"
               className="font-medium text-[#191919] hover:underline flex items-center gap-1 font-mono text-[11px]"
             >
               <span>Test your own title string</span>

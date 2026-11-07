@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://preyt.integralgroups.in"),
   title: {
-    default: "PreYT - YouTube Content Intelligence & Video Analysis",
+    default: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
     template: "%s | PreYT"
   },
   description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",

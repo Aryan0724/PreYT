@@ -21,8 +21,8 @@ export function NotionPricing() {
         "3 Comprehensive Audits / Day",
         "Community Roadmap Access"
       ],
-      cta: "Get Started Free",
-      href: "/signup?intent=free_tier",
+      cta: "Try Instantly (No Login)",
+      href: "/dashboard/analyze",
       popular: false
     },
     {

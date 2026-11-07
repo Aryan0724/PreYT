@@ -197,6 +197,19 @@ function LoginContent() {
 
       {/* Main Authentication Card */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4 sm:px-0">
+        
+        {/* Quick Skip to Dashboard Pill */}
+        <div className="mb-3.5 p-3 rounded-xl bg-white/80 backdrop-blur-sm border border-neutral-200/90 shadow-xs flex items-center justify-between text-xs text-neutral-600">
+          <span>Just want to audit your video?</span>
+          <Link
+            href="/dashboard/analyze"
+            className="font-semibold text-neutral-900 hover:text-black flex items-center gap-1 group"
+          >
+            <span>Skip to Dashboard</span>
+            <ArrowRight className="w-3.5 h-3.5 text-neutral-500 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
+
         <div className="bg-white py-8 px-6 sm:px-9 border border-neutral-200/90 shadow-sm rounded-2xl space-y-6">
           
           {/* Section Header */}

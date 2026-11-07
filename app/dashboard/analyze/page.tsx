@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 
+import { getStoredSession, AuthSession } from "@/lib/api/auth"
 import { analyzePackage } from "@/lib/api/analysis"
 import { AnalysisResult, AnalysisStatus } from "@/lib/types/analysis"
 import { getSamplePackage, SAMPLE_PACKAGES } from "@/lib/sample-analyses"
@@ -51,6 +52,11 @@ function AnalyzeContent() {
   const [status, setStatus] = useState<AnalysisStatus>("IDLE")
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [session, setSession] = useState<AuthSession | null>(null)
+
+  useEffect(() => {
+    setSession(getStoredSession())
+  }, [])
 
   // 1-Click Sample Demo Auto-Loader (Instant Try-Before-Commit Flow)
   useEffect(() => {
@@ -231,13 +237,6 @@ function AnalyzeContent() {
             <GitCompare className="w-3.5 h-3.5" />
             A/B Split Test
           </button>
-          <Link
-            href="/dashboard/history"
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
-          >
-            <History className="w-3.5 h-3.5" />
-            Audit Archive
-          </Link>
           <Link
             href="/dashboard/history"
             className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
