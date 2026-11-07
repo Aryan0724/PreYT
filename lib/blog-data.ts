@@ -1549,7 +1549,8 @@ Yes — the ratio needs only public surface data: recent videos, their view coun
       "why-is-my-youtube-video-flopping",
       "what-is-a-good-youtube-ctr",
       "youtube-seo-vs-suggested-browse-algorithm",
-      "how-to-audit-youtube-video-packaging-before-filming"
+      "how-to-audit-youtube-video-packaging-before-filming",
+      "how-to-get-more-subscribers-on-youtube"
     ],
     isPublished: true,
     tableOfContents: [
@@ -1919,7 +1920,8 @@ Only when a simultaneous shared moment genuinely serves your audience — commun
       "why-is-my-youtube-video-flopping",
       "why-is-my-youtube-video-not-getting-impressions",
       "why-are-my-youtube-views-dropping",
-      "what-is-a-good-youtube-ctr"
+      "what-is-a-good-youtube-ctr",
+      "how-to-get-more-subscribers-on-youtube"
     ],
     isPublished: true,
     tableOfContents: [
@@ -2143,6 +2145,115 @@ The symmetry holds: viewers and creators see the same privacy wall in both direc
 ### Do incognito views count, and can they be identified?
 
 They count as views if the platform-recognized quality threshold is met, and appear as anonymous events in your totals. They cannot be attributed to individuals by creators — an anonymous view is the same privacy category as any other view: aggregate-only.
+`
+  },
+  {
+    slug: "how-to-get-more-subscribers-on-youtube",
+    title: "How to Get More Subscribers on YouTube (The Honest Way)",
+    description: "Why people actually subscribe, what converts viewers into subscribers (and what wastes your breath), the dashboard diagnostics that show where your funnel leaks, and what honestly grows a channel.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-07",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "How to Get More Subscribers on YouTube"
+    },
+    tags: ["Subscriber Growth", "Channel Strategy", "Analytics", "Retention"],
+    relatedSlugs: [
+      "what-is-a-good-audience-retention-rate-on-youtube",
+      "why-is-my-youtube-video-not-getting-impressions",
+      "when-is-the-best-time-to-upload-on-youtube",
+      "can-you-see-who-viewed-your-youtube-video"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-people-subscribe", title: "Why People Subscribe to a Channel", level: 2 },
+      { id: "what-converts-viewers-into-subscribers", title: "What Actually Converts Viewers into Subscribers", level: 2 },
+      { id: "where-your-funnel-leaks", title: "Finding Where Your Funnel Leaks", level: 2 },
+      { id: "what-does-not-grow-subscribers", title: "What Does NOT Grow Subscribers", level: 2 },
+      { id: "the-realistic-growth-order", title: "The Realistic Growth Order", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why People Subscribe to a Channel
+
+Strip away the tactics talk and a subscription is simple: **a viewer believes your channel will keep making videos they specifically want, and subscribing is how they reserve future access.** That means subscriber growth is not a reward for uploading — it is a bet your viewers place on your *next* videos.
+
+This reframing matters because it tells you exactly what the levers are:
+
+1. **A channel-level promise.** Viewers subscribe to channels, not videos. A channel that covers "budget filmmaking for creators" gives the stranger browsing your page a reason to invest; a channel that is video-A-about-gaming, video-B-about-cooking, video-C-about-traffic gives them nothing to bet on, no matter how good each video is.
+2. **Proof you deliver repeatedly.** Nobody subscribes on the first contact. The subscription decision happens between video two and video five of a binge journey — which is why format-consistent catalogs grow faster than talent alone predicts.
+3. **An easy path forward.** The subscribe button click is nearly frictionless; the hard part is the belief, not the click.
+
+So the honest answer to "how do I get more subscribers" starts with your catalog's coherence, not with asking harder.
+
+## What Actually Converts Viewers into Subscribers
+
+The working mechanisms, in rough order of impact:
+
+* **The binge chain.** Each video should end by pointing to the next relevant video (and mid-video calls to a natural "part two" topic). A viewer who watches three of your videos in one sitting converts to a subscriber at rates that single-view arrivals never approach. This single mechanism does more for subscribe rates than any outro speech — and it is built at the scripting stage, not the upload stage (the [retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube) covers the reading of the curves that reveal where journeys break).
+* **The short ask, placed at a high point.** One line, when the viewer has just gotten obvious value ("that's why the reveal moved — if this channel keeps that bar, it's here weekly") converts better than the industrial-standard "smash the subscribe button." The ask is a nudge to people already half-convinced; it cannot create conviction.
+* **A channel page that closes the bet.** Question every element of your channel surface: Does the banner state the promise? Is the channel trailer (for new visitors) or featured video (for returning ones) your best single proof? Do your playlists answer "what should I watch next?" A viewer who goes to the channel page after a good video and finds an incoherent wall is a lost subscriber.
+* **Series with scheduled slots.** Episodic formats with a reliable cadence (see the [upload-timing guide](/blog/when-is-the-best-time-to-upload-on-youtube)) give viewers a habit loop. Habits are the compounding version of intent: watching becomes automatic, subscribing locks it in.
+* **Making the value legible in titles.** Subscribe-worthy catalogs tend to show *format consistency even in headlines* — viewers can see at a glance "this channel's videos come in families." (If your titles don't read consistently, that's a packaging polish problem — [the traffic test here](/blog/why-is-my-youtube-video-not-getting-impressions) and the analyzer tool handle the checks.)
+
+## Finding Where Your Funnel Leaks
+
+Studio gives you exactly the measurements to answer "visitors exist — why aren't they subscribing?":
+
+* **Returning vs. new viewers** (Analytics → Audience): the healthy pattern is returning viewers slowly growing alongside new. If new viewers are constant or growing but returning stays flat, your funnel leaks *after* the video — the binge chain and channel-page fixes above are the treatment.
+* **Subscriber changes by video** (Analytics → Viewers → Growth): sort recent uploads by net subscribers gained. The spread between your best and worst converting videos tells you which formats earn bets. Make more of the winners' family; fix or retire the losers' patterns.
+* **Subscriber sources**: shows whether subscribers arrive via watch pages, channel pages, or the feed. Watch-page-dominant means the ask and video quality do the work; feed-dominant means your episodic habit is already forming.
+* **Impressions and CTR** ([the full funnel picture](/blog/why-is-my-youtube-video-not-getting-impressions)): subscriber growth ultimately rides on views; views ride on the packaging-expansion loop.
+
+Read these as a sequence — views → retention → returning viewers → subscribers — and the dashboard tells you which specific gate is failing, instead of leaving the whole funnel as one mysterious "growth" number.
+
+## What Does NOT Grow Subscribers
+
+The folklore that consistently underperforms:
+
+* **Asking every video, every time.** Long animated subscribe pleas interrupt the exact retention you're trying to preserve. A brief ask at a natural high point, most videos, is the defensible version.
+* **Sub-for-sub and purchased subscribers.** These add accounts that never watch, and the system's audience-matching reads the resulting engagement ratio as a signal about your channel — the opposite of what growth needs. Real platforms and real advertising both assume engagement follows subscribers; faking it poisons that assumption.
+* **Chasing trends disconnected from your catalog.** Trend-jacking can spike views; but when the spike audience completely misfits your channel's promise, most convert to nothing, and worse — the algorithm now has less-clear evidence of your true audience.
+* **The passive "more uploads = more subscribers" arithmetic.** Only if the uploads share one promise and quality holds. Publishing noise burns trust faster than silence; the [rhythm guide](/blog/when-is-the-best-time-to-upload-on-youtube) explains the right pace versus sprint-and-abandon.
+
+## The Realistic Growth Order
+
+1. **Lock a channel promise** you can keep for 50+ videos. One sentence. If you can't write it, viewers can't sense it.
+2. **Engineer three binge chains** — your three best videos each get an explicit successor. Watch what happens to returning viewers (the leak test above) with only this change.
+3. **Shorten the ask and move it** to the moment your take or payoff lands.
+4. **Fix the channel page** — trailer, banner promise, playlists-as-tours.
+5. **Hold a rhythm** your production life can sustain indefinitely.
+6. **Only then scale packaging** — titles and thumbnails for the footprint you now have (the [content-gap method](/blog/how-to-find-youtube-content-gaps) shows how to pick topics your niche has demand for).
+
+This order works because each step compounds the next: a coherent promise makes the binge chain watchable, the chain produces returning viewers, returning viewers read your ask as the price of a habit, a rhythm makes the habit, and the habit makes every future upload warmer.
+
+## Frequently Asked Questions
+
+### How many subscribers do you need to make money on YouTube?
+
+The commonly referenced public thresholds for the full Partner Program monetization tier are 1,000 subscribers plus either 4,000 public watch hours in the past year or a Shorts-view threshold — with a lower entry tier that unlocks fan-funding features (memberships, Supers) at 500 subscribers. Check YouTube's Partner Program page for the current requirements before planning around them; they are the program's terms, not channel-growth advice. Building monetizable revenue streams from a small, intense audience is genuinely possible before either threshold via your own products or sponsorships.
+
+### Do Shorts subscribers help long-form growth?
+
+They are not a reliable substitute. Shorts audiences convert from a swipe flow and often never cross over into long-form watching — the surfaces behave like different products sharing a logo. Shorts subscribers can grow quickly and still leave your long-form funnel dry. If long-form monetization is the goal, grow on the surface your goal lives on, as covered in the [retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube).
+
+### Is it too late to start a YouTube channel?
+
+The pistols-in-the-gold-rush era of being obviously early is gone; the demand signal has never disappeared. Niches that looked saturated in 2018 produced from-scratch channels since — because *saturated* means television-size audiences with demand outstripping the supply of channels that serve them well. What changed is that a blurry general-audience channel with videos every 8 weeks no longer out-competes catalogs; a channel with a sincere promise and consistent formats still does. The stack you're reading — promise, retention, packaging discipline, rhythm — is precisely the part that is still open.
+
+### How do I get my first 100 subscribers?
+
+By hand. This is the honest phase nobody photographs: the first hundred come from people who can find you outside the algorithm — friends actually interest-matched, communities you already participate in, collaborators' audiences, playlist inclusion on channels covering neighbors. The subscriber funnel (binge, ask, channel-page bet) matters once strangers are finding you; before that, the growth is manual, small, and entirely normal.
+
+### Should I make viewers subscribe to see more?
+
+Forced gates (subscribe-to-continue editing tactics, members-only cliffhangers) produce subscriptions with built-in resentment and exit the moment the gate releases. The voluntary pattern — member-early videos, members-only bonus content — works when the reason to join is gratitude and extras, not exclusion. Growth that arrives by penalty sees churn arrive the same way.
 `
   }
 ]
