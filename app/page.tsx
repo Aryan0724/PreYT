@@ -7,25 +7,25 @@ import { NotionBottomCta } from "@/components/landing/notion-bottom-cta"
 import { NotionFooter } from "@/components/landing/notion-footer"
 
 export const metadata: Metadata = {
-  title: "PreYT — YouTube Packaging Intelligence & Algorithmic Diagnostics",
+  title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
   description:
-    "The connected workspace for YouTube packaging. Algorithmic title forensics, dark-feed saliency checks, and statistical outlier detection before you publish.",
+    "Free pre-upload diagnostics for YouTube creators: check title truncation, thumbnail contrast and feed legibility, content gaps, and outlier packaging — before you publish. No YouTube login required.",
   alternates: {
     canonical: "https://preyt.integralgroups.in",
   },
   openGraph: {
-    title: "PreYT — YouTube Packaging Intelligence & Algorithmic Diagnostics",
+    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
     description:
-      "The connected workspace for YouTube packaging. Algorithmic title forensics, dark-feed saliency checks, and statistical outlier detection before you publish.",
+      "Free pre-upload diagnostics for YouTube creators: title truncation checks, thumbnail contrast and feed legibility, content gaps, and outlier packaging analysis.",
     url: "https://preyt.integralgroups.in",
     siteName: "PreYT",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT — YouTube Packaging Intelligence & Algorithmic Diagnostics",
+    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
     description:
-      "The connected workspace for YouTube packaging. Algorithmic title forensics, dark-feed saliency checks, and statistical outlier detection before you publish.",
+      "Title truncation checks, thumbnail contrast testing, content gaps, and outlier packaging analysis — free, before you upload.",
   }
 }
 
