@@ -1270,7 +1270,8 @@ Neither directly. Impressions follow from packaging performance combined with re
       "what-is-a-good-youtube-ctr",
       "how-to-improve-youtube-thumbnail-ctr",
       "youtube-seo-vs-suggested-browse-algorithm",
-      "how-to-test-thumbnails-before-publishing"
+      "how-to-test-thumbnails-before-publishing",
+      "why-is-my-new-youtube-video-not-getting-views"
     ],
     isPublished: true,
     tableOfContents: [
@@ -2253,7 +2254,211 @@ By hand. This is the honest phase nobody photographs: the first hundred come fro
 
 ### Should I make viewers subscribe to see more?
 
-Forced gates (subscribe-to-continue editing tactics, members-only cliffhangers) produce subscriptions with built-in resentment and exit the moment the gate releases. The voluntary pattern — member-early videos, members-only bonus content — works when the reason to join is gratitude and extras, not exclusion. Growth that arrives by penalty sees churn arrive the same way.
+Forced gates (subscribe-to-continue editing tactics, members-only cliffhangers) produce subscriptions with built-in resentment and exit the moment the gate releases. The voluntary pattern - member-early videos, members-only bonus content - works when the reason to join is gratitude and extras, not exclusion. Growth that arrives by penalty sees churn arrive the same way.
+`
+  },
+  {
+    slug: "how-to-get-your-first-100-subscribers-on-youtube",
+    title: "How Do I Get My First 100 Subscribers on YouTube? (The Honest Playbook)",
+    description: "The first 100 subscribers come from people, not algorithms. Positioning, invites, community participation, and the catalog promise that makes strangers subscribe later.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-09",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "How to Get Your First 100 Subscribers on YouTube"
+    },
+    tags: ["Subscriber Growth", "New Channels", "Positioning", "Community"],
+    relatedSlugs: [
+      "how-to-get-more-subscribers-on-youtube",
+      "what-is-a-good-audience-retention-rate-on-youtube",
+      "why-is-my-youtube-video-not-getting-impressions",
+      "how-to-find-youtube-content-gaps",
+      "why-is-my-new-youtube-video-not-getting-views"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "the-honest-first-100-rule", title: "The Honest Rule About Your First 100", level: 2 },
+      { id: "step-1-pick-a-fight-you-can-hold", title: "Step 1: Pick a Promise You Can Hold", level: 2 },
+      { id: "step-2-go-where-100-humans-already-are", title: "Step 2: Go Where 100 Humans Already Are", level: 2 },
+      { id: "step-3-make-the-catalog-itself-do-the-asking", title: "Step 3: Make the Catalog Do the Asking", level: 2 },
+      { id: "when-the-algorithm-takes-over", title: "When the Algorithm Takes Over", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## The Honest Rule About Your First 100
+
+Your first 100 subscribers will not come from the algorithm. At zero-to-small scale there is not enough flywheel for feed distribution to matter: the impressions system has no evidence about your audience yet, and the browse feed is not in a hurry to test a channel with no returning viewers. Every channel you admire went through this phase; most of them pretended later that they skipped it.
+
+The good news: **100 people is a number you can go find by hand.** This post is the manual phase, the mechanics that make it possible, and the setup that lets the algorithm phase take over afterward.
+
+## Step 1: Pick a Promise You Can Hold
+
+Before the first invite goes out, your channel must be able to answer one question in one sentence: **"what does someone get by watching this channel regularly?"** A promise can be narrow ("laptop-screen video essays about Indian city design") — narrow is fine, generic is fatal.
+
+Why narrow wins the first 100:
+
+* The people you meet online can immediately tell whether they belong to your audience. A promise that "makes videos" is unanswerable; a promise that "covers X for people like Y" is instantly judgeable.
+* Every early viewer becomes a returning viewer because they know what next week looks like. Returning viewers are the single strongest early signal of a healthy funnel (the [full subscriber-mechanics guide](/blog/how-to-get-more-subscribers-on-youtube) covers the funnel's later stages).
+* Your first topic ideas stop being guesses. The promise filters them ([the content-gap method](/blog/how-to-find-youtube-content-gaps) then finds the demand within it).
+
+## Step 2: Go Where 100 Humans Already Are
+
+The first hundred come from communities that already exist. Not by posting your links and leaving — by participating until your channel is a natural thing to mention:
+
+* **Communities around adjacent topics.** Discords, subreddits, forums, Telegram groups, and follow-platform comment sections where your target audience already asks questions your videos answer. Answer questions genuinely first; mention the video only when it actually answers the person's question.
+* **People you already know who fit the niche.** Direct, specific, personal invitations: one sentence about what the channel is, one about why *they specifically* might care. Personal invites from real people convert enormously better than broadcast posts to everyone you've ever met.
+* **Collaborations and co-appearances.** Small channels guesting on each other's videos (or reacting to the same niche topic) swap audiences at exactly the size where every view counts.
+* **Comment sections of videos in your neighborhood.** Not "check my channel" spam — actual answers to actual questions in the comment threads of larger channels in your niche. Some readers click profiles; profiles convert when the channel page makes the promise obvious.
+
+The bar for every one of these: you are useful before you are visible. Communities smell "growth tactic" instantly; patience reads as belonging.
+
+## Step 3: Make the Catalog Do the Asking
+
+Even in the manual phase, the conversion mechanics keep working — a stranger can go from one of your videos to subscribing within minutes if the catalog is arranged right:
+
+* **The channel page closes the deal.** Banner stating the promise, a trailer (or featured video) that is your single best proof, playlists that read like a course outline.
+* **Each video points to the next.** Even with 6 uploads, an intentional viewing order — ending videos by naming the relevant next one — turns single views into binge journeys, and binge journeys into subscriptions (the [retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube) shows how to read the curve for where journeys break).
+* **A brief, earned ask.** One line at a high point, aimed at people who just received value — not a 20-second outro plea on every upload.
+* **Keep the rhythm.** A weekend-only promise honored every week for two months beats daily uploads for three weeks followed by silence. The manual phase builds human trust; the rhythm phase builds system trust.
+
+## When the Algorithm Takes Over
+
+Around the end of the manual phase, the shift is visible in your dashboard: **returning viewers become a real number** rather than a rounding error; the Most-Sourced traffic on new uploads stops being entirely "external" and starts including browse and suggested. That's the system's evidence arriving — your first 100 humans taught it who your next thousands are.
+
+From there the standard store applies ([impressions mechanics](/blog/why-is-my-youtube-video-not-getting-impressions), [packaging discipline](/blog/how-to-audit-youtube-video-packaging-before-filming), subscriber funnel) — and the intensity of manual recruiting appropriately drops. You earned the audience machine; now you feed it.
+
+## Frequently Asked Questions
+
+### How long does it take to get your first 100 subscribers?
+
+Hours-to-months is the honest spread, driven almost entirely by how warm your starting network is and how narrow your niche is — not by upload count alone. Someone embedded in an active community with a clear promise can do it in weeks; someone starting cold, without communities, should budget months and treat that as normal, not failure. What predictably extends the phase: generic channel promises, irregular publishing, and links dropped without participation.
+
+### Does buying subscribers work for reaching 100 faster?
+
+It works in the way a broken clock works: the number arrives, everything underneath it gets worse. Purchased subscribers never watch, which poisons the per-viewer engagement signals the system reads when deciding whom to show your videos to ([how the decision works](/blog/how-to-get-more-subscribers-on-youtube)). At the 0–100 scale the whole valuation of the channel is the honesty of its early signals; faking them is the most expensive shortcut available.
+
+### What content gets the first 100 the fastest?
+
+Narrow, genuinely useful, findable content: a specific problem your promise covers that people actively search for (tutorials, honest teardowns, beginner setup videos in your niche), rather than your personality-reel. The first hundred arrive because the content *solves something*; personality converts them into subscribers at higher rates later, once a binge journey exists.
+
+### Is 100 subscribers a milestone that matters?
+
+Practically, it is where qualitative things change: comment sections get activity, returning viewers exist by name, new uploads reliably open with a human floor of whatever watch-time your promise earned — and psychologically it is proof-of-concept for the channel's positioning. The platform's own milestone framing (community tab unlock, the publicly stated entry tiers of the Partner Program's fan-funding features) adds measured checkpoints beyond it; verify exact current thresholds on YouTube's official documentation before planning around them.
+
+### Should I start a second channel for a different idea?
+
+Not during the manual phase. One promise, one audience, one binge chain — a second channel splits the only asset the first 100 depend on (your ability to make people care consistently) and resets the system's evidence to zero. Split channels when a format family chronically outgrows the others, and take the evidence with you deliberately — not to dodge a niche that hasn't had time to work.
+`
+  },
+  {
+    slug: "why-is-my-new-youtube-video-not-getting-views",
+    title: "Why Is My New YouTube Video Not Getting Views? (What's Actually Normal)",
+    description: "What the first week of a new upload really looks like: how discovery loads in, what's genuinely normal versus an actual problem, the self-inflicted delays worth checking, and what to do instead of panicking.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-09",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Why Is My New YouTube Video Not Getting Views"
+    },
+    tags: ["New Uploads", "Video Diagnostics", "Impressions", "Analytics"],
+    relatedSlugs: [
+      "why-is-my-youtube-video-flopping",
+      "why-is-my-youtube-video-not-getting-impressions",
+      "when-is-the-best-time-to-upload-on-youtube",
+      "change-youtube-thumbnail-after-upload"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "how-a-new-video-gets-views", title: "How a New Video Gets Its Views (the Loading Sequence)", level: 2 },
+      { id: "normal-versus-a-problem", title: "Normal Versus an Actual Problem", level: 2 },
+      { id: "the-first-72-hours-checklist", title: "The First 72 Hours: What Actually Helps", level: 2 },
+      { id: "self-inflicted-delays-worth-checking", title: "Self-Inflicted Delays Worth Checking Once", level: 2 },
+      { id: "what-to-do-about-a-slow-start", title: "What to Do About a Slow Start (and Not Do)", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## How a New Video Gets Its Views (the Loading Sequence)
+
+A new upload doesn't get views the way a finished store gets customers — it gets views through a staged sequence of tests, intelligent narrowing, and search indexing that most new creators underestimate:
+
+1. **Your own audience first.** For most channels, the earliest and only guaranteed impressions are subscribers and people already engaged with your channel, via the Subscribers feed and notifications. On a young channel this is a small slice — which is why small-channel first hours are quiet by design rather than by failure.
+2. **Widening test batches.** If the early clicks-and-retention reading is compatible with the audience the system believes your content serves, tests widen incrementally to lookalike viewers. The [full impressions model](/blog/why-is-my-youtube-video-not-getting-impressions) explains why this staging exists and how the feedback closes.
+3. **Search and suggested indexing.** Newly published videos do not appear in search or suggested surfaces the moment they process: indexing takes hours-to-days and placements take days-to-weeks of evidence. A video sitting at "12 views" can still be a search-traveler waiting for its placement rather than a lost product.
+
+Every one of these stages takes *time*, and the anxiety of the first week is nearly always a mismatch between the creator's mental model ("published = distributed") and the real one ("published = first, smallest test").
+
+## Normal Versus an Actual Problem
+
+| Symptom | Reads as | Why |
+| :--- | :--- | :--- |
+| Slow first hours, small trickle | Normal | Subscribers-first sequencing; test widening takes evidence |
+| Views accelerating over days 2–4 | Very normal | Suggested/search placement evidence accrues |
+| A hard cliff after a strong open (day-over-day deceleration) | Worth diagnosing | Classic packaging promise mismatch — the [flop playbook](/blog/why-is-my-youtube-video-flopping) |
+| Exactly 0 impressions shown in Reach | Check | Filters/visibility settings or a dashboard lag, not distribution |
+| Views stop days after launch then slowly re-climb as search finds it | Normal for search-led content | Search placements compound late |
+
+The single most common misdiagnosis at small scale: reading "quiet first day" as "the video failed." Distribution for a new video is a staircase with a long first step, not a waterfall.
+
+## The First 72 Hours: What Actually Helps
+
+During the days that read as "nothing is happening," only a few actions genuinely change the trajectory:
+
+* **Ship the packaging before publishing, not after.** First impressions get made on the card you upload; improving a thumbnail after the first batch is spent is closing the stable door (the reality of **what you can change later** — including thumbnails and titles on scheduled or published videos — is documented in [our change-thumbnail guide](/blog/change-youtube-thumbnail-after-upload); the honest framing is: reversals are possible, but the first test audience doesn't wait).
+* **Whatever the promise was, deliver it in the opening 30 seconds.** A thumbnail that over-promises produces cliffs; the system reads a cliff as false promise (the [retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube) explains the opening segment's weight).
+* **Seed your first human viewers deliberately.** Tell the people already in your orbit in the first hour. This is not "gaming the system" — it concentrates the first test batch warmly, exactly the signal you want when evidence is thin.
+* **Leave the video alone.** Don't delete, reupload, or spam-retitle at hour six. The read: the system is still forming its opinion; changing weapons mid-sampling confuses the judgment you need collected.
+
+## Self-Inflicted Delays Worth Checking Once
+
+Not all slow starts are algorithmic mystery — a once-per-upload checklist catches the ones creators truly cause themselves:
+
+* **Video visibility settings.** A Private or Unlisted state (or accidentally scheduled to the wrong date) produces an absolutely true 0 views in a way no amount of algorithmic reading explains. Check the video's status page directly.
+* **Time-zone confusion on scheduled uploads.** Scheduled-to-publish uses the *channel's* time — a midnight setting that fires while you were planning the European morning is a quiet audience mismatch (upload timing, done properly, is covered in [the timing guide](/blog/when-is-the-best-time-to-upload-on-youtube)).
+* **Made-for-kids markings and other content settings.** The kids-content designation purposefully restricts several discovery surfaces and interactive features — the trade-offs are documented in YouTube's own content policy. Only check if applicable; mis-labeling hurts legit content in both directions.
+* **Thumbnail/title edits at the wrong phase.** Legal and sometimes necessary, but a reverse edit mid-sample makes attribution of the test muddy (the honest sequence is in the change-thumbnail guide).
+
+Run that list exactly once per upload — the point is eliminating true technical causes so the remaining slow start is an honest distribution-number you can actually learn from.
+
+## What to Do About a Slow Start (and Not Do)
+
+* **Diagnose in weeks, not hours.** Review the Reach tab on day 3–7: impressions *shape* you can act on, not day-1 totals. If the impressions never accumulate at all, feed-based diagnosis ([the placement loop](/blog/why-is-my-youtube-video-not-getting-impressions)) applies; if they accumulate and CTR is low, packaging diagnosis ([the CTR guide](/blog/what-is-a-good-youtube-ctr)) applies.
+* **Don't delete and reupload.** Views are not the asset — accumulated evidence per video *is*. Re-uploading resets every signal to zero and orphans any search presence already accruing. Patch the video in place ([what updates can do this](/blog/change-youtube-thumbnail-after-upload)).
+* **Don't fire off "algorithm punishing me" conclusions.** No punishment signal exists at upload: the first-viewer mechanism and test sequencing fully explain a quiet week. Punishment narratives burn morale that should be spent on the next upload's packaging.
+* **Invest the anxiety in the next catalog decision.** The next video's promise and packaging determine whether the *next* first-week looks like this one. Views are compounding; slow starts that teach better packaging aren't losses, they're tuition (the [flop diagnosis](/blog/why-is-my-youtube-video-flopping) makes the distinction table of fixable versus fatal concrete).
+
+## Frequently Asked Questions
+
+### How long does it take for YouTube to show your video?
+
+Video processing — minutes-to-hours after upload. Distribution — much longer: reader-facing surfaces begin with your existing audience in the feed, feed-test batches widen in a pace governed by evidence, and search/suggested indexing lands from hours to several days. Treating the arrival as staged keeps this period readable instead of stressful.
+
+### Do new YouTube videos start slow before picking up?
+
+Usually yes — for structural reasons this post mapped: the system genuinely intends subscribers-first sequencing and widening test batches, and search placements accrue last. Slow-then-accelerating is the healthy curve; a video declining steadily from a strong open is the one shape that warrants the flop diagnosis.
+
+### Why is my video not appearing in YouTube search?
+
+Search indexing for new uploads lags behind publish time (often hours-to-days, then days-to-weeks of placement refinement as click and watch evidence accumulates). If it's been substantially longer than that, check that the video is public, the title/description actually match the search terms involved, and that the video isn't flagged in a policy designation that restricts surfacing. Search never leads distribution; it converges on it.
+
+### Should I re-upload my new video with a better thumbnail?
+
+Re-uploading resets all evidence: any views, any search traction, any signal the first sample generated — it's almost always strictly worse than updating the thumbnail on the existing video, which keeps that evidence working for you. Make the update on the live video, and place the update early if you're going to make it (the mechanics and timing are in [the change-thumbnail guide](/blog/change-youtube-thumbnail-after-upload)).
+
+### Does more tags or descriptions help a slow video?
+
+Marginal at best. Tags matter little to modern distribution; a slow start lives in the packaging promise and audience-fit evidence, not keyword metadata. Fix the description once for clarity — where honest — then put your remaining energy into the next upload's packaging, because that is what the next first-week compares against.
 `
   }
 ]
