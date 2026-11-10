@@ -2460,6 +2460,215 @@ Re-uploading resets all evidence: any views, any search traction, any signal the
 
 Marginal at best. Tags matter little to modern distribution; a slow start lives in the packaging promise and audience-fit evidence, not keyword metadata. Fix the description once for clarity — where honest — then put your remaining energy into the next upload's packaging, because that is what the next first-week compares against.
 `
+  },
+  {
+    slug: "how-to-generate-youtube-video-ideas",
+    title: "How to Generate YouTube Video Ideas That Actually Fit Your Channel",
+    description: "A systematic way to generate YouTube video ideas: mine your own catalog and comments, read observed demand in your niche, and filter ideas by packaging feasibility instead of guessing from trend lists.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-10",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "How to Generate YouTube Video Ideas"
+    },
+    tags: ["Video Ideas", "Content Strategy", "Content Gaps", "Packaging"],
+    relatedSlugs: [
+      "how-to-find-youtube-content-gaps",
+      "reverse-engineering-competitor-comment-demand-gaps",
+      "how-to-audit-youtube-video-packaging-before-filming",
+      "how-to-get-more-subscribers-on-youtube"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "where-good-ideas-actually-come-from", title: "Where Good Ideas Actually Come From", level: 2 },
+      { id: "source-1-your-own-comment-demand", title: "Source 1: The Demand Your Audience Already Typed", level: 2 },
+      { id: "source-2-your-catalogs-fingerprint", title: "Source 2: Your Catalog's Own Fingerprint", level: 2 },
+      { id: "source-3-observed-niche-demand", title: "Source 3: Observed Demand in Your Niche", level: 2 },
+      { id: "the-packaging-feasibility-filter", title: "The Packaging Feasibility Filter", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Where Good Ideas Actually Come From
+
+The way most creators generate ideas — watching other channels' videos and waiting for something to light up — explains a recurring pattern: ideas feel abundant, then die in production, or launch and never find anyone who was looking for them.
+
+The honest version has structure. Ideas worth filming share two properties, and both can be *found* rather than felt:
+
+1. **Audience fit.** A specific group already watches this channel (or would, given its promise), and the idea serves them — not everyone. The channel-promise logic from the [subscriber guide](/blog/how-to-get-more-subscribers-on-youtube) applies directly: an idea outside the promise borrows attention that vanishes before the next upload.
+2. **Demand that the mechanics can actually read.** The packaging (title + thumbnail) has to be able to translate the idea into a clickable promise within the feed evidence loop.
+
+What follows is where each source is genuinely observable — in your own comment demand, in your catalog's own pattern, and in the demand your niche visibly expresses — and how to run all three against a filter that kills weak ideas *before* production.
+
+## Source 1: The Demand Your Audience Already Typed
+
+Your comment demand is the highest-quality idea source that exists, because it is verbatim: your audience describing, in their own words, what they want and what confused them. Method:
+
+* **Harvest the verbs and the questions.** Sort your last 20 videos' comments for recurring questions ("can you do a video on…", "how does … work", "why doesn't anyone explain…"). Each recurring question is a filmed idea with the audience pre-attached (the [comment-demand method](/blog/reverse-engineering-competitor-comment-demand-gaps) covers this systematically, including how to do it competitively).
+* **Read timestamps of curiosity.** Comments referencing *moments* ("the part where you…") identify what your audience actually cares about in your formats — the seeds for deepdive versions of video segments (retention spikes point the same way; [the curve guide](/blog/what-is-a-good-audience-retention-rate-on-youtube) explains where to look).
+* **Catch confusions about your own catalog.** Viewers misunderstanding a core point of an earlier video is a standing signal: that confusion is worth its own explainer, and answered confusion compounds into subscriptions.
+
+The hard part is scale: at small comment volumes this is manual reading. It remains worth doing — one verbatim comment beats ten imagined guesses.
+
+## Source 2: Your Catalog's Own Fingerprint
+
+Your existing uploads carry the patterns for the next ideas — in both directions:
+
+* **What your best performers share.** Group your top several videos by *what claim they make*, not their topic. If three standouts are all "explainer of an underexplained mechanic in my niche," the format family is your audience's bet. The next idea belongs to a family you've already proven ([the browse shelf logic](/blog/why-are-my-youtube-views-dropping) also favors series coherence).
+* **What your catalog is missing.** The catalogue list itself suggests holes: a channel whose only videos are reviews may never have filmed one "what to check before paying for..." — the idea sits at the boundary between what your audience trusts you to say and what they necessarily ask next. The [content-gap method](/blog/how-to-find-youtube-content-gaps) turns this into a deliberate survey.
+* **What your old comments expected at the time.** Older videos generated unusually strong demand signals in their day (a video that received unusual comment traffic in year one). Those audiences still exist on your channel page — the demand did not expire, the video did.
+
+## Source 3: Observed Demand in Your Niche
+
+Beyond your own audience, the niche expresses demand in observable places:
+
+* **The comment patterns of larger channels in your neighborhood.** Not their topics — the questions their audience asks and their answers don't address (this is the systematic version of the same comment-demand logic above, applied outward).
+* **The phrasing people actually use** — the kernels for both the idea and the eventual title. A creator matching the audience's own language in packaging gets matched to the right impression twice as quickly (the matching economics are in [the impressions model](/blog/why-is-my-youtube-video-not-getting-impressions)).
+* **Answer-of-record gaps.** If your niche's most-referenced explainer on a subject is two years old, the demand for the updated version already exists — provided your channel promise covers the lane.
+
+## The Packaging Feasibility Filter
+
+Every idea that survives the three sources goes through the same four-question filter before it gets a script:
+
+1. **What's the promise in one sentence?** A thumbnail-and-title that a cold viewer could grasp on its own. If the sentence needs a second sentence, the idea isn't packaging-ready yet — park it until you can name what it promises.
+2. **Who exactly is the clicker?** If the specific viewer who should click cannot be named, the impression system will have nobody to test toward. (The [audience mismatch pattern](/blog/why-is-my-youtube-video-flopping) explains what happens when this is skipped.)
+3. **Why now?** An idea connected to something current in the niche — a release, a shift in tools, a recurring seasonal question — tends to open stronger than the same idea in a vacuum. Not mandatory; a tiebreaker.
+4. **What's the follow-on?** How does this video contribute to a binge chain toward the next relevant upload — where does it release viewers into? A dead-end idea can be a fine upload; a chain-linked idea becomes a subscriber funnel (the chain mechanics from the [subscriber guide](/blog/how-to-get-more-subscribers-on-youtube)).
+
+Ideas that pass all four get produced in priority order of fit to your catalog, not in order of excitement (exciting-but-off-promise ideas are the classic small-channel failure pattern). Ideas that fail one question get parked with their weakness noted — most can be repackaged into a variant that passes.
+
+The [idea generator tool](/youtube-video-idea-generator) and [content-gap finder](/youtube-content-gap-finder) on this site implement the observed-demand step and the feasibility pre-checks in one interface, so an idea list can be turned into a production-ordered list in one sitting rather than in a scattered week.
+
+## Frequently Asked Questions
+
+### How do I come up with video ideas for my channel?
+
+Systematically, not inspirationally: read your own comments for verbatim demand, group your best-performing videos into format families and extend them, survey your niche's visible comment demand for the questions nobody answers, and push every surviving idea through a packaging-feasibility filter before scripting. The three sources plus one filter — that's the whole method — usually produce a queue of ideas deep enough that "what do I film next?" stops being a weekly crisis.
+
+### How do you know if a video idea is good?
+
+Two checks, both observable. Audience fit: could you name the type of person who clicks, and does this channel already have that type watching? Packaging feasibility: can the idea be stated as a one-sentence promise a cold viewer understands from the card alone? Ideas pass both checks OR get parked. Neither "I find it interesting" nor "it has high search volume alone" is a sufficient signal; plenty of compelling ideas misplace their clicks because the promise in the title cannot carry the payoff in the video (that failure is the [flop pattern](/blog/why-is-my-youtube-video-flopping)).
+
+### Should I make videos about trending topics?
+
+When the trend sits inside your channel's promise and your packaging can carry the extra compressed interest spike — yes, deliberately, with a bookmarkable angle that outlives the trend (e.g., building a series-ready explainer rather than a reaction). When the trend is outside the promise, the borrowed audience almost always leaves after any single upload — and it muddies the audience-evidence your system has for the catalog. Trend gives you timing; your promise gives permission. Having both, you can go; having only the trend, skip it.
+
+### How many video ideas should I have ready?
+
+Enough to keep your rhythm sustainable with margin — the harmful versions are both ends: a bare queue (panic-shooting whatever is easiest, quality slides) and an overgrown backlog of 50 untouched sketches (commitment becomes its own paralysis). A queue of 8–12 filtered, feasibility-checked ideas with rough packaging drafted for the top 3–4 is the practical target; then the [publishing rhythm question](/blog/when-is-the-best-time-to-upload-on-youtube) becomes scheduling, not scavenging.
+
+### Do I need niche experience to generate good ideas?
+
+Experience accelerates two things — access to your own comment demand (you've accumulated conversations) and confidence to promise an answer confidently. But the *sources* in this post are external to your experience: your audience types what they want; competitors' audiences type what the niche lacks. A newer channel generating ideas from observed demand (rather than imagined authority) can produce a suggestion list worth filming — the authority part arrives by delivery, and the first videos on demand-shaped ideas are how it arrives honestly.
+`
+  },
+  {
+    slug: "why-are-my-youtube-views-stuck",
+    title: "Why Are My YouTube Views Stuck at 300? (Frozen View Counts, Explained)",
+    description: "Why public YouTube view counts freeze at round numbers, the difference between counting behavior and actual distribution, the checks worth doing once, and why a stuck count is almost never a performance verdict.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-10",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Why Are My YouTube Views Stuck at 300"
+    },
+    tags: ["View Counts", "Analytics", "Video Diagnostics", "New Uploads"],
+    relatedSlugs: [
+      "why-is-my-new-youtube-video-not-getting-views",
+      "why-is-my-youtube-video-not-getting-impressions",
+      "why-are-my-youtube-views-dropping",
+      "what-is-a-good-audience-retention-rate-on-youtube"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "counting-versus-distribution", title: "Counting Behavior Versus Distribution", level: 2 },
+      { id: "why-public-counts-freeze", title: "Why Public View Counts Freeze (and Unfreeze)", level: 2 },
+      { id: "the-round-number-legend", title: "The Stuck-at-Round-Number Legend", level: 2 },
+      { id: "when-its-not-counting", title: "When It's Not Counting — a Real Distribution Plateau", level: 2 },
+      { id: "what-to-check-and-what-to-leave-alone", title: "What to Check Once, and What to Leave Alone", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Counting Behavior Versus Distribution
+
+Two different things get called "stuck views," and diagnosing the wrong one wastes the right week:
+
+* **Count-lag behavior** (it obeys a counting pipeline): the public number you see on the video grows in *batches*, because view counts are aggregated and quality-deduplicated before display. A number that sits still for hours or even days and then jumps by several hundred at once is the pipeline behaving normally — especially on videos with sudden burst traffic, where real-time display lags behind what the quality filter is confirming.
+* **Distribution** (it decides the ceiling): whether the recommendation system is sending new viewers to the video at all. A video can show a healthy non-freezing count and still be stuck in distribution; a video can show a frozen count while the Realtime report quietly grows.
+
+Your diagnostic tools split these cleanly. Studio → Analytics → **Reach** tells you about distribution (impressions accumulating or not); **Realtime** tells you about present-moment viewership; the **public count** is the last, most-delayed view of all three. Reading the public number for diagnosis is like reading a day-old newspaper for weather.
+
+## Why Public View Counts Freeze (and Unfreeze)
+
+The mechanics, honestly hedged — YouTube's counting internals aren't publicly specified in detail, but the observable behavior and the platform's own documentation about view-quality filtering explain the pattern:
+
+* **Views are filtered for quality before they're counted.** The system aggressively removes what it considers artificial or low-quality views (bot patterns, repeatedly-looped plays from the same session, incentivized clicks). When a burst of traffic arrives, the visible counter can lag while that validation pass works through the arrivals — then catch up in one volume correction.
+* **Aggregation is batched, not streamed.** The public counter is typically served from periodic aggregate snapshots rather than tick-to-tick increments — on a slow video, several genuinely-earned views can arrive between visible increments of 1–2.
+* **Processed corrections can go down instead of up, temporarily.** When the filter removes a clump of low-quality views, a count can display a small, one-time backward correction before settling. Frightening to see; routine in the counting layer, not the distribution layer.
+
+So a stuck-then-jump sequence is usually the pipeline at work — and crucially, it's behavior happening *after* people arrive, not the system deciding whether they arrive.
+
+## The Stuck-at-Round-Number Legend
+
+The specific folklore that motivates this search ("frozen at exactly 300", "stuck on 301") comes from a real, well-documented historical quirk: YouTube famously froze public counts around the 300s in the platform's earlier era while initial verification completed, and the "301 views" even became a community shorthand for a video's counting limbo.
+
+What to carry forward from the legend: it described the *counting pipeline*, not distribution quality, and the mechanics have changed repeatedly since. Today, a count landing "stuck" on or near a round number isn't a meaningful checkpoint — batch aggregation lands wherever it lands, and nobody should read diagnostic meaning into a digit shape. The diagnostic meaning lives in impressions and Realtime, not in the counter's aesthetic.
+
+## When It's Not Counting — a Real Distribution Plateau
+
+Three honest signals that the number isn't stuck: the video actually stopped being shown:
+
+* **Impressions have flatlined.** In Reach, the impressions chart had stopped advancing days ago — not pausing, stopped. That's the offset of the [distribution loop](/blog/why-is-my-youtube-video-not-getting-impressions) closing, not a counter artifact; the analysis belongs to the impressions post, and the remedy begins with packaging and audience-fit deductions rather than waiting for a count.
+* **Realtime is dead AND impressions are dead.** The last-48-hours Realtime meter showing near-zero concurrent viewers with no impressions arriving fresh is a stalled-start reading: the right framework is the [new-video cold-start guide](/why-is-my-new-youtube-video-not-getting-views) normal-versus-problem distinction.
+* **The video's curve ends cleanly, not in batches.** A genuinely finished distribution run looks like decay — the shaped, smooth declining curve of the [views-dropping spectrum](/why-are-my-youtube-views-dropping) — not a flat line punctuated with overnight catches-up.
+
+Distinguishing these from counting behavior takes one skill above all: reading Impressions and Realtime *alongside* the public counter instead of instead of it.
+
+## What to Check Once, and What to Leave Alone
+
+Check once per freeze — full stop (none of these need repeating):
+
+1. **Confirmation by two reports** — impressions moving? Realtime advancing? If both move, the public count is the *lagging* number and nothing needs intervention.
+2. **Visibility state** — confirm the video is still Public and not stuck in processing. (If an upload processing bar is still hanging, the fix is a re-upload of that file, not patience.)
+3. **Policy/designation flags** — a video flagged to age-restricted or made-for-kids status can both restrict surfaces and interact oddly with counting; check the video's restrictions panel.
+
+Leave alone, always: **do not delete-and-reupload** (you erode every bit of signal for a counting exhibit); **do not share the video to "unstick it"** in burst channels — a burst of low-quality views triggers exactly the filter that makes counting look stuck longer; **do not panic-report to YouTube** in week one, as misses here are self-resolving most of the time (barring a true processing failure, in which case the Studio feedback path handles it).
+
+Count delays are the system being careful about integrity, not gatekeeping your video. The reach you get is governed by the packaging and audience-fit evidence — the [CTR-retention pairing](/blog/what-is-a-good-youtube-ctr) — and that evidence keeps accumulating whether your public counter shows it today or tomorrow.
+
+## Frequently Asked Questions
+
+### Why did my views freeze at 300 and not move for days?
+
+Almost always the counting pipeline: the platform batches public counts and validates view quality before display, and a burst of arrivals can sit uncounted while that work completes, then land in one jump. The round-number landing is legend-flavored coincidence rather than a system state (the full mechanics are in this post's count-freeze section). Check Impressions and Realtime — if they advance, nothing is broken.
+
+### My Realtime report says one number but the video page says another — which is right?
+
+Both, at different lags. Realtime reflects current-moment sessions with minimal processing delay; the public counter trails it because counts are aggregated and quality-filtered in batches before display. For any immediate diagnostic — is anyone watching this minute, did the embed just spike — use Realtime and your Reach tab; the public view count is the last number to know anything.
+
+### Do frozen views eventually show up?
+
+Typically yes — batch updates land as jumps, and validated arrivals catch up in aggregate. If a public count genuinely never reconciles with Realtime figures over an extended period with visible traffic, that's worth raising through Studio's feedback/reporting path rather than waiting on. What is *not* the resolution: deleting and re-uploading, Sharing bursts to a video under validation (the burst quality feeds the filter), or re-editing the title in frustration. Patience plus one visibility check handles essentially all cases.
+
+### Does a stuck view count hurt my video's performance?
+
+The count is display; it is not the signal the distribution system reads. Distribution moves on packaging-driven clicks and retention behavior — evidence generated by real viewers, not the counter's appearance. The one honest second-order effect: featured under clicked video counts often sits at numbers other viewers use for an eyeball signal, so a lagging count is a slightly late trust display. It is cosmetic, not causal.
+
+### Are Shorts view counts handled the same way?
+
+Different surface, different counting behavior — Shorts metrics describe swipe-flow plays and can look stranger or jumpier than long-form counts, and short-form numbers are not interchangeable with long-form views for any analysis. Judge Shorts against Shorts mechanics only; never benchmark one against the other (the same isolation rule applies to retention, as covered in [the retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube)).
+`
   }
 ]
 
