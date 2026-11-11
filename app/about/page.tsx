@@ -11,16 +11,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://preyt.integralgroups.in/about",
   },
-  openGraph: {
-    title: "How PreYT Helps Creators Validate YouTube Video Packaging",
-    description: "Empowering creators with pre-publish thumbnail and title analytics before filming.",
-    url: "https://preyt.integralgroups.in/about",
-    siteName: "PreYT",
-  },
   twitter: {
     card: "summary_large_image",
-    title: "How PreYT Helps Creators Validate YouTube Video Packaging",
-    description: "Empowering creators with pre-publish thumbnail and title analytics before filming.",
+    title: "About PreYT — YouTube Packaging Intelligence",
+    description: "Learn what PreYT does, how its tools work, and what creators can realistically expect from its analysis.",
   }
 };
 
