@@ -50,9 +50,9 @@ export default function ComparisonPage() {
     <>
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://preyt.integralgroups.in" },
-          { name: "Comparisons", url: "https://preyt.integralgroups.in/comparisons/preyt-vs-vidiq-tubebuddy" },
-          { name: "PreYT vs vidIQ & TubeBuddy" }
+          { name: "Home", url: "/" },
+          { name: "Comparisons", url: "/comparisons/preyt-vs-vidiq-tubebuddy" },
+          { name: "PreYT vs vidIQ & TubeBuddy", url: "/comparisons/preyt-vs-vidiq-tubebuddy" }
         ]}
       />
       <FaqSchema items={COMPARISON_FAQS} />
