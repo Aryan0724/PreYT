@@ -26,6 +26,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
+      url: `${baseUrl}/comparisons/preyt-vs-vidiq-tubebuddy`,
+      lastModified: new Date("2026-11-11T12:00:00.000Z"),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/youtube-thumbnail-analyzer`,
       lastModified: new Date("2026-11-11T12:00:00.000Z"),
       changeFrequency: "weekly",
