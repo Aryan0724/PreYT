@@ -82,11 +82,11 @@ export default function Image() {
           >
             Pre-upload YouTube packaging intelligence
           </div>
-          <div style={{ color: "#fafafa", fontSize: 74, fontWeight: 700, lineHeight: 1.12, letterSpacing: "-0.02em" }}>
-            Test YouTube titles &amp; thumbnails
+          <div style={{ color: "#fafafa", fontSize: 68, fontWeight: 700, lineHeight: 1.14, letterSpacing: "-0.02em" }}>
+            Test YouTube titles &amp;
           </div>
-          <div style={{ color: "#fafafa", fontSize: 74, fontWeight: 700, lineHeight: 1.12, letterSpacing: "-0.02em" }}>
-            before you upload.
+          <div style={{ color: "#fafafa", fontSize: 68, fontWeight: 700, lineHeight: 1.14, letterSpacing: "-0.02em" }}>
+            thumbnails before you upload.
           </div>
           <div style={{ display: "flex", alignItems: "center", marginTop: 34 }}>
             {["Title truncation preview", "Thumbnail contrast", "Feed-scale preview"].map((pill) => (

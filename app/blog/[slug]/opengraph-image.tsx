@@ -138,7 +138,7 @@ export default async function Image({
               marginBottom: 20,
             }}
           >
-            {category} · YouTube Packaging Guide
+            {`${category} · YouTube Packaging Guide`}
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             {mainLines.map((line, i) => (
