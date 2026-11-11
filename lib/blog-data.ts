@@ -2281,7 +2281,9 @@ Forced gates (subscribe-to-continue editing tactics, members-only cliffhangers) 
       "what-is-a-good-audience-retention-rate-on-youtube",
       "why-is-my-youtube-video-not-getting-impressions",
       "how-to-find-youtube-content-gaps",
-      "why-is-my-new-youtube-video-not-getting-views"
+      "why-is-my-new-youtube-video-not-getting-views",
+      "how-to-get-your-first-1000-subscribers-on-youtube",
+      "how-to-grow-on-youtube-in-2027"
     ],
     isPublished: true,
     tableOfContents: [
@@ -2883,6 +2885,194 @@ No — duplication wastes one of the two slots. Each covers what the other can't
 ### What do I check first when impressions are fine but nobody clicks?
 
 Run the diagnostic in this order: filter impressions by traffic source, read which surface has the surplus, then apply the matching fix ([the whole sequence](/blog/why-high-impressions-low-ctr-youtube)). Feed/suggested surpluses point at thumbnail legibility and neighbor-mismatch; search surplus points at the title's promise clarity. Changing before looking is how channels redesign cards that were fine and leave broken ones untouched.
+`
+  },
+  {
+    slug: "how-to-grow-on-youtube-in-2027",
+    title: "How to Grow on YouTube in 2027 (What Carries Over, What Changes)",
+    description: "A 2027 growth plan for YouTube creators: the fundamentals that carry over unchanged, what's genuinely shifting around packaging and discovery, and a December prep list to start the year ahead of the wave.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-11",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "How to Grow on YouTube in 2027"
+    },
+    tags: ["Channel Growth", "2027", "Strategy", "Packaging", "Planning"],
+    relatedSlugs: [
+      "how-to-get-more-subscribers-on-youtube",
+      "how-to-get-your-first-100-subscribers-on-youtube",
+      "how-to-audit-youtube-video-packaging-before-filming",
+      "why-is-my-youtube-video-not-getting-impressions"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-carries-over-unchanged", title: "What Carries Into 2027 Unchanged", level: 2 },
+      { id: "whats-genuinely-shifting", title: "What's Genuinely Shifting", level: 2 },
+      { id: "what-is-just-noise", title: "What Is Just Noise", level: 2 },
+      { id: "the-december-prep-list", title: "The December Prep List", level: 2 },
+      { id: "honest-unknowns-for-2027", title: "Honest Unknowns for 2027", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Carries Into 2027 Unchanged
+
+Every year-lookahead post risks the same trap: inventing trends. So this one is built the other way — on the structural parts of YouTube growth that have survived every algorithm iteration of the past several years, stated plainly:
+
+1. **The idea-to-audience fit decides everything upstream.** A video made for a specific, nameable audience beats a generic video with better editing, and the [impression-expansion loop](/blog/why-is-my-youtube-video-not-getting-impressions) that rewards fit has been stable in shape for years.
+2. **The card (thumbnail + title) is the click gate.** Packaging quality decides whether distribution converts — and the [pairing logic](/blog/title-vs-thumbnail-youtube) is a mechanics question, not a trend question.
+3. **Retention is the compounding input.** The curve's shape — opening promise honored, mid-video structure, ending handoffs — remains the strongest channel-level signal ([the retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube)).
+4. **Rhythm beats bursts.** A sustainable publishing heartbeat produces warmer test batches and returning-viewer habits; sprint-and-silence keeps resetting the flywheel.
+5. **A channel promise beats a topic.** The [subscriber mechanics](/blog/how-to-get-more-subscribers-on-youtube) — a bet on your next videos — don't expire with a calendar year.
+
+If a 2027 growth plan ignored any of these five, it would be wrong. Anything else is optimization on top of them.
+
+## What's Genuinely Shifting
+
+Observed directions entering 2027 — each stated with its confidence level, none invented:
+
+* **More creators, more volume, same attention.** The publishing volume across most niches keeps rising, which means the *attention per card* keeps thinning. The practical consequence isn't a new tactic — it's that packaging quality moves from "helpful" to "survival" ([the pre-upload audit](/blog/how-to-audit-youtube-video-packaging-before-filming) becomes the default step, not the pro move).
+* **More assistive tooling in the workflow.** Tooling that drafts scripts, generates thumbnails, and polishes audio keeps getting cheaper — which means the *production floor* rises across every niche simultaneously. When everyone's floor rises, differentiation migrates to judgment: topic selection, packaging taste, and audience honesty. That's precisely the layer this site's guides cover.
+* **Search behavior keeps fragmenting.** Younger audiences searching inside YouTube (and increasingly via assistive surfaces) means the "what exactly did you type" discipline — matching real query language in titles — matters as much as ever for [search-led discovery](/blog/why-is-my-youtube-video-not-getting-impressions), while browse keeps rewarding thumbnail-first packaging ([the pairing split](/blog/title-vs-thumbnail-youtube)).
+* **Multi-surface distribution.** Shorts, podcasts, and long-form are increasingly one catalog with several fronts. The channel that plans *which surface carries which promise* — rather than dumping everything everywhere — keeps its audience evidence clean ([the Shorts-isolation rule](/blog/what-is-a-good-audience-retention-rate-on-youtube)).
+
+## What Is Just Noise
+
+The annual tradition of "YouTube is dying / X killed YouTube" — every year, not just this one. What actually matters in any year: whether your idea was worth making, whether the card could earn a click, and whether the video held. Everything else in the year-ahead discourse is speculation wearing a deadline. Treat "the algorithm changed and nobody knows how" posts as entertainment unless they cite observable dashboard behavior.
+
+## The December Prep List
+
+Concrete pre-year work that positions a channel for January — do these before the demand wave:
+
+1. **Year-proof your evergreen titles.** Where a year reference helps (benchmarks, specs, how-tos), update the title and content reference to the new year *around late December* — an established page re-titled inherits its position; a fresh page starts cold.
+2. **Lock the 2027 promise.** One sentence, written down: who the channel serves and what it keeps making. If the catalog drifted through 2026, December is when the [content-gap method](/blog/how-to-find-youtube-content-gaps) helps you re-aim.
+3. **Build the Q1 queue.** 8–12 feasibility-filtered ideas drafted ([the generation method](/blog/how-to-generate-youtube-video-ideas)), so January is spent publishing, not deciding.
+4. **Fix the three packaging debt items.** The cards you've known are weak — the tester's feed-scale failures, the title truncations you can see coming, the neighbor-mismatch on your best shelf. January's first uploads open warmer when the [card quality](/youtube-thumbnail-analyzer) is fixed in advance.
+5. **Set the rhythm you can actually keep.** A cadence for 2027 that survives February beats a cadence for January that dies by the 20th ([the timing/rhythm logic](/blog/when-is-the-best-time-to-upload-on-youtube)).
+6. **Read your 2026 ledger.** Your top videos' families, your returning-viewer trend, your CTR-by-surface medians — your own dashboard is the only benchmark that matters (the honest-benchmark rules in [the CTR guide](/blog/what-is-a-good-youtube-ctr)).
+
+## Honest Unknowns for 2027
+
+What this post deliberately doesn't claim to know: specific algorithm changes, monetization-rate shifts, and whether any given format family keeps over-performing. Those get learned from your own dashboard as the year runs — the [Friday-loop habit](/blog/why-is-my-youtube-video-not-getting-impressions) of reading impressions, CTR, and retention per upload beats any year-ahead prediction, including ours. Plan on the fundamentals; adapt on the evidence.
+
+## Frequently Asked Questions
+
+### Is it too late to start a YouTube channel in 2027?
+
+The same answer as every recent year, for structural reasons that haven't changed: audience demand in most niches keeps exceeding the supply of channels that serve that demand with a clear promise and consistent quality. What's harder than it used to be: undifferentiated, infrequent, generic catalog channels. What's unchanged: a narrow promise, patient rhythm, and honest packaging still builds an audience — the [first-100 playbook](/blog/how-to-get-your-first-100-subscribers-on-youtube) works in any year it's attempted.
+
+### What will the YouTube algorithm be like in 2027?
+
+Unknown in specifics, stable in shape: recommendation systems match videos to audiences using click-through on the card, watch behavior, and returning-viewer patterns — the [expansion-loop mechanics](/blog/why-is-my-youtube-video-not-getting-impressions) that have held for years. Anyone claiming detailed foreknowledge of next year's algorithm internals is guessing; the defensible plan is to keep the fundamentals tight and read your own dashboard weekly.
+
+### How do I prepare my channel for 2027?
+
+The December prep list above: year-proof evergreen titles around late December, lock the channel promise, queue Q1 ideas through the feasibility filter, fix known packaging debt, set a sustainable cadence, and read your 2026 numbers for your own benchmarks. None of it requires predictions — all of it compounds.
+
+### Will Shorts still be worth doing in 2027?
+
+Worth doing *deliberately* — planned as a surface with its own promise and its own counting mechanics, not as a view-faucet feeding a long-form funnel by default ([the Shorts isolation rule](/blog/what-is-a-good-audience-retention-rate-on-youtube)). If Shorts fits your format family, plan them into the 2027 rhythm explicitly; if they don't, skipping them remains a legitimate strategy for growth on the surface your goal lives on.
+`
+  },
+  {
+    slug: "how-to-get-your-first-1000-subscribers-on-youtube",
+    title: "From 100 to 1,000 Subscribers: The Stage Nobody Explains",
+    description: "The 100-to-1,000 phase works differently from the first hundred: four systems that scale a channel, the dashboard milestones that mark real progress, the stalls specific to this stage, and an honest timeline.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-11",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "How to Get Your First 1000 Subscribers on YouTube"
+    },
+    tags: ["Subscriber Growth", "Channel Growth", "Analytics", "Strategy"],
+    relatedSlugs: [
+      "how-to-get-your-first-100-subscribers-on-youtube",
+      "how-to-get-more-subscribers-on-youtube",
+      "how-to-grow-on-youtube-in-2027",
+      "what-is-a-good-audience-retention-rate-on-youtube",
+      "why-is-my-youtube-video-not-getting-impressions",
+      "when-is-the-best-time-to-upload-on-youtube"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-1000-is-a-different-game", title: "Why 1,000 Is a Different Game Than 100", level: 2 },
+      { id: "the-four-systems", title: "The Four Systems That Take You From 100 to 1,000", level: 2 },
+      { id: "the-stage-specific-stalls", title: "The Stalls Specific to This Stage", level: 2 },
+      { id: "dashboard-milestones-that-matter", title: "The Dashboard Milestones That Actually Matter", level: 2 },
+      { id: "the-honest-timeline", title: "The Honest Timeline", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why 1,000 Is a Different Game Than 100
+
+The [first hundred](/blog/how-to-get-your-first-100-subscribers-on-youtube) come by hand: communities, invites, participation. Somewhere past them, the job description changes — the manual phase stops scaling, and what replaces it is **systems that run while you sleep**. That transition is where most channels stall for years, because they keep doing hand-recruiting (which caps at your personal reach) instead of building the four systems below.
+
+The core shift, in one line: below ~100 subscribers, growth comes from *you finding viewers*. From 100 to 1,000, growth comes from **your catalog finding viewers after you've gone offline** — binge journeys, series habits, and the audience-evidence the system has accumulated about who your videos serve.
+
+## The Four Systems That Take You From 100 to 1,000
+
+**System 1: The binge chain, made deliberate.** At small scale, an ending that points to the next relevant video is a nicety; at this stage it's the engine. Map your catalog into explicit journeys — "watch A, then B, then C" — and verify the chain by reading [retention curves](/blog/what-is-a-good-audience-retention-rate-on-youtube) for the *handoff moment*: viewers leaving exactly at the end means the handoff line failed, not the content. Every additional chained view multiplies subscribe conversion (the [full subscriber mechanics](/blog/how-to-get-more-subscribers-on-youtube)).
+
+**System 2: The series slot.** A named, recurring format on a reliable cadence converts casual viewers into *appointments*. The slot does three jobs at once: it makes your next upload predictable (habits), it gives the system a consistent audience to match ([rhythm's distribution effect](/blog/when-is-the-best-time-to-upload-on-youtube)), and it gives your audience a word for recommending you ("the Tuesday teardown channel"). One great slot beats five scattered formats at this stage.
+
+**System 3: Packaging consistency as a brand.** Between 100 and 1,000 subscribers, your card style becomes recognizable in a feed. Consistent composition — a readable format signature — means past viewers click *faster* (recognition), and the system learns your audience with less ambiguity. This is where the [pre-upload audit](/blog/how-to-audit-youtube-video-packaging-before-filming) stops being advice and becomes policy: every card checked before publish, every time.
+
+**System 4: The comment feedback loop.** At this scale, comment volume becomes a real idea-and-improvement engine: recurring questions become the [next video's demand](/blog/reverse-engineering-competitor-comment-demand-gaps), recurring confusion becomes next video's explainer, and answered comments become returning viewers. Channels that treat comments as a growth system compound; channels that read them as notifications plateau.
+
+## The Stalls Specific to This Stage
+
+The traps that keep channels bouncing between 150 and 400 for a year:
+
+* **Format drift.** The early videos that earned your first 200 subscribers had a shape; the subsequent attempts wander across styles. Every drift resets the audience-evidence ([why the system's matching stalls](/blog/why-is-my-youtube-video-not-getting-impressions)) and disappoints the returning base. Evolve deliberately, not per-upload.
+* **The broadening temptation.** Around a few hundred subscribers, chasing a bigger adjacent audience feels like growth strategy and behaves like audience amnesia — the new viewers don't watch, the old ones feel abandoned, and the system now has three small, muddy audiences instead of one clean one.
+* **Neglected returning viewers.** The dashboard's returning-vs-new split is the stage's true scoreboard. If new viewers keep arriving but returning is flat, the catalog isn't converting visits into habits — Systems 1 and 2 are the treatment, not more uploads.
+* **Quality variance.** At this stage, your worst recent video is your ambassador: it's the first exposure for a slice of new viewers, and it [teaches the feed system the wrong lesson](/blog/why-is-my-youtube-video-flopping) about who should be shown your next one. A slightly slower cadence with a quality floor beats volume with roulette.
+
+## Dashboard Milestones That Actually Matter
+
+Ignore the vanity total; watch these:
+
+1. **Returning viewers as a share.** The climb of returning viewers from rounding-error to a third to a majority of your audience is the physical expression of the systems working.
+2. **Subscriber conversion per upload.** Net subscribers per video (Growth screen) stabilizing and rising across the same format family — noisy per video, meaningful as a rolling trend.
+3. **Impressions widening on new uploads.** New videos starting their [test cycles](/blog/why-is-my-youtube-video-not-getting-impressions) from a higher floor — the accumulated audience-evidence at work.
+4. **Search and suggested share rising** alongside browse. At this stage, your catalog starts earning discovery *you didn't personally do* — the honest signature that the system has learned who your videos serve.
+
+## The Honest Timeline
+
+No universal number, and anyone selling one is guessing — but the shape is honest to state: with the four systems running and a cadence you actually keep, the 100-to-1,000 stretch is a **months-scale** phase for focused channels, not a weeks-scale one, and stretching to a year-plus is common and not a verdict on the channel. What genuinely compresses the timeline: a series slot that clicks, one catalog family over-performing (make more of it), and packaging quality that keeps the click-rate competitive ([your own median](/blog/what-is-a-good-youtube-ctr) as the bar). What genuinely stretches it: the four stalls above.
+
+## Frequently Asked Questions
+
+### How long does it take to go from 100 to 1,000 subscribers?
+
+Typically months, not weeks, for channels running the four systems on a sustainable cadence — with wide honest spread by niche, format, and consistency. The variables that compress it (a working series slot, one over-performing format family, packaging quality above your own median) and the stalls that stretch it (format drift, audience broadening, neglected returning viewers) are all listed in this post. Treat any promised fixed duration as a guess wearing a confident font.
+
+### Should I post more often to hit 1,000 faster?
+
+Only if quality holds and the promise stays fixed. Extra uploads are extra lottery tickets only when each one is another honest entry in the same catalog family; at this stage, a rushed off-promise video costs more than it adds ([the variance problem](/blog/why-is-my-youtube-video-flopping)). The rhythm that survives the whole stretch beats the sprint that collapses — [the timing guide's rhythm logic](/blog/when-is-the-best-time-to-upload-on-youtube) applies directly.
+
+### Is buying subscribers worse at this stage than when I was small?
+
+Worse, and for a cleaner reason: your early-stage signals were already thin, but by 100+ the system has begun forming a concrete audience model — purchased accounts that never watch actively *pollute* the model it's building ([how the audience evidence works](/blog/how-to-get-more-subscribers-on-youtube)). It's like sending fake customers to a real shop: the counter goes up, the shelves learn nothing, and the next real customer gets a worse recommendation experience.
+
+### When should I start thinking about monetization?
+
+Sooner than the platform thresholds suggest. Own products, services, affiliate transparency, and community support all work at four-digit subscriber counts and below — and building them early means revenue doesn't arrive only when a program's door opens. The platform's public Partner Program tiers (commonly referenced as the 1,000-subscriber level with watch-hour or Shorts-view requirements, plus lower fan-funding entry tiers) should be verified against YouTube's current documentation before planning around them; treat them as a milestone, not a business plan.
+
+### My growth stalled after an initial spike — is the channel broken?
+
+Almost never broken; usually a stage transition. An early spike (one viral card, a community push, a collab) fills the room with visitors, and the plateau that follows is the moment the four systems take over the job of converting them into regulars. Read the [returning-viewer split](/blog/how-to-get-your-first-1000-subscribers-on-youtube) and the subscriber-conversion-per-upload trend: if both are healthy, the plateau is digestion, and the next series slot — not more volume — is usually the unlock.
 `
   }
 ]
