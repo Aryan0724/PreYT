@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   RefreshCw
 } from "lucide-react"
+import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 
 const SAMPLE_THUMBNAILS = [
   {
@@ -415,6 +416,23 @@ export function ThumbnailAnalyzer() {
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Email capture — emails the live analysis report (Resend via /api/capture-email) */}
+        <div className="mt-8 pt-6 border-t border-neutral-100">
+          <EmailCaptureForm
+            source="thumbnail-analyzer"
+            results={{
+              overallScore: metrics.overallScore,
+              glanceability: metrics.glanceability,
+              luminance: metrics.luminance,
+              contrastRatio: metrics.contrastRatio,
+              dangerZoneRisk: metrics.dangerZoneRisk,
+              recommendations: metrics.recommendations,
+            }}
+            imageUrl={imageUrl.startsWith("http") ? imageUrl : undefined}
+            imageTitle={imageTitle}
+          />
         </div>
       </div>
     </div>

@@ -16,14 +16,15 @@ import {
   Moon,
   AlertTriangle,
   Flame,
-  CheckCircle
+  CheckCircle,
+  HelpCircle
 } from "lucide-react"
 
 export function NotionEngineeringSections() {
   const [activeTab, setActiveTab] = useState<"cutoff" | "timestamp" | "darkmode" | "synergy">("cutoff")
   
   // Interactive mini-tester state for Tab 1 (Title Cutoff)
-  const [testTitle, setTestTitle] = useState("I Spent 100 Days Building an Underground Bunker in Secret")
+  const [testTitle, setTestTitle] = useState("Why 90% of Local AI Setups Fail in Production")
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [feedTheme, setFeedTheme] = useState<"dark" | "light">("dark")
 
@@ -34,8 +35,8 @@ export function NotionEngineeringSections() {
   }
 
   const titleLength = testTitle.length
-  const isCutoff = titleLength > 52
-  const visibleMobileTitle = isCutoff ? testTitle.slice(0, 50) + "..." : testTitle
+  const isCutoff = titleLength > 50
+  const visibleMobileTitle = isCutoff ? testTitle.slice(0, 48) + "..." : testTitle
 
   return (
     <div className="bg-white text-[#191919]" id="how-it-works">
@@ -44,7 +45,7 @@ export function NotionEngineeringSections() {
       {/* 1. SIMPLE VALUE STRIP (4 Direct Facts)                               */}
       {/* ==================================================================== */}
       <section className="py-10 bg-[#FAF9F6] border-t border-b border-[#E8E7E4]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-left">
             
             <div className="border-l-2 border-[#111111] pl-3.5">
@@ -61,7 +62,7 @@ export function NotionEngineeringSections() {
                 50 Chars
               </span>
               <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
-                Where YouTube truncates titles on small screens
+                Where YouTube truncates titles on smartphone feeds
               </span>
             </div>
 
@@ -70,7 +71,7 @@ export function NotionEngineeringSections() {
                 1.5 Sec
               </span>
               <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
-                Time viewers take to decide whether to click
+                Time viewers take to decide whether to click or scroll
               </span>
             </div>
 
@@ -79,7 +80,7 @@ export function NotionEngineeringSections() {
                 0 Login
               </span>
               <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
-                Needed to test your packaging right now
+                Needed to run your pre-upload audit right now
               </span>
             </div>
 
@@ -95,15 +96,15 @@ export function NotionEngineeringSections() {
           
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F1F1EF] text-xs font-semibold text-[#4D4D4D] mb-4">
             <Sparkles className="w-3.5 h-3.5 text-[#EE1122]" />
-            <span>WHAT WE DO &amp; HOW IT WORKS</span>
+            <span>HOW PREYT EASES YOUR WORKLOAD</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[#111111] leading-tight max-w-3xl">
-            What we test before you publish — and how we make sure it works.
+            What we do, how you use it, and why it saves your video.
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-[#5A5A5A] max-w-2xl leading-relaxed">
-            You spend 40 hours shooting and editing. Don't let a bad title cutoff or covered thumbnail ruin the launch. Here is exactly what PreYT does in direct, simple language:
+            You spend 40 hours shooting and editing. Don't waste it on packaging mistakes that take 30 seconds to catch. Here are the 4 direct checks that protect your launch:
           </p>
 
           {/* Interactive Feature Tabs ("Only what's important") */}
@@ -166,38 +167,33 @@ export function NotionEngineeringSections() {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                   <div className="md:col-span-6 space-y-4">
                     <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
-                      Direct Check #1 · Mobile Screen Cutoff
+                      Feature #1 · Mobile Title Cutoff Check
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
                       Stop losing your best hook behind "..."
                     </h3>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>What we do:</strong> Over 70% of viewers scroll on a phone. On phones, YouTube cuts off titles at around 50 characters. If your main intrigue or keyword is at character 60, nobody ever reads it.
-                    </p>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>How we make sure it works:</strong> We test your title in real-time, showing you the exact character cutoff mark so your punchline is always visible on every smartphone screen.
-                    </p>
                     
-                    <div className="pt-2 flex items-center gap-3">
-                      <Link
-                        href="/dashboard/analyze"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#333333] transition-colors"
-                      >
-                        <span>Audit Your Full Video Now</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                      <span className="text-xs text-[#787774]">No login needed</span>
+                    <div className="space-y-2 text-sm text-[#5A5A5A] leading-relaxed">
+                      <p>
+                        <strong>What it is:</strong> Over 70% of viewers scroll on a phone. YouTube cuts titles off at ~50 characters with an ellipsis (...). If your main curiosity trigger is at character 60, viewers never see it.
+                      </p>
+                      <p>
+                        <strong>How to use it:</strong> Paste your title in the box on the right. Watch the live counter. If it turns yellow, simply rearrange your words so the most exciting punchline is within the first 50 characters.
+                      </p>
+                      <p className="text-xs text-[#2F3437] font-semibold bg-[#FAF9F6] p-2.5 rounded-lg border border-[#E8E7E4]">
+                        💡 <strong>How this eases your workload:</strong> You no longer have to upload unlisted test videos to YouTube just to check how the title looks on your phone.
+                      </p>
                     </div>
                   </div>
 
                   {/* Interactive Live Title Playground */}
                   <div className="md:col-span-6 bg-[#FAF9F6] border border-[#E8E7E4] rounded-xl p-5 space-y-4">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#111111]">Try typing a title below:</span>
+                      <span className="font-semibold text-[#111111]">Try typing any title below:</span>
                       <span className={`font-mono font-bold px-2 py-0.5 rounded ${
                         isCutoff ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"
                       }`}>
-                        {titleLength} / 50 Chars {isCutoff ? "(Truncated on phones)" : "(Fully Visible)"}
+                        {titleLength} / 50 Chars {isCutoff ? "(Truncated on phones)" : "(Mobile Safe)"}
                       </span>
                     </div>
 
@@ -211,16 +207,16 @@ export function NotionEngineeringSections() {
 
                     {/* Quick Presets */}
                     <div className="flex flex-wrap gap-1.5 items-center">
-                      <span className="text-[11px] text-[#787774]">Test examples:</span>
+                      <span className="text-[11px] text-[#787774]">Try presets:</span>
                       <button
                         onClick={() => setTestTitle("Why 90% of Local AI Setups Fail in Production")}
-                        className="text-[11px] bg-white hover:bg-[#F0EFEA] border border-[#E8E7E4] px-2 py-1 rounded text-[#2F3437]"
+                        className="text-[11px] bg-white hover:bg-[#F0EFEA] border border-[#E8E7E4] px-2 py-1 rounded text-[#2F3437] cursor-pointer"
                       >
-                        Short &amp; Punchy (48 chars)
+                        Punchy (48 chars)
                       </button>
                       <button
                         onClick={() => setTestTitle("How I Built a Profitable SaaS in 30 Days Without Any Prior Coding Knowledge")}
-                        className="text-[11px] bg-white hover:bg-[#F0EFEA] border border-[#E8E7E4] px-2 py-1 rounded text-[#2F3437]"
+                        className="text-[11px] bg-white hover:bg-[#F0EFEA] border border-[#E8E7E4] px-2 py-1 rounded text-[#2F3437] cursor-pointer"
                       >
                         Too Long (77 chars)
                       </button>
@@ -251,19 +247,25 @@ export function NotionEngineeringSections() {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                   <div className="md:col-span-6 space-y-4">
                     <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
-                      Direct Check #2 · YouTube UI Safe Zones
+                      Feature #2 · YouTube UI Safe Zones
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
                       Don't let the YouTube time badge cover your face or text.
                     </h3>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>What we do:</strong> YouTube automatically slaps a solid black duration badge (like <code>14:20</code>) in the bottom-right corner of every video thumbnail.
-                    </p>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>How we make sure it works:</strong> We overlay YouTube's exact duration badge coordinates on your thumbnail before you upload. You immediately see if critical words, arrows, or faces are hidden under the timestamp.
-                    </p>
+                    
+                    <div className="space-y-2 text-sm text-[#5A5A5A] leading-relaxed">
+                      <p>
+                        <strong>What it is:</strong> YouTube permanently renders a black duration badge (like <code>14:20</code>) in the bottom-right corner of every thumbnail.
+                      </p>
+                      <p>
+                        <strong>How to use it:</strong> When designing in Photoshop, Canva, or Figma, check the bottom-right quadrant. Keep faces, reaction expressions, and text out of that 180×60px area.
+                      </p>
+                      <p className="text-xs text-[#2F3437] font-semibold bg-[#FAF9F6] p-2.5 rounded-lg border border-[#E8E7E4]">
+                        💡 <strong>How this eases your workload:</strong> Never publish a thumbnail only to realize an hour later that YouTube's timestamp covers your punchline or subject's face.
+                      </p>
+                    </div>
 
-                    <div className="space-y-2 text-xs text-[#2F3437]">
+                    <div className="space-y-2 text-xs text-[#2F3437] pt-2">
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                         <span>Detects bottom-right timestamp badge collision</span>
@@ -279,11 +281,11 @@ export function NotionEngineeringSections() {
                   <div className="md:col-span-6">
                     <div className="relative aspect-video rounded-xl bg-neutral-900 border border-neutral-700 overflow-hidden p-4 flex flex-col justify-between">
                       <div className="text-xs font-mono text-emerald-400 bg-neutral-900/80 px-2.5 py-1 rounded w-fit border border-emerald-500/30">
-                        SAFE ZONE (Put your subject &amp; text here)
+                        SAFE ZONE (Keep your subject &amp; text here)
                       </div>
 
                       <div className="text-center text-neutral-400 text-xs">
-                        [Thumbnail Artwork Canvas · 1280 × 720]
+                        [Thumbnail Canvas · 1280 × 720]
                       </div>
 
                       {/* YouTube Duration Badge Simulation */}
@@ -294,7 +296,7 @@ export function NotionEngineeringSections() {
                       </div>
                     </div>
                     <p className="mt-2 text-xs text-[#787774] text-center">
-                      Never place key punchline text or faces in the bottom-right corner.
+                      The bottom-right corner is permanently covered by YouTube on every device.
                     </p>
                   </div>
                 </div>
@@ -305,23 +307,29 @@ export function NotionEngineeringSections() {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                   <div className="md:col-span-6 space-y-4">
                     <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
-                      Direct Check #3 · Dark Mode Contrast
+                      Feature #3 · Dark Mode Contrast Test
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
                       Make sure your thumbnail pops off the dark feed.
                     </h3>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>What we do:</strong> Over 70% of viewers scroll in YouTube Dark Mode. If your thumbnail has dark grey or black outer borders without rim lighting, it dissolves into the feed background.
-                    </p>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>How we make sure it works:</strong> We test edge luminance separation against YouTube native dark mode (#0F0F0F). We ensure your colors and subjects have enough contrast to stand out instantly.
-                    </p>
+                    
+                    <div className="space-y-2 text-sm text-[#5A5A5A] leading-relaxed">
+                      <p>
+                        <strong>What it is:</strong> Over 70% of viewers scroll YouTube in Dark Mode (#0F0F0F). Dark thumbnails with black edges melt into the background and get skipped.
+                      </p>
+                      <p>
+                        <strong>How to use it:</strong> Toggle between Dark Mode and Light Mode below. If your thumbnail edges blur into the dark background, add rim lighting, contrast, or a subtle border.
+                      </p>
+                      <p className="text-xs text-[#2F3437] font-semibold bg-[#FAF9F6] p-2.5 rounded-lg border border-[#E8E7E4]">
+                        💡 <strong>How this eases your workload:</strong> You see your thumbnail exactly as viewers see it before publishing, stopping low CTR before it hurts your channel.
+                      </p>
+                    </div>
 
                     <div className="flex items-center gap-2 pt-1">
                       <span className="text-xs font-medium text-[#787774]">Toggle Feed Theme:</span>
                       <button
                         onClick={() => setFeedTheme("dark")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                           feedTheme === "dark" ? "bg-black text-white" : "bg-neutral-100 text-neutral-700"
                         }`}
                       >
@@ -330,7 +338,7 @@ export function NotionEngineeringSections() {
                       </button>
                       <button
                         onClick={() => setFeedTheme("light")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                           feedTheme === "light" ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-700"
                         }`}
                       >
@@ -377,17 +385,23 @@ export function NotionEngineeringSections() {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                   <div className="md:col-span-6 space-y-4">
                     <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#EE1122]">
-                      Direct Check #4 · Title + Art Synergy
+                      Feature #4 · Title + Art Synergy
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-bold text-[#111111]">
                       Two elements. One irresistible story.
                     </h3>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>What we do:</strong> The biggest mistake creators make is repeating the exact same words in both the thumbnail and title (e.g. Title: "How to Build a Bunker", Thumbnail text: "Build a Bunker").
-                    </p>
-                    <p className="text-sm text-[#5A5A5A] leading-relaxed">
-                      <strong>How we make sure it works:</strong> We test whether your title and thumbnail complement each other: the title creates the curiosity question, and the thumbnail shows the emotional proof or stakes.
-                    </p>
+                    
+                    <div className="space-y-2 text-sm text-[#5A5A5A] leading-relaxed">
+                      <p>
+                        <strong>What it is:</strong> Repeating the exact same words in your title and thumbnail wastes valuable curiosity space (e.g. Title: "How to Build a Bunker", Thumbnail text: "Build a Bunker").
+                      </p>
+                      <p>
+                        <strong>How to use it:</strong> Give your title and thumbnail two different jobs: let the title ask the curiosity question, and let the thumbnail show the visual stakes or proof.
+                      </p>
+                      <p className="text-xs text-[#2F3437] font-semibold bg-[#FAF9F6] p-2.5 rounded-lg border border-[#E8E7E4]">
+                        💡 <strong>How this eases your workload:</strong> Double your hook power instantly without having to redesign thumbnails from scratch.
+                      </p>
+                    </div>
 
                     <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E8E7E4] space-y-1.5 text-xs text-[#2F3437]">
                       <div className="flex items-center gap-2">
@@ -430,7 +444,7 @@ export function NotionEngineeringSections() {
             <div className="mt-8 p-6 rounded-2xl bg-[#FAF9F6] border border-[#E8E7E4] flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
               <div>
                 <h4 className="text-base font-bold text-[#111111]">
-                  Want to test your video right now?
+                  Want to audit unlimited videos?
                 </h4>
                 <p className="text-xs sm:text-sm text-[#5A5A5A] mt-0.5">
                   Skip the signup form. Test your title &amp; thumbnail directly in the dashboard.

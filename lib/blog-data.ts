@@ -170,7 +170,9 @@ Before you publish or write your script, test your title in PreYT's free tool:
     tags: ["Thumbnail Dimensions", "Safe Zones", "Timestamp Danger Zone", "Design Blueprint"],
     relatedSlugs: [
       "what-is-the-best-youtube-title-length",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "how-to-improve-youtube-thumbnail-ctr",
+      "is-my-youtube-thumbnail-good",
+      "youtube-thumbnail-blurry-on-mobile"
     ],
     isPublished: true,
     tableOfContents: [
@@ -185,7 +187,7 @@ Before you publish or write your script, test your title in PreYT's free tool:
 
 To ensure your thumbnail renders sharply across 4K televisions, desktop monitors, and high-DPI smartphone displays, adhere strictly to YouTube's official and architectural specifications:
 
-* **Ideal Dimensions:** \`1280 × 720\` pixels (Minimum width: \`640\` pixels).
+* **Ideal Dimensions:** \`1280 Ã— 720\` pixels (Minimum width: \`640\` pixels).
 * **Aspect Ratio:** \`16:9\` widescreen.
 * **Maximum File Size:** \`2MB\` for standard video uploads; \`10MB\` for podcasts.
 * **Supported Image Formats:** \`.PNG\`, \`.JPG\`, \`.WebP\`, or \`.GIF\` (static only).
@@ -204,13 +206,13 @@ YouTube overlays a solid black duration badge (e.g., \`18:42\` or \`LIVE\`) in t
 * **Punchline Text:** Short punchline words (e.g., *"FAILED"*, *"FREE"*, *"PROOF"*) become completely illegible blobs.
 * **Key Props / Logos:** Software logos or currency amounts get hidden behind black pixels.
 
-**The Golden Rule:** Keep the bottom-right \`250 × 120\` pixel bounding box completely free of focal subjects, text, or brand assets.
+**The Golden Rule:** Keep the bottom-right \`250 Ã— 120\` pixel bounding box completely free of focal subjects, text, or brand assets.
 
 ---
 
 ## Aspect Ratio, 16:9, and Mobile Downscaling
 
-While you create your canvas at \`1280 × 720\` pixels in Photoshop or Figma, mobile viewers see your thumbnail rendered at roughly **\`120 × 68\` pixels**.
+While you create your canvas at \`1280 Ã— 720\` pixels in Photoshop or Figma, mobile viewers see your thumbnail rendered at roughly **\`120 Ã— 68\` pixels**.
 
 This means fine micro-details, subtle drop-shadows, and 12-point serif fonts disappear completely.
 
@@ -262,7 +264,9 @@ Avoid publishing thumbnails with hidden text or obscured faces:
     tags: ["CTR Optimization", "Computer Vision", "Thumbnail Design", "Packaging Science"],
     relatedSlugs: [
       "what-is-the-best-youtube-title-length",
-      "youtube-thumbnail-size-and-safe-zones"
+      "youtube-thumbnail-size-and-safe-zones",
+      "is-my-youtube-thumbnail-good",
+      "youtube-thumbnail-blurry-on-mobile"
     ],
     isPublished: true,
     tableOfContents: [
@@ -420,7 +424,7 @@ An industry or niche becomes flooded with hype and false promises.
 
 The fastest, highest-accuracy method for discovering content gaps is **competitor comment mining**:
 
-1. **Find Recent Outlier Videos:** Identify 5 top competitors in your genre. Find videos published within the last 90 days that earned 2× to 5× their median view count.
+1. **Find Recent Outlier Videos:** Identify 5 top competitors in your genre. Find videos published within the last 90 days that earned 2Ã— to 5Ã— their median view count.
 2. **Filter Comments for Questions & Objections:** Sort by top comments. Search for patterns like:
    * *"Wait, but what do you do if..."*
    * *"You didn't explain how this works when..."*
@@ -721,14 +725,14 @@ Specific numbers create concrete expectations. Pair numbers with a clear twist w
 Here are real packaging audits demonstrating how front-loading rescues truncated titles:
 
 ### Tech Review Niche
-* ❌ **Old (71 chars):** *Why I think the M4 Mac Mini is great but you should avoid the base configuration*
-* ✂️ **Mobile Truncated:** *Why I think the M4 Mac Mini is great but you should...* (Zero warning or tension visible!)
-* ✅ **Audited (38 chars):** *M4 Mac Mini: Stop Buying the Base Model* (100% visible on all mobile devices).
+* âŒ **Old (71 chars):** *Why I think the M4 Mac Mini is great but you should avoid the base configuration*
+* âœ‚ï¸ **Mobile Truncated:** *Why I think the M4 Mac Mini is great but you should...* (Zero warning or tension visible!)
+* âœ… **Audited (38 chars):** *M4 Mac Mini: Stop Buying the Base Model* (100% visible on all mobile devices).
 
 ### Personal Finance Niche
-* ❌ **Old (68 chars):** *I Analyzed 100 Index Funds to Find the Best Portfolio for Beginners in 2026*
-* ✂️ **Mobile Truncated:** *I Analyzed 100 Index Funds to Find the Best...*
-* ✅ **Audited (42 chars):** *The Only 3 Index Funds You Need to Retire* (High curiosity, zero cutoff).
+* âŒ **Old (68 chars):** *I Analyzed 100 Index Funds to Find the Best Portfolio for Beginners in 2026*
+* âœ‚ï¸ **Mobile Truncated:** *I Analyzed 100 Index Funds to Find the Best...*
+* âœ… **Audited (42 chars):** *The Only 3 Index Funds You Need to Retire* (High curiosity, zero cutoff).
 
 ---
 
@@ -1456,9 +1460,9 @@ The reason researchers chase them: an outlier card is a live experiment where th
 
 The standard method is the **outlier ratio**, a heuristic researchers commonly express like this:
 
-outlier ratio = a video's view count ÷ the channel's recent **average or median** view count
+outlier ratio = a video's view count Ã· the channel's recent **average or median** view count
 
-The thresholds floating around the research community (a 3× ratio as notable, 5× as a strong breakout, 10× as exceptional) are **conventions, not standards** — the number that matters is the size of the gap between one card and that channel's own norm in the same niche. Treat all such thresholds as orientation, and treat freshly published videos' view counts as noisy until they age. A ratio is a starting flag for human judgment, not a verdict.
+The thresholds floating around the research community (a 3Ã— ratio as notable, 5Ã— as a strong breakout, 10Ã— as exceptional) are **conventions, not standards** — the number that matters is the size of the gap between one card and that channel's own norm in the same niche. Treat all such thresholds as orientation, and treat freshly published videos' view counts as noisy until they age. A ratio is a starting flag for human judgment, not a verdict.
 
 The inputs are public. For any channel you can see its recent videos and, roughly, its view distribution, openly through YouTube itself. What takes work:
 
@@ -1471,7 +1475,7 @@ The inputs are public. For any channel you can see its recent videos and, roughl
 
 Outlier analysis has failure modes. Guard against these:
 
-* **Small-denominator traps.** A new channel with three uploads has no meaningful baseline; a 20× "outlier" there may just be one flop-free fluke. Require enough recent uploads to know the channel's norm.
+* **Small-denominator traps.** A new channel with three uploads has no meaningful baseline; a 20Ã— "outlier" there may just be one flop-free fluke. Require enough recent uploads to know the channel's norm.
 * **The spike that is really the audience, not the card.** Some breakouts are riding a moment: a news event, a collab, a product launch, a trend wave. If the outlier is timing-driven, the transferable lesson is thin — the packaging matched a temporary spike in demand, not a design you can copy.
 * **Format-driven outliers.** Sometimes the magic is that the channel *changed format* (tutorial → challenge video). The lesson isn't the thumbnail; it's the format experiment itself.
 * **Your-niche blindness.** An outlier in a different audience has limited transfer. The best candidates are breakouts in the viewer question you are actually targeting.
@@ -1490,7 +1494,7 @@ Finding outliers is only worth anything if it changes what you package next. The
 2. **Extract the pattern, not the aesthetic.** Where did tension live: in the image, the title, or the promise underneath both? Which element could you transfer to a *different* idea in the same audience question?
 3. **Borrow the angle, never the card.** Copying a thumbnail pixel-for-pixel teaches viewers you are a knockoff; copying the underlying pattern (the promise shape, the contrast strategy, the format) teaches the algorithm you serve the same audience.
 4. **Draft your card against the extracted pattern, then test it against the same baseline** — does your draft hold up beside the outlier cards as a peer, not an imitation?
-5. **Ship and measure against your own median** (see [our CTR benchmarking guide](/blog/what-is-a-good-youtube-ctr)), not against the outlier you borrowed from. Success against your own baseline is a positive result; most channels never clear 3× their median.
+5. **Ship and measure against your own median** (see [our CTR benchmarking guide](/blog/what-is-a-good-youtube-ctr)), not against the outlier you borrowed from. Success against your own baseline is a positive result; most channels never clear 3Ã— their median.
 
 ---
 
@@ -1499,9 +1503,9 @@ Finding outliers is only worth anything if it changes what you package next. The
 Be honest about the limits:
 
 * **Outliers do not reveal CTR or retention.** Those are private studio metrics visible only inside the creator's own channel. All you can see is an end-of-pipe view count. A hugely viewed video may have won on packaging or on a viral shoutout — the view count alone cannot split those apart.
-* **Outlier view counts are cumulative.** A 2-year-old video at 100× its channel baseline is not "what the feed rewards now" — it is what a feed rewarded two years ago. Filter by recency before drawing any lesson.
+* **Outlier view counts are cumulative.** A 2-year-old video at 100Ã— its channel baseline is not "what the feed rewards now" — it is what a feed rewarded two years ago. Filter by recency before drawing any lesson.
 * **Outliers are one audience's data.** What breaks out in budgeting-tips YouTube may do nothing in hardware-repair YouTube. The transferable unit is the *pattern*, applied to *your* audience question, never the result itself.
-* **Outliers overflow, averages understate.** One or two 10× surges in a niche do not mean the niche "grew 10×" — averages get dragged; check the recent *typical* video, not the best ever, on every channel before concluding anything.
+* **Outliers overflow, averages understate.** One or two 10Ã— surges in a niche do not mean the niche "grew 10Ã—" — averages get dragged; check the recent *typical* video, not the best ever, on every channel before concluding anything.
 
 Outlier hunting is a lens, not an oracle. It significantly shortens the distance to packaging decisions worth testing — it does not replace your own testing loop once the card is live (see [our flop-diagnosis guide](/blog/why-is-my-youtube-video-flopping) for that half).
 
@@ -1511,7 +1515,7 @@ Outlier hunting is a lens, not an oracle. It significantly shortens the distance
 
 ### What counts as an outlier on YouTube?
 
-A common convention treats a video at roughly 3× its channel's recent typical views as notable, 5× as a strong breakout, and 10× as exceptional. These are heuristics, not standards — the meaningful comparison is always the gap between one video and that same channel's own baseline, with enough recent uploads to know the channel's norm.
+A common convention treats a video at roughly 3Ã— its channel's recent typical views as notable, 5Ã— as a strong breakout, and 10Ã— as exceptional. These are heuristics, not standards — the meaningful comparison is always the gap between one video and that same channel's own baseline, with enough recent uploads to know the channel's norm.
 
 ### Are outlier videos plagiarizing-proof?
 
@@ -2002,7 +2006,7 @@ Almost all meaningful retention improvement is pre-production work — changes m
 3. **Structure in questions, not sections.** Build the video so each segment opens a small question the next resolves. Lists and timestamps help viewers navigate, but curiosity between segments is what keeps them seated.
 4. **Cut to the second-strongest moment early.** Teasing the payoff without fully showing it — one earned beat of payoff early — holds people into the deep middle. Empty teases ("I'll show you later") do the opposite.
 5. **Plan the ending while scripting the opening.** Endings that point cleanly to the next relevant video convert the finish line into a handoff instead of a fall-off — the cheapest retained-percentage in the entire list.
-6. **Verify with a preview, not a hope.** Watch cut-down drafts at 1× before publishing; find your own slide segments while they are still free to fix. Our thumbnail and title tools ([analyzer](/youtube-thumbnail-analyzer), [title checker](/youtube-title-analyzer)) handle the packaging half of this loop; the script half is this checklist.
+6. **Verify with a preview, not a hope.** Watch cut-down drafts at 1Ã— before publishing; find your own slide segments while they are still free to fix. Our thumbnail and title tools ([analyzer](/youtube-thumbnail-analyzer), [title checker](/youtube-title-analyzer)) handle the packaging half of this loop; the script half is this checklist.
 
 None of these guarantee a great number — retention is also downstream of idea-audience fit, and no editing fixes the wrong idea (the [flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers that failure mode). They remove the self-inflicted losses so the remaining number is an honest reading of your idea, not your intro.
 
@@ -2843,7 +2847,7 @@ Concrete surfaces and moments where the image card does disproportionate work:
 And the surfaces where words carry the promise:
 
 * **Search results.** The title is the *matching* surface — query tokens live in it, and the searcher's specific intent must be answered by the words. A visual can signal quality; only the title confirms relevance ([the title-analyzer checks](/youtube-title-analyzer) cover truncation and the clarity of the implied promise).
-* **The moment of disambiguation.** A thumbnail that shows "a large fish" + a title "the £3 lure that caught it" — that's the pairing working. The thumbnail raised the question; the title answered it. The click becomes a decision with the specific benefit named.
+* **The moment of disambiguation.** A thumbnail that shows "a large fish" + a title "the Â£3 lure that caught it" — that's the pairing working. The thumbnail raised the question; the title answered it. The click becomes a decision with the specific benefit named.
 * **Playable-context protection.** Where cards sit beside heavy thumbnail noise — app screenshots, piles of reaction faces — a sharp, specific title can break through image-noise more reliably than yet another expressive face.
 * **Truncation-bound promises.** The title's first few words carry the promise in case of cut-off — front-loading a benefit ("I tested…") protects partial reading ([the length guide](/blog/what-is-the-best-youtube-title-length) covers the safe zone).
 
@@ -3074,26 +3078,175 @@ Sooner than the platform thresholds suggest. Own products, services, affiliate t
 
 Almost never broken; usually a stage transition. An early spike (one viral card, a community push, a collab) fills the room with visitors, and the plateau that follows is the moment the four systems take over the job of converting them into regulars. Read the [returning-viewer split](/blog/how-to-get-your-first-1000-subscribers-on-youtube) and the subscriber-conversion-per-upload trend: if both are healthy, the plateau is digestion, and the next series slot — not more volume — is usually the unlock.
 `
+  },
+  {
+    slug: "is-my-youtube-thumbnail-good",
+    title: "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
+    description: "A practical, honest test for judging a thumbnail before upload: feed-size legibility, focal contrast, dark-mode separation, the timestamp safe zone, and what a score cannot tell you. Includes a free instant analyzer.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-18",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Five-check YouTube thumbnail quality test"
+    },
+    tags: ["Thumbnail Test", "Feed Size Legibility", "Contrast", "Safe Zones", "CTR"],
+    relatedSlugs: [
+      "youtube-thumbnail-size-and-safe-zones",
+      "how-to-improve-youtube-thumbnail-ctr",
+      "how-to-test-thumbnails-before-publishing",
+      "title-vs-thumbnail-youtube",
+      "what-is-a-good-youtube-ctr"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-good-actually-means", title: "What Good Actually Means for a Thumbnail", level: 2 },
+      { id: "the-30-second-test", title: "The 30-Second Test: Five Checks, In Order", level: 2 },
+      { id: "what-to-fix-first", title: "What to Fix First, Based on Your Score", level: 2 },
+      { id: "what-a-check-cannot-tell-you", title: "Three Things a Thumbnail Check Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Good Actually Means for a Thumbnail
+
+A thumbnail is "good" when three mechanical conditions hold: the subject reads at roughly 120 pixels wide, the composition survives both light and dark feeds, and the bottom-right corner stays clear of YouTube's duration badge ([the safe zones guide](/blog/youtube-thumbnail-size-and-safe-zones)). Everything else is taste and shelf context.
+
+## The 30-Second Test: Five Checks, In Order
+
+1. **Feed-size legibility.** Shrink the image to smartphone-feed width or squint at it. If the subject does not register in about a second, no caption rescues it.
+2. **Focal contrast.** The subject should separate from the background by a clear luminance gap. A working target is roughly 4.5:1 between focal subject and background — a guideline borrowed from accessibility practice, not a YouTube rule.
+3. **Dark-mode separation.** Dark cards with dark edges dissolve into dark feeds; a rim light or bright edge keeps the silhouette visible.
+4. **The timestamp zone.** The duration badge covers the bottom-right corner. Keep faces, punchlines, prices, and logos out of it.
+5. **Title pairing.** The card should add tension the title does not already state ([the title-vs-thumbnail split](/blog/title-vs-thumbnail-youtube)).
+
+## What to Fix First, Based on Your Score
+
+* **45–64:** rebuild the composition before uploading — one subject, one background, one readable gap.
+* **65–79:** fix the flagged item only, usually contrast or the timestamp corner.
+* **80+:** legibility passes; from here the question is differentiation against the neighbors on your shelf.
+
+These bands are tool heuristics, not YouTube thresholds. Their value is relative: same image, better score, then watch your own CTR across several uploads ([why your own median is the honest bar](/blog/what-is-a-good-youtube-ctr)).
+
+## Three Things a Thumbnail Check Cannot Tell You
+
+* **Whether the idea deserves the click.** No composition fixes a video the audience did not want.
+* **How it performs against neighbors.** Shelf context changes everything; screenshot the feed you will appear in.
+* **Retention and satisfaction.** A card that over-promises earns the click and loses the session ([the retention guide](/blog/what-is-a-good-audience-retention-rate-on-youtube)).
+
+## Test Yours Now
+
+The [free thumbnail analyzer](/youtube-thumbnail-analyzer) runs these checks in the browser — no signup, and the image never leaves your device. This post's companion page embeds the same tool with the full walkthrough.
+
+## Frequently Asked Questions
+
+### What is a good thumbnail score?
+
+A legibility heuristic, not a YouTube metric. Treat 80+ as "survives feed-size viewing", 65–79 as "fix the flagged item", and below 65 as "the composition is fighting the viewer." The direction matters more than the number.
+
+### Does a better thumbnail guarantee more views?
+
+No. A thumbnail decides whether an impression becomes a click; it cannot fix a weak topic, the wrong audience, or poor retention. Judge changes against your own dashboards rather than absolute thresholds.
+
+### Does the analyzer upload my image?
+
+No. It draws the image to a canvas in your browser and measures it locally. Only your email address and the computed scores are sent if you request the emailed report.
+`
+  },
+  {
+    slug: "youtube-thumbnail-blurry-on-mobile",
+    title: "Why Your YouTube Thumbnail Looks Blurry on Mobile (and How to Fix It)",
+    description: "It usually is not blur — it is detail density collapsing at feed size. The three real causes of soft-looking thumbnails on phones, the fix for each, and a free 30-second check.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-18",
+    readTime: "5 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Why YouTube thumbnails look blurry on mobile feeds"
+    },
+    tags: ["Mobile Feed", "Thumbnail Clarity", "Detail Density", "Design Fixes"],
+    relatedSlugs: [
+      "youtube-thumbnail-size-and-safe-zones",
+      "is-my-youtube-thumbnail-good",
+      "how-to-improve-youtube-thumbnail-ctr",
+      "title-vs-thumbnail-youtube"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-mobile-makes-detail-disappear", title: "Why Mobile Makes Detail Disappear", level: 2 },
+      { id: "cause-1-text-too-small", title: "Cause 1: Text That Is Too Small or Too Thin", level: 2 },
+      { id: "cause-2-source-file", title: "Cause 2: The Wrong Source File or Heavy Re-Compression", level: 2 },
+      { id: "cause-3-fine-patterns", title: "Cause 3: Fine Patterns That Collapse at Feed Size", level: 2 },
+      { id: "the-fix-checklist", title: "The Fix Checklist", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Mobile Makes Detail Disappear
+
+A thumbnail is uploaded at 1280×720, but a feed impression renders it at a small fraction of that width. Dense text becomes a grey smear, thin outlines vanish, and textured backgrounds turn into noise. The file is sharp; the viewing size is what makes it look soft.
+
+## Cause 1: Text That Is Too Small or Too Thin
+
+The most common cause. Use three to five words maximum, large size, heavy weight, high contrast against a clean area. Store the thumbnail as its own design, not a shrunken screenshot.
+
+## Cause 2: The Wrong Source File or Heavy Re-Compression
+
+Upload YouTube's documented spec: 1280×720, 16:9, under 2 MB ([the full technical spec](/blog/youtube-thumbnail-size-and-safe-zones)). Re-saving screenshots repeatedly adds compression artifacts, and aggressive sharpening creates halos after YouTube re-encodes.
+
+## Cause 3: Fine Patterns That Collapse at Feed Size
+
+Noise textures, thin grids, and busy collages carry visual information smaller than a feed pixel. Replace detail with structure — bold shapes, strong silhouettes, simple gradients.
+
+## The Fix Checklist
+
+1. Reduce the design to one subject and one idea.
+2. Cut text to three to five large, heavy words.
+3. Replace textures and thin patterns with bold shapes.
+4. Raise subject-to-background contrast until it reads at 120 pixels wide.
+5. Keep the bottom-right timestamp corner empty.
+6. Export once at 1280×720, high quality, without over-sharpening.
+7. Re-run the analyzer and compare scores before and after.
+
+## Test Yours Now
+
+The [thumbnail analyzer](/youtube-thumbnail-analyzer) renders your file at feed scale and measures contrast, luminance, and the timestamp zone — no signup, and the image never leaves your browser. The companion page embeds the tool with the full walkthrough.
+
+## Frequently Asked Questions
+
+### Why does my thumbnail look blurry on my phone but sharp on desktop?
+
+Because the phone feed renders the same file much smaller, and fine detail averages together at that size. Check the image at roughly 120 pixels wide — if the subject stops reading, detail density is the problem, not the upload.
+
+### What resolution should I upload?
+
+YouTube's documented recommendation is 1280×720 (16:9), under 2 MB. Larger uploads do not reliably improve feed sharpness because YouTube re-encodes and resizes for display anyway.
+
+### Does exporting at higher quality help?
+
+It removes compression artifacts but not the common cause — detail density. Export at high quality once, then judge at feed size.
+`
   }
 ]
 
 // Utility Helpers
-export function getAllPosts(): BlogPost[] {
-  return BLOG_POSTS.filter((post) => post.isPublished)
-}
 
-export function getFeaturedPosts(limit: number = 3): BlogPost[] {
-  return BLOG_POSTS.filter((post) => post.isPublished).slice(0, limit)
+export function getAllPosts(): BlogPost[] {
+  return BLOG_POSTS.filter((post) => post.isPublished).sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  )
 }
 
 export function getPostBySlug(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((post) => post.slug === slug && post.isPublished)
-}
-
-export function getPostsByCategory(categorySlug: string): BlogPost[] {
-  return BLOG_POSTS.filter(
-    (post) => post.isPublished && post.categorySlug.toLowerCase() === categorySlug.toLowerCase()
-  )
 }
 
 export function getAllCategories(): BlogCategory[] {
@@ -3101,7 +3254,13 @@ export function getAllCategories(): BlogCategory[] {
 }
 
 export function getCategoryBySlug(slug: string): BlogCategory | undefined {
-  return BLOG_CATEGORIES.find(
-    (cat) => cat.slug.toLowerCase() === slug.toLowerCase()
-  )
+  return BLOG_CATEGORIES.find((category) => category.slug === slug)
+}
+
+export function getPostsByCategory(categorySlug: string): BlogPost[] {
+  return getAllPosts().filter((post) => post.categorySlug === categorySlug)
+}
+
+export function getFeaturedPosts(limit = 3): BlogPost[] {
+  return getAllPosts().slice(0, limit)
 }
