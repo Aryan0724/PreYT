@@ -12,12 +12,12 @@ export default function robots(): MetadataRoute.Robots {
           "/login",
           "/signup",
           "/register",
-          "/spec/",
         ],
       },
       {
         userAgent: [
           "GPTBot",
+          "OAI-SearchBot",
           "ChatGPT-User",
           "PerplexityBot",
           "ClaudeBot",
