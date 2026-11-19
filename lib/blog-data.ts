@@ -80,7 +80,8 @@ export const BLOG_POSTS: BlogPost[] = [
     tags: ["YouTube Title Length", "Mobile Truncation", "CTR", "Title Optimization"],
     relatedSlugs: [
       "mobile-viewport-truncation-youtube-titles",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "how-to-improve-youtube-thumbnail-ctr",
+      "youtube-title-cut-off"
     ],
     isPublished: true,
     tableOfContents: [
@@ -172,7 +173,8 @@ Before you publish or write your script, test your title in PreYT's free tool:
       "what-is-the-best-youtube-title-length",
       "how-to-improve-youtube-thumbnail-ctr",
       "is-my-youtube-thumbnail-good",
-      "youtube-thumbnail-blurry-on-mobile"
+      "youtube-thumbnail-blurry-on-mobile",
+      "youtube-thumbnail-contrast"
     ],
     isPublished: true,
     tableOfContents: [
@@ -266,7 +268,8 @@ Avoid publishing thumbnails with hidden text or obscured faces:
       "what-is-the-best-youtube-title-length",
       "youtube-thumbnail-size-and-safe-zones",
       "is-my-youtube-thumbnail-good",
-      "youtube-thumbnail-blurry-on-mobile"
+      "youtube-thumbnail-blurry-on-mobile",
+      "youtube-thumbnail-contrast"
     ],
     isPublished: true,
     tableOfContents: [
@@ -665,7 +668,8 @@ Manually testing thumbnails across simulated mobile feeds is tedious. PreYT was 
     tags: ["Mobile Truncation", "YouTube Titles", "CTR", "Packaging"],
     relatedSlugs: [
       "what-is-the-best-youtube-title-length",
-      "how-to-audit-youtube-video-packaging-before-filming"
+      "how-to-audit-youtube-video-packaging-before-filming",
+      "youtube-title-cut-off"
     ],
     isPublished: true,
     tableOfContents: [
@@ -3101,7 +3105,8 @@ Almost never broken; usually a stage transition. An early spike (one viral card,
       "how-to-improve-youtube-thumbnail-ctr",
       "how-to-test-thumbnails-before-publishing",
       "title-vs-thumbnail-youtube",
-      "what-is-a-good-youtube-ctr"
+      "what-is-a-good-youtube-ctr",
+      "youtube-thumbnail-contrast"
     ],
     isPublished: true,
     tableOfContents: [
@@ -3233,6 +3238,169 @@ YouTube's documented recommendation is 1280×720 (16:9), under 2 MB. Larger uplo
 ### Does exporting at higher quality help?
 
 It removes compression artifacts but not the common cause — detail density. Export at high quality once, then judge at feed size.
+`
+  },
+  {
+    slug: "youtube-title-cut-off",
+    title: "Will Your YouTube Title Get Cut Off? Test It Before You Publish",
+    description: "Why mobile feeds cut titles mid-sentence, how to test your exact title in seconds, and the tail rules that keep the payoff visible. Free checker embedded in the guide.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-19",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Testing a YouTube title for mobile truncation before publishing"
+    },
+    tags: ["Title Truncation", "Mobile Feed", "Title Testing", "Copywriting", "CTR"],
+    relatedSlugs: [
+      "what-is-the-best-youtube-title-length",
+      "mobile-viewport-truncation-youtube-titles",
+      "title-vs-thumbnail-youtube",
+      "is-my-youtube-thumbnail-good",
+      "what-is-a-good-youtube-ctr"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-gets-cut-off", title: "What Actually Gets Cut Off on Mobile", level: 2 },
+      { id: "why-the-cut-matters", title: "Why the Cut Matters More Than the Count", level: 2 },
+      { id: "three-tail-rules", title: "The Three Tail Rules", level: 2 },
+      { id: "length-is-a-range", title: "Title Length Is a Range, Not a Number", level: 2 },
+      { id: "test-the-pair", title: "Test the Pair, Not Just the Title", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Actually Gets Cut Off on Mobile
+
+Mobile feeds render titles at a fixed line count, not a fixed character count. The visible portion shrinks as you add words and depends on character widths — narrow letters fit more than wide ones, and spaces decide where the ellipsis lands.
+
+The practical consequence: design the first sentence to stand alone. If the visible part already sets up tension, the hidden tail is a bonus rather than a load-bearing part of the hook.
+
+## Why the Cut Matters More Than the Count
+
+Truncation is closer to a copywriting failure than a cosmetic warning. The half of the title that would close the loop — the twist, the number, the consequence — is exactly the half most commonly placed last ([the mechanics of mobile truncation](/blog/mobile-viewport-truncation-youtube-titles)).
+
+## The Three Tail Rules
+
+1. **Front-load the hook.** The first visible clause should create the open loop on its own. Cover everything after the cut — does the remaining text still demand an answer?
+2. **Put specifics early, not last.** Numbers, stakes, and contrasts lose their power in the hidden tail.
+3. **Treat parentheses defensively.** Bracketed qualifiers commonly land in the truncated zone. If the bracket carries meaning, move it forward; if it is decoration, cut it.
+
+## Title Length Is a Range, Not a Number
+
+Short titles risk lacking context for cold viewers; long titles risk losing their payoff to the cut. The working range for most channels sits around 40–54 characters ([the title length guide](/blog/what-is-the-best-youtube-title-length)).
+
+## Test the Pair, Not Just the Title
+
+A title is read next to a thumbnail, in one glance, against a shelf of competitors. Testing the title alone hides the most common failure: both surfaces saying the same thing ([the title vs. thumbnail split](/blog/title-vs-thumbnail-youtube)).
+
+## Test Yours Now
+
+The [free title analyzer](/youtube-title-analyzer) previews truncation and scores the hook in the browser. This post's companion page embeds the same tool with the full walkthrough.
+
+## Frequently Asked Questions
+
+### How many characters before a YouTube title gets cut off?
+
+There is no single official number — it depends on device, font size, and where spaces fall. In practice the mobile feed shows about two lines, and around 54 characters is a useful working boundary for the first visible sentence.
+
+### Does title truncation affect rankings?
+
+Not directly. It affects clicks, which affect everything downstream. A title whose payoff disappears on mobile competes badly against neighbors whose hook is fully visible.
+
+### Is a shorter title always better?
+
+No. Too-short titles often lack enough context to earn a click from cold audiences. Aim for roughly 40–54 characters — long enough to set up tension, short enough that the setup survives the cut.
+`
+  },
+  {
+    slug: "youtube-thumbnail-contrast",
+    title: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
+    description: "Contrast is the cheapest click lever you control. The working subject-to-background ratio, why dark mode changes the answer, three fixes that do not need a redesign, and a free in-browser measurement.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-19",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Measuring thumbnail subject-to-background contrast ratio"
+    },
+    tags: ["Contrast Ratio", "Thumbnail Legibility", "Dark Mode", "Feed Size", "CTR"],
+    relatedSlugs: [
+      "is-my-youtube-thumbnail-good",
+      "how-to-improve-youtube-thumbnail-ctr",
+      "youtube-thumbnail-size-and-safe-zones",
+      "youtube-thumbnail-blurry-on-mobile",
+      "title-vs-thumbnail-youtube"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-contrast-does", title: "What Contrast Actually Does in a Feed", level: 2 },
+      { id: "the-working-target", title: "The 4.5:1 Working Target, and Its Honest Limits", level: 2 },
+      { id: "dark-mode", title: "Why Dark Mode Breaks Cards That Pass on a Light Page", level: 2 },
+      { id: "three-fixes", title: "Three Ways to Raise Contrast Without Redesigning", level: 2 },
+      { id: "what-contrast-cannot-fix", title: "What Contrast Cannot Fix", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Contrast Actually Does in a Feed
+
+In a scrolling feed, a viewer is not reading your thumbnail — they are detecting it. Detection runs on edges and luminance differences. When subject and background share a similar brightness, the boundary is weak and the card reads as one flat rectangle.
+
+## The 4.5:1 Working Target, and Its Honest Limits
+
+The 4.5:1 figure comes from accessibility guidance for text legibility. It transfers to thumbnails as a rough floor: below it, subject-to-background separation is fragile once the image is scaled down. The measurement depends on which two regions you compare, and contrast is directional — mid-tone on mid-tone fails regardless of how bold the design is.
+
+| Ratio | At feed size |
+| --- | --- |
+| Below 3:1 | Subject and ground merge |
+| 3:1 – 4.4:1 | Visible up close, soft in motion |
+| 4.5:1 – 7:1 | Reliable separation |
+| Above 7:1 | Very hard edge; can look cut out |
+
+These bands describe the analyzer's heuristic behaviour, not a published YouTube standard.
+
+## Why Dark Mode Breaks Cards That Pass on a Light Page
+
+A meaningful share of feed viewing happens against a dark app surface, which becomes part of your thumbnail's effective background. A card with dark edges dissolves into it and looks smaller than its neighbours. Brighten the outer edge, add a subtle rim, or shift the background panel brighter.
+
+## Three Ways to Raise Contrast Without Redesigning
+
+1. **Separate by brightness, not colour.** A hue shift alone often collapses to the same grey in a downscaled feed.
+2. **Add an edge the feed can carry.** A soft outline or rim light creates a boundary that survives averaging.
+3. **Simplify the ground.** Blurring, darkening, or replacing a busy background usually raises measured contrast more than brightening the subject does.
+
+The broader heuristics are in the [thumbnail CTR guide](/blog/how-to-improve-youtube-thumbnail-ctr).
+
+## What Contrast Cannot Fix
+
+A weak idea, a focal point under the duration badge ([safe zones](/blog/youtube-thumbnail-size-and-safe-zones)), or a card that over-promises and loses the session ([retention](/blog/what-is-a-good-audience-retention-rate-on-youtube)). For the full quality bar, see [the five-check thumbnail test](/blog/is-my-youtube-thumbnail-good).
+
+## Measure Yours Now
+
+The [free thumbnail analyzer](/youtube-thumbnail-analyzer) reports subject-to-background ratio, luminance, and timestamp-zone risk, previews the card at feed size, and can email you the numbers. The image never leaves your browser.
+
+## Frequently Asked Questions
+
+### What contrast ratio should a YouTube thumbnail have?
+
+There is no official YouTube threshold. A useful working target is roughly 4.5:1 between the focal subject and its immediate background — a legibility floor borrowed from accessibility practice.
+
+### Does high contrast always mean a better thumbnail?
+
+No. Contrast is legibility, not persuasion. A card can be perfectly readable and still be boring, off-topic, or indistinguishable from its neighbours.
+
+### Can I measure contrast without design software?
+
+Yes. The embedded analyzer samples your image in the browser and reports a focal contrast ratio and luminance figures. Nothing is uploaded.
 `
   }
 ]
