@@ -336,13 +336,13 @@ export function ThumbnailAnalyzer() {
               <div className="space-y-3 pt-2 border-t border-neutral-200">
                 <div>
                   <div className="flex justify-between text-xs font-semibold text-neutral-700 mb-1">
-                    <span>Luminance Separation</span>
-                    <span className="font-mono text-neutral-500">{metrics.luminance} / 100</span>
+                    <span>Average Luminance</span>
+                    <span className="font-mono text-neutral-500">{metrics.luminance} / 255</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-neutral-200 overflow-hidden">
                     <div
                       className="h-full bg-neutral-900 rounded-full transition-all duration-500"
-                      style={{ width: `${metrics.luminance}%` }}
+                      style={{ width: `${Math.min(100, (metrics.luminance / 255) * 100)}%` }}
                     />
                   </div>
                 </div>

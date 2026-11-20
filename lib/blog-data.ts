@@ -189,7 +189,7 @@ Before you publish or write your script, test your title in PreYT's free tool:
 
 To ensure your thumbnail renders sharply across 4K televisions, desktop monitors, and high-DPI smartphone displays, adhere strictly to YouTube's official and architectural specifications:
 
-* **Ideal Dimensions:** \`1280 Ã— 720\` pixels (Minimum width: \`640\` pixels).
+* **Ideal Dimensions:** \`1280 × 720\` pixels (Minimum width: \`640\` pixels).
 * **Aspect Ratio:** \`16:9\` widescreen.
 * **Maximum File Size:** \`2MB\` for standard video uploads; \`10MB\` for podcasts.
 * **Supported Image Formats:** \`.PNG\`, \`.JPG\`, \`.WebP\`, or \`.GIF\` (static only).
@@ -208,13 +208,13 @@ YouTube overlays a solid black duration badge (e.g., \`18:42\` or \`LIVE\`) in t
 * **Punchline Text:** Short punchline words (e.g., *"FAILED"*, *"FREE"*, *"PROOF"*) become completely illegible blobs.
 * **Key Props / Logos:** Software logos or currency amounts get hidden behind black pixels.
 
-**The Golden Rule:** Keep the bottom-right \`250 Ã— 120\` pixel bounding box completely free of focal subjects, text, or brand assets.
+**The Golden Rule:** Keep the bottom-right \`250 × 120\` pixel bounding box completely free of focal subjects, text, or brand assets.
 
 ---
 
 ## Aspect Ratio, 16:9, and Mobile Downscaling
 
-While you create your canvas at \`1280 Ã— 720\` pixels in Photoshop or Figma, mobile viewers see your thumbnail rendered at roughly **\`120 Ã— 68\` pixels**.
+While you create your canvas at \`1280 × 720\` pixels in Photoshop or Figma, mobile viewers see your thumbnail rendered at roughly **\`120 × 68\` pixels**.
 
 This means fine micro-details, subtle drop-shadows, and 12-point serif fonts disappear completely.
 
@@ -427,7 +427,7 @@ An industry or niche becomes flooded with hype and false promises.
 
 The fastest, highest-accuracy method for discovering content gaps is **competitor comment mining**:
 
-1. **Find Recent Outlier Videos:** Identify 5 top competitors in your genre. Find videos published within the last 90 days that earned 2Ã— to 5Ã— their median view count.
+1. **Find Recent Outlier Videos:** Identify 5 top competitors in your genre. Find videos published within the last 90 days that earned 2× to 5× their median view count.
 2. **Filter Comments for Questions & Objections:** Sort by top comments. Search for patterns like:
    * *"Wait, but what do you do if..."*
    * *"You didn't explain how this works when..."*
@@ -483,7 +483,8 @@ Discover high-demand topics without spending hours digging through comments manu
     tags: ["Thumbnail Testing", "A/B Testing", "Pre-Upload Workflow", "CTR Simulation"],
     relatedSlugs: [
       "how-to-improve-youtube-thumbnail-ctr",
-      "youtube-thumbnail-size-and-safe-zones"
+      "youtube-thumbnail-size-and-safe-zones",
+      "is-thumbnail-tester-safe"
     ],
     isPublished: true,
     tableOfContents: [
@@ -1464,9 +1465,9 @@ The reason researchers chase them: an outlier card is a live experiment where th
 
 The standard method is the **outlier ratio**, a heuristic researchers commonly express like this:
 
-outlier ratio = a video's view count Ã· the channel's recent **average or median** view count
+outlier ratio = a video's view count ÷ the channel's recent **average or median** view count
 
-The thresholds floating around the research community (a 3Ã— ratio as notable, 5Ã— as a strong breakout, 10Ã— as exceptional) are **conventions, not standards** — the number that matters is the size of the gap between one card and that channel's own norm in the same niche. Treat all such thresholds as orientation, and treat freshly published videos' view counts as noisy until they age. A ratio is a starting flag for human judgment, not a verdict.
+The thresholds floating around the research community (a 3× ratio as notable, 5× as a strong breakout, 10× as exceptional) are **conventions, not standards** — the number that matters is the size of the gap between one card and that channel's own norm in the same niche. Treat all such thresholds as orientation, and treat freshly published videos' view counts as noisy until they age. A ratio is a starting flag for human judgment, not a verdict.
 
 The inputs are public. For any channel you can see its recent videos and, roughly, its view distribution, openly through YouTube itself. What takes work:
 
@@ -1479,7 +1480,7 @@ The inputs are public. For any channel you can see its recent videos and, roughl
 
 Outlier analysis has failure modes. Guard against these:
 
-* **Small-denominator traps.** A new channel with three uploads has no meaningful baseline; a 20Ã— "outlier" there may just be one flop-free fluke. Require enough recent uploads to know the channel's norm.
+* **Small-denominator traps.** A new channel with three uploads has no meaningful baseline; a 20× "outlier" there may just be one flop-free fluke. Require enough recent uploads to know the channel's norm.
 * **The spike that is really the audience, not the card.** Some breakouts are riding a moment: a news event, a collab, a product launch, a trend wave. If the outlier is timing-driven, the transferable lesson is thin — the packaging matched a temporary spike in demand, not a design you can copy.
 * **Format-driven outliers.** Sometimes the magic is that the channel *changed format* (tutorial → challenge video). The lesson isn't the thumbnail; it's the format experiment itself.
 * **Your-niche blindness.** An outlier in a different audience has limited transfer. The best candidates are breakouts in the viewer question you are actually targeting.
@@ -1498,7 +1499,7 @@ Finding outliers is only worth anything if it changes what you package next. The
 2. **Extract the pattern, not the aesthetic.** Where did tension live: in the image, the title, or the promise underneath both? Which element could you transfer to a *different* idea in the same audience question?
 3. **Borrow the angle, never the card.** Copying a thumbnail pixel-for-pixel teaches viewers you are a knockoff; copying the underlying pattern (the promise shape, the contrast strategy, the format) teaches the algorithm you serve the same audience.
 4. **Draft your card against the extracted pattern, then test it against the same baseline** — does your draft hold up beside the outlier cards as a peer, not an imitation?
-5. **Ship and measure against your own median** (see [our CTR benchmarking guide](/blog/what-is-a-good-youtube-ctr)), not against the outlier you borrowed from. Success against your own baseline is a positive result; most channels never clear 3Ã— their median.
+5. **Ship and measure against your own median** (see [our CTR benchmarking guide](/blog/what-is-a-good-youtube-ctr)), not against the outlier you borrowed from. Success against your own baseline is a positive result; most channels never clear 3× their median.
 
 ---
 
@@ -1507,9 +1508,9 @@ Finding outliers is only worth anything if it changes what you package next. The
 Be honest about the limits:
 
 * **Outliers do not reveal CTR or retention.** Those are private studio metrics visible only inside the creator's own channel. All you can see is an end-of-pipe view count. A hugely viewed video may have won on packaging or on a viral shoutout — the view count alone cannot split those apart.
-* **Outlier view counts are cumulative.** A 2-year-old video at 100Ã— its channel baseline is not "what the feed rewards now" — it is what a feed rewarded two years ago. Filter by recency before drawing any lesson.
+* **Outlier view counts are cumulative.** A 2-year-old video at 100× its channel baseline is not "what the feed rewards now" — it is what a feed rewarded two years ago. Filter by recency before drawing any lesson.
 * **Outliers are one audience's data.** What breaks out in budgeting-tips YouTube may do nothing in hardware-repair YouTube. The transferable unit is the *pattern*, applied to *your* audience question, never the result itself.
-* **Outliers overflow, averages understate.** One or two 10Ã— surges in a niche do not mean the niche "grew 10Ã—" — averages get dragged; check the recent *typical* video, not the best ever, on every channel before concluding anything.
+* **Outliers overflow, averages understate.** One or two 10× surges in a niche do not mean the niche "grew 10×" — averages get dragged; check the recent *typical* video, not the best ever, on every channel before concluding anything.
 
 Outlier hunting is a lens, not an oracle. It significantly shortens the distance to packaging decisions worth testing — it does not replace your own testing loop once the card is live (see [our flop-diagnosis guide](/blog/why-is-my-youtube-video-flopping) for that half).
 
@@ -1519,7 +1520,7 @@ Outlier hunting is a lens, not an oracle. It significantly shortens the distance
 
 ### What counts as an outlier on YouTube?
 
-A common convention treats a video at roughly 3Ã— its channel's recent typical views as notable, 5Ã— as a strong breakout, and 10Ã— as exceptional. These are heuristics, not standards — the meaningful comparison is always the gap between one video and that same channel's own baseline, with enough recent uploads to know the channel's norm.
+A common convention treats a video at roughly 3× its channel's recent typical views as notable, 5× as a strong breakout, and 10× as exceptional. These are heuristics, not standards — the meaningful comparison is always the gap between one video and that same channel's own baseline, with enough recent uploads to know the channel's norm.
 
 ### Are outlier videos plagiarizing-proof?
 
@@ -2010,7 +2011,7 @@ Almost all meaningful retention improvement is pre-production work — changes m
 3. **Structure in questions, not sections.** Build the video so each segment opens a small question the next resolves. Lists and timestamps help viewers navigate, but curiosity between segments is what keeps them seated.
 4. **Cut to the second-strongest moment early.** Teasing the payoff without fully showing it — one earned beat of payoff early — holds people into the deep middle. Empty teases ("I'll show you later") do the opposite.
 5. **Plan the ending while scripting the opening.** Endings that point cleanly to the next relevant video convert the finish line into a handoff instead of a fall-off — the cheapest retained-percentage in the entire list.
-6. **Verify with a preview, not a hope.** Watch cut-down drafts at 1Ã— before publishing; find your own slide segments while they are still free to fix. Our thumbnail and title tools ([analyzer](/youtube-thumbnail-analyzer), [title checker](/youtube-title-analyzer)) handle the packaging half of this loop; the script half is this checklist.
+6. **Verify with a preview, not a hope.** Watch cut-down drafts at 1× before publishing; find your own slide segments while they are still free to fix. Our thumbnail and title tools ([analyzer](/youtube-thumbnail-analyzer), [title checker](/youtube-title-analyzer)) handle the packaging half of this loop; the script half is this checklist.
 
 None of these guarantee a great number — retention is also downstream of idea-audience fit, and no editing fixes the wrong idea (the [flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers that failure mode). They remove the self-inflicted losses so the remaining number is an honest reading of your idea, not your intro.
 
@@ -2851,7 +2852,7 @@ Concrete surfaces and moments where the image card does disproportionate work:
 And the surfaces where words carry the promise:
 
 * **Search results.** The title is the *matching* surface — query tokens live in it, and the searcher's specific intent must be answered by the words. A visual can signal quality; only the title confirms relevance ([the title-analyzer checks](/youtube-title-analyzer) cover truncation and the clarity of the implied promise).
-* **The moment of disambiguation.** A thumbnail that shows "a large fish" + a title "the Â£3 lure that caught it" — that's the pairing working. The thumbnail raised the question; the title answered it. The click becomes a decision with the specific benefit named.
+* **The moment of disambiguation.** A thumbnail that shows "a large fish" + a title "the £3 lure that caught it" — that's the pairing working. The thumbnail raised the question; the title answered it. The click becomes a decision with the specific benefit named.
 * **Playable-context protection.** Where cards sit beside heavy thumbnail noise — app screenshots, piles of reaction faces — a sharp, specific title can break through image-noise more reliably than yet another expressive face.
 * **Truncation-bound promises.** The title's first few words carry the promise in case of cut-off — front-loading a benefit ("I tested…") protects partial reading ([the length guide](/blog/what-is-the-best-youtube-title-length) covers the safe zone).
 
@@ -3401,6 +3402,205 @@ No. Contrast is legibility, not persuasion. A card can be perfectly readable and
 ### Can I measure contrast without design software?
 
 Yes. The embedded analyzer samples your image in the browser and reports a focal contrast ratio and luminance figures. Nothing is uploaded.
+`
+  },
+  {
+    slug: "youtube-thumbnail-score-meaning",
+    title: "What Does Your YouTube Thumbnail Score Actually Mean?",
+    description: "A thumbnail score is a checklist converted into a number, not a CTR forecast. What the 78/100 is built from, why two tools disagree, and which differences are noise.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-20",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Reading a YouTube thumbnail score and its recommendations"
+    },
+    tags: ["Thumbnail Score", "Scoring Rubric", "Contrast", "Safe Zones", "CTR"],
+    relatedSlugs: [
+      "is-my-youtube-thumbnail-good",
+      "youtube-thumbnail-contrast",
+      "youtube-thumbnail-size-and-safe-zones",
+      "youtube-thumbnail-blurry-on-mobile",
+      "how-to-improve-youtube-thumbnail-ctr"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-the-number-is-built-from", title: "What the Number Is Actually Built From", level: 2 },
+      { id: "why-two-tools-differ", title: "Why Two Tools Give You Two Different Scores", level: 2 },
+      { id: "what-a-score-can-tell-you", title: "What a Score Can Tell You", level: 2 },
+      { id: "what-a-score-cannot-tell-you", title: "What a Score Cannot Tell You", level: 2 },
+      { id: "how-to-raise-the-score", title: "How to Raise the Score Without Redesigning", level: 2 },
+      { id: "how-to-compare-two-versions", title: "How to Compare Two Versions Fairly", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What the Number Is Actually Built From
+
+A score is only as honest as its rubric. The analyzer embedded in this guide starts from a base of 70 and adds three checks: contrast of at least 4.5:1 adds 15, average luminance between 30 and 70 (of 255) adds 10, and a calm bottom-right timestamp zone adds 10. A busy timestamp zone subtracts 15. The result is clamped between 45 and 98.
+
+In practice the floor is never reached — the worst combination still scores 55 — and the ceiling is 98. That matters before you read anything into the number: the scale does not start at zero and does not reach 100.
+
+It also means the rubric is coarse. One property crossing a threshold can move the score by ten points, while a real improvement that stays on the same side of the threshold changes nothing.
+
+## Why Two Tools Give You Two Different Scores
+
+There is no industry standard for thumbnail scoring. Each tool chooses its own checks and weights, and some use a trained model whose reasoning is not published. The same image can score 78 in one tool and 64 in another without either being wrong.
+
+The category is not always careful about this. One widely ranked checker states on its own page that its AI scores do not measure actual click-through rate. If a tool presents a score as a CTR forecast without evidence, that is a marketing claim, not a measurement.
+
+Use one rubric to compare your own versions, never to compare yourself to someone else.
+
+## What a Score Can Tell You
+
+* **Whether the card survives downscaling.** Contrast and exposure are measured on a 320x180 reduction, close to feed rendering. See [the contrast guide](/blog/youtube-thumbnail-contrast).
+* **Whether the timestamp badge will cover something.** A busy bottom-right corner loses information to YouTube's duration overlay — the [safe zone guide](/blog/youtube-thumbnail-size-and-safe-zones) maps the area.
+* **Whether a revision improved or regressed.** Same image, same rubric, one change at a time.
+
+## What a Score Cannot Tell You
+
+* **Whether the idea is interesting.** A legible card for a video nobody wants still loses.
+* **Whether the title and thumbnail work together.** They are read as one unit; a score sees only the image ([title vs thumbnail](/blog/title-vs-thumbnail-youtube)).
+* **Whether the click is deserved.** Over-promising earns the click and loses the session ([retention](/blog/what-is-a-good-audience-retention-rate-on-youtube)).
+* **What your actual CTR is.** That number exists only after publishing, in YouTube Studio.
+
+For the broader quality check, the [five-check thumbnail test](/blog/is-my-youtube-thumbnail-good) walks through legibility, focal contrast, dark mode, safe zones, and title pairing in order.
+
+## How to Raise the Score Without Redesigning
+
+1. **Separate by brightness, not hue.** A colour shift can collapse to the same grey after downscaling; a luminance gap survives it.
+2. **Move exposure toward the middle.** Very dark cards dissolve into dark feeds; very bright ones lose text contrast on mobile.
+3. **Clear the bottom-right corner.** Moving a face or a punchline out of the badge zone is usually a two-minute edit and the largest score swing available.
+
+If the card still looks soft, the cause is usually detail density rather than blur — [why thumbnails look blurry on mobile](/blog/youtube-thumbnail-blurry-on-mobile).
+
+## How to Compare Two Versions Fairly
+
+Change one property at a time, re-run the same tool, and compare the recommendation list as well as the number. If the recommendation disappeared, the fix worked even when the score barely moved. If both versions pass every check, the score has nothing left to tell you — the decision is now about the idea and the title.
+
+## Frequently Asked Questions
+
+### Is a thumbnail score a prediction of click-through rate?
+
+No. A score is a rubric converted into a number. Click-through rate depends on the idea, the title, the audience, the competition, and timing — none of which an image-only checker can see.
+
+### Why do two thumbnail testers give me different scores?
+
+Because there is no shared standard. Each tool picks its own checks, weights, and rounding. A 78 and a 64 usually mean the rubrics disagree about what matters, not that one is wrong.
+
+### What is a good YouTube thumbnail score?
+
+Only your tool's own bands are meaningful. In PreYT's analyzer, 80 and above means the measured checks are satisfied; 65-79 means at least one is borderline; below 65 means a measurable property failed.
+
+### Does a higher score mean more views?
+
+Not reliably. The score covers legibility. Whether the promise is interesting, and whether the video keeps it, are separate questions.
+
+### How much score movement is meaningful?
+
+Treat small moves as noise. Change one thing, re-run, and look for a change large enough to move a band — or for a specific recommendation to disappear.
+`
+  },
+  {
+    slug: "is-thumbnail-tester-safe",
+    title: "Is It Safe to Upload Your YouTube Thumbnail to a Tester?",
+    description: "A thumbnail tester can process your file in the browser or send it to a server. How to tell which one you are using, what an unreleased thumbnail can reveal, and how to check in under a minute.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-20",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Checking whether a thumbnail tester uploads an image"
+    },
+    tags: ["Thumbnail Testing", "Privacy", "Client-Side Processing", "Pre-Upload", "Browser Tools"],
+    relatedSlugs: [
+      "is-my-youtube-thumbnail-good",
+      "how-to-test-thumbnails-before-publishing",
+      "youtube-thumbnail-contrast",
+      "youtube-thumbnail-size-and-safe-zones",
+      "youtube-thumbnail-blurry-on-mobile"
+    ],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-upload-means", title: "What \"Upload\" Means in a Browser Tool", level: 2 },
+      { id: "how-to-tell", title: "How to Tell Whether a Tester Uploads Your Image", level: 2 },
+      { id: "what-a-thumbnail-can-reveal", title: "What an Unreleased Thumbnail Can Reveal", level: 2 },
+      { id: "what-this-analyzer-does", title: "What This Analyzer Does With Your File", level: 2 },
+      { id: "when-uploading-is-unavoidable", title: "When Uploading Is Unavoidable", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What "Upload" Means in a Browser Tool
+
+When you pick a file, the browser hands the page a File object. Two different things can happen next.
+
+In the first, the page creates a temporary local URL and draws the image to a canvas. Pixels are read in memory. Nothing crosses the network, and the file disappears when the tab closes.
+
+In the second, the page builds a FormData request and posts the file to an API. The image now exists on a server, under that company's retention rules, whether or not you created an account.
+
+Both are often labelled "Upload thumbnail", because from the user's side they feel identical.
+
+## How to Tell Whether a Tester Uploads Your Image
+
+1. Open DevTools with F12, choose the Network tab, and filter to Fetch/XHR.
+2. Clear the log, then drop your image. Keep the panel open while it analyzes.
+3. Watch for a request that carries the file. No request means local processing; a request means the image left your machine.
+4. Read the request, not just its presence. Analytics pings are small and text-only; image uploads are large and multipart or base64. Check the domain too.
+
+This takes about a minute and is more reliable than any privacy badge.
+
+## What an Unreleased Thumbnail Can Reveal
+
+The risk is rarely dramatic. The realistic exposure is quieter: an unreleased card can reveal a title before it is published, a face or location, a client project under NDA, or an unannounced collaboration.
+
+If a service stores uploads, that material sits on someone else's infrastructure for as long as their policy allows. Use local tools for unpublished work, and save server-side tools for images that are already public or genuinely need AI processing.
+
+## What This Analyzer Does With Your File
+
+The tool embedded above is deliberately local. Your file becomes a temporary object URL, is drawn to a 320x180 canvas, and is measured pixel by pixel for contrast, average luminance, and bottom-right zone activity. No image request is made.
+
+The optional email form sends the computed numbers and the title you typed. An image URL is included only for the built-in sample images, never for an uploaded file. Both behaviours can be confirmed in the Network panel.
+
+Because the rubric is fixed rather than a model, it can run locally: there is no inference call to make. What the score does and does not mean is covered in [the score explainer](/blog/youtube-thumbnail-score-meaning).
+
+## When Uploading Is Unavoidable
+
+Some checks cannot run in a tab. Judging whether a face reads well, generating a variant, removing an object, or comparing candidates with a model all need server-side compute. That is the cost of the feature, not a red flag by itself.
+
+What matters is whether the tool is clear about it: retention, training use, account requirements. If a tool needs your image on a server but will not say what happens to it, that is the signal.
+
+For pre-publish testing that does not need a model, the [pre-upload testing workflow](/blog/how-to-test-thumbnails-before-publishing) and the [five-check quality test](/blog/is-my-youtube-thumbnail-good) cover the checks worth doing first.
+
+## Frequently Asked Questions
+
+### Do thumbnail testers upload my image to a server?
+
+Some do and some do not, and the interface rarely says which. Preview and pixel-measurement tools can run entirely in the browser. AI scoring, editing, and generation need server-side compute.
+
+### How can I tell if an image was uploaded?
+
+Open DevTools, filter to Fetch/XHR, then drop the image. If no request carries the image, processing stayed local. If one appears, inspect its domain, size, and payload.
+
+### Is it risky to test an unreleased thumbnail?
+
+The realistic risk is retention and reuse, not instant theft. For NDA work, prefer a tool that processes locally or self-host.
+
+### Does this analyzer send my thumbnail anywhere?
+
+No. The file is read with a local object URL, drawn to a canvas, and measured in the page. The email form sends numbers and title only, plus an image URL for built-in samples.
+
+### What should I check before uploading client work?
+
+Whether an account is required, whether uploads are retained, what the privacy policy says about training or sharing, and whether the tool needs server-side processing at all. If unclear, test with a placeholder first.
 `
   }
 ]

@@ -306,6 +306,7 @@ export default function ThumbnailContrastPage() {
             "youtube-thumbnail-size-and-safe-zones",
             "youtube-thumbnail-blurry-on-mobile",
             "title-vs-thumbnail-youtube",
+            "youtube-thumbnail-score-meaning",
           ]}
           kicker="FROM THE PREYT RESEARCH HUB"
           heading="Related Guides"

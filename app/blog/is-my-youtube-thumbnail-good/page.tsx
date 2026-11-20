@@ -272,6 +272,7 @@ export default function IsMyThumbnailGoodPage() {
             "how-to-test-thumbnails-before-publishing",
             "title-vs-thumbnail-youtube",
             "what-is-a-good-youtube-ctr",
+            "youtube-thumbnail-score-meaning",
           ]}
           kicker="FROM THE PREYT RESEARCH HUB"
           heading="Related Guides"
