@@ -20,6 +20,7 @@
  *   node scripts/publish-queued.js --dry-run    # validate + build, no commit
  *   node scripts/publish-queued.js --slug foo   # pick a specific queued post
  *   node scripts/publish-queued.js --force      # ignore gap / daily cap
+ *   node scripts/publish-queued.js --precheck   # exit 0 if a publish is due, else 1
  */
 
 const fs = require("fs")
@@ -51,6 +52,7 @@ const TOOLS = new Set([
 const args = process.argv.slice(2)
 const dryRun = args.includes("--dry-run")
 const force = args.includes("--force")
+const precheck = args.includes("--precheck")
 const slugArg = args.includes("--slug") ? args[args.indexOf("--slug") + 1] : null
 
 const log = (...parts) => console.log(`[${new Date().toISOString()}]`, ...parts)
@@ -175,11 +177,28 @@ async function main() {
   if (!fs.existsSync(QUEUE_INDEX)) fail(`missing queue index: ${QUEUE_INDEX}`)
   const queue = readJson(QUEUE_INDEX, { items: [] })
   const state = readJson(STATE_FILE, { days: {}, lastPublishedAt: null, history: [] })
-  const blogData = fs.readFileSync(BLOG_DATA, "utf8")
 
   const now = new Date()
   const day = dayKey(now)
   const publishedToday = state.days?.[day]?.length || 0
+
+  // --precheck answers "is a publish due?" without installing deps or building,
+  // so the scheduler can poll often at near-zero cost. Exit 0 = due, 1 = not due.
+  if (precheck) {
+    const gapMs = state.lastPublishedAt
+      ? now.getTime() - new Date(state.lastPublishedAt).getTime()
+      : Infinity
+    const due =
+      force || Boolean(slugArg) || (publishedToday < MAX_PER_DAY && gapMs >= MIN_GAP_MS)
+    const gapText = Number.isFinite(gapMs) ? `${Math.round(gapMs / 60000)} min` : "never"
+    log(
+      `precheck: ${due ? "due" : "not due"} ` +
+        `(${publishedToday}/${MAX_PER_DAY} today, last publish ${gapText} ago)`,
+    )
+    process.exit(due ? 0 : 1)
+  }
+
+  const blogData = fs.readFileSync(BLOG_DATA, "utf8")
 
   if (!force) {
     if (publishedToday >= MAX_PER_DAY) {

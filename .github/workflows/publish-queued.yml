@@ -1,9 +1,18 @@
 name: Publish queued post
 
+# GitHub's cron scheduler is currently unreliable for private repositories:
+# runs are dropped or arrive hours late, and a dropped tick leaves no record.
+# So this workflow is triggered two ways:
+#   1. schedule (best effort, below)
+#   2. workflow_dispatch from scripts/trigger-publish.ps1 on a local Windows task
+# workflow_dispatch is synchronous and not subject to cron shedding, so the
+# local trigger is the dependable path. Both are cheap because the `gate` job
+# runs --precheck before installing anything, and the publisher itself enforces
+# the 3h minimum gap and 5/day cap (Asia/Kolkata).
+
 on:
   schedule:
-    # Every 4 hours (UTC). The publisher enforces a 3h gap and 5/day cap.
-    - cron: "0 */4 * * *"
+    - cron: "7 */4 * * *"
   workflow_dispatch:
     inputs:
       slug:
@@ -23,7 +32,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      due: ${{ steps.gate.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is a publish due?
+        id: gate
+        run: |
+          if node scripts/publish-queued.js --precheck; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Warn when the queue is low
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PENDING=$(node scripts/queue-status.js)
+          echo "Queued posts remaining: $PENDING"
+          if [ "$PENDING" -lt 5 ]; then
+            OPEN=$(gh issue list --state open --search "Content queue is low in:title" --json number --jq 'length')
+            if [ "$OPEN" -eq 0 ]; then
+              gh issue create \
+                --title "Content queue is low ($PENDING left)" \
+                --body "The auto-publisher is running, but only $PENDING queued post(s) remain. Add content/queue/<slug>/{meta.json,content.md} to keep the 5/day cadence. See content/queue/README.md for the format."
+            fi
+          else
+            for n in $(gh issue list --state open --search "Content queue is low in:title" --json number --jq '.[].number'); do
+              gh issue close "$n" --comment "Queue refilled ($PENDING pending)."
+            done
+          fi
+
   publish:
+    needs: gate
+    if: needs.gate.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -54,23 +101,3 @@ jobs:
           if [ -n "$SLUG" ]; then ARGS+=(--slug "$SLUG"); fi
           if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
           node scripts/publish-queued.js "${ARGS[@]}"
-
-      - name: Warn when the queue is low
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          PENDING=$(node scripts/queue-status.js)
-          echo "Queued posts remaining: $PENDING"
-          if [ "$PENDING" -lt 5 ]; then
-            OPEN=$(gh issue list --state open --search "Content queue is low in:title" --json number --jq 'length')
-            if [ "$OPEN" -eq 0 ]; then
-              gh issue create \
-                --title "Content queue is low ($PENDING left)" \
-                --body "The auto-publisher is running, but only $PENDING queued post(s) remain. Add content/queue/<slug>/{meta.json,content.md} to keep the 5/day cadence. See content/queue/README.md for the format."
-            fi
-          else
-            for n in $(gh issue list --state open --search "Content queue is low in:title" --json number --jq '.[].number'); do
-              gh issue close "$n" --comment "Queue refilled ($PENDING pending)."
-            done
-          fi
