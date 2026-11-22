@@ -3,10 +3,11 @@
     "2026-11-22": [
       "youtube-thumbnail-feed-preview",
       "how-to-choose-between-two-youtube-thumbnails",
-      "youtube-thumbnail-text-readability"
+      "youtube-thumbnail-text-readability",
+      "youtube-thumbnail-looks-different-on-tv"
     ]
   },
-  "lastPublishedAt": "2026-11-22T12:04:26.415Z",
+  "lastPublishedAt": "2026-11-22T17:47:29.916Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -21,6 +22,11 @@
     {
       "slug": "youtube-thumbnail-text-readability",
       "at": "2026-11-22T12:04:26.415Z",
+      "date": "2026-11-22"
+    },
+    {
+      "slug": "youtube-thumbnail-looks-different-on-tv",
+      "at": "2026-11-22T17:47:29.916Z",
       "date": "2026-11-22"
     }
   ]
