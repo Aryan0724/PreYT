@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-thumbnail-dark-mode",
+  "title": "Does Your YouTube Thumbnail Work in Dark Mode?",
+  "description": "Dark mode changes the card around your thumbnail, not the file. How to check luminance and contrast so the subject survives both themes, and when a separate version is not worth it.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "6 min read",
+  "featuredImageAlt": "A YouTube thumbnail shown against a dark feed background",
+  "tags": ["Dark Mode", "Thumbnail Contrast", "Luminance", "YouTube Design", "Mobile Feed"],
+  "relatedSlugs": [
+    "youtube-thumbnail-contrast",
+    "youtube-thumbnail-score-meaning",
+    "is-my-youtube-thumbnail-good",
+    "youtube-thumbnail-blurry-on-mobile",
+    "why-high-impressions-low-ctr-youtube"
+  ]
+}

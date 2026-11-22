@@ -21,6 +21,34 @@
     {
       "slug": "youtube-title-thumbnail-match",
       "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-dark-mode",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-title-numbers",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-title-question-vs-statement",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-before-after",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-3-second-test",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-arrows-circles",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-same-template-every-video",
+      "status": "pending"
     }
   ]
 }

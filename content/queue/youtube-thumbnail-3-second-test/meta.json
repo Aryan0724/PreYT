@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-thumbnail-3-second-test",
+  "title": "What Is the 3-Second Thumbnail Test?",
+  "description": "A three-second test checks what a viewer understands before they decide to scroll. How to run it, what counts as a pass, and what to change when it fails.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "5 min read",
+  "featuredImageAlt": "Running a quick thumbnail comprehension test at feed size",
+  "tags": ["Thumbnail Testing", "Feed Preview", "Comprehension", "Pre-Publish Checks", "YouTube Design"],
+  "relatedSlugs": [
+    "how-to-test-thumbnails-before-publishing",
+    "youtube-thumbnail-feed-preview",
+    "is-my-youtube-thumbnail-good",
+    "youtube-thumbnail-text-readability",
+    "youtube-thumbnail-blurry-on-mobile"
+  ]
+}
