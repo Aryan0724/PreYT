@@ -41,8 +41,9 @@ jobs:
 
       - name: Configure git
         run: |
-          git config user.name "preyt-publisher"
-          git config user.email "publisher@preyt.integralgroups.in"
+          # Vercel blocks deployments whose author is not a known GitHub account.
+          git config user.name "Aryan0724"
+          git config user.email "92777321+Aryan0724@users.noreply.github.com"
 
       - name: Publish one queued post
         env:

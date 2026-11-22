@@ -37,7 +37,7 @@ const TIME_ZONE = "Asia/Kolkata"
 
 const MAX_PER_DAY = 5
 const MIN_GAP_MS = 3.5 * 60 * 60 * 1000
-const DEPLOY_TIMEOUT_MS = 8 * 60 * 1000
+const DEPLOY_TIMEOUT_MS = 12 * 60 * 1000
 
 const TOOLS = new Set([
   "thumbnail-analyzer",
