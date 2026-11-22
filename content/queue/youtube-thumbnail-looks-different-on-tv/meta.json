@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-thumbnail-looks-different-on-tv",
+  "title": "Why Does My YouTube Thumbnail Look Different on a TV?",
+  "description": "Gamma, viewing distance, HDR, and overscan change how a thumbnail reads on a television. What to check in contrast and luminance so it survives both phone and TV.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "6 min read",
+  "featuredImageAlt": "A YouTube thumbnail shown on a television screen",
+  "tags": ["Thumbnail Design", "TV Viewing", "Contrast", "Luminance", "Safe Zones"],
+  "relatedSlugs": [
+    "youtube-thumbnail-contrast",
+    "youtube-thumbnail-blurry-on-mobile",
+    "youtube-thumbnail-size-and-safe-zones",
+    "youtube-thumbnail-score-meaning",
+    "is-my-youtube-thumbnail-good"
+  ]
+}

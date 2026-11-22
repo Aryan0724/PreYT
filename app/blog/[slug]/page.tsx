@@ -14,7 +14,27 @@ import {
   Tag,
   BookOpen
 } from "lucide-react"
-import type { ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
+import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
+import { ThumbnailTester } from "@/components/tools/thumbnail-tester"
+import { TitleAnalyzer } from "@/components/tools/title-analyzer"
+import { IdeaGenerator } from "@/components/tools/idea-generator"
+import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
+import { ContentGapFinder } from "@/components/tools/content-gap-finder"
+
+/**
+ * Interactive tools that a post can embed by writing a block like
+ * `[[tool:thumbnail-analyzer]]` on its own line. The marker is replaced with
+ * the live component so the article and the tool stay on one URL.
+ */
+const TOOL_EMBEDS: Record<string, { label: string; Component: ComponentType }> = {
+  "thumbnail-analyzer": { label: "Live Thumbnail Analyzer", Component: ThumbnailAnalyzer },
+  "thumbnail-tester": { label: "Live Thumbnail Comparison", Component: ThumbnailTester },
+  "title-analyzer": { label: "Live Title Analyzer", Component: TitleAnalyzer },
+  "idea-generator": { label: "Live Video Idea Generator", Component: IdeaGenerator },
+  "public-feed-previewer": { label: "Live Feed Preview", Component: PublicFeedPreviewer },
+  "content-gap-finder": { label: "Live Content Gap Finder", Component: ContentGapFinder },
+}
 
 /* Blog inline/blocked markdown renderer: images, links, bold, italics (used by every /blog page). */
 
@@ -340,6 +360,25 @@ export default async function BlogPostPage({ params }: PageProps) {
               <div className="space-y-6 text-neutral-800 leading-relaxed font-normal text-base sm:text-[17px]">
                 {post.content.split("\n\n").map((block, idx) => {
                   const trimmed = block.trim()
+
+                  // Embedded tool: [[tool:thumbnail-analyzer]] or [[tool:key|Caption]]
+                  const toolMatch = trimmed.match(/^\[\[tool:([a-z0-9-]+)(?:\|([^\]]+))?\]\]$/)
+                  if (toolMatch) {
+                    const embed = TOOL_EMBEDS[toolMatch[1]]
+                    if (!embed) {
+                      return null
+                    }
+                    const { label, Component } = embed
+                    return (
+                      <div key={idx} id={toolMatch[1]} className="my-8 scroll-mt-24">
+                        <div className="mb-3 flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-red-600">
+                          <Sparkles className="h-4 w-4" />
+                          <span>{toolMatch[2] || label}</span>
+                        </div>
+                        <Component />
+                      </div>
+                    )
+                  }
 
                   // Inline image: ![alt text](/path/to/image)
                   const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/)

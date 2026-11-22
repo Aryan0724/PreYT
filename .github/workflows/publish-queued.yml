@@ -1,0 +1,75 @@
+name: Publish queued post
+
+on:
+  schedule:
+    # Every 4 hours (UTC). The publisher enforces a 3.5h gap and 5/day cap.
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Publish a specific queued slug (optional)"
+        required: false
+      force:
+        description: "Ignore the 3.5h gap and daily cap"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: publish-queued
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure git
+        run: |
+          git config user.name "preyt-publisher"
+          git config user.email "publisher@preyt.integralgroups.in"
+
+      - name: Publish one queued post
+        env:
+          SLUG: ${{ inputs.slug }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          ARGS=()
+          if [ -n "$SLUG" ]; then ARGS+=(--slug "$SLUG"); fi
+          if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
+          node scripts/publish-queued.js "${ARGS[@]}"
+
+      - name: Warn when the queue is low
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PENDING=$(node scripts/queue-status.js)
+          echo "Queued posts remaining: $PENDING"
+          if [ "$PENDING" -lt 5 ]; then
+            OPEN=$(gh issue list --state open --search "Content queue is low in:title" --json number --jq 'length')
+            if [ "$OPEN" -eq 0 ]; then
+              gh issue create \
+                --title "Content queue is low ($PENDING left)" \
+                --body "The auto-publisher is running, but only $PENDING queued post(s) remain. Add content/queue/<slug>/{meta.json,content.md} to keep the 5/day cadence. See content/queue/README.md for the format."
+            fi
+          else
+            for n in $(gh issue list --state open --search "Content queue is low in:title" --json number --jq '.[].number'); do
+              gh issue close "$n" --comment "Queue refilled ($PENDING pending)."
+            done
+          fi

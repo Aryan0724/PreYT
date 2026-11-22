@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-thumbnail-text-readability",
+  "title": "Is the Text on My YouTube Thumbnail Readable at Feed Size?",
+  "description": "Thumbnail text fails for four reasons: size, contrast, weight, and volume. How to test readability at phone size, and what a pixel analyzer can and cannot tell you.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "6 min read",
+  "featuredImageAlt": "Checking whether thumbnail text is readable at feed size",
+  "tags": ["Thumbnail Text", "Readability", "Contrast", "Mobile Feed", "Thumbnail Design"],
+  "relatedSlugs": [
+    "youtube-thumbnail-contrast",
+    "youtube-thumbnail-blurry-on-mobile",
+    "youtube-title-cut-off",
+    "is-my-youtube-thumbnail-good",
+    "youtube-thumbnail-score-meaning"
+  ]
+}
