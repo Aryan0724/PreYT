@@ -1,0 +1,19 @@
+name: cron probe
+
+# Temporary diagnostic: verifies that GitHub's scheduler fires for this repo.
+# Remove once scheduled publishing is confirmed to work.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report time
+        run: echo "cron fired at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
