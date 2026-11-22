@@ -1,14 +1,20 @@
 {
   "days": {
     "2026-11-22": [
-      "youtube-thumbnail-feed-preview"
+      "youtube-thumbnail-feed-preview",
+      "how-to-choose-between-two-youtube-thumbnails"
     ]
   },
-  "lastPublishedAt": "2026-11-22T11:41:27.776Z",
+  "lastPublishedAt": "2026-11-22T11:55:37.133Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
       "at": "2026-11-22T11:41:27.776Z",
+      "date": "2026-11-22"
+    },
+    {
+      "slug": "how-to-choose-between-two-youtube-thumbnails",
+      "at": "2026-11-22T11:55:37.133Z",
       "date": "2026-11-22"
     }
   ]
