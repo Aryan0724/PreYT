@@ -98,6 +98,48 @@ function dayKey(date = new Date()) {
   }).format(date)
 }
 
+// Posts should land during the reader's day, not at 3am. Combined with the 3h
+// floor and the ~2h trigger grid, a 06:00-23:00 window yields five posts
+// spread roughly every 3-4 hours.
+const QUIET_START_HOUR = 23
+const QUIET_END_HOUR = 6
+
+function hourInTimeZone(date) {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: TIME_ZONE,
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(date),
+  )
+}
+
+/**
+ * Single source of truth for "should we publish now?". Used by --precheck (so
+ * the CI gate never disagrees with the publisher) and by main().
+ */
+function gateStatus(state, now) {
+  const day = dayKey(now)
+  const publishedToday = state.days?.[day]?.length || 0
+  const gapMs = state.lastPublishedAt
+    ? now.getTime() - new Date(state.lastPublishedAt).getTime()
+    : Infinity
+  const hour = hourInTimeZone(now)
+  const quiet = hour >= QUIET_START_HOUR || hour < QUIET_END_HOUR
+  const base = { publishedToday, gapMs, hour, quiet }
+
+  if (publishedToday >= MAX_PER_DAY) {
+    return { ...base, due: false, reason: `daily cap reached (${publishedToday}/${MAX_PER_DAY})` }
+  }
+  if (gapMs < MIN_GAP_MS) {
+    return { ...base, due: false, reason: `last publish was ${Math.round(gapMs / 60000)} min ago` }
+  }
+  if (quiet) {
+    return { ...base, due: false, reason: `quiet hours in ${TIME_ZONE} (${hour}:00)` }
+  }
+  return { ...base, due: true, reason: "due" }
+}
+
 function slugifyHeading(text) {
   return text
     .toLowerCase()
@@ -179,39 +221,29 @@ async function main() {
   const state = readJson(STATE_FILE, { days: {}, lastPublishedAt: null, history: [] })
 
   const now = new Date()
-  const day = dayKey(now)
-  const publishedToday = state.days?.[day]?.length || 0
+  const status = gateStatus(state, now)
+  const publishedToday = status.publishedToday
 
   // --precheck answers "is a publish due?" without installing deps or building,
   // so the scheduler can poll often at near-zero cost. Exit 0 = due, 1 = not due.
   if (precheck) {
-    const gapMs = state.lastPublishedAt
-      ? now.getTime() - new Date(state.lastPublishedAt).getTime()
-      : Infinity
-    const due =
-      force || Boolean(slugArg) || (publishedToday < MAX_PER_DAY && gapMs >= MIN_GAP_MS)
-    const gapText = Number.isFinite(gapMs) ? `${Math.round(gapMs / 60000)} min` : "never"
+    const due = force || Boolean(slugArg) || status.due
+    const gapText = Number.isFinite(status.gapMs)
+      ? `${Math.round(status.gapMs / 60000)} min`
+      : "never"
     log(
-      `precheck: ${due ? "due" : "not due"} ` +
-        `(${publishedToday}/${MAX_PER_DAY} today, last publish ${gapText} ago)`,
+      due
+        ? `precheck: due (${publishedToday}/${MAX_PER_DAY} today, last publish ${gapText} ago)`
+        : `precheck: not due — ${status.reason} (${publishedToday}/${MAX_PER_DAY} today)`,
     )
     process.exit(due ? 0 : 1)
   }
 
   const blogData = fs.readFileSync(BLOG_DATA, "utf8")
 
-  if (!force) {
-    if (publishedToday >= MAX_PER_DAY) {
-      log(`daily cap reached (${publishedToday}/${MAX_PER_DAY}) — nothing to do`)
-      return
-    }
-    if (state.lastPublishedAt) {
-      const gap = now.getTime() - new Date(state.lastPublishedAt).getTime()
-      if (gap < MIN_GAP_MS) {
-        log(`last publish was ${Math.round(gap / 60000)} min ago — waiting for the next slot`)
-        return
-      }
-    }
+  if (!force && !status.due) {
+    log(`${status.reason} — nothing to do`)
+    return
   }
 
   const pending = queue.items.filter((i) => !blogData.includes(`slug: "${i.slug}"`))
@@ -306,7 +338,7 @@ async function main() {
   }
 
   state.days = state.days || {}
-  state.days[day] = [...(state.days[day] || []), meta.slug]
+  state.days[publishedAt] = [...(state.days[publishedAt] || []), meta.slug]
   state.lastPublishedAt = now.toISOString()
   state.history = [
     ...(state.history || []),
