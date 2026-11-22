@@ -1,9 +1,25 @@
 {
   "items": [
-    { "slug": "youtube-thumbnail-feed-preview", "status": "pending" },
-    { "slug": "how-to-choose-between-two-youtube-thumbnails", "status": "pending" },
-    { "slug": "youtube-thumbnail-text-readability", "status": "pending" },
-    { "slug": "youtube-thumbnail-looks-different-on-tv", "status": "pending" },
-    { "slug": "youtube-title-thumbnail-match", "status": "pending" }
+    {
+      "slug": "youtube-thumbnail-feed-preview",
+      "status": "published",
+      "publishedAt": "2026-11-22T11:41:27.776Z"
+    },
+    {
+      "slug": "how-to-choose-between-two-youtube-thumbnails",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-text-readability",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-looks-different-on-tv",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-title-thumbnail-match",
+      "status": "pending"
+    }
   ]
 }
