@@ -1,7 +1,7 @@
 # Content queue
 
 The auto-publisher in `.github/workflows/publish-queued.yml` runs every four
-hours and publishes **one** item from this directory. It enforces a 3.5 hour
+hours and publishes **one** item from this directory. It enforces a 3-hour
 minimum gap and a hard cap of five posts per day (Asia/Kolkata).
 
 ## Adding an item

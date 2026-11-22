@@ -8,7 +8,7 @@
  *
  * One invocation publishes at most one post, and only when:
  *   - fewer than 5 posts were published today (Asia/Kolkata)
- *   - at least 3.5 hours passed since the last automatic publish
+ *   - at least 3 hours passed since the last automatic publish
  *   - the slug does not already exist in lib/blog-data.ts
  *   - the content embeds a known tool
  *   - every relatedSlugs entry resolves
@@ -36,7 +36,7 @@ const SEO_LOG = "D:\\research\\PREYT_SEO_LOG.md"
 const TIME_ZONE = "Asia/Kolkata"
 
 const MAX_PER_DAY = 5
-const MIN_GAP_MS = 3.5 * 60 * 60 * 1000
+const MIN_GAP_MS = 3 * 60 * 60 * 1000
 const DEPLOY_TIMEOUT_MS = 12 * 60 * 1000
 
 const TOOLS = new Set([

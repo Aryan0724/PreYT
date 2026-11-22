@@ -2,7 +2,7 @@ name: Publish queued post
 
 on:
   schedule:
-    # Every 4 hours (UTC). The publisher enforces a 3.5h gap and 5/day cap.
+    # Every 4 hours (UTC). The publisher enforces a 3h gap and 5/day cap.
     - cron: "0 */4 * * *"
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ on:
         description: "Publish a specific queued slug (optional)"
         required: false
       force:
-        description: "Ignore the 3.5h gap and daily cap"
+        description: "Ignore the 3h gap and daily cap"
         type: boolean
         default: false
 
