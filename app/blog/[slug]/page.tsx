@@ -36,6 +36,60 @@ const TOOL_EMBEDS: Record<string, { label: string; Component: ComponentType }> =
   "content-gap-finder": { label: "Live Content Gap Finder", Component: ContentGapFinder },
 }
 
+/**
+ * Problem-first CTA per tool. The article is written for one problem, so the
+ * callout repeats that problem in the reader's words instead of pitching the
+ * whole product. Copy is intentionally free-tier honest: no paid plan exists yet.
+ */
+const TOOL_CTAS: Record<
+  string,
+  { eyebrow: string; headline: string; body: string; href: string; button: string }
+> = {
+  "thumbnail-analyzer": {
+    eyebrow: "THUMBNAIL PROBLEM?",
+    headline: "Run your thumbnail through the analyzer",
+    body: "It reports contrast, average luminance and a feed-size score, then tells you which of those is costing you the click.",
+    href: "/youtube-thumbnail-analyzer",
+    button: "Analyze my thumbnail",
+  },
+  "thumbnail-tester": {
+    eyebrow: "TWO THUMBNAILS, NO CLEAR WINNER?",
+    headline: "Put both versions side by side",
+    body: "Compare contrast, legibility and feed-size behaviour before you commit one to the upload.",
+    href: "/youtube-thumbnail-tester",
+    button: "Compare my thumbnails",
+  },
+  "title-analyzer": {
+    eyebrow: "TITLE PROBLEM?",
+    headline: "See where your title gets cut off",
+    body: "Check the mobile cutoff, word count and front-loaded promise before the feed does it for you.",
+    href: "/youtube-title-analyzer",
+    button: "Test my title",
+  },
+  "idea-generator": {
+    eyebrow: "NOT SURE WHAT TO MAKE?",
+    headline: "Turn your niche into a shortlist of ideas",
+    body: "Generate angles from a topic, then keep the ones your audience already asks about.",
+    href: "/youtube-video-idea-generator",
+    button: "Generate ideas",
+  },
+  "public-feed-previewer": {
+    eyebrow: "NOT SURE HOW IT LOOKS IN THE FEED?",
+    headline: "See your card in a real feed",
+    body: "Preview the thumbnail and title at phone size, with the duration badge and interface in place.",
+    href: "/tools/youtube-feed-preview",
+    button: "Preview my card",
+  },
+  "content-gap-finder": {
+    eyebrow: "OUT OF IDEAS FOR YOUR NICHE?",
+    headline: "Find the gap your competitors left",
+    body: "Compare what the niche publishes against what viewers keep asking for, then pick the gap worth filming.",
+    href: "/youtube-content-gap-finder",
+    button: "Find my gap",
+  },
+}
+
+
 /* Blog inline/blocked markdown renderer: images, links, bold, italics (used by every /blog page). */
 
 /**
@@ -202,6 +256,8 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const articleUrl = `https://preyt.integralgroups.in/blog/${post.slug}`
   const postFaqs = extractPostFaqs(post.content)
+  const embeddedTool = [...post.content.matchAll(/\[\[tool:([a-z0-9-]+)/g)].map((m) => m[1])[0]
+  const toolCta = embeddedTool ? TOOL_CTAS[embeddedTool] : undefined
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -504,25 +560,29 @@ export default async function BlogPostPage({ params }: PageProps) {
                 })}
               </div>
 
-              {/* In-Article Feature Callout Box */}
+              {/* In-Article Feature Callout Box — matched to the tool the post embeds */}
               <div className="my-8 p-6 sm:p-8 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-mono font-bold text-red-600 uppercase tracking-wider">
                   <Sparkles className="w-4 h-4 text-red-600" />
-                  <span>PRE-UPLOAD PACKAGING DIAGNOSTIC</span>
+                  <span>{toolCta?.eyebrow ?? "PRE-UPLOAD PACKAGING DIAGNOSTIC"}</span>
                 </div>
                 <h4 className="text-xl font-bold text-neutral-950 tracking-tight">
-                  Test your title and thumbnail before spending 40 hours filming.
+                  {toolCta?.headline ?? "Test your title and thumbnail before spending 40 hours filming."}
                 </h4>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  The PreYT engine simulates mobile screen cutoffs, checks dark theme contrast, and flags missing curiosity hooks in your title.
+                  {toolCta?.body ??
+                    "The PreYT engine simulates mobile screen cutoffs, checks dark theme contrast, and flags missing curiosity hooks in your title."}
                 </p>
-                <div className="pt-2 flex flex-wrap items-center gap-3">
+                <div className="pt-2 flex flex-wrap items-center gap-4">
                   <Link
-                    href="/tools/youtube-feed-preview"
+                    href={toolCta?.href ?? "/tools/youtube-feed-preview"}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-xs"
                   >
-                    Open Free Mobile Simulator <ArrowRight className="w-3.5 h-3.5" />
+                    {toolCta?.button ?? "Open Free Mobile Simulator"} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
+                  <span className="text-[11px] font-mono text-neutral-500">
+                    Free during early access · no card
+                  </span>
                 </div>
               </div>
 
