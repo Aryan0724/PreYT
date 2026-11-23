@@ -7,10 +7,11 @@
       "youtube-thumbnail-looks-different-on-tv"
     ],
     "2026-11-23": [
-      "youtube-title-thumbnail-match"
+      "youtube-title-thumbnail-match",
+      "youtube-thumbnail-dark-mode"
     ]
   },
-  "lastPublishedAt": "2026-11-23T00:45:43.138Z",
+  "lastPublishedAt": "2026-11-23T05:07:43.556Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -35,6 +36,11 @@
     {
       "slug": "youtube-title-thumbnail-match",
       "at": "2026-11-23T00:45:43.138Z",
+      "date": "2026-11-23"
+    },
+    {
+      "slug": "youtube-thumbnail-dark-mode",
+      "at": "2026-11-23T05:07:43.556Z",
       "date": "2026-11-23"
     }
   ]
