@@ -53,6 +53,42 @@
     {
       "slug": "youtube-thumbnail-same-template-every-video",
       "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-text-outline-or-shadow",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-face-expression",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-colors-perception",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-title-colon-vs-dash",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-title-first-word",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-minimal-vs-busy",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-text-left-or-right",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-duration-badge",
+      "status": "pending"
+    },
+    {
+      "slug": "youtube-thumbnail-series-episode-numbers",
+      "status": "pending"
     }
   ]
 }

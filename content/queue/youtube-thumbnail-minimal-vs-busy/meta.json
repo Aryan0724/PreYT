@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-thumbnail-minimal-vs-busy",
+  "title": "Is a Minimal Thumbnail Better Than a Busy One?",
+  "description": "Clutter costs attention, but so does emptiness. How to decide how much belongs in a thumbnail, and how to test whether the focal point survives at feed size.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "6 min read",
+  "featuredImageAlt": "A minimal thumbnail beside a busy one at feed size",
+  "tags": ["Thumbnail Design", "Composition", "Focal Point", "CTR"],
+  "relatedSlugs": [
+    "youtube-thumbnail-text-readability",
+    "youtube-thumbnail-contrast",
+    "youtube-thumbnail-feed-preview",
+    "is-my-youtube-thumbnail-good",
+    "youtube-thumbnail-blurry-on-mobile"
+  ]
+}

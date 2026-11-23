@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-thumbnail-duration-badge",
+  "title": "Does the Duration Badge Change Thumbnail Design?",
+  "description": "The duration badge covers a real part of your thumbnail and varies with video length. How to design the bottom-right corner so nothing important disappears.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "5 min read",
+  "featuredImageAlt": "A thumbnail with the duration badge covering the bottom-right corner",
+  "tags": ["Thumbnail Layout", "Safe Zones", "Mobile Feed", "YouTube UI"],
+  "relatedSlugs": [
+    "youtube-thumbnail-size-and-safe-zones",
+    "youtube-thumbnail-feed-preview",
+    "youtube-thumbnail-text-readability",
+    "youtube-thumbnail-looks-different-on-tv",
+    "how-to-improve-youtube-thumbnail-ctr"
+  ]
+}

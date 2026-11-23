@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-title-first-word",
+  "title": "How Much Does the First Word of a Title Matter?",
+  "description": "The first word is the only part of a title guaranteed to survive truncation. How front-loading the promise changes comprehension, search matching and mobile scanning.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "5 min read",
+  "featuredImageAlt": "A YouTube title with the first word highlighted in a mobile feed",
+  "tags": ["YouTube Titles", "Truncation", "Copywriting", "Mobile"],
+  "relatedSlugs": [
+    "youtube-title-cut-off",
+    "mobile-viewport-truncation-youtube-titles",
+    "what-is-the-best-youtube-title-length",
+    "youtube-title-thumbnail-match",
+    "title-vs-thumbnail-youtube"
+  ]
+}

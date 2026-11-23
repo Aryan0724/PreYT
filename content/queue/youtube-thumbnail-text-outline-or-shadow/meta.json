@@ -1,0 +1,17 @@
+{
+  "slug": "youtube-thumbnail-text-outline-or-shadow",
+  "title": "Does Thumbnail Text Need an Outline or a Shadow?",
+  "description": "Outlines and drop shadows solve different problems: hard separation versus depth. How to pick one, when to use both, and the mistake that makes either look cheap.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "6 min read",
+  "featuredImageAlt": "Thumbnail text with an outline compared with a drop shadow",
+  "tags": ["Thumbnail Text", "Legibility", "Contrast", "Design"],
+  "relatedSlugs": [
+    "youtube-thumbnail-text-readability",
+    "youtube-thumbnail-contrast",
+    "youtube-thumbnail-dark-mode",
+    "youtube-thumbnail-blurry-on-mobile",
+    "youtube-thumbnail-size-and-safe-zones"
+  ]
+}
