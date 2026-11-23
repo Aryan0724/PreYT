@@ -8,10 +8,11 @@
     ],
     "2026-11-23": [
       "youtube-title-thumbnail-match",
-      "youtube-thumbnail-dark-mode"
+      "youtube-thumbnail-dark-mode",
+      "youtube-title-numbers"
     ]
   },
-  "lastPublishedAt": "2026-11-23T05:07:43.556Z",
+  "lastPublishedAt": "2026-11-23T09:07:39.232Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -41,6 +42,11 @@
     {
       "slug": "youtube-thumbnail-dark-mode",
       "at": "2026-11-23T05:07:43.556Z",
+      "date": "2026-11-23"
+    },
+    {
+      "slug": "youtube-title-numbers",
+      "at": "2026-11-23T09:07:39.232Z",
       "date": "2026-11-23"
     }
   ]
