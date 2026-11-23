@@ -5,9 +5,12 @@
       "how-to-choose-between-two-youtube-thumbnails",
       "youtube-thumbnail-text-readability",
       "youtube-thumbnail-looks-different-on-tv"
+    ],
+    "2026-11-23": [
+      "youtube-title-thumbnail-match"
     ]
   },
-  "lastPublishedAt": "2026-11-22T17:47:29.916Z",
+  "lastPublishedAt": "2026-11-23T00:45:43.138Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -28,6 +31,11 @@
       "slug": "youtube-thumbnail-looks-different-on-tv",
       "at": "2026-11-22T17:47:29.916Z",
       "date": "2026-11-22"
+    },
+    {
+      "slug": "youtube-title-thumbnail-match",
+      "at": "2026-11-23T00:45:43.138Z",
+      "date": "2026-11-23"
     }
   ]
 }
