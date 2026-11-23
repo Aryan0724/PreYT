@@ -10,10 +10,11 @@
       "youtube-title-thumbnail-match",
       "youtube-thumbnail-dark-mode",
       "youtube-title-numbers",
-      "youtube-title-question-vs-statement"
+      "youtube-title-question-vs-statement",
+      "youtube-thumbnail-before-after"
     ]
   },
-  "lastPublishedAt": "2026-11-23T12:09:17.527Z",
+  "lastPublishedAt": "2026-11-23T17:08:31.714Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -53,6 +54,11 @@
     {
       "slug": "youtube-title-question-vs-statement",
       "at": "2026-11-23T12:09:17.527Z",
+      "date": "2026-11-23"
+    },
+    {
+      "slug": "youtube-thumbnail-before-after",
+      "at": "2026-11-23T17:08:31.714Z",
       "date": "2026-11-23"
     }
   ]
