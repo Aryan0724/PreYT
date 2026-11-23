@@ -12,10 +12,9 @@ $action = New-ScheduledTaskAction `
   -Execute 'powershell.exe' `
   -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$script`""
 
-# Offset from the workflow's :07 UTC cron so the two triggers interleave and the
-# gate is checked roughly every two hours.
+# Runs every two hours so a dropped GitHub cron tick is recovered quickly.
 $start = (Get-Date).Date.AddHours(2).AddMinutes(37)
-$trigger = New-ScheduledTaskTrigger -Once -At $start -RepetitionInterval (New-TimeSpan -Hours 4)
+$trigger = New-ScheduledTaskTrigger -Once -At $start -RepetitionInterval (New-TimeSpan -Hours 2)
 
 $settings = New-ScheduledTaskSettingsSet `
   -StartWhenAvailable `
