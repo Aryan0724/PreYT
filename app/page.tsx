@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { NotionNavbar } from "@/components/landing/notion-navbar"
 import { NotionHeroAnimation } from "@/components/landing/notion-hero-animation"
 import { NotionEngineeringSections } from "@/components/landing/notion-engineering-sections"
+import { LatestGuides } from "@/components/landing/latest-guides"
 import { NotionPricing } from "@/components/landing/notion-pricing"
 import { NotionBottomCta } from "@/components/landing/notion-bottom-cta"
 import { NotionFooter } from "@/components/landing/notion-footer"
@@ -77,10 +78,13 @@ export default function LandingPage() {
           {/* 3. Deep Engineering Sections (Metrics Strip, Title Forensics, Geometry, Outlier Ratio Math) */}
           <NotionEngineeringSections />
 
-          {/* 4. Simple Transparent Pricing (3 Clean Cards: Free, Pro, Studio) */}
+          {/* 4. Newest guides, so fresh posts are discoverable from the top of the site */}
+          <LatestGuides />
+
+          {/* 5. Simple Transparent Pricing (3 Clean Cards: Free, Pro, Studio) */}
           <NotionPricing />
 
-          {/* 5. High-Whitespace Bottom Conversion Block */}
+          {/* 6. High-Whitespace Bottom Conversion Block */}
           <NotionBottomCta />
         </main>
 
