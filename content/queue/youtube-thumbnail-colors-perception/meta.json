@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "Four thumbnails in warm, cool, saturated and muted palettes",
-  "tags": ["Thumbnail Design", "Colour", "Contrast", "Branding"],
+  "tags": [
+    "Thumbnail Design",
+    "Colour",
+    "Contrast",
+    "Branding"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-dark-mode",
     "youtube-thumbnail-score-meaning",
     "how-to-improve-youtube-thumbnail-ctr",
     "is-my-youtube-thumbnail-good"
+  ],
+  "problem": "thumbnail-contrast",
+  "keywords": [
+    "thumbnail colours perception",
+    "youtube thumbnail color meaning",
+    "thumbnail color psychology"
   ]
 }

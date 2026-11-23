@@ -190,7 +190,7 @@ function buildEntry(meta, publishedAt) {
     tags: ${JSON.stringify(meta.tags)},
     relatedSlugs: [
 ${related}
-    ],
+    ],${meta.problem ? `\n    problem: ${JSON.stringify(meta.problem)},` : ""}${Array.isArray(meta.keywords) && meta.keywords.length ? `\n    keywords: ${JSON.stringify(meta.keywords)},` : ""}
     isPublished: true,
     tableOfContents: [
 ${tocLines}
@@ -272,6 +272,29 @@ async function main() {
   if (toolKeys.length === 0) fail(`content must embed a tool with [[tool:<key>]]`)
   for (const key of toolKeys) {
     if (!TOOLS.has(key)) fail(`unknown tool "${key}" (allowed: ${[...TOOLS].join(", ")})`)
+  }
+
+  // Keyword discipline: one post = one problem cluster = one tool = one CTA.
+  // Older queue items without a cluster still publish (warn only), but a
+  // declared cluster that disagrees with the embedded tool is a hard failure,
+  // because it would ship a post whose CTA points at the wrong tool.
+  const clusterFile = readJson(path.join(QUEUE_DIR, "clusters.json"), null)
+  const clusters = clusterFile && clusterFile.clusters ? clusterFile.clusters : {}
+  if (meta.problem) {
+    const cluster = clusters[meta.problem]
+    if (!cluster) {
+      fail(`unknown problem cluster "${meta.problem}" (see content/queue/clusters.json)`)
+    }
+    if (!cluster.tool || !toolKeys.includes(cluster.tool)) {
+      fail(
+        `cluster "${meta.problem}" expects [[tool:${cluster.tool}]] but content embeds ${toolKeys.join(", ")}`
+      )
+    }
+    if (!Array.isArray(meta.keywords) || meta.keywords.length === 0) {
+      fail(`meta.json for ${meta.slug} declares problem "${meta.problem}" but has no keywords`)
+    }
+  } else {
+    log(`note: ${meta.slug} has no "problem" cluster — add one when refilling`)
   }
 
   const blogDataBefore = fs.readFileSync(BLOG_DATA, "utf8")

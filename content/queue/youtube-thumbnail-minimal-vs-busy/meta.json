@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "A minimal thumbnail beside a busy one at feed size",
-  "tags": ["Thumbnail Design", "Composition", "Focal Point", "CTR"],
+  "tags": [
+    "Thumbnail Design",
+    "Composition",
+    "Focal Point",
+    "CTR"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-feed-preview",
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-blurry-on-mobile"
+  ],
+  "problem": "thumbnail-clutter",
+  "keywords": [
+    "minimal vs busy thumbnail",
+    "busy youtube thumbnail",
+    "simple thumbnail better"
   ]
 }

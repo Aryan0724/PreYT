@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "5 min read",
   "featuredImageAlt": "A YouTube title with the first word highlighted in a mobile feed",
-  "tags": ["YouTube Titles", "Truncation", "Copywriting", "Mobile"],
+  "tags": [
+    "YouTube Titles",
+    "Truncation",
+    "Copywriting",
+    "Mobile"
+  ],
   "relatedSlugs": [
     "youtube-title-cut-off",
     "mobile-viewport-truncation-youtube-titles",
     "what-is-the-best-youtube-title-length",
     "youtube-title-thumbnail-match",
     "title-vs-thumbnail-youtube"
+  ],
+  "problem": "title-curiosity",
+  "keywords": [
+    "first word youtube title",
+    "youtube title front loading",
+    "title first word importance"
   ]
 }

@@ -6,12 +6,24 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "A row of YouTube thumbnails sharing a visual template",
-  "tags": ["Thumbnail Templates", "Channel Branding", "Consistency", "Thumbnail Design", "Series"],
+  "tags": [
+    "Thumbnail Templates",
+    "Channel Branding",
+    "Consistency",
+    "Thumbnail Design",
+    "Series"
+  ],
   "relatedSlugs": [
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-score-meaning",
     "why-high-impressions-low-ctr-youtube",
     "youtube-thumbnail-text-readability"
+  ],
+  "problem": "thumbnail-consistency",
+  "keywords": [
+    "same thumbnail template every video",
+    "youtube thumbnail template",
+    "channel thumbnail consistency"
   ]
 }

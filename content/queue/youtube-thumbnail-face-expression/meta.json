@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "A YouTube thumbnail portrait with an exaggerated facial expression",
-  "tags": ["Thumbnail Design", "Faces", "Emotion", "Click-Through Rate"],
+  "tags": [
+    "Thumbnail Design",
+    "Faces",
+    "Emotion",
+    "Click-Through Rate"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-contrast",
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-score-meaning",
     "title-vs-thumbnail-youtube",
     "how-to-improve-youtube-thumbnail-ctr"
+  ],
+  "problem": "thumbnail-subject",
+  "keywords": [
+    "thumbnail face expression",
+    "face vs object thumbnail",
+    "youtube thumbnail with face"
   ]
 }

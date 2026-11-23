@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "5 min read",
   "featuredImageAlt": "A numbered episode thumbnail in a series grid",
-  "tags": ["Thumbnail Design", "Series", "Numbering", "Channel Strategy"],
+  "tags": [
+    "Thumbnail Design",
+    "Series",
+    "Numbering",
+    "Channel Strategy"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-feed-preview",
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-size-and-safe-zones",
     "is-my-youtube-thumbnail-good",
     "how-to-improve-youtube-thumbnail-ctr"
+  ],
+  "problem": "thumbnail-series",
+  "keywords": [
+    "episode numbers on thumbnail",
+    "youtube series thumbnail",
+    "numbered thumbnails"
   ]
 }

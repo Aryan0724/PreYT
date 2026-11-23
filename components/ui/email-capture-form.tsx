@@ -19,11 +19,18 @@ export function EmailCaptureForm({
   results,
   imageUrl,
   imageTitle,
+  kind = "thumbnail",
+  heading,
+  description,
 }: {
   source: string
-  results?: CaptureResults
+  results?: Record<string, unknown>
   imageUrl?: string
   imageTitle?: string
+  /** Which tool produced the analysis, so the email matches what was run. */
+  kind?: "thumbnail" | "title" | "checklist"
+  heading?: string
+  description?: string
 }) {
   const [email, setEmail] = useState("")
   const [state, setState] = useState<CaptureState>("idle")
@@ -38,7 +45,7 @@ export function EmailCaptureForm({
       const res = await fetch("/api/capture-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source, results, imageUrl, imageTitle }),
+        body: JSON.stringify({ email, source, results, imageUrl, imageTitle, kind }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -55,17 +62,24 @@ export function EmailCaptureForm({
     }
   }
 
+  const successDetail =
+    kind === "title"
+      ? "It has your score, the mobile cutoff, and the alternative angles to test."
+      : kind === "checklist"
+        ? "It has all 12 checks, each mapped to the free tool that tests it."
+        : "It has your score, contrast, safe-zone status, and the fix list."
+
   if (state === "success") {
     return (
       <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
         <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
         <div>
           <h4 className="font-bold text-emerald-900 text-sm">
-            Report sent to {email}
+            Sent to {email}
           </h4>
           <p className="text-emerald-800/80 text-xs mt-1">
-            Check your inbox — it has your score, safe-zone status, and the fix
-            list. If it&apos;s not there in a minute, check spam.
+            Check your inbox. {successDetail} If it&apos;s not there in a minute,
+            check spam.
           </p>
         </div>
       </div>
@@ -77,12 +91,12 @@ export function EmailCaptureForm({
       <div className="flex items-center gap-2">
         <Mail className="w-4 h-4 text-red-600" />
         <h4 className="text-sm font-bold text-neutral-900 uppercase tracking-wider">
-          Save Your Results
+          {heading ?? "Save Your Results"}
         </h4>
       </div>
       <p className="text-xs text-neutral-600">
-        We&apos;ll email you this analysis — your score, contrast and safe-zone
-        status, and the fix list.
+        {description ??
+          "We'll email you this analysis — your score, contrast and safe-zone status, and the fix list."}
       </p>
       <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
         <input

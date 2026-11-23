@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "_comment": "One post = one problem cluster = one tool = one CTA. `problem` in a queue meta.json must be a key here, `keywords` must be non-empty, and the embedded [[tool:...]] must match the cluster's tool. scripts/queue-audit.js checks this.",
+  "clusters": {
+    "thumbnail-contrast": {
+      "label": "Thumbnail contrast, darkness and legibility",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "my thumbnail looks dark, muddy or unreadable on a phone",
+      "keywords": [
+        "youtube thumbnail too dark",
+        "youtube thumbnail low contrast",
+        "thumbnail unreadable on phone",
+        "thumbnail looks blurry",
+        "youtube thumbnail hard to see",
+        "thumbnail contrast checker"
+      ]
+    },
+    "thumbnail-choice": {
+      "label": "Choosing between two thumbnail options",
+      "tool": "thumbnail-tester",
+      "searchIntent": "I have two thumbnails and cannot decide which one to upload",
+      "keywords": [
+        "choose between two youtube thumbnails",
+        "youtube thumbnail a b test",
+        "which thumbnail should i use",
+        "compare youtube thumbnails",
+        "thumbnail test before upload"
+      ]
+    },
+    "thumbnail-clutter": {
+      "label": "Clutter, focal point and too many elements",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "my thumbnail has too much going on and nothing stands out",
+      "keywords": [
+        "youtube thumbnail too busy",
+        "thumbnail clutter",
+        "minimalist youtube thumbnail",
+        "thumbnail focal point",
+        "one subject thumbnail"
+      ]
+    },
+    "thumbnail-text": {
+      "label": "Thumbnail text, outlines and safe zones",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "the text on my thumbnail is unreadable or sits under the duration badge",
+      "keywords": [
+        "youtube thumbnail text size",
+        "thumbnail text outline",
+        "thumbnail text unreadable",
+        "thumbnail safe zone",
+        "youtube thumbnail duration badge overlap"
+      ]
+    },
+    "thumbnail-badge": {
+      "label": "Duration badge and interface overlap",
+      "tool": "public-feed-previewer",
+      "searchIntent": "the duration badge covers part of my thumbnail design",
+      "keywords": [
+        "youtube duration badge thumbnail",
+        "thumbnail bottom right corner",
+        "youtube thumbnail timestamp overlay",
+        "thumbnail design around duration"
+      ]
+    },
+    "thumbnail-subject": {
+      "label": "Subject choice: face, expression or object",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "I do not know whether a face, an expression or an object works better",
+      "keywords": [
+        "face vs object youtube thumbnail",
+        "thumbnail facial expression",
+        "youtube thumbnail with face",
+        "thumbnail subject choice"
+      ]
+    },
+    "thumbnail-consistency": {
+      "label": "Templates, series and channel recognition",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "my thumbnails do not look like they belong to one channel",
+      "keywords": [
+        "same thumbnail template every video",
+        "youtube thumbnail branding",
+        "channel thumbnail consistency",
+        "thumbnail series design"
+      ]
+    },
+    "thumbnail-series": {
+      "label": "Series numbering and episode scanability",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "viewers cannot tell which episode is which",
+      "keywords": [
+        "number episodes on thumbnail",
+        "youtube series thumbnail numbering",
+        "episode number thumbnail design"
+      ]
+    },
+    "thumbnail-feed": {
+      "label": "How the card looks in the real feed",
+      "tool": "public-feed-previewer",
+      "searchIntent": "I want to see my thumbnail and title the way a viewer sees them",
+      "keywords": [
+        "youtube thumbnail preview",
+        "how my video looks in feed",
+        "youtube card preview",
+        "thumbnail at phone size",
+        "youtube feed simulator"
+      ]
+    },
+    "title-truncation": {
+      "label": "Title truncation and mobile cutoff",
+      "tool": "title-analyzer",
+      "searchIntent": "my title gets cut off on mobile before the interesting part",
+      "keywords": [
+        "youtube title too long",
+        "youtube title cut off",
+        "youtube title character limit",
+        "youtube title mobile truncation",
+        "title length checker"
+      ]
+    },
+    "title-curiosity": {
+      "label": "Curiosity gap, promise and first words",
+      "tool": "title-analyzer",
+      "searchIntent": "my titles are accurate but nobody clicks them",
+      "keywords": [
+        "youtube title not getting clicks",
+        "how to write a youtube title",
+        "youtube title curiosity gap",
+        "first word youtube title",
+        "youtube title formula"
+      ]
+    },
+    "title-specificity": {
+      "label": "Numbers, stakes and concrete promises in titles",
+      "tool": "title-analyzer",
+      "searchIntent": "my titles feel vague and interchangeable",
+      "keywords": [
+        "numbers in youtube titles",
+        "youtube title examples",
+        "specific youtube title",
+        "youtube title clickbait",
+        "youtube title question vs statement"
+      ]
+    },
+    "title-punctuation": {
+      "label": "Punctuation, pacing and title structure",
+      "tool": "title-analyzer",
+      "searchIntent": "I cannot decide how to punctuate or structure the title",
+      "keywords": [
+        "colon vs dash youtube title",
+        "youtube title punctuation",
+        "youtube title structure",
+        "youtube title emoji",
+        "all caps youtube title"
+      ]
+    },
+    "idea-gap": {
+      "label": "Niche saturation and content gaps",
+      "tool": "content-gap-finder",
+      "searchIntent": "every idea in my niche has already been made",
+      "keywords": [
+        "youtube niche saturated",
+        "youtube content gap",
+        "what to post next youtube",
+        "youtube video ideas for my niche",
+        "competitor content gap"
+      ]
+    },
+    "idea-generation": {
+      "label": "Finding and validating video ideas",
+      "tool": "idea-generator",
+      "searchIntent": "I do not know what to make next",
+      "keywords": [
+        "youtube video ideas",
+        "what should i make next",
+        "youtube idea generator",
+        "validate youtube video idea",
+        "youtube topic research"
+      ]
+    },
+    "ctr-diagnosis": {
+      "label": "High impressions, low clicks",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "YouTube is showing my video but nobody clicks it",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks",
+        "improve youtube ctr"
+      ]
+    }
+  }
+}

@@ -15,6 +15,7 @@ import {
   Eye,
   Sliders
 } from "lucide-react"
+import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 
 const SAMPLE_TITLES = [
   "Why Most Programmers Are Getting Replaced in 2026",
@@ -311,6 +312,30 @@ export function TitleAnalyzer() {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Email capture — emails the live title report (Resend via /api/capture-email) */}
+      <div className="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <EmailCaptureForm
+          source="title-analyzer"
+          kind="title"
+          heading="Save This Title Report"
+          description="We'll email the score, the mobile cutoff, and the alternative angles, so you can compare after a rewrite."
+          results={{
+            score: scoreData.score,
+            grade: scoreData.grade,
+            title,
+            length,
+            wordCount,
+            truncated: isTruncated,
+            mobileVisible,
+            powerWords: foundPowerWords,
+            hasNumbers,
+            hasParentheses,
+            hasQuestion,
+            suggestions: suggestions.map((s) => s.text),
+          }}
+        />
       </div>
     </div>
   )

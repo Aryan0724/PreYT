@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "Two YouTube titles comparing colon and dash punctuation",
-  "tags": ["YouTube Titles", "Punctuation", "Copywriting", "CTR"],
+  "tags": [
+    "YouTube Titles",
+    "Punctuation",
+    "Copywriting",
+    "CTR"
+  ],
   "relatedSlugs": [
     "what-is-the-best-youtube-title-length",
     "youtube-title-cut-off",
     "mobile-viewport-truncation-youtube-titles",
     "youtube-title-thumbnail-match",
     "title-vs-thumbnail-youtube"
+  ],
+  "problem": "title-punctuation",
+  "keywords": [
+    "colon vs dash youtube title",
+    "youtube title punctuation",
+    "youtube title separator"
   ]
 }

@@ -6,12 +6,24 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "5 min read",
   "featuredImageAlt": "Running a quick thumbnail comprehension test at feed size",
-  "tags": ["Thumbnail Testing", "Feed Preview", "Comprehension", "Pre-Publish Checks", "YouTube Design"],
+  "tags": [
+    "Thumbnail Testing",
+    "Feed Preview",
+    "Comprehension",
+    "Pre-Publish Checks",
+    "YouTube Design"
+  ],
   "relatedSlugs": [
     "how-to-test-thumbnails-before-publishing",
     "youtube-thumbnail-feed-preview",
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-blurry-on-mobile"
+  ],
+  "problem": "thumbnail-feed",
+  "keywords": [
+    "3 second thumbnail test",
+    "thumbnail first impression",
+    "youtube thumbnail glance test"
   ]
 }

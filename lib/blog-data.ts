@@ -33,6 +33,10 @@ export interface BlogPost {
   tableOfContents: TableOfContentsItem[]
   content: string
   relatedSlugs: string[]
+  /** Problem cluster the post targets (see content/queue/clusters.json). */
+  problem?: string
+  /** Search phrases this post is written to answer. */
+  keywords?: string[]
   isPublished: boolean
 }
 

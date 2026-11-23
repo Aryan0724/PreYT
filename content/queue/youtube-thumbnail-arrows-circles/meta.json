@@ -6,12 +6,24 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "5 min read",
   "featuredImageAlt": "A YouTube thumbnail with an arrow pointing at a detail",
-  "tags": ["Thumbnail Design", "Arrows", "Annotations", "Clutter", "Feed Size"],
+  "tags": [
+    "Thumbnail Design",
+    "Arrows",
+    "Annotations",
+    "Clutter",
+    "Feed Size"
+  ],
   "relatedSlugs": [
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-blurry-on-mobile",
     "youtube-thumbnail-score-meaning"
+  ],
+  "problem": "thumbnail-clutter",
+  "keywords": [
+    "arrows and circles youtube thumbnail",
+    "thumbnail graphics clutter",
+    "youtube thumbnail annotations"
   ]
 }

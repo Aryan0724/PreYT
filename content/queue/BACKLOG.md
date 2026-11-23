@@ -30,8 +30,9 @@ Candidate questions for refilling the queue. Each one needs a full
 ## Refill checklist
 
 1. Pick a question that is not already a slug and does not duplicate an angle.
-2. Create `content/queue/<slug>/meta.json` and `content.md`.
-3. Embed exactly one real tool with `[[tool:<key>]]`.
-4. Link 4-5 existing posts in `relatedSlugs`.
-5. Add the slug to `content/queue/index.json`.
-6. Run `node scripts/queue-status.js` and confirm the count went up.
+2. Choose its `problem` cluster from `content/queue/clusters.json` — the cluster decides the tool and the CTA. Do not invent a new cluster without adding it there first.
+3. Create `content/queue/<slug>/meta.json` with `problem` and 2-4 `keywords` that no other pending post claims, plus `content.md`.
+4. Embed exactly one real tool with `[[tool:<key>]]`; it must be the cluster's tool.
+5. Link 4-5 existing posts in `relatedSlugs`.
+6. Add the slug to `content/queue/index.json`.
+7. Run `node scripts/queue-audit.js` and `node scripts/queue-status.js`; both must be clean.

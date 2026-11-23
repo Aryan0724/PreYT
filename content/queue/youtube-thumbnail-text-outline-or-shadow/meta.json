@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "Thumbnail text with an outline compared with a drop shadow",
-  "tags": ["Thumbnail Text", "Legibility", "Contrast", "Design"],
+  "tags": [
+    "Thumbnail Text",
+    "Legibility",
+    "Contrast",
+    "Design"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-dark-mode",
     "youtube-thumbnail-blurry-on-mobile",
     "youtube-thumbnail-size-and-safe-zones"
+  ],
+  "problem": "thumbnail-text",
+  "keywords": [
+    "thumbnail text outline",
+    "thumbnail text shadow",
+    "youtube thumbnail text readability"
   ]
 }

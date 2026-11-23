@@ -21,6 +21,7 @@ import { TitleAnalyzer } from "@/components/tools/title-analyzer"
 import { IdeaGenerator } from "@/components/tools/idea-generator"
 import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
 import { ContentGapFinder } from "@/components/tools/content-gap-finder"
+import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 
 /**
  * Interactive tools that a post can embed by writing a block like
@@ -584,6 +585,17 @@ export default async function BlogPostPage({ params }: PageProps) {
                     Free during early access · no card
                   </span>
                 </div>
+              </div>
+
+              {/* Checklist lead magnet — the reader's problem is "I don't know what to check",
+                  so give them the checklist and let the tools do the rest. */}
+              <div className="my-8 p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200">
+                <EmailCaptureForm
+                  source={`blog:${post.slug}`}
+                  kind="checklist"
+                  heading="Take the checklist with you"
+                  description="12 checks, each mapped to the free tool that tests it. No account, no card."
+                />
               </div>
 
               {/* Tags */}

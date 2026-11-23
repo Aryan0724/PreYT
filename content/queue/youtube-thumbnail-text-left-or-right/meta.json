@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "5 min read",
   "featuredImageAlt": "Two thumbnails with text placed on the left and on the right",
-  "tags": ["Thumbnail Layout", "Safe Zones", "Composition", "Mobile"],
+  "tags": [
+    "Thumbnail Layout",
+    "Safe Zones",
+    "Composition",
+    "Mobile"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-size-and-safe-zones",
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-feed-preview",
     "youtube-thumbnail-looks-different-on-tv",
     "youtube-thumbnail-contrast"
+  ],
+  "problem": "thumbnail-text",
+  "keywords": [
+    "thumbnail text left or right",
+    "youtube thumbnail text placement",
+    "thumbnail layout text"
   ]
 }

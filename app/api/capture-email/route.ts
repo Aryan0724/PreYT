@@ -4,6 +4,21 @@ import { sendEmail, getEmailTemplate } from "@/lib/mailer"
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "aryantiwari@integralgroups.in"
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+const SITE = "https://preyt.integralgroups.in"
+
+/**
+ * Lead capture for the free tools and the blog.
+ *
+ * Three kinds, because the reader arrived with three different problems:
+ *   thumbnail — they ran the analyzer and want the report
+ *   title     — they ran the title analyzer and want the report
+ *   checklist — they read a post and want the pre-upload checklist
+ *
+ * The tool report is the product here; the admin copy is a side effect that
+ * must never block delivery of the user's email.
+ */
+type Kind = "thumbnail" | "title" | "checklist"
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -12,173 +27,260 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;")
 }
 
-interface IncomingResults {
-  overallScore?: unknown
-  glanceability?: unknown
-  luminance?: unknown
-  contrastRatio?: unknown
-  dangerZoneRisk?: unknown
-  recommendations?: unknown
+function num(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null
 }
+
+function str(v: unknown, max = 300): string {
+  return typeof v === "string" ? v.slice(0, max) : ""
+}
+
+function bool(v: unknown): boolean {
+  return v === true
+}
+
+function metaRows(rows: Array<{ label: string; value: string }>): string {
+  return `
+    <div class="meta-card">
+      ${rows
+        .map(
+          (row) => `
+        <div class="meta-row">
+          <span class="meta-label">${row.label}</span>
+          <span class="meta-value">${row.value}</span>
+        </div>
+      `
+        )
+        .join("")}
+      <div class="meta-row">
+        <span class="meta-label">Generated</span>
+        <span class="meta-value">${new Date().toUTCString()}</span>
+      </div>
+    </div>
+  `
+}
+
+function bulletList(items: string[], heading: string): string {
+  if (items.length === 0) return ""
+  return `
+    <p class="paragraph"><strong style="color:#fff">${heading}</strong></p>
+    <div class="meta-card">
+      ${items
+        .map(
+          (item) =>
+            `<p class="paragraph" style="margin-bottom:12px;">&bull; ${escapeHtml(item)}</p>`
+        )
+        .join("")}
+    </div>
+  `
+}
+
+/* ------------------------------------------------------------------ */
+/* Thumbnail report                                                    */
+/* ------------------------------------------------------------------ */
+
+function buildThumbnailReport(results: Record<string, unknown>, imageTitle: string, imageUrl: string) {
+  const rows: Array<{ label: string; value: string }> = []
+  let headline = "Your PreYT thumbnail analysis"
+  let imageHtml = ""
+
+  const score = num(results.overallScore)
+  if (score !== null) {
+    const glance = str(results.glanceability)
+    headline = `Your thumbnail scored ${Math.round(score)}/100${glance ? ` — ${glance}` : ""}`
+    rows.push({ label: "Diagnostic Score", value: `${Math.round(score)} / 100` })
+  }
+  const luminance = num(results.luminance)
+  if (luminance !== null) rows.push({ label: "Avg Luminance", value: `${luminance} / 100` })
+
+  const contrast = num(results.contrastRatio)
+  if (contrast !== null) {
+    rows.push({ label: "Focal Contrast", value: `${contrast}:1 (target &ge; 4.5)` })
+  }
+
+  const danger = str(results.dangerZoneRisk)
+  if (danger) rows.push({ label: "Timestamp Zone", value: `${escapeHtml(danger)} risk` })
+
+  const recs = Array.isArray(results.recommendations)
+    ? results.recommendations.filter((r): r is string => typeof r === "string").slice(0, 6)
+    : []
+
+  if (imageUrl) {
+    imageHtml = `
+      <p class="paragraph"><strong style="color:#fff">The thumbnail you analyzed:</strong></p>
+      <img src="${escapeHtml(imageUrl)}" alt="Analyzed thumbnail" style="width:100%; border-radius:12px; border:1px solid #18181b; margin-bottom:24px;" />
+    `
+  }
+
+  const html = getEmailTemplate(`
+    <div class="badge">YOUR THUMBNAIL ANALYSIS</div>
+    <div class="h1">${escapeHtml(headline)}</div>
+    <p class="paragraph">
+      Here is the analysis you requested from
+      <a href="${SITE}/youtube-thumbnail-analyzer" style="color:#3b82f6;">the PreYT Thumbnail Analyzer</a>${
+        imageTitle ? ` for <strong style="color:#fff">&ldquo;${escapeHtml(imageTitle)}&rdquo;</strong>` : ""
+      }. Keep this email as your before/after baseline: fix the items below, re-run the tool, and compare scores.
+    </p>
+    ${imageHtml}
+    ${metaRows(rows)}
+    ${bulletList(recs, "Your fix list:")}
+    <p class="paragraph">
+      One honest note: no score predicts YouTube performance by itself &mdash; packaging is one of several levers. Use this as a pre-upload checklist, not a verdict.
+    </p>
+    <a href="${SITE}/youtube-thumbnail-analyzer" class="btn">Re-run the Analyzer &rarr;</a>
+  `)
+
+  return { headline, html }
+}
+
+/* ------------------------------------------------------------------ */
+/* Title report                                                        */
+/* ------------------------------------------------------------------ */
+
+function buildTitleReport(results: Record<string, unknown>) {
+  const rows: Array<{ label: string; value: string }> = []
+  let headline = "Your PreYT title analysis"
+
+  const draft = str(results.title, 200)
+  const score = num(results.score)
+  const grade = str(results.grade, 40)
+  const length = num(results.length)
+  const words = num(results.wordCount)
+  const truncated = bool(results.truncated)
+  const mobileVisible = str(results.mobileVisible, 120)
+  const powerWords = Array.isArray(results.powerWords)
+    ? results.powerWords.filter((w): w is string => typeof w === "string").slice(0, 8)
+    : []
+  const suggestions = Array.isArray(results.suggestions)
+    ? results.suggestions.filter((s): s is string => typeof s === "string").slice(0, 4)
+    : []
+
+  if (score !== null) {
+    headline = `Your title scored ${Math.round(score)}/100${grade ? ` — ${grade}` : ""}`
+    rows.push({ label: "Click Potential", value: `${Math.round(score)} / 100` })
+  }
+  if (grade) rows.push({ label: "Grade", value: escapeHtml(grade) })
+  if (length !== null) {
+    rows.push({
+      label: "Length",
+      value: `${length} chars${words !== null ? ` · ${words} words` : ""} (mobile shows ~54)`,
+    })
+  }
+  rows.push({
+    label: "Mobile Cutoff",
+    value: truncated ? "Truncated before your promise lands" : "Fully visible",
+  })
+  if (mobileVisible) {
+    rows.push({ label: "What mobile shows", value: escapeHtml(mobileVisible) })
+  }
+  rows.push({
+    label: "Power Words",
+    value: powerWords.length > 0 ? escapeHtml(powerWords.join(", ")) : "None detected",
+  })
+  rows.push({ label: "Specific Numbers", value: bool(results.hasNumbers) ? "Present" : "Missing" })
+  rows.push({ label: "Clarifier Tag", value: bool(results.hasParentheses) ? "Present" : "Missing" })
+  rows.push({ label: "Question Form", value: bool(results.hasQuestion) ? "Yes" : "No" })
+
+  const html = getEmailTemplate(`
+    <div class="badge">YOUR TITLE ANALYSIS</div>
+    <div class="h1">${escapeHtml(headline)}</div>
+    <p class="paragraph">
+      Here is the breakdown you requested from
+      <a href="${SITE}/youtube-title-analyzer" style="color:#3b82f6;">the PreYT Title Analyzer</a>${
+        draft ? ` for <strong style="color:#fff">&ldquo;${escapeHtml(draft)}&rdquo;</strong>` : ""
+      }.
+    </p>
+    ${metaRows(rows)}
+    ${bulletList(suggestions, "Alternative angles to test:")}
+    <p class="paragraph">
+      The honest caveat: these heuristics flag structural risk (truncation, vagueness, no stakes). They cannot tell you whether the video delivers. A clean title on a weak video still loses.
+    </p>
+    <a href="${SITE}/youtube-title-analyzer" class="btn">Re-run the Title Analyzer &rarr;</a>
+  `)
+
+  return { headline, html }
+}
+
+/* ------------------------------------------------------------------ */
+/* Blog checklist                                                      */
+/* ------------------------------------------------------------------ */
+
+const CHECKLIST = [
+  "Write the title before you film, not after. The promise decides the video.",
+  "Keep the promise inside the first 54 characters, where mobile cuts the title.",
+  "Put one concrete number in the title if the video actually delivers a countable thing.",
+  "Make sure the thumbnail still reads at phone size, roughly 320px wide.",
+  "Check focal contrast against the thumbnail's own background, not against white.",
+  "Keep text off the bottom-right corner: the duration badge sits there.",
+  "Use one idea per thumbnail. Two subjects means neither gets attention.",
+  "Test the thumbnail in dark mode, where dark edges merge into the feed.",
+  "Make the title and thumbnail say different things that complete each other.",
+  "Say the promise out loud in the first 15 seconds of the video.",
+  "Compare against your own channel baseline, not against a bigger channel's outliers.",
+  "Judge a packaging change over 5-10 uploads. One video is noise.",
+]
+
+function buildChecklistReport(source: string) {
+  const rows = [
+    { label: "Checklist", value: "12-point pre-upload packaging review" },
+    { label: "From", value: escapeHtml(source) },
+  ]
+
+  const html = getEmailTemplate(`
+    <div class="badge">YOUR PRE-UPLOAD CHECKLIST</div>
+    <div class="h1">The 12-point packaging check</div>
+    <p class="paragraph">
+      You asked for the checklist from
+      <a href="${SITE}/blog" style="color:#3b82f6;">the PreYT resource hub</a>. Run it before you upload, and again after a video underperforms &mdash; the answer is usually on this list.
+    </p>
+    ${metaRows(rows)}
+    ${bulletList(CHECKLIST, "Before you hit publish:")}
+    <p class="paragraph">
+      Each point maps to a free tool. If a thumbnail fails the size or contrast checks, run it through the analyzer. If a title gets cut off, run it through the title analyzer. Both are free during early access, no card.
+    </p>
+    <a href="${SITE}/youtube-thumbnail-analyzer" class="btn">Check my thumbnail &rarr;</a>
+    <p class="paragraph" style="margin-top:20px;">
+      <a href="${SITE}/youtube-title-analyzer" style="color:#3b82f6;">Check my title &rarr;</a>
+    </p>
+  `)
+
+  return { headline: "Your 12-point packaging checklist", html }
+}
+
+/* ------------------------------------------------------------------ */
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
     const source = typeof body.source === "string" ? body.source.slice(0, 120) : "unknown"
-    const imageTitle =
-      typeof body.imageTitle === "string" ? body.imageTitle.slice(0, 200) : ""
+    const imageTitle = str(body.imageTitle, 200)
     const imageUrl =
-      typeof body.imageUrl === "string" && /^https:\/\//.test(body.imageUrl)
-        ? body.imageUrl
-        : ""
-    const results: IncomingResults | null =
-      body.results && typeof body.results === "object" ? body.results : null
+      typeof body.imageUrl === "string" && /^https:\/\//.test(body.imageUrl) ? body.imageUrl : ""
+    const results: Record<string, unknown> =
+      body.results && typeof body.results === "object" ? body.results : {}
+
+    const kind: Kind =
+      body.kind === "title" || body.kind === "checklist" ? body.kind : "thumbnail"
 
     if (!email || !EMAIL_RE.test(email)) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 })
     }
 
-    // ---- Build the report email (mirrors the on-page analysis when provided) ----
-    const metaRows: Array<{ label: string; value: string }> = []
-    let recsHtml = ""
-    let headline = "Your PreYT thumbnail analysis"
-    let thumbHtml = ""
+    const report =
+      kind === "title"
+        ? buildTitleReport(results)
+        : kind === "checklist"
+          ? buildChecklistReport(source)
+          : buildThumbnailReport(results, imageTitle, imageUrl)
 
-    if (results) {
-      if (typeof results.overallScore === "number") {
-        const score = Math.round(results.overallScore)
-        const glance =
-          typeof results.glanceability === "string"
-            ? ` — ${escapeHtml(results.glanceability)}`
-            : ""
-        headline = `Your thumbnail scored ${score}/100${glance}`
-        metaRows.push({
-          label: "Diagnostic Score",
-          value: `${score} / 100`,
-        })
-      }
-      if (typeof results.luminance === "number") {
-        metaRows.push({
-          label: "Avg Luminance",
-          value: `${results.luminance} / 100`,
-        })
-      }
-      if (typeof results.contrastRatio === "number") {
-        metaRows.push({
-          label: "Focal Contrast",
-          value: `${results.contrastRatio}:1 (target &ge; 4.5)`,
-        })
-      }
-      if (typeof results.dangerZoneRisk === "string") {
-        metaRows.push({
-          label: "Timestamp Zone",
-          value: `${escapeHtml(results.dangerZoneRisk)} risk`,
-        })
-      }
-      if (Array.isArray(results.recommendations)) {
-        const recs = results.recommendations
-          .filter((r): r is string => typeof r === "string")
-          .slice(0, 6)
-        if (recs.length > 0) {
-          recsHtml = `
-            <p class="paragraph"><strong style="color:#fff">Your fix list:</strong></p>
-            <div class="meta-card">
-              ${recs
-                .map(
-                  (r) =>
-                    `<p class="paragraph" style="margin-bottom:12px;">&bull; ${escapeHtml(r)}</p>`
-                )
-                .join("")}
-            </div>
-          `
-        }
-      }
-    }
+    const subject =
+      kind === "checklist"
+        ? "Your 12-point YouTube packaging checklist — PreYT"
+        : `${report.headline} — PreYT`
 
-    if (imageUrl) {
-      thumbHtml = `
-        <p class="paragraph"><strong style="color:#fff">The thumbnail you analyzed:</strong></p>
-        <img src="${escapeHtml(imageUrl)}" alt="Analyzed thumbnail" style="width:100%; border-radius:12px; border:1px solid #18181b; margin-bottom:24px;" />
-      `
-    }
-
-    const reportHtml = getEmailTemplate(`
-      <div class="badge">YOUR THUMBNAIL ANALYSIS</div>
-      <div class="h1">${headline}</div>
-      <p class="paragraph">
-        Here is the analysis you requested from
-        <a href="https://preyt.integralgroups.in/youtube-thumbnail-analyzer" style="color:#3b82f6;">the PreYT Thumbnail Analyzer</a>${
-          imageTitle ? ` for <strong style="color:#fff">&ldquo;${escapeHtml(imageTitle)}&rdquo;</strong>` : ""
-        }. Keep this email as your before/after baseline: fix the items below, re-run the tool, and compare scores.
-      </p>
-      ${thumbHtml}
-      <div class="meta-card">
-        ${metaRows
-          .map(
-            (row) => `
-          <div class="meta-row">
-            <span class="meta-label">${row.label}</span>
-            <span class="meta-value">${row.value}</span>
-          </div>
-        `
-          )
-          .join("")}
-        <div class="meta-row">
-          <span class="meta-label">Analyzed</span>
-          <span class="meta-value">${new Date().toUTCString()}</span>
-        </div>
-      </div>
-      ${recsHtml}
-      <p class="paragraph">
-        One honest note: no score predicts YouTube performance by itself &mdash; packaging is one of several levers. Use this as a pre-upload checklist, not a verdict.
-      </p>
-      <a href="https://preyt.integralgroups.in/youtube-thumbnail-analyzer" class="btn">Re-run the Analyzer &rarr;</a>
-    `)
-
-    // ---- Lead notification to admin ----
-    const adminHtml = getEmailTemplate(`
-      <div class="badge">NEW EMAIL LEAD</div>
-      <div class="h1">Capture from ${escapeHtml(source)}</div>
-      <div class="meta-card">
-        <div class="meta-row">
-          <span class="meta-label">Email</span>
-          <span class="meta-value">${escapeHtml(email)}</span>
-        </div>
-        <div class="meta-row">
-          <span class="meta-label">Source</span>
-          <span class="meta-value">${escapeHtml(source)}</span>
-        </div>
-        ${
-          imageTitle
-            ? `
-        <div class="meta-row">
-          <span class="meta-label">Thumbnail</span>
-          <span class="meta-value">${escapeHtml(imageTitle)}</span>
-        </div>
-        `
-            : ""
-        }
-        <div class="meta-row">
-          <span class="meta-label">Received</span>
-          <span class="meta-value">${new Date().toUTCString()}</span>
-        </div>
-      </div>
-      <p class="paragraph">The lead received their analysis report. Reply to follow up or segment them for onboarding.</p>
-      <a href="mailto:${escapeHtml(email)}" class="btn">Reply to Lead</a>
-    `)
-
-    // Report to the user is the product of this endpoint; admin copy is secondary.
-    const userResult = await sendEmail({
-      to: email,
-      subject: results
-        ? `${headline} — PreYT`
-        : "Your PreYT thumbnail analysis report",
-      html: reportHtml,
-    })
+    // The user's report is the product of this endpoint.
+    const userResult = await sendEmail({ to: email, subject, html: report.html })
 
     if (!userResult.success) {
       console.error("[/api/capture-email] Report delivery failed:", userResult)
@@ -188,16 +290,30 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Fire the admin lead copy without blocking success on it.
+    // Admin lead copy, non-blocking.
+    const adminHtml = getEmailTemplate(`
+      <div class="badge">NEW EMAIL LEAD</div>
+      <div class="h1">${escapeHtml(kind)} capture from ${escapeHtml(source)}</div>
+      ${metaRows([
+        { label: "Email", value: escapeHtml(email) },
+        { label: "Kind", value: escapeHtml(kind) },
+        { label: "Source", value: escapeHtml(source) },
+        ...(imageTitle ? [{ label: "Thumbnail", value: escapeHtml(imageTitle) }] : []),
+        ...(str(results.title, 120)
+          ? [{ label: "Title draft", value: escapeHtml(str(results.title, 120)) }]
+          : []),
+      ])}
+      <p class="paragraph">The lead received their report. Reply to follow up or segment them for onboarding.</p>
+      <a href="mailto:${escapeHtml(email)}" class="btn">Reply to Lead</a>
+    `)
+
     sendEmail({
       to: ADMIN_EMAIL,
-      subject: `[PreYT Lead] New capture from ${source} — ${email}`,
+      subject: `[PreYT Lead] ${kind} capture — ${email}`,
       html: adminHtml,
-    }).catch((err) =>
-      console.error("[/api/capture-email] Admin lead copy failed:", err)
-    )
+    }).catch((err) => console.error("[/api/capture-email] Admin lead copy failed:", err))
 
-    return NextResponse.json({ success: true, delivered: true })
+    return NextResponse.json({ success: true, delivered: true, kind })
   } catch (err) {
     console.error("[/api/capture-email] Unexpected error:", err)
     return NextResponse.json(

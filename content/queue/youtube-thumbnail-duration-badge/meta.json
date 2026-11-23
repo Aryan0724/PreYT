@@ -6,12 +6,23 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "5 min read",
   "featuredImageAlt": "A thumbnail with the duration badge covering the bottom-right corner",
-  "tags": ["Thumbnail Layout", "Safe Zones", "Mobile Feed", "YouTube UI"],
+  "tags": [
+    "Thumbnail Layout",
+    "Safe Zones",
+    "Mobile Feed",
+    "YouTube UI"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-size-and-safe-zones",
     "youtube-thumbnail-feed-preview",
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-looks-different-on-tv",
     "how-to-improve-youtube-thumbnail-ctr"
+  ],
+  "problem": "thumbnail-badge",
+  "keywords": [
+    "duration badge thumbnail design",
+    "youtube thumbnail bottom right",
+    "timestamp overlay thumbnail"
   ]
 }
