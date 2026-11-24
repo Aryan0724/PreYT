@@ -1,0 +1,70 @@
+name: Publish health
+
+# Twice a day, compare today's published count against the cadence. If the day
+# is short, open one issue (and comment on it if it is already open) instead of
+# failing silently. This is an alert, not a trigger: it cannot publish for you.
+on:
+  schedule:
+    - cron: "0 5 * * *" # 10:30 IST
+    - cron: "40 17 * * *" # 23:10 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare today's count with the cadence
+        id: health
+        run: |
+          set +e
+          node scripts/day-health.js > health.txt 2>&1
+          code=$?
+          cat health.txt
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure the label exists
+        if: steps.health.outputs.exit == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh label create publish-health --color FBCA04 --description "Publisher behind pace" 2>/dev/null || true
+
+      - name: Open or update the alert issue
+        if: steps.health.outputs.exit == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh issue list --label publish-health --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            {
+              echo "Still behind:"
+              echo '```'
+              cat health.txt
+              echo '```'
+            } > body.md
+            gh issue comment "$existing" --body-file body.md
+          else
+            {
+              echo "The publisher is behind its cadence. This usually means no trigger reached it — check the Windows task, cron-job.org, and \`gh run list\`."
+              echo
+              echo '```'
+              cat health.txt
+              echo '```'
+            } > body.md
+            gh issue create --title "Publish health: today is behind pace" --label publish-health --body-file body.md
+          fi
+
+      - name: Close the alert when back on pace
+        if: steps.health.outputs.exit == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh issue list --label publish-health --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Back on pace."
+          fi
