@@ -1099,7 +1099,9 @@ These produce heuristic diagnostics, not guarantees of CTR — but they catch th
 
 ---
 
+
 [[tool:thumbnail-analyzer]]
+
 ## Frequently Asked Questions
 
 ### How many times can you change a YouTube thumbnail?
@@ -1257,7 +1259,9 @@ Publishing is the part where packaging changes start costing exposed impressions
 
 ---
 
+
 [[tool:public-feed-previewer]]
+
 ## Frequently Asked Questions
 
 ### What is impression CTR versus regular CTR on YouTube?
@@ -1416,7 +1420,9 @@ And keep expectations honest: even disciplined packaging and healthy ideas lose 
 
 ---
 
+
 [[tool:public-feed-previewer]]
+
 ## Frequently Asked Questions
 
 ### Does deleting a flopped video help my channel?
@@ -1539,7 +1545,9 @@ Outlier hunting is a lens, not an oracle. It significantly shortens the distance
 
 ---
 
+
 [[tool:content-gap-finder]]
+
 ## Frequently Asked Questions
 
 ### What counts as an outlier on YouTube?
@@ -1671,7 +1679,9 @@ A video can also start browse-heavy and switch to search-heavy as the feed inter
 
 ---
 
+
 [[tool:public-feed-previewer]]
+
 ## Frequently Asked Questions
 
 ### Why did my video get impressions on the first day and then stop?
@@ -1786,7 +1796,9 @@ If none of the three patterns match, you are looking at a calendar. Publishing t
 
 ---
 
+
 [[tool:public-feed-previewer]]
+
 ## Frequently Asked Questions
 
 ### Do YouTube views get deleted?
@@ -2477,7 +2489,9 @@ Run that list exactly once per upload — the point is eliminating true technica
 * **Don't fire off "algorithm punishing me" conclusions.** No punishment signal exists at upload: the first-viewer mechanism and test sequencing fully explain a quiet week. Punishment narratives burn morale that should be spent on the next upload's packaging.
 * **Invest the anxiety in the next catalog decision.** The next video's promise and packaging determine whether the *next* first-week looks like this one. Views are compounding; slow starts that teach better packaging aren't losses, they're tuition (the [flop diagnosis](/blog/why-is-my-youtube-video-flopping) makes the distinction table of fixable versus fatal concrete).
 
+
 [[tool:public-feed-previewer]]
+
 ## Frequently Asked Questions
 
 ### How long does it take for YouTube to show your video?
@@ -2584,7 +2598,9 @@ Ideas that pass all four get produced in priority order of fit to your catalog, 
 
 The [idea generator tool](/youtube-video-idea-generator) and [content-gap finder](/youtube-content-gap-finder) on this site implement the observed-demand step and the feasibility pre-checks in one interface, so an idea list can be turned into a production-ordered list in one sitting rather than in a scattered week.
 
+
 [[tool:idea-generator]]
+
 ## Frequently Asked Questions
 
 ### How do I come up with video ideas for my channel?
@@ -2688,7 +2704,9 @@ Leave alone, always: **do not delete-and-reupload** (you erode every bit of sign
 
 Count delays are the system being careful about integrity, not gatekeeping your video. The reach you get is governed by the packaging and audience-fit evidence — the [CTR-retention pairing](/blog/what-is-a-good-youtube-ctr) — and that evidence keeps accumulating whether your public counter shows it today or tomorrow.
 
+
 [[tool:public-feed-previewer]]
+
 ## Frequently Asked Questions
 
 ### Why did my views freeze at 300 and not move for days?
@@ -2800,7 +2818,9 @@ Some configurations *should* read low, and intervening there wastes redesign bud
 
 In all of these, "low" is relative to the *right baseline* — your own catalog, matched by surface and format — before any packaging work begins.
 
+
 [[tool:thumbnail-analyzer]]
+
 ## Frequently Asked Questions
 
 ### What CTR is too low to matter?
@@ -2907,7 +2927,9 @@ Data decides, not philosophy:
 
 One more practical note: titles are cheaper to iterate than thumbnails, and the [thumbnail update mechanics](/blog/change-youtube-thumbnail-after-upload) let you patch either after publish. So pre-publish energy naturally splits: the thumbnail gets drafted *early* (compositional work takes iterations), the title refined *last* (cheap to tighten once the video is done).
 
+
 [[tool:thumbnail-analyzer]]
+
 ## Frequently Asked Questions
 
 ### Does the thumbnail matter more than the title on YouTube?
@@ -3179,7 +3201,9 @@ These bands are tool heuristics, not YouTube thresholds. Their value is relative
 
 The [free thumbnail analyzer](/youtube-thumbnail-analyzer) runs these checks in the browser — no signup, and the image never leaves your device. This post's companion page embeds the same tool with the full walkthrough.
 
+
 [[tool:thumbnail-analyzer]]
+
 ## Frequently Asked Questions
 
 ### What is a good thumbnail score?
@@ -3258,7 +3282,9 @@ Noise textures, thin grids, and busy collages carry visual information smaller t
 
 The [thumbnail analyzer](/youtube-thumbnail-analyzer) renders your file at feed scale and measures contrast, luminance, and the timestamp zone — no signup, and the image never leaves your browser. The companion page embeds the tool with the full walkthrough.
 
+
 [[tool:thumbnail-analyzer]]
+
 ## Frequently Asked Questions
 
 ### Why does my thumbnail look blurry on my phone but sharp on desktop?
@@ -3336,7 +3362,9 @@ A title is read next to a thumbnail, in one glance, against a shelf of competito
 
 The [free title analyzer](/youtube-title-analyzer) previews truncation and scores the hook in the browser. This post's companion page embeds the same tool with the full walkthrough.
 
+
 [[tool:title-analyzer]]
+
 ## Frequently Asked Questions
 
 ### How many characters before a YouTube title gets cut off?
@@ -3423,7 +3451,9 @@ A weak idea, a focal point under the duration badge ([safe zones](/blog/youtube-
 
 The [free thumbnail analyzer](/youtube-thumbnail-analyzer) reports subject-to-background ratio, luminance, and timestamp-zone risk, previews the card at feed size, and can email you the numbers. The image never leaves your browser.
 
+
 [[tool:thumbnail-analyzer]]
+
 ## Frequently Asked Questions
 
 ### What contrast ratio should a YouTube thumbnail have?
@@ -3517,7 +3547,9 @@ If the card still looks soft, the cause is usually detail density rather than bl
 
 Change one property at a time, re-run the same tool, and compare the recommendation list as well as the number. If the recommendation disappeared, the fix worked even when the score barely moved. If both versions pass every check, the score has nothing left to tell you — the decision is now about the idea and the title.
 
+
 [[tool:thumbnail-analyzer]]
+
 ## Frequently Asked Questions
 
 ### Is a thumbnail score a prediction of click-through rate?
@@ -3616,7 +3648,9 @@ What matters is whether the tool is clear about it: retention, training use, acc
 
 For pre-publish testing that does not need a model, the [pre-upload testing workflow](/blog/how-to-test-thumbnails-before-publishing) and the [five-check quality test](/blog/is-my-youtube-thumbnail-good) cover the checks worth doing first.
 
+
 [[tool:thumbnail-tester]]
+
 ## Frequently Asked Questions
 
 ### Do thumbnail testers upload my image to a server?

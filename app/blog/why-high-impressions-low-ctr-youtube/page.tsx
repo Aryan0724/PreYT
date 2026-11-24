@@ -4,6 +4,7 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
+import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 
 export const metadata: Metadata = {
   title: "Why High Impressions + Low CTR Actually Means",
@@ -69,8 +70,9 @@ export default function HighImpressionsLowCTRPage() {
             <h2 className="text-2xl font-bold text-neutral-950 mb-4">Verdict</h2>
             <p className="text-neutral-600 text-base leading-relaxed">
               This combination is one of the clearest signals the analytics system offers, and the honest
-              reading is precise: **the system believes your video is relevant to a wide audience, and your
-              card is failing to convince enough of that audience to click.**
+              reading is precise: <strong className="text-neutral-900">the system believes your video is
+              relevant to a wide audience, and your card is failing to convince enough of that audience to
+              click.</strong>
             </p>
             <p className="text-neutral-600 text-base leading-relaxed">
               That's a specific verdict, not a generic "bad channel":
@@ -83,7 +85,14 @@ export default function HighImpressionsLowCTRPage() {
               <ul className="list-disc list-inside text-neutral-600 text-sm">
                 <li>
                   The reach machinery keeps surfacing your video to new impression audiences — the
-                  expansion gates described in [the impressions model](/blog/why-is-my-youtube-video-not-getting-impressions).
+                  expansion gates described in{" "}
+                  <Link
+                    href="/blog/why-is-my-youtube-video-not-getting-impressions"
+                    className="font-medium text-red-600 underline"
+                  >
+                    the impressions model
+                  </Link>
+                  .
                 </li>
                 <li>
                   It will keep showing it longer, but the widening stalls because the per-impression
@@ -121,6 +130,21 @@ export default function HighImpressionsLowCTRPage() {
               The good news: because the verdict is so specific, the fix is usually straightforward
               once you identify which card element is obscuring the curiosity hook or punchline.
             </p>
+          </div>
+
+          <div className="my-10 p-6 sm:p-8 rounded-2xl bg-neutral-50 border border-neutral-200">
+            <div className="text-xs font-mono font-bold text-red-600 uppercase tracking-wider mb-2">
+              HIGH IMPRESSIONS, LOW CLICKS?
+            </div>
+            <h2 className="text-xl font-bold text-neutral-950 mb-2">
+              Find the element that is costing you the click
+            </h2>
+            <p className="text-sm text-neutral-600 leading-relaxed mb-6">
+              Run the thumbnail through the analyzer. It reports focal contrast, average luminance and
+              how the card reads at phone size, then names the weakest of the three. Fix that one first;
+              a score is a checklist, not a verdict. Free during early access, no card.
+            </p>
+            <ThumbnailAnalyzer />
           </div>
 
           <div>
