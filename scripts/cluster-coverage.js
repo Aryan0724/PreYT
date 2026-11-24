@@ -49,6 +49,19 @@ for (const name of fs.readdirSync(QUEUE_DIR)) {
   else row.pending++
 }
 
+// Hand-written posts that predate the queue. Without these the report says a
+// cluster is uncovered when three older posts already serve it, which invites a
+// fourth post on the same question.
+const legacy = readJson(path.join(QUEUE_DIR, "legacy-clusters.json"), { posts: {} }).posts || {}
+let legacyCounted = 0
+for (const [slug, problem] of Object.entries(legacy)) {
+  const row = rows.get(problem)
+  if (!row) continue
+  if (!blogData.includes(`slug: "${slug}"`)) continue
+  row.published++
+  legacyCounted++
+}
+
 const list = [...rows.values()].sort((a, b) => a.pending - b.pending || a.published - b.published)
 
 const pad = (s, n) => String(s).padEnd(n)
@@ -67,6 +80,8 @@ console.log("")
 console.log(`clusters: ${list.length} | nothing queued: ${dry.length} | no content at all: ${empty.length}`)
 if (dry.length > 0) console.log(`queue these next: ${dry.map((r) => r.key).join(", ")}`)
 if (empty.length > 0) console.log(`never covered: ${empty.map((r) => r.key).join(", ")}`)
-if (untagged > 0) console.log(`queue items without a cluster: ${untagged} (published before clusters existed)`)
+if (untagged > 0) console.log(`queue items without a cluster: ${untagged}`)
 console.log("")
-console.log("scope: counts only posts that came through content/queue; older hand-written posts are not tagged.")
+console.log(
+  `scope: queue metas + ${legacyCounted} hand-written posts mapped in content/queue/legacy-clusters.json.`
+)

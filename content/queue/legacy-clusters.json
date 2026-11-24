@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "_comment": "Hand-written posts that predate the queue, mapped to the problem cluster they serve. Only scripts/cluster-coverage.js reads this, so it cannot affect publishing. Posts about subscribers, upload timing, retention, the algorithm or general view diagnosis are deliberately absent: they are not packaging problems and counting them would make a thin cluster look covered.",
+  "posts": {
+    "change-youtube-thumbnail-after-upload": "thumbnail-choice",
+    "how-to-audit-youtube-video-packaging-before-filming": "ctr-diagnosis",
+    "how-to-find-outlier-youtube-videos": "idea-gap",
+    "how-to-find-youtube-content-gaps": "idea-gap",
+    "how-to-generate-youtube-video-ideas": "idea-generation",
+    "how-to-improve-youtube-thumbnail-ctr": "ctr-diagnosis",
+    "how-to-test-thumbnails-before-publishing": "thumbnail-choice",
+    "is-my-youtube-thumbnail-good": "ctr-diagnosis",
+    "is-thumbnail-tester-safe": "thumbnail-choice",
+    "mobile-viewport-truncation-youtube-titles": "title-truncation",
+    "reverse-engineering-competitor-comment-demand-gaps": "idea-gap",
+    "title-vs-thumbnail-youtube": "ctr-diagnosis",
+    "what-is-a-good-youtube-ctr": "ctr-diagnosis",
+    "what-is-the-best-youtube-title-length": "title-truncation",
+    "why-high-impressions-low-ctr-youtube": "ctr-diagnosis",
+    "youtube-thumbnail-blurry-on-mobile": "thumbnail-contrast",
+    "youtube-thumbnail-contrast": "thumbnail-contrast",
+    "youtube-thumbnail-score-meaning": "ctr-diagnosis",
+    "youtube-thumbnail-size-and-safe-zones": "thumbnail-text",
+    "youtube-title-cut-off": "title-truncation"
+  }
+}
