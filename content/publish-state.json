@@ -14,10 +14,11 @@
       "youtube-thumbnail-before-after"
     ],
     "2026-11-24": [
-      "youtube-thumbnail-3-second-test"
+      "youtube-thumbnail-3-second-test",
+      "youtube-thumbnail-arrows-circles"
     ]
   },
-  "lastPublishedAt": "2026-11-24T01:13:31.841Z",
+  "lastPublishedAt": "2026-11-24T05:38:40.916Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -67,6 +68,11 @@
     {
       "slug": "youtube-thumbnail-3-second-test",
       "at": "2026-11-24T01:13:31.841Z",
+      "date": "2026-11-24"
+    },
+    {
+      "slug": "youtube-thumbnail-arrows-circles",
+      "at": "2026-11-24T05:38:40.916Z",
       "date": "2026-11-24"
     }
   ]
