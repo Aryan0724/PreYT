@@ -12,9 +12,12 @@
       "youtube-title-numbers",
       "youtube-title-question-vs-statement",
       "youtube-thumbnail-before-after"
+    ],
+    "2026-11-24": [
+      "youtube-thumbnail-3-second-test"
     ]
   },
-  "lastPublishedAt": "2026-11-23T17:08:31.714Z",
+  "lastPublishedAt": "2026-11-24T01:13:31.841Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -60,6 +63,11 @@
       "slug": "youtube-thumbnail-before-after",
       "at": "2026-11-23T17:08:31.714Z",
       "date": "2026-11-23"
+    },
+    {
+      "slug": "youtube-thumbnail-3-second-test",
+      "at": "2026-11-24T01:13:31.841Z",
+      "date": "2026-11-24"
     }
   ]
 }
