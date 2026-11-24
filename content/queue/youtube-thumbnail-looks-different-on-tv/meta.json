@@ -6,12 +6,20 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "A YouTube thumbnail shown on a television screen",
-  "tags": ["Thumbnail Design", "TV Viewing", "Contrast", "Luminance", "Safe Zones"],
+  "tags": [
+    "Thumbnail Design",
+    "TV Viewing",
+    "Contrast",
+    "Luminance",
+    "Safe Zones"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-blurry-on-mobile",
     "youtube-thumbnail-size-and-safe-zones",
     "youtube-thumbnail-score-meaning",
     "is-my-youtube-thumbnail-good"
-  ]
+  ],
+  "problem": "thumbnail-feed",
+  "keywords": []
 }

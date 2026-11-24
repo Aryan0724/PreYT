@@ -6,12 +6,20 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "A before-and-after YouTube thumbnail split into two halves",
-  "tags": ["Thumbnail Design", "Before and After", "Visual Contrast", "Feed Size", "YouTube CTR"],
+  "tags": [
+    "Thumbnail Design",
+    "Before and After",
+    "Visual Contrast",
+    "Feed Size",
+    "YouTube CTR"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-contrast",
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-text-readability",
     "youtube-thumbnail-blurry-on-mobile",
     "why-high-impressions-low-ctr-youtube"
-  ]
+  ],
+  "problem": "thumbnail-subject",
+  "keywords": []
 }

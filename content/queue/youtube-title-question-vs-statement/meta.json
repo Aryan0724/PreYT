@@ -6,12 +6,20 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "Comparing a question title with a statement title",
-  "tags": ["YouTube Titles", "Questions", "Statements", "Curiosity", "Title Testing"],
+  "tags": [
+    "YouTube Titles",
+    "Questions",
+    "Statements",
+    "Curiosity",
+    "Title Testing"
+  ],
   "relatedSlugs": [
     "what-is-the-best-youtube-title-length",
     "youtube-title-cut-off",
     "title-vs-thumbnail-youtube",
     "youtube-title-thumbnail-match",
     "is-my-youtube-thumbnail-good"
-  ]
+  ],
+  "problem": "title-curiosity",
+  "keywords": []
 }

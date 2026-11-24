@@ -6,12 +6,20 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "A YouTube thumbnail shown against a dark feed background",
-  "tags": ["Dark Mode", "Thumbnail Contrast", "Luminance", "YouTube Design", "Mobile Feed"],
+  "tags": [
+    "Dark Mode",
+    "Thumbnail Contrast",
+    "Luminance",
+    "YouTube Design",
+    "Mobile Feed"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-score-meaning",
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-blurry-on-mobile",
     "why-high-impressions-low-ctr-youtube"
-  ]
+  ],
+  "problem": "thumbnail-contrast",
+  "keywords": []
 }

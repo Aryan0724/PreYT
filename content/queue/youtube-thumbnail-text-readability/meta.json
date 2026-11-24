@@ -6,12 +6,20 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "Checking whether thumbnail text is readable at feed size",
-  "tags": ["Thumbnail Text", "Readability", "Contrast", "Mobile Feed", "Thumbnail Design"],
+  "tags": [
+    "Thumbnail Text",
+    "Readability",
+    "Contrast",
+    "Mobile Feed",
+    "Thumbnail Design"
+  ],
   "relatedSlugs": [
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-blurry-on-mobile",
     "youtube-title-cut-off",
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-score-meaning"
-  ]
+  ],
+  "problem": "thumbnail-text",
+  "keywords": []
 }

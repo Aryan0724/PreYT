@@ -6,12 +6,20 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "6 min read",
   "featuredImageAlt": "Previewing a YouTube thumbnail in a mobile feed card",
-  "tags": ["Thumbnail Preview", "Mobile Feed", "Pre-Publish Checks", "Titles", "YouTube Design"],
+  "tags": [
+    "Thumbnail Preview",
+    "Mobile Feed",
+    "Pre-Publish Checks",
+    "Titles",
+    "YouTube Design"
+  ],
   "relatedSlugs": [
     "how-to-test-thumbnails-before-publishing",
     "youtube-thumbnail-blurry-on-mobile",
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-size-and-safe-zones"
-  ]
+  ],
+  "problem": "thumbnail-feed",
+  "keywords": []
 }

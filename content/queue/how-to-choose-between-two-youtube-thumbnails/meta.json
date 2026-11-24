@@ -6,12 +6,20 @@
   "categorySlug": "titles-thumbnails",
   "readTime": "7 min read",
   "featuredImageAlt": "Comparing two YouTube thumbnail options",
-  "tags": ["Thumbnail Testing", "A/B Comparison", "Contrast", "Design Decisions", "YouTube CTR"],
+  "tags": [
+    "Thumbnail Testing",
+    "A/B Comparison",
+    "Contrast",
+    "Design Decisions",
+    "YouTube CTR"
+  ],
   "relatedSlugs": [
     "is-my-youtube-thumbnail-good",
     "youtube-thumbnail-contrast",
     "youtube-thumbnail-score-meaning",
     "how-to-test-thumbnails-before-publishing",
     "why-high-impressions-low-ctr-youtube"
-  ]
+  ],
+  "problem": "thumbnail-choice",
+  "keywords": []
 }
