@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { getPostBySlug, getAllPosts } from "@/lib/blog-data"
+import clusterData from "@/content/queue/clusters.json"
 import {
   Clock,
   Calendar,
@@ -35,6 +36,19 @@ const TOOL_EMBEDS: Record<string, { label: string; Component: ComponentType }> =
   "idea-generator": { label: "Live Video Idea Generator", Component: IdeaGenerator },
   "public-feed-previewer": { label: "Live Feed Preview", Component: PublicFeedPreviewer },
   "content-gap-finder": { label: "Live Content Gap Finder", Component: ContentGapFinder },
+}
+
+/**
+ * Product names for structured data. Kept separate from the CTA copy, which is
+ * written per problem and would read as a sentence rather than a name.
+ */
+const TOOL_NAMES: Record<string, string> = {
+  "thumbnail-analyzer": "YouTube Thumbnail Analyzer",
+  "thumbnail-tester": "YouTube Thumbnail Tester",
+  "title-analyzer": "YouTube Title Analyzer",
+  "idea-generator": "YouTube Video Idea Generator",
+  "public-feed-previewer": "YouTube Feed Preview",
+  "content-gap-finder": "YouTube Content Gap Finder",
 }
 
 /**
@@ -260,6 +274,16 @@ export default async function BlogPostPage({ params }: PageProps) {
   const embeddedTool = [...post.content.matchAll(/\[\[tool:([a-z0-9-]+)/g)].map((m) => m[1])[0]
   const toolCta = embeddedTool ? TOOL_CTAS[embeddedTool] : undefined
 
+  // Structured data: the topic is the cluster when the post came through the
+  // queue, otherwise its category. The tool is named separately so a crawler
+  // can associate the article with the thing that answers it. Every post that
+  // embeds a tool gets this, not only the ones written since clusters existed.
+  const cluster = post.problem
+    ? (clusterData.clusters as Record<string, { label: string; tool: string }>)[post.problem]
+    : undefined
+  const toolName = embeddedTool ? TOOL_NAMES[embeddedTool] : undefined
+  const jsonLdKeywords = [...new Set([...(post.keywords ?? []), ...post.tags])].join(", ")
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -277,7 +301,26 @@ export default async function BlogPostPage({ params }: PageProps) {
         "dateModified": post.updatedAt || post.publishedAt,
         "mainEntityOfPage": articleUrl,
         "articleSection": post.category,
-        "keywords": post.tags.join(", "),
+        "keywords": jsonLdKeywords,
+        ...(toolName && embeddedTool
+          ? {
+              "about": {
+                "@type": "Thing",
+                "name": cluster?.label ?? post.category
+              },
+              "mentions": {
+                "@type": "SoftwareApplication",
+                "name": toolName,
+                "url": `https://preyt.integralgroups.in${TOOL_CTAS[embeddedTool].href}`,
+                "applicationCategory": "DesignApplication",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD"
+                }
+              }
+            }
+          : {}),
         "author": {
           "@type": "Organization",
           "name": post.author.name,
