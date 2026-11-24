@@ -13,8 +13,17 @@ $action = New-ScheduledTaskAction `
   -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$script`""
 
 # Runs every two hours so a dropped GitHub cron tick is recovered quickly.
-$start = (Get-Date).Date.AddHours(2).AddMinutes(37)
+# Anchored to :37 on even hours, and repeated indefinitely. The start is the
+# next such slot, not "now + 2h", so re-registering does not shift the cadence.
+$now = Get-Date
+$start = $now.Date.AddMinutes(37)
+while ($start -lt $now) { $start = $start.AddHours(2) }
 $trigger = New-ScheduledTaskTrigger -Once -At $start -RepetitionInterval (New-TimeSpan -Hours 2)
+
+# A machine that was off overnight misses every repetition. Logging in is the
+# one event we can rely on, and the workflow gate makes the extra dispatch
+# free: if no post is due, nothing is built or published.
+$logon = New-ScheduledTaskTrigger -AtLogOn
 
 $settings = New-ScheduledTaskSettingsSet `
   -StartWhenAvailable `
@@ -25,7 +34,7 @@ $settings = New-ScheduledTaskSettingsSet `
 Register-ScheduledTask `
   -TaskName $taskName `
   -Action $action `
-  -Trigger $trigger `
+  -Trigger @($trigger, $logon) `
   -Settings $settings `
   -Description 'Dispatches the PreYT publish workflow; GitHub cron drops ticks in private repos.' `
   -Force | Out-Null

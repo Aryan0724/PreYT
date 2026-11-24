@@ -27,7 +27,19 @@ if (-not (Test-Path $gh)) {
   $gh = $cmd.Source
 }
 
+# After a cold boot the network can take a minute. Waiting here is what turns a
+# logon catch-up into a real dispatch instead of a logged ERROR.
+for ($i = 0; $i -lt 12; $i++) {
+  try {
+    [void][System.Net.Dns]::GetHostAddresses('api.github.com')
+    break
+  } catch {
+    Start-Sleep -Seconds 10
+  }
+}
+
 $stamp = Get-Date -Format s
+
 try {
   $out = & $gh workflow run $workflow --repo $repo --ref main 2>&1
   if ($LASTEXITCODE -ne 0) {
