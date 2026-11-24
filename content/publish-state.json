@@ -16,10 +16,11 @@
     "2026-11-24": [
       "youtube-thumbnail-3-second-test",
       "youtube-thumbnail-arrows-circles",
-      "youtube-thumbnail-same-template-every-video"
+      "youtube-thumbnail-same-template-every-video",
+      "youtube-thumbnail-text-outline-or-shadow"
     ]
   },
-  "lastPublishedAt": "2026-11-24T09:08:26.751Z",
+  "lastPublishedAt": "2026-11-24T12:37:19.053Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -79,6 +80,11 @@
     {
       "slug": "youtube-thumbnail-same-template-every-video",
       "at": "2026-11-24T09:08:26.751Z",
+      "date": "2026-11-24"
+    },
+    {
+      "slug": "youtube-thumbnail-text-outline-or-shadow",
+      "at": "2026-11-24T12:37:19.053Z",
       "date": "2026-11-24"
     }
   ]
