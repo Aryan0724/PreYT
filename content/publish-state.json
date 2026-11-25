@@ -22,10 +22,11 @@
     ],
     "2026-11-25": [
       "youtube-thumbnail-colors-perception",
-      "youtube-title-colon-vs-dash"
+      "youtube-title-colon-vs-dash",
+      "youtube-title-first-word"
     ]
   },
-  "lastPublishedAt": "2026-11-25T05:08:02.841Z",
+  "lastPublishedAt": "2026-11-25T09:33:08.224Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -105,6 +106,11 @@
     {
       "slug": "youtube-title-colon-vs-dash",
       "at": "2026-11-25T05:08:02.841Z",
+      "date": "2026-11-25"
+    },
+    {
+      "slug": "youtube-title-first-word",
+      "at": "2026-11-25T09:33:08.224Z",
       "date": "2026-11-25"
     }
   ]

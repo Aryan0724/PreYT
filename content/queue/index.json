@@ -82,7 +82,8 @@
     },
     {
       "slug": "youtube-title-first-word",
-      "status": "pending"
+      "status": "published",
+      "publishedAt": "2026-11-25T09:33:08.224Z"
     },
     {
       "slug": "youtube-thumbnail-minimal-vs-busy",
