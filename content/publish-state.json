@@ -21,10 +21,11 @@
       "youtube-thumbnail-face-expression"
     ],
     "2026-11-25": [
-      "youtube-thumbnail-colors-perception"
+      "youtube-thumbnail-colors-perception",
+      "youtube-title-colon-vs-dash"
     ]
   },
-  "lastPublishedAt": "2026-11-25T00:35:21.685Z",
+  "lastPublishedAt": "2026-11-25T05:08:02.841Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -99,6 +100,11 @@
     {
       "slug": "youtube-thumbnail-colors-perception",
       "at": "2026-11-25T00:35:21.685Z",
+      "date": "2026-11-25"
+    },
+    {
+      "slug": "youtube-title-colon-vs-dash",
+      "at": "2026-11-25T05:08:02.841Z",
       "date": "2026-11-25"
     }
   ]
