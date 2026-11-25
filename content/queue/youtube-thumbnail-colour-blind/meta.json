@@ -1,0 +1,29 @@
+{
+  "slug": "youtube-thumbnail-colour-blind",
+  "title": "Do Your Thumbnails Work for Colour-Blind Viewers?",
+  "description": "A thumbnail that separates only by hue loses its message for some viewers, and for everyone once it is compressed or seen in a hurry. How to check with luminance instead.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "6 min read",
+  "featuredImageAlt": "The same thumbnail in colour and desaturated to greyscale",
+  "tags": [
+    "Thumbnail Design",
+    "Accessibility",
+    "Contrast",
+    "Legibility"
+  ],
+  "relatedSlugs": [
+    "youtube-thumbnail-contrast",
+    "youtube-thumbnail-dark-mode",
+    "youtube-thumbnail-score-meaning",
+    "is-my-youtube-thumbnail-good",
+    "youtube-thumbnail-blurry-on-mobile"
+  ],
+  "problem": "thumbnail-accessibility",
+  "keywords": [
+    "colour blind youtube thumbnail",
+    "accessible youtube thumbnail",
+    "thumbnail colour contrast",
+    "thumbnail greyscale test"
+  ]
+}

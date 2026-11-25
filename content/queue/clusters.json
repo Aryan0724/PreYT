@@ -213,6 +213,39 @@
         "thumbnail promise vs video",
         "honest clickbait youtube"
       ]
+    },
+    "thumbnail-refresh": {
+      "label": "Replacing thumbnails on old videos",
+      "tool": "thumbnail-tester",
+      "searchIntent": "an older video still gets impressions but the thumbnail looks dated",
+      "keywords": [
+        "update old youtube thumbnail",
+        "should i change my thumbnail on an old video",
+        "new thumbnail old video",
+        "refreshing youtube thumbnails"
+      ]
+    },
+    "title-refresh": {
+      "label": "Rewriting titles on old videos",
+      "tool": "title-analyzer",
+      "searchIntent": "old titles were written before I understood mobile truncation",
+      "keywords": [
+        "rewrite old youtube title",
+        "change video title after upload",
+        "update youtube title old video",
+        "old youtube titles cut off"
+      ]
+    },
+    "thumbnail-accessibility": {
+      "label": "Thumbnails that survive colour-blindness and greyscale",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "my thumbnail relies on colour and disappears for some viewers",
+      "keywords": [
+        "colour blind youtube thumbnail",
+        "accessible youtube thumbnail",
+        "thumbnail colour contrast",
+        "thumbnail in greyscale"
+      ]
     }
   }
 }
