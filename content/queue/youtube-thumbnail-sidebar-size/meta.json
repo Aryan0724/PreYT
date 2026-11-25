@@ -1,0 +1,29 @@
+{
+  "slug": "youtube-thumbnail-sidebar-size",
+  "title": "Why Does Your Thumbnail Look Worse in the Sidebar?",
+  "description": "The suggested sidebar renders a thumbnail much smaller than the home feed, next to a title. Same image, different job — and most thumbnails are only checked against the easier one.",
+  "category": "Titles & Thumbnails",
+  "categorySlug": "titles-thumbnails",
+  "readTime": "6 min read",
+  "featuredImageAlt": "A YouTube suggested sidebar with small thumbnails beside video titles",
+  "tags": [
+    "Thumbnail Design",
+    "Suggested Feed",
+    "Mobile Feed",
+    "Click-Through Rate"
+  ],
+  "relatedSlugs": [
+    "youtube-thumbnail-feed-preview",
+    "youtube-thumbnail-looks-different-on-tv",
+    "youtube-thumbnail-size-and-safe-zones",
+    "is-my-youtube-thumbnail-good",
+    "youtube-thumbnail-blurry-on-mobile"
+  ],
+  "problem": "thumbnail-feed",
+  "keywords": [
+    "youtube sidebar thumbnail size",
+    "thumbnail looks bad in suggested",
+    "youtube suggested thumbnail small",
+    "thumbnail next to title"
+  ]
+}

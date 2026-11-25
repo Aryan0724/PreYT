@@ -189,6 +189,30 @@
         "youtube impressions but no clicks",
         "improve youtube ctr"
       ]
+    },
+    "title-format": {
+      "label": "Title format and structure",
+      "tool": "title-analyzer",
+      "searchIntent": "I do not know what shape a good YouTube title should take",
+      "keywords": [
+        "youtube title format",
+        "listicle or story youtube title",
+        "how to structure a youtube title",
+        "youtube title template",
+        "youtube title patterns"
+      ]
+    },
+    "packaging-credibility": {
+      "label": "Curiosity without breaking the promise",
+      "tool": "title-analyzer",
+      "searchIntent": "my thumbnail or title feels like clickbait and viewers leave",
+      "keywords": [
+        "youtube clickbait thumbnail",
+        "clickbait without lying",
+        "curiosity gap youtube title",
+        "thumbnail promise vs video",
+        "honest clickbait youtube"
+      ]
     }
   }
 }
