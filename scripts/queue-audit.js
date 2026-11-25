@@ -51,6 +51,16 @@ for (const name of fs.readdirSync(QUEUE_DIR)) {
 const problems = []
 const keywordOwners = new Map()
 
+// The publisher reads content/queue/index.json, not the directory listing, so a
+// post can sit in the queue looking ready and never be published. That is the
+// failure this check exists for: it is invisible in every other report.
+const index = readJson(path.join(QUEUE_DIR, "index.json"), { items: [] })
+const indexed = new Map((index.items || []).map((i) => [i.slug, i.status]))
+const unregistered = pending.filter((p) => !indexed.has(p.slug)).map((p) => p.slug)
+const orphaned = (index.items || [])
+  .filter((i) => i.status !== "published" && !fs.existsSync(path.join(QUEUE_DIR, i.slug, "meta.json")))
+  .map((i) => i.slug)
+
 console.log(`pending posts: ${pending.length}\n`)
 
 for (const item of pending) {
@@ -88,9 +98,18 @@ for (const item of pending) {
 }
 
 console.log("")
-if (problems.length === 0) {
-  console.log("audit clean: every pending post has a cluster, keywords and the right tool")
+if (unregistered.length > 0) {
+  console.log(`FAIL ${unregistered.length} pending post(s) missing from index.json (the publisher cannot see them):`)
+  for (const slug of unregistered) console.log(`     - ${slug}`)
+  console.log("     fix: add them to content/queue/index.json as status \"pending\"")
+}
+if (orphaned.length > 0) {
+  console.log(`FAIL ${orphaned.length} index entr(y|ies) point at a missing queue directory:`)
+  for (const slug of orphaned) console.log(`     - ${slug}`)
+}
+if (problems.length === 0 && unregistered.length === 0 && orphaned.length === 0) {
+  console.log("audit clean: every pending post is indexed, has a cluster, keywords and the right tool")
 } else {
-  console.log(`${problems.length} of ${pending.length} pending posts need attention`)
+  if (problems.length > 0) console.log(`${problems.length} of ${pending.length} pending posts need attention`)
   if (!WARN_ONLY) process.exitCode = 1
 }
