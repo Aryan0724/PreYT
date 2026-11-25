@@ -19,9 +19,12 @@
       "youtube-thumbnail-same-template-every-video",
       "youtube-thumbnail-text-outline-or-shadow",
       "youtube-thumbnail-face-expression"
+    ],
+    "2026-11-25": [
+      "youtube-thumbnail-colors-perception"
     ]
   },
-  "lastPublishedAt": "2026-11-24T17:08:29.750Z",
+  "lastPublishedAt": "2026-11-25T00:35:21.685Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -92,6 +95,11 @@
       "slug": "youtube-thumbnail-face-expression",
       "at": "2026-11-24T17:08:29.750Z",
       "date": "2026-11-24"
+    },
+    {
+      "slug": "youtube-thumbnail-colors-perception",
+      "at": "2026-11-25T00:35:21.685Z",
+      "date": "2026-11-25"
     }
   ]
 }
