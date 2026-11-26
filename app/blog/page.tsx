@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { getAllPosts, getAllCategories } from "@/lib/blog-data"
+import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 import { BookOpen, Clock, Calendar, ArrowRight, Sparkles, TrendingUp, ShieldCheck } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -188,6 +189,18 @@ export default function BlogIndexPage() {
             >
               Test Draft in Mobile Feed <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+
+          {/* Checklist capture — for the reader who is not ready to run a tool yet */}
+          <div className="mt-6 p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200">
+            <EmailCaptureForm
+              source="blog:index"
+              kind="checklist"
+              heading="Get the pre-upload checklist"
+              description="12 checks, each mapped to the free tool that tests it. No account, no card."
+              nextHref="/youtube-thumbnail-analyzer"
+              nextLabel="Check my thumbnail"
+            />
           </div>
         </main>
       </div>
