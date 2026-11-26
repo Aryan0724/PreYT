@@ -1,4 +1,4 @@
-﻿# Content Architecture (Run 2)
+# Content Architecture (Run 2)
 
 Generated: 2026-11-27
 Source: `docs/geo/content-audit.json` + manual rules.
@@ -6,7 +6,7 @@ Source: `docs/geo/content-audit.json` + manual rules.
 ## Classification rules
 - **KEEP**: accurate, has cluster/tool or serves a clear purpose, no integrity issue.
 - **UPDATE**: salvageable but needs cluster/tool/FAQ/internal links/evidence-qualified claims/expansion.
-- **MERGE**: near-duplicate intent; redirect weaker to stronger. 1 candidate flagged (see below).
+- **MERGE**: near-duplicate intent; redirect weaker to stronger. None found at 0.50 threshold.
 - **REDIRECT**: superseded by a better canonical. None required now.
 - **NOINDEX**: utility/low-search-value page that should remain accessible but not indexed.
 - **DELETE**: no value and no recovery path. None required now.
@@ -15,33 +15,33 @@ Source: `docs/geo/content-audit.json` + manual rules.
 
 | Slug | Date | Words | Cluster | Tool | Action | Notes |
 |---|---:|---:|---|---|---|---|
-| `what-is-the-best-youtube-title-length` | undefined | 509 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ |
-| `youtube-thumbnail-size-and-safe-zones` | undefined | 466 | thumbnail-text | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review |
-| `how-to-improve-youtube-thumbnail-ctr` | undefined | 557 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review |
-| `how-to-find-youtube-content-gaps` | undefined | 586 | idea-gap | content-gap-finder | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review |
-| `how-to-test-thumbnails-before-publishing` | undefined | 500 | thumbnail-choice | thumbnail-tester | **UPDATE** | thin (<700 words); no FAQ |
-| `how-to-audit-youtube-video-packaging-before-filming` | undefined | 574 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ |
-| `mobile-viewport-truncation-youtube-titles` | undefined | 547 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ |
-| `reverse-engineering-competitor-comment-demand-gaps` | undefined | 504 | idea-gap | content-gap-finder | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review |
-| `youtube-seo-vs-suggested-browse-algorithm` | undefined | 486 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords; very thin/off-core but salvageable if reframed |
+| `what-is-the-best-youtube-title-length` | undefined | 661 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ |
+| `youtube-thumbnail-size-and-safe-zones` | undefined | 605 | thumbnail-text | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review |
+| `how-to-improve-youtube-thumbnail-ctr` | undefined | 698 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review |
+| `how-to-find-youtube-content-gaps` | undefined | 716 | idea-gap | content-gap-finder | **UPDATE** | no FAQ; numeric claims need evidence review |
+| `how-to-test-thumbnails-before-publishing` | undefined | 643 | thumbnail-choice | thumbnail-tester | **UPDATE** | thin (<700 words); no FAQ |
+| `how-to-audit-youtube-video-packaging-before-filming` | undefined | 697 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ |
+| `mobile-viewport-truncation-youtube-titles` | undefined | 679 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ |
+| `reverse-engineering-competitor-comment-demand-gaps` | undefined | 648 | idea-gap | content-gap-finder | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review |
+| `youtube-seo-vs-suggested-browse-algorithm` | undefined | 614 | — | — | **UPDATE** | no problem cluster; no tool embed; thin (<700 words); no FAQ; numeric claims need evidence review; very thin/off-core but salvageable if reframed |
 | `change-youtube-thumbnail-after-upload` | undefined | 1527 | thumbnail-choice | thumbnail-analyzer | **UPDATE** | no FAQ; numeric claims need evidence review |
 | `what-is-a-good-youtube-ctr` | undefined | 1468 | ctr-diagnosis | public-feed-previewer | **UPDATE** | no FAQ |
-| `why-is-my-youtube-video-flopping` | undefined | 1570 | â€” | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review; missing keywords |
+| `why-is-my-youtube-video-flopping` | undefined | 1570 | — | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review |
 | `how-to-find-outlier-youtube-videos` | undefined | 1448 | idea-gap | content-gap-finder | **UPDATE** | no FAQ; numeric claims need evidence review |
-| `why-is-my-youtube-video-not-getting-impressions` | undefined | 1457 | â€” | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; missing keywords |
-| `why-are-my-youtube-views-dropping` | undefined | 1283 | â€” | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review; missing keywords |
-| `when-is-the-best-time-to-upload-on-youtube` | undefined | 1164 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review; missing keywords |
-| `what-is-a-good-audience-retention-rate-on-youtube` | undefined | 1429 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review; missing keywords |
-| `can-you-see-who-viewed-your-youtube-video` | undefined | 1069 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `how-to-get-more-subscribers-on-youtube` | undefined | 1440 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review; missing keywords |
-| `how-to-get-your-first-100-subscribers-on-youtube` | undefined | 1138 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review; missing keywords |
-| `why-is-my-new-youtube-video-not-getting-views` | undefined | 1288 | â€” | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review; missing keywords |
+| `why-is-my-youtube-video-not-getting-impressions` | undefined | 1457 | — | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ |
+| `why-are-my-youtube-views-dropping` | undefined | 1283 | — | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review |
+| `when-is-the-best-time-to-upload-on-youtube` | undefined | 1164 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review |
+| `what-is-a-good-audience-retention-rate-on-youtube` | undefined | 1429 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review |
+| `can-you-see-who-viewed-your-youtube-video` | undefined | 1069 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ |
+| `how-to-get-more-subscribers-on-youtube` | undefined | 1440 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review |
+| `how-to-get-your-first-100-subscribers-on-youtube` | undefined | 1138 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review |
+| `why-is-my-new-youtube-video-not-getting-views` | undefined | 1288 | — | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review |
 | `how-to-generate-youtube-video-ideas` | undefined | 1421 | idea-generation | idea-generator | **UPDATE** | no FAQ; numeric claims need evidence review |
-| `why-are-my-youtube-views-stuck` | undefined | 1284 | â€” | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review; missing keywords |
+| `why-are-my-youtube-views-stuck` | undefined | 1284 | — | public-feed-previewer | **UPDATE** | no problem cluster; no FAQ; numeric claims need evidence review |
 | `why-high-impressions-low-ctr-youtube` | undefined | 1501 | ctr-diagnosis | thumbnail-analyzer | **KEEP** | custom landing page; keep canonical at /blog/why-high-impressions-low-ctr-youtube; no FAQ |
 | `title-vs-thumbnail-youtube` | undefined | 1135 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | no FAQ |
-| `how-to-grow-on-youtube-in-2027` | undefined | 1045 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `how-to-get-your-first-1000-subscribers-on-youtube` | undefined | 1230 | â€” | â€” | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review; missing keywords |
+| `how-to-grow-on-youtube-in-2027` | undefined | 1045 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ |
+| `how-to-get-your-first-1000-subscribers-on-youtube` | undefined | 1230 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review |
 | `is-my-youtube-thumbnail-good` | undefined | 492 | ctr-diagnosis | thumbnail-analyzer | **KEEP** | custom landing page; keep canonical at /blog/is-my-youtube-thumbnail-good; thin (<700 words); no FAQ |
 | `youtube-thumbnail-blurry-on-mobile` | undefined | 397 | thumbnail-contrast | thumbnail-analyzer | **KEEP** | custom landing page; keep canonical at /blog/youtube-thumbnail-blurry-on-mobile; thin (<700 words); no FAQ |
 | `youtube-title-cut-off` | undefined | 451 | title-truncation | title-analyzer | **KEEP** | custom landing page; keep canonical at /blog/youtube-title-cut-off; thin (<700 words); no FAQ |
@@ -102,10 +102,3 @@ These 7 slugs have custom `app/blog/<slug>/page.tsx` files that shadow `app/blog
 3. Review numeric claims in flagged posts; qualify or remove unsourced stats.
 4. Align 7 legacy static pages with dynamic CTA/tracking components.
 5. Add BlogToolCta/funnel parity to posts missing tool embeds after cluster assignment.
-
-## Near-duplicate candidates
-
-| A | B | Score | Note |
-|---|---:|---:|---|
-| `mobile-viewport-truncation-youtube-titles` | `youtube-title-cut-off` | 0.60 (title 0.27, kw 1.00) | Same topic; keep custom `youtube-title-cut-off` page, consider merging/redirecting the shorter dynamic post after content review. |
-

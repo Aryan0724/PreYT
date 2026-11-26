@@ -1032,6 +1032,7 @@ You can speed it up with tools. PreYT's [Content Gap Finder](/youtube-content-ga
       "what-is-the-best-youtube-title-length",
       "how-to-audit-youtube-video-packaging-before-filming"
     ],
+    keywords: ["youtube seo vs browse","youtube suggested vs search","where youtube views come from"],
     isPublished: true,
     tableOfContents: [
       { id: "the-myth-of-tags-and-metadata", title: "The Myth of Tags and Keyword Stuffing", level: 2 },
@@ -1482,6 +1483,7 @@ Neither directly. Impressions follow from packaging performance combined with re
       "how-to-test-thumbnails-before-publishing",
       "why-is-my-new-youtube-video-not-getting-views"
     ],
+    keywords: ["youtube video flopping","why is my youtube video flopping","youtube video not performing"],
     isPublished: true,
     tableOfContents: [
       { id: "what-does-flop-actually-mean", title: "What Does \"Flop\" Actually Mean?", level: 2 },
@@ -1771,6 +1773,7 @@ Yes — the ratio needs only public surface data: recent videos, their view coun
       "how-to-get-more-subscribers-on-youtube",
       "title-vs-thumbnail-youtube"
     ],
+    keywords: ["youtube video not getting impressions","no impressions youtube","youtube impressions low"],
     isPublished: true,
     tableOfContents: [
       { id: "what-are-impressions-on-youtube", title: "What Are Impressions on YouTube?", level: 2 },
@@ -1903,6 +1906,7 @@ Warm-audience behavior matters — subscribers usually click more, which strengt
       "what-is-a-good-youtube-ctr",
       "youtube-seo-vs-suggested-browse-algorithm"
     ],
+    keywords: ["youtube views dropping","why are my youtube views dropping","youtube views down"],
     isPublished: true,
     tableOfContents: [
       { id: "views-have-a-shelf", title: "Views Have a Shelf — That's Normal", level: 2 },
@@ -2020,6 +2024,7 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
       "why-is-my-youtube-video-flopping",
       "change-youtube-thumbnail-after-upload"
     ],
+    keywords: ["best time to upload on youtube","when to post on youtube","youtube upload time"],
     isPublished: true,
     tableOfContents: [
       { id: "does-upload-time-even-matter", title: "Does Upload Time Even Matter?", level: 2 },
@@ -2148,6 +2153,7 @@ Only when a simultaneous shared moment genuinely serves your audience — commun
       "what-is-a-good-youtube-ctr",
       "how-to-get-more-subscribers-on-youtube"
     ],
+    keywords: ["good audience retention youtube","youtube retention rate","average youtube retention"],
     isPublished: true,
     tableOfContents: [
       { id: "what-is-audience-retention", title: "What Is Audience Retention?", level: 2 },
@@ -2276,6 +2282,7 @@ For diagnosis, the curve; for catalog comparisons, average percentage viewed —
       "why-are-my-youtube-views-dropping",
       "what-is-a-good-youtube-ctr"
     ],
+    keywords: ["can you see who viewed your youtube video","youtube viewer identity","youtube analytics viewers"],
     isPublished: true,
     tableOfContents: [
       { id: "can-you-see-who-viewed-your-youtube-video", title: "Can You See Who Viewed Your YouTube Video?", level: 2 },
@@ -2395,6 +2402,7 @@ They count as views if the platform-recognized quality threshold is met, and app
       "when-is-the-best-time-to-upload-on-youtube",
       "can-you-see-who-viewed-your-youtube-video"
     ],
+    keywords: ["how to get more subscribers on youtube","get youtube subscribers","grow youtube subscribers"],
     isPublished: true,
     tableOfContents: [
       { id: "why-people-subscribe", title: "Why People Subscribe to a Channel", level: 2 },
@@ -2507,6 +2515,7 @@ Forced gates (subscribe-to-continue editing tactics, members-only cliffhangers) 
       "how-to-get-your-first-1000-subscribers-on-youtube",
       "how-to-grow-on-youtube-in-2027"
     ],
+    keywords: ["first 100 subscribers youtube","how to get 100 subscribers","new youtube channel subscribers"],
     isPublished: true,
     tableOfContents: [
       { id: "the-honest-first-100-rule", title: "The Honest Rule About Your First 100", level: 2 },
@@ -2605,6 +2614,7 @@ Not during the manual phase. One promise, one audience, one binge chain — a se
       "when-is-the-best-time-to-upload-on-youtube",
       "change-youtube-thumbnail-after-upload"
     ],
+    keywords: ["new youtube video not getting views","youtube video 0 views","new upload no views"],
     isPublished: true,
     tableOfContents: [
       { id: "how-a-new-video-gets-views", title: "How a New Video Gets Its Views (the Loading Sequence)", level: 2 },
@@ -2824,6 +2834,7 @@ Experience accelerates two things — access to your own comment demand (you've 
       "why-are-my-youtube-views-dropping",
       "what-is-a-good-audience-retention-rate-on-youtube"
     ],
+    keywords: ["youtube views stuck at 301","youtube views frozen","youtube views not updating"],
     isPublished: true,
     tableOfContents: [
       { id: "counting-versus-distribution", title: "Counting Behavior Versus Distribution", level: 2 },
@@ -3153,6 +3164,7 @@ Run the diagnostic in this order: filter impressions by traffic source, read whi
       "how-to-audit-youtube-video-packaging-before-filming",
       "why-is-my-youtube-video-not-getting-impressions"
     ],
+    keywords: ["how to grow on youtube","grow youtube channel 2027","youtube growth strategy"],
     isPublished: true,
     tableOfContents: [
       { id: "what-carries-over-unchanged", title: "What Carries Into 2027 Unchanged", level: 2 },
@@ -3247,6 +3259,7 @@ Worth doing *deliberately* — planned as a surface with its own promise and its
       "why-is-my-youtube-video-not-getting-impressions",
       "when-is-the-best-time-to-upload-on-youtube"
     ],
+    keywords: ["first 1000 subscribers youtube","get 1000 subscribers","youtube monetization subscribers"],
     isPublished: true,
     tableOfContents: [
       { id: "why-1000-is-a-different-game", title: "Why 1,000 Is a Different Game Than 100", level: 2 },

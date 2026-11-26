@@ -4,17 +4,17 @@ Total: 56 | cluster: 43 | tool: 48 | FAQ: 56 | short (<700 words): 12 | older th
 
 | Slug | Date | Words | Cluster | Tool | Links | FAQ | Flags |
 |---|---:|---:|---|---|---:|---|---|
-| `can-you-see-who-viewed-your-youtube-video` | 2026-11-07 | 1069 | ΓÇö | ΓÇö | 6 | yes | no-cluster, no-keywords, no-tool |
+| `can-you-see-who-viewed-your-youtube-video` | 2026-11-07 | 1069 | ΓÇö | ΓÇö | 6 | yes | no-cluster, no-tool |
 | `change-youtube-thumbnail-after-upload` | 2026-11-01 | 1527 | thumbnail-choice | thumbnail-analyzer | 1 | yes | numeric-claims, few-internal-links |
 | `how-to-audit-youtube-video-packaging-before-filming` | 2026-10-20 | 697 | ctr-diagnosis | thumbnail-analyzer | 0 | yes | short, few-internal-links |
 | `how-to-choose-between-two-youtube-thumbnails` | 2026-11-22 | 800 | thumbnail-choice | thumbnail-analyzer | 2 | yes | few-internal-links |
 | `how-to-find-outlier-youtube-videos` | 2026-11-03 | 1448 | idea-gap | content-gap-finder | 2 | yes | numeric-claims, few-internal-links |
 | `how-to-find-youtube-content-gaps` | 2026-10-22 | 716 | idea-gap | content-gap-finder | 0 | yes | numeric-claims, few-internal-links |
 | `how-to-generate-youtube-video-ideas` | 2026-11-10 | 1421 | idea-generation | idea-generator | 10 | yes | numeric-claims |
-| `how-to-get-more-subscribers-on-youtube` | 2026-11-07 | 1440 | ΓÇö | ΓÇö | 7 | yes | no-cluster, no-keywords, no-tool, numeric-claims |
-| `how-to-get-your-first-100-subscribers-on-youtube` | 2026-11-09 | 1138 | ΓÇö | ΓÇö | 6 | yes | no-cluster, no-keywords, no-tool, numeric-claims |
-| `how-to-get-your-first-1000-subscribers-on-youtube` | 2026-11-11 | 1230 | ΓÇö | ΓÇö | 14 | yes | no-cluster, no-keywords, no-tool, numeric-claims |
-| `how-to-grow-on-youtube-in-2027` | 2026-11-11 | 1045 | ΓÇö | ΓÇö | 16 | yes | no-cluster, no-keywords, no-tool |
+| `how-to-get-more-subscribers-on-youtube` | 2026-11-07 | 1440 | ΓÇö | ΓÇö | 7 | yes | no-cluster, no-tool, numeric-claims |
+| `how-to-get-your-first-100-subscribers-on-youtube` | 2026-11-09 | 1138 | ΓÇö | ΓÇö | 6 | yes | no-cluster, no-tool, numeric-claims |
+| `how-to-get-your-first-1000-subscribers-on-youtube` | 2026-11-11 | 1230 | ΓÇö | ΓÇö | 14 | yes | no-cluster, no-tool, numeric-claims |
+| `how-to-grow-on-youtube-in-2027` | 2026-11-11 | 1045 | ΓÇö | ΓÇö | 16 | yes | no-cluster, no-tool |
 | `how-to-improve-youtube-thumbnail-ctr` | 2026-10-23 | 698 | ctr-diagnosis | thumbnail-analyzer | 0 | yes | short, numeric-claims, few-internal-links |
 | `how-to-test-thumbnails-before-publishing` | 2026-10-21 | 643 | thumbnail-choice | thumbnail-tester | 0 | yes | short, few-internal-links |
 | `is-my-youtube-thumbnail-good` | 2026-11-18 | 492 | ctr-diagnosis | thumbnail-analyzer | 4 | yes | short, own-page |
@@ -22,18 +22,18 @@ Total: 56 | cluster: 43 | tool: 48 | FAQ: 56 | short (<700 words): 12 | older th
 | `mobile-viewport-truncation-youtube-titles` | 2026-10-18 | 679 | title-truncation | title-analyzer | 0 | yes | short, few-internal-links |
 | `reverse-engineering-competitor-comment-demand-gaps` | 2026-10-15 | 648 | idea-gap | content-gap-finder | 0 | yes | short, numeric-claims, few-internal-links |
 | `title-vs-thumbnail-youtube` | 2026-11-11 | 1135 | ctr-diagnosis | thumbnail-analyzer | 11 | yes | ΓÇö |
-| `what-is-a-good-audience-retention-rate-on-youtube` | 2026-11-05 | 1429 | ΓÇö | ΓÇö | 6 | yes | no-cluster, no-keywords, no-tool, numeric-claims |
+| `what-is-a-good-audience-retention-rate-on-youtube` | 2026-11-05 | 1429 | ΓÇö | ΓÇö | 6 | yes | no-cluster, no-tool, numeric-claims |
 | `what-is-a-good-youtube-ctr` | 2026-11-02 | 1468 | ctr-diagnosis | public-feed-previewer | 1 | yes | few-internal-links |
 | `what-is-the-best-youtube-title-length` | 2026-10-25 | 661 | title-truncation | title-analyzer | 0 | yes | short, few-internal-links |
-| `when-is-the-best-time-to-upload-on-youtube` | 2026-11-05 | 1164 | ΓÇö | ΓÇö | 5 | yes | no-cluster, no-keywords, no-tool, numeric-claims |
-| `why-are-my-youtube-views-dropping` | 2026-11-03 | 1283 | ΓÇö | public-feed-previewer | 4 | yes | no-cluster, no-keywords, numeric-claims |
-| `why-are-my-youtube-views-stuck` | 2026-11-10 | 1284 | ΓÇö | public-feed-previewer | 3 | yes | no-cluster, no-keywords, numeric-claims |
+| `when-is-the-best-time-to-upload-on-youtube` | 2026-11-05 | 1164 | ΓÇö | ΓÇö | 5 | yes | no-cluster, no-tool, numeric-claims |
+| `why-are-my-youtube-views-dropping` | 2026-11-03 | 1283 | ΓÇö | public-feed-previewer | 4 | yes | no-cluster, numeric-claims |
+| `why-are-my-youtube-views-stuck` | 2026-11-10 | 1284 | ΓÇö | public-feed-previewer | 3 | yes | no-cluster, numeric-claims |
 | `why-high-impressions-low-ctr-youtube` | 2026-11-11 | 1501 | ctr-diagnosis | thumbnail-analyzer | 14 | yes | own-page |
-| `why-is-my-new-youtube-video-not-getting-views` | 2026-11-09 | 1288 | ΓÇö | public-feed-previewer | 10 | yes | no-cluster, no-keywords, numeric-claims |
-| `why-is-my-youtube-video-flopping` | 2026-11-03 | 1570 | ΓÇö | public-feed-previewer | 2 | yes | no-cluster, no-keywords, numeric-claims, few-internal-links |
-| `why-is-my-youtube-video-not-getting-impressions` | 2026-11-03 | 1457 | ΓÇö | public-feed-previewer | 4 | yes | no-cluster, no-keywords |
+| `why-is-my-new-youtube-video-not-getting-views` | 2026-11-09 | 1288 | ΓÇö | public-feed-previewer | 10 | yes | no-cluster, numeric-claims |
+| `why-is-my-youtube-video-flopping` | 2026-11-03 | 1570 | ΓÇö | public-feed-previewer | 2 | yes | no-cluster, numeric-claims, few-internal-links |
+| `why-is-my-youtube-video-not-getting-impressions` | 2026-11-03 | 1457 | ΓÇö | public-feed-previewer | 4 | yes | no-cluster |
 | `youtube-niche-too-saturated` | 2026-11-26 | 1085 | idea-gap | content-gap-finder | 0 | yes | few-internal-links |
-| `youtube-seo-vs-suggested-browse-algorithm` | 2026-10-12 | 614 | ΓÇö | ΓÇö | 0 | yes | no-cluster, no-keywords, no-tool, short, numeric-claims, few-internal-links |
+| `youtube-seo-vs-suggested-browse-algorithm` | 2026-10-12 | 614 | ΓÇö | ΓÇö | 0 | yes | no-cluster, no-tool, short, numeric-claims, few-internal-links |
 | `youtube-thumbnail-3-second-test` | 2026-11-24 | 742 | thumbnail-feed | public-feed-previewer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-a-b-test` | 2026-11-26 | 1141 | thumbnail-choice | thumbnail-tester | 0 | yes | few-internal-links |
 | `youtube-thumbnail-arrows-circles` | 2026-11-24 | 740 | thumbnail-clutter | thumbnail-analyzer | 0 | yes | few-internal-links |
