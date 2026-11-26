@@ -87,6 +87,8 @@ export const BLOG_POSTS: BlogPost[] = [
       "how-to-improve-youtube-thumbnail-ctr",
       "youtube-title-cut-off"
     ],
+    problem: "title-truncation",
+    keywords: ["youtube title too long","youtube title cut off","youtube title character limit","youtube title mobile truncation"],
     isPublished: true,
     tableOfContents: [
       { id: "the-character-sweet-spot", title: "A Practical Working Range, Not a Universal Rule", level: 2 },
@@ -182,6 +184,8 @@ Before you publish or write your script, test the title in the browser:
       "youtube-thumbnail-blurry-on-mobile",
       "youtube-thumbnail-contrast"
     ],
+    problem: "thumbnail-text",
+    keywords: ["youtube thumbnail text size","thumbnail text outline","thumbnail text unreadable","thumbnail safe zone"],
     isPublished: true,
     tableOfContents: [
       { id: "recommended-specifications", title: "Recommended Technical Specifications", level: 2 },
@@ -279,6 +283,8 @@ Avoid publishing thumbnails with hidden text or obscured faces:
       "youtube-thumbnail-blurry-on-mobile",
       "youtube-thumbnail-contrast"
     ],
+    problem: "ctr-diagnosis",
+    keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
     isPublished: true,
     tableOfContents: [
       { id: "the-science-of-visual-salience", title: "The Science of Visual Salience & Scroll Velocity", level: 2 },
@@ -389,6 +395,8 @@ Never judge a thumbnail at 100% zoom on a 27-inch 4K monitor. Test your drafts s
       "reverse-engineering-competitor-comment-demand-gaps",
       "how-to-audit-youtube-video-packaging-before-filming"
     ],
+    problem: "idea-gap",
+    keywords: ["youtube niche saturated","youtube content gap","what to post next youtube","youtube video ideas for my niche"],
     isPublished: true,
     tableOfContents: [
       { id: "what-is-a-content-gap", title: "What is a True Content Gap on YouTube?", level: 2 },
@@ -498,6 +506,8 @@ Discover high-demand topics without spending hours digging through comments manu
       "youtube-thumbnail-size-and-safe-zones",
       "is-thumbnail-tester-safe"
     ],
+    problem: "thumbnail-choice",
+    keywords: ["choose between two youtube thumbnails","youtube thumbnail a b test","which thumbnail should i use","compare youtube thumbnails"],
     isPublished: true,
     tableOfContents: [
       { id: "the-first-24-hours-trap", title: "The First 24-Hour Impression Trap", level: 2 },
@@ -588,6 +598,8 @@ Stop publishing blind and risking your video's critical launch window:
       "mobile-viewport-truncation-youtube-titles",
       "how-to-test-thumbnails-before-publishing"
     ],
+    problem: "ctr-diagnosis",
+    keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
     isPublished: true,
     tableOfContents: [
       { id: "the-packaging-first-paradox", title: "The Packaging-First Paradox", level: 2 },
@@ -688,6 +700,8 @@ Manually testing thumbnails across simulated mobile feeds is tedious. PreYT was 
       "how-to-audit-youtube-video-packaging-before-filming",
       "youtube-title-cut-off"
     ],
+    problem: "title-truncation",
+    keywords: ["youtube title too long","youtube title cut off","youtube title character limit","youtube title mobile truncation"],
     isPublished: true,
     tableOfContents: [
       { id: "the-mobile-reality", title: "The Mobile Reality of YouTube Browse", level: 2 },
@@ -787,6 +801,8 @@ Use our **[Free YouTube Title Analyzer](/youtube-title-analyzer)** to test your 
       "how-to-find-youtube-content-gaps",
       "how-to-audit-youtube-video-packaging-before-filming"
     ],
+    problem: "idea-gap",
+    keywords: ["youtube niche saturated","youtube content gap","what to post next youtube","youtube video ideas for my niche"],
     isPublished: true,
     tableOfContents: [
       { id: "the-flaw-in-keyword-research", title: "The Flaw in Traditional Keyword Research", level: 2 },
@@ -969,6 +985,8 @@ Stop optimizing for robotic search bots. Start optimizing for human mobile feed 
       "youtube-thumbnail-size-and-safe-zones",
       "how-to-improve-youtube-thumbnail-ctr"
     ],
+    problem: "thumbnail-choice",
+    keywords: ["choose between two youtube thumbnails","youtube thumbnail a b test","which thumbnail should i use","compare youtube thumbnails"],
     isPublished: true,
     tableOfContents: [
       { id: "can-you-change-a-youtube-thumbnail-after-publishing", title: "Can You Change a YouTube Thumbnail After Publishing?", level: 2 },
@@ -1154,6 +1172,8 @@ The same logic applies: you can change titles any time, and historically express
       "how-to-test-thumbnails-before-publishing",
       "youtube-seo-vs-suggested-browse-algorithm"
     ],
+    problem: "ctr-diagnosis",
+    keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
     isPublished: true,
     tableOfContents: [
       { id: "what-is-ctr-on-youtube", title: "What Is CTR on YouTube?", level: 2 },
@@ -1469,6 +1489,8 @@ Three or more similarly configured videos sharing the same analytics profile is 
       "why-is-my-youtube-video-flopping",
       "youtube-seo-vs-suggested-browse-algorithm"
     ],
+    problem: "idea-gap",
+    keywords: ["youtube niche saturated","youtube content gap","what to post next youtube","youtube video ideas for my niche"],
     isPublished: true,
     tableOfContents: [
       { id: "what-is-an-outlier-video", title: "What Is an Outlier Video?", level: 2 },
@@ -2538,6 +2560,8 @@ Marginal at best. Tags matter little to modern distribution; a slow start lives 
       "how-to-audit-youtube-video-packaging-before-filming",
       "how-to-get-more-subscribers-on-youtube"
     ],
+    problem: "idea-generation",
+    keywords: ["youtube video ideas","what should i make next","youtube idea generator","validate youtube video idea"],
     isPublished: true,
     tableOfContents: [
       { id: "where-good-ideas-actually-come-from", title: "Where Good Ideas Actually Come From", level: 2 },
@@ -2753,6 +2777,8 @@ Different surface, different counting behavior — Shorts metrics describe swipe
       "how-to-test-thumbnails-before-publishing",
       "why-is-my-youtube-video-flopping"
     ],
+    problem: "ctr-diagnosis",
+    keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
     isPublished: true,
     tableOfContents: [
       { id: "what-this-combination-means", title: "What High Impressions + Low CTR Actually Means", level: 2 },
@@ -2867,6 +2893,8 @@ Because impressions measure *offering*, and CTR measures *card quality relative 
       "how-to-audit-youtube-video-packaging-before-filming",
       "what-is-the-best-youtube-title-length"
     ],
+    problem: "ctr-diagnosis",
+    keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
     isPublished: true,
     tableOfContents: [
       { id: "the-honest-answer", title: "The Honest Answer: It's a Division of Labor", level: 2 },
@@ -3162,6 +3190,8 @@ Almost never broken; usually a stage transition. An early spike (one viral card,
       "what-is-a-good-youtube-ctr",
       "youtube-thumbnail-contrast"
     ],
+    problem: "ctr-diagnosis",
+    keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
     isPublished: true,
     tableOfContents: [
       { id: "what-good-actually-means", title: "What Good Actually Means for a Thumbnail", level: 2 },
@@ -3242,6 +3272,8 @@ No. It draws the image to a canvas in your browser and measures it locally. Only
       "how-to-improve-youtube-thumbnail-ctr",
       "title-vs-thumbnail-youtube"
     ],
+    problem: "thumbnail-contrast",
+    keywords: ["youtube thumbnail too dark","youtube thumbnail low contrast","thumbnail unreadable on phone","thumbnail looks blurry"],
     isPublished: true,
     tableOfContents: [
       { id: "why-mobile-makes-detail-disappear", title: "Why Mobile Makes Detail Disappear", level: 2 },
@@ -3324,6 +3356,8 @@ It removes compression artifacts but not the common cause — detail density. Ex
       "is-my-youtube-thumbnail-good",
       "what-is-a-good-youtube-ctr"
     ],
+    problem: "title-truncation",
+    keywords: ["youtube title too long","youtube title cut off","youtube title character limit","youtube title mobile truncation"],
     isPublished: true,
     tableOfContents: [
       { id: "what-gets-cut-off", title: "What Actually Gets Cut Off on Mobile", level: 2 },
@@ -3404,6 +3438,8 @@ No. Too-short titles often lack enough context to earn a click from cold audienc
       "youtube-thumbnail-blurry-on-mobile",
       "title-vs-thumbnail-youtube"
     ],
+    problem: "thumbnail-contrast",
+    keywords: ["youtube thumbnail too dark","youtube thumbnail low contrast","thumbnail unreadable on phone","thumbnail looks blurry"],
     isPublished: true,
     tableOfContents: [
       { id: "what-contrast-does", title: "What Contrast Actually Does in a Feed", level: 2 },
@@ -3493,6 +3529,8 @@ Yes. The embedded analyzer samples your image in the browser and reports a focal
       "youtube-thumbnail-blurry-on-mobile",
       "how-to-improve-youtube-thumbnail-ctr"
     ],
+    problem: "ctr-diagnosis",
+    keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
     isPublished: true,
     tableOfContents: [
       { id: "what-the-number-is-built-from", title: "What the Number Is Actually Built From", level: 2 },
@@ -3597,6 +3635,8 @@ Treat small moves as noise. Change one thing, re-run, and look for a change larg
       "youtube-thumbnail-size-and-safe-zones",
       "youtube-thumbnail-blurry-on-mobile"
     ],
+    problem: "thumbnail-choice",
+    keywords: ["choose between two youtube thumbnails","youtube thumbnail a b test","which thumbnail should i use","compare youtube thumbnails"],
     isPublished: true,
     tableOfContents: [
       { id: "what-upload-means", title: "What \"Upload\" Means in a Browser Tool", level: 2 },
