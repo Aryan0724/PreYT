@@ -96,6 +96,8 @@ export const BLOG_POSTS: BlogPost[] = [
       { id: "word-count-vs-character-count", title: "Word Count vs. Character Count: A Working Range", level: 2 },
       { id: "front-loading-tension-formulas", title: "Front-Loading Tension: The 3 Core Formulas", level: 2 },
       { id: "testing-titles-in-preyt", title: "Analyze Your Title in Real Time", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## A Practical Working Range, Not a Universal Rule
@@ -157,6 +159,21 @@ Before you publish or write your script, test the title in the browser:
 * Use our **[Free YouTube Title Analyzer](/youtube-title-analyzer)** to check mobile truncation boundaries, detect power words, and calculate your curiosity score in seconds.
 
 [[tool:title-analyzer]]
+
+## Frequently Asked Questions
+
+### Is there a perfect YouTube title length?
+No. The useful range depends on the device, font and what you need to say. A practical target is to keep the main promise inside the first 40–52 characters so it survives mobile truncation.
+
+### How many characters does YouTube show on mobile?
+It varies by device and font, but many mobile feeds show roughly two lines before adding an ellipsis. Test the title at phone width instead of relying on a single character count.
+
+### Should I make my title as short as possible?
+Not if it removes the promise. Short is good when the title stays specific. A vague short title is worse than a clear, slightly longer one.
+
+### How can I check my title before publishing?
+Use the [YouTube Title Analyzer](/youtube-title-analyzer) to preview length and truncation, then compare it with the thumbnail in the [Feed Preview](/tools/youtube-feed-preview).
+
 `
   },
   {
@@ -193,6 +210,8 @@ Before you publish or write your script, test the title in the browser:
       { id: "aspect-ratio-and-scaling", title: "Aspect Ratio, 16:9, and Mobile Downscaling", level: 2 },
       { id: "color-space-and-export-settings", title: "Color Space & Export Settings for Maximum Crispness", level: 2 },
       { id: "safe-zone-simulator", title: "Simulate Your Safe Zones with PreYT", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## Recommended Technical Specifications
@@ -256,6 +275,21 @@ Avoid publishing thumbnails with hidden text or obscured faces:
 * Run deep luminance diagnostics in our **[YouTube Thumbnail Analyzer](/youtube-thumbnail-analyzer)**.
 
 [[tool:thumbnail-analyzer]]
+
+## Frequently Asked Questions
+
+### What is the recommended YouTube thumbnail size?
+YouTube recommends 1280 x 720 pixels, with a minimum width of 640 pixels, a 16:9 aspect ratio, and a file under 2MB.
+
+### Where is the YouTube thumbnail safe zone?
+Keep critical text and faces away from the bottom-right corner where the duration badge appears. Test the image at phone size because small overlays cover more of the frame than they do on desktop.
+
+### Should I use PNG or JPG for thumbnails?
+PNG is usually better for sharp text and graphics. JPG can work well for photographic images when exported at good quality and under the file-size limit.
+
+### How can I check safe zones before uploading?
+Use the [Feed Preview](/tools/youtube-feed-preview) to see the thumbnail in context and the [Thumbnail Analyzer](/youtube-thumbnail-analyzer) for contrast and legibility checks.
+
 `
   },
   {
@@ -295,6 +329,8 @@ Avoid publishing thumbnails with hidden text or obscured faces:
       { id: "heuristic-5-color-temperature-contrast", title: "5. Color Temperature Opponency", level: 2 },
       { id: "heuristic-6-avoiding-visual-burnout", title: "6. Avoiding Copycat Visual Burnout", level: 2 },
       { id: "heuristic-7-mobile-feed-pre-testing", title: "7. Mobile Feed Pre-Testing", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## The Science of Visual Salience & Scroll Velocity
@@ -371,6 +407,21 @@ Within 3 weeks, viewers develop **visual banner blindness** toward that specific
 Never judge a thumbnail at 100% zoom on a 27-inch 4K monitor. Test your drafts side-by-side using our **[YouTube Thumbnail Tester](/youtube-thumbnail-tester)** and **[YouTube Thumbnail Analyzer](/youtube-thumbnail-analyzer)** to benchmark contrast scores and safe zones before uploading.
 
 [[tool:thumbnail-analyzer]]
+
+## Frequently Asked Questions
+
+### What is a good first fix for low thumbnail CTR?
+Start with legibility at feed size: one clear subject, readable text, and strong contrast. If viewers cannot understand the image in a glance, copy and title changes have less room to work.
+
+### Does changing a thumbnail guarantee higher CTR?
+No. A new thumbnail can improve clarity, but performance depends on the audience, topic, and competition in the feed. Compare results in YouTube Analytics after the change.
+
+### Should I copy a viral thumbnail style from my niche?
+Be careful. Repeated visual patterns can become easy to ignore. Use competitors as context, then make your own subject and promise obvious.
+
+### How can I test thumbnail changes before publishing?
+Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare drafts and the [Thumbnail Analyzer](/youtube-thumbnail-analyzer) to check contrast and safe zones.
+
 `
   },
   {
@@ -405,6 +456,8 @@ Never judge a thumbnail at 100% zoom on a 27-inch 4K monitor. Test your drafts s
       { id: "measuring-market-saturation", title: "How to Measure Topic Saturation", level: 2 },
       { id: "engineering-the-whitespace-hook", title: "Engineering the Whitespace Packaging Hook", level: 2 },
       { id: "automated-gap-finder", title: "Use PreYT's Free Content Gap Finder", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## What is a True Content Gap on YouTube?
@@ -481,6 +534,21 @@ Discover high-demand topics without spending hours digging through comments manu
 * Explore our **[YouTube Video Idea Generator](/youtube-video-idea-generator)** for paired thumbnail concepts.
 
 [[tool:content-gap-finder]]
+
+## Frequently Asked Questions
+
+### What is a YouTube content gap?
+A content gap is a topic or angle viewers want, but existing videos do not answer clearly or completely. It is usually more specific than a broad keyword with high search volume.
+
+### How do I find content gaps in my niche?
+Look at recurring questions in comments, search suggestions, and competitor videos that get attention but leave obvious follow-up questions unanswered.
+
+### Is high search volume enough to pick a topic?
+No. High volume can also mean heavy competition or satisfied intent. A better gap is a real question with weak or incomplete current answers.
+
+### Can PreYT help find content gaps?
+Yes. The [Content Gap Finder](/youtube-content-gap-finder) helps surface underserved questions and angles you can evaluate before filming.
+
 `
   },
   {
@@ -515,6 +583,8 @@ Discover high-demand topics without spending hours digging through comments manu
       { id: "the-pre-upload-testing-workflow", title: "The Pre-Upload Testing Workflow", level: 2 },
       { id: "evaluating-divergent-hypotheses", title: "Formulating Divergent Hypotheses (Not Minor Color Tweaks)", level: 2 },
       { id: "using-preyts-testing-tools", title: "Test Your Thumbnails Free in PreYT", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## The First 24-Hour Impression Trap
@@ -574,6 +644,21 @@ Stop publishing blind and risking your video's critical launch window:
 * Run contrast forensics in our **[YouTube Thumbnail Analyzer](/youtube-thumbnail-analyzer)**.
 
 [[tool:thumbnail-tester]]
+
+## Frequently Asked Questions
+
+### Can you test a YouTube thumbnail before uploading?
+You can test legibility, contrast, safe zones and how it looks at feed size before publishing. You cannot get real YouTube CTR data until the video is live or tested through YouTube's native testing tools where available.
+
+### What should I check first in a thumbnail test?
+Check whether the subject is readable at phone size, whether text survives the duration badge area, and whether the image still separates in dark mode.
+
+### Is a thumbnail score the same as CTR?
+No. A score is a heuristic for legibility and composition. Use it to compare drafts, then measure real performance in YouTube Analytics.
+
+### Which tool can I use to test a thumbnail?
+Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare two versions, or the [Thumbnail Analyzer](/youtube-thumbnail-analyzer) for a single image check.
+
 `
   },
   {
@@ -609,6 +694,8 @@ Stop publishing blind and risking your video's critical launch window:
       { id: "pillar-3-curiosity-gap-index", title: "3. Linguistic Curiosity Gap Index", level: 3 },
       { id: "pre-upload-checklist", title: "Your 5-Minute Pre-Filming Audit Checklist", level: 2 },
       { id: "how-preyt-automates-the-benchmark", title: "Automating Packaging Checks with PreYT", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## The Packaging-First Paradox
@@ -676,6 +763,21 @@ Manually testing thumbnails across simulated mobile feeds is tedious. PreYT was 
 * **Editor Collaboration:** Share live spec links with your thumbnail designer and video editor so your team aligns before rendering.
 
 [[tool:thumbnail-analyzer]]
+
+## Frequently Asked Questions
+
+### What is a pre-upload packaging audit?
+It is a check of your title, thumbnail, and opening promise before you film or publish. The goal is to catch truncation, low contrast, unclear subject, and message mismatch early.
+
+### What should I check before filming?
+Check mobile title truncation, thumbnail contrast at feed size, safe-zone overlap, and whether the first 30 seconds delivers the promise in the packaging.
+
+### Do I need a large channel to benefit from packaging checks?
+No. Small channels often benefit more because the title and thumbnail have to do more work to earn the first click.
+
+### Which PreYT tools help with a packaging audit?
+Start with the [Title Analyzer](/youtube-title-analyzer), [Thumbnail Analyzer](/youtube-thumbnail-analyzer), and [Feed Preview](/tools/youtube-feed-preview).
+
 `
   },
   {
@@ -709,6 +811,8 @@ Manually testing thumbnails across simulated mobile feeds is tedious. PreYT was 
       { id: "front-loading-psychological-tension", title: "Front-Loading Psychological Tension", level: 2 },
       { id: "before-and-after-examples", title: "Before and After: Title Transformations", level: 2 },
       { id: "how-to-verify-in-preyt", title: "How to Verify Your Titles in PreYT", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## The Mobile Reality of YouTube Browse
@@ -778,6 +882,21 @@ PreYT's pre-upload Title Diagnostic automatically counts character length, model
 Use our **[Free YouTube Title Analyzer](/youtube-title-analyzer)** to test your draft title variations before filming.
 
 [[tool:title-analyzer]]
+
+## Frequently Asked Questions
+
+### Where do YouTube titles get cut off on mobile?
+Usually after about two lines in the mobile feed. The exact character count varies by device, font scale and character width, so treat 48 characters as a working baseline, not a hard rule.
+
+### What should go in the first part of the title?
+The core promise or outcome. If the viewer has to read past the ellipsis to understand the video, the title is too back-loaded.
+
+### Does desktop show the full title?
+Desktop often shows more characters than mobile, but you should still design for the smallest common viewport because most browsing happens on phones.
+
+### How do I test truncation?
+Paste the title into the [YouTube Title Analyzer](/youtube-title-analyzer) and check the mobile preview before publishing.
+
 `
   },
   {
@@ -811,6 +930,8 @@ Use our **[Free YouTube Title Analyzer](/youtube-title-analyzer)** to test your 
       { id: "step-by-step-workflow", title: "Step-by-Step Mining Framework", level: 2 },
       { id: "turning-questions-into-breakout-videos", title: "Turning Questions into Breakout Videos", level: 2 },
       { id: "automating-radar-with-preyt", title: "Automating Competitor Radar with PreYT", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## The Flaw in Traditional Keyword Research
@@ -873,6 +994,21 @@ Digging through thousands of comments by hand across 20 competitor channels take
 PreYT's **[Content Gap Finder](/youtube-content-gap-finder)** scans competitor topics automatically, clustering high-frequency questions and surfacing whitespace opportunities ranked by viewer demand.
 
 [[tool:content-gap-finder]]
+
+## Frequently Asked Questions
+
+### What is a comment demand gap?
+It is a repeated question or confusion in the comments of competitor videos. If many viewers ask for the same missing detail, the existing video did not fully satisfy the demand.
+
+### How do I know a comment gap is worth making a video about?
+Look for repetition, relevance to your niche, and a clear angle you can answer better. One comment is noise; the same question across multiple videos is a signal.
+
+### Should I copy the competitor's title and thumbnail?
+No. Use the gap as the topic insight, then package your video around the missing answer with clearer title and thumbnail.
+
+### Can I automate comment gap research?
+You can speed it up with tools. PreYT's [Content Gap Finder](/youtube-content-gap-finder) helps identify underserved questions, but you should still verify the angle manually.
+
 `
   },
   {
@@ -903,6 +1039,8 @@ PreYT's **[Content Gap Finder](/youtube-content-gap-finder)** scans competitor t
       { id: "how-the-browse-recommendation-engine-evaluates-videos", title: "How the Browse Engine Evaluates Videos", level: 2 },
       { id: "when-youtube-seo-still-matters", title: "When YouTube Search SEO Still Matters", level: 2 },
       { id: "the-modern-pre-upload-strategy", title: "The Modern Pre-Upload Strategy", level: 2 }
+    ,
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
 ## The Myth of Tags and Keyword Stuffing
@@ -961,6 +1099,21 @@ Stop optimizing for robotic search bots. Start optimizing for human mobile feed 
 1. **Test mobile contrast:** Make sure your thumbnail pops against dark mode backgrounds using the **[YouTube Thumbnail Analyzer](/youtube-thumbnail-analyzer)**.
 2. **Eliminate title truncation:** Keep the core hook within the first 48 characters with our **[YouTube Title Analyzer](/youtube-title-analyzer)**.
 3. **Simulate before publish:** Use PreYT's **[Feed Simulator](/tools/youtube-feed-preview)** to view your draft alongside actual competitor videos before you hit publish.
+
+## Frequently Asked Questions
+
+### Is YouTube SEO still important in 2026?
+Yes, especially for search-intent topics like tutorials, troubleshooting, and comparisons. But many views also come from Browse and Suggested, where packaging matters heavily.
+
+### What matters more: SEO or thumbnail/title packaging?
+It depends on discovery surface. Search needs clear intent and relevance; Browse and Suggested need a compelling card that earns the click.
+
+### Should new channels focus on search or browse?
+New channels often benefit from search-intent topics because they provide clearer demand. Over time, strong packaging can help videos earn Suggested and Browse impressions.
+
+### How do I optimize for both?
+Use clear keywords where they fit naturally, then test the title and thumbnail for mobile readability with the [Title Analyzer](/youtube-title-analyzer) and [Thumbnail Analyzer](/youtube-thumbnail-analyzer).
+
 `
   },
   {
