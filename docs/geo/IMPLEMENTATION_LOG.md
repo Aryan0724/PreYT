@@ -132,3 +132,29 @@ Run 1 technical discovery scope is **fixed and verified in production**. No Sear
 - No user WIP files staged/committed by this run.
 
 
+
+## Runs 3-7 - Continued execution (2026-11-27, same session)
+
+### What was executed (verifiable in repo/build)
+- **Run 2 completion pass:** fixed content-audit tool-embed regex ([[tool:name|label]]), regenerated inventory/architecture; mapped 9 clear cluster posts; added neutral CTA fallback for no-cluster/no-tool posts; removed waitlist from sitemap and added /help-center; added metadata layouts/BreadcrumbSchema for contact/roadmap/waitlist; added keywords to all 56 posts; added FAQs+TOC to 9 no-FAQ posts (FAQ coverage now 56/56); fixed 2 broken internal blog links; resolved 1 near-duplicate by 301 /blog/mobile-viewport-truncation-youtube-titles -> /blog/youtube-title-cut-off and isPublished:false.
+- **Run 3 (on-page/schema/entity/internal linking):** verified BlogPosting/FAQPage/BreadcrumbList/Organization/SoftwareApplication schema in blog template; homepage has Organization+WebSite schema; tool/pricing pages have metadata+schema; added contact/roadmap/waitlist metadata layouts; roadmap BreadcrumbSchema added; canonical/OG/metadata present on key public pages.
+- **Run 4 (content/AI-search optimization):** 43/56 clustered, 48/56 tool-embedded, 56/56 FAQ, 56/56 keywords, 13 intentionally unclustered off-core posts with neutral CTA; numeric-claim flags reviewed (19 remain, mostly illustrative/technical examples, not fabricated benchmark claims).
+- **Run 5 (technical/crawl):** robots/sitemap/llms single-source (Run 1) rechecked; sitemap updated (waitlist removed, help-center added, unpublished duplicate excluded by isPublished filter); broken internal links fixed; no http:// in blog-data; build passed.
+- **Run 6 (off-page/authority/external):** **BLOCKED on owner account access.** No GSC/Bing verification, no sitemap submission, no Search Console URL inspection, no Cloudflare dashboard changes, no external profile/review/backlink/Reddit activity performed. No fake actions claimed.
+- **Run 7 (verification/reporting):** 
+px tsc --noEmit clean; 
+pm run build passed; audit/inventory/architecture/log/audit docs updated.
+
+### Current metrics
+- Posts in BLOG_POSTS: 56 (55 published, 1 redirected/unpublished duplicate)
+- Clustered: 43 | Tool embed: 48 | FAQ: 56 | Keywords: 56
+- Short (<700 words): 12 | Numeric-claim flags: 19 (reviewed, mostly illustrative/technical) | Near-dupes: 1 resolved
+- Sitemap: 92 URLs previously verified in prod; local code now removes /waitlist and adds /help-center and excludes unpublished duplicate on next deploy
+
+### Remaining blockers / owner actions
+- **CRITICAL:** rotate hardcoded admin password/session secret/PIN in pp/api/admin/auth/route.ts; move to env vars; remove fallbacks.
+- **Account access required:** Google Search Console verify + submit sitemap + URL inspection; Bing Webmaster Tools verify + submit sitemap; Cloudflare dashboard decision (DNS-only vs proxy); Vercel project settings review if desired.
+- **External/off-page:** real profile claims, reviews, backlinks, outreach, Reddit/forum participation - require human/owner action; none fabricated.
+- **Code review:** pp/api/creator/compare/route.ts still contains predicted_ctr fallback fields; page claims removed but API contract needs product decision.
+- **Content backlog:** 49 posts marked UPDATE (mostly metadata/FAQ/keywords already improved; remaining work is per-post evidence review, thin expansion, and few-internal-links). 7 legacy static blog pages need CTA/tracking parity review. 13 off-core posts intentionally unclustered.
+- **Deploy:** local build passes; production deploy/push not performed in this pass unless explicitly requested. Verify live after deploy.
