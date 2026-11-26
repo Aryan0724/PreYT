@@ -3,8 +3,8 @@
     "total": 56,
     "withCluster": 43,
     "withTool": 48,
-    "withFaq": 47,
-    "short": 13,
+    "withFaq": 56,
+    "short": 12,
     "olderThan90d": 0,
     "numericClaims": 19,
     "ownPage": 7,
@@ -37,13 +37,13 @@
         "how-to-improve-youtube-thumbnail-ctr",
         "youtube-title-cut-off"
       ],
-      "words": 509,
-      "headings": 5,
+      "words": 661,
+      "headings": 6,
       "toolEmbeds": [
         "title-analyzer"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [],
       "ownPage": false,
       "titleLength": 62,
@@ -51,7 +51,6 @@
       "legacyCluster": "title-truncation",
       "flags": [
         "short",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -83,13 +82,13 @@
         "youtube-thumbnail-blurry-on-mobile",
         "youtube-thumbnail-contrast"
       ],
-      "words": 466,
-      "headings": 5,
+      "words": 605,
+      "headings": 6,
       "toolEmbeds": [
         "thumbnail-analyzer"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [
         "4K"
       ],
@@ -100,7 +99,6 @@
       "flags": [
         "short",
         "numeric-claims",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -132,13 +130,13 @@
         "youtube-thumbnail-blurry-on-mobile",
         "youtube-thumbnail-contrast"
       ],
-      "words": 557,
-      "headings": 8,
+      "words": 698,
+      "headings": 9,
       "toolEmbeds": [
         "thumbnail-analyzer"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [
         "3200K",
         "6500K",
@@ -151,7 +149,6 @@
       "flags": [
         "short",
         "numeric-claims",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -180,13 +177,13 @@
         "reverse-engineering-competitor-comment-demand-gaps",
         "how-to-audit-youtube-video-packaging-before-filming"
       ],
-      "words": 586,
-      "headings": 6,
+      "words": 716,
+      "headings": 7,
       "toolEmbeds": [
         "content-gap-finder"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [
         "84 views",
         "500k"
@@ -196,9 +193,7 @@
       "descriptionLength": 152,
       "legacyCluster": "idea-gap",
       "flags": [
-        "short",
         "numeric-claims",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -228,13 +223,13 @@
         "youtube-thumbnail-size-and-safe-zones",
         "is-thumbnail-tester-safe"
       ],
-      "words": 500,
-      "headings": 5,
+      "words": 643,
+      "headings": 6,
       "toolEmbeds": [
         "thumbnail-tester"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [],
       "ownPage": false,
       "titleLength": 83,
@@ -242,7 +237,6 @@
       "legacyCluster": "thumbnail-choice",
       "flags": [
         "short",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -272,13 +266,13 @@
         "mobile-viewport-truncation-youtube-titles",
         "how-to-test-thumbnails-before-publishing"
       ],
-      "words": 574,
-      "headings": 4,
+      "words": 697,
+      "headings": 5,
       "toolEmbeds": [
         "thumbnail-analyzer"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [],
       "ownPage": false,
       "titleLength": 51,
@@ -286,7 +280,6 @@
       "legacyCluster": "ctr-diagnosis",
       "flags": [
         "short",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -316,13 +309,13 @@
         "how-to-audit-youtube-video-packaging-before-filming",
         "youtube-title-cut-off"
       ],
-      "words": 547,
-      "headings": 5,
+      "words": 679,
+      "headings": 6,
       "toolEmbeds": [
         "title-analyzer"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [],
       "ownPage": false,
       "titleLength": 60,
@@ -330,7 +323,6 @@
       "legacyCluster": "title-truncation",
       "flags": [
         "short",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -359,13 +351,13 @@
         "how-to-find-youtube-content-gaps",
         "how-to-audit-youtube-video-packaging-before-filming"
       ],
-      "words": 504,
-      "headings": 5,
+      "words": 648,
+      "headings": 6,
       "toolEmbeds": [
         "content-gap-finder"
       ],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [
         "500,000 views"
       ],
@@ -376,7 +368,6 @@
       "flags": [
         "short",
         "numeric-claims",
-        "no-faq",
         "few-internal-links"
       ]
     },
@@ -400,11 +391,11 @@
         "what-is-the-best-youtube-title-length",
         "how-to-audit-youtube-video-packaging-before-filming"
       ],
-      "words": 486,
-      "headings": 5,
+      "words": 614,
+      "headings": 6,
       "toolEmbeds": [],
       "internalBlogLinks": 0,
-      "hasFaq": false,
+      "hasFaq": true,
       "numericClaims": [
         "100 views"
       ],
@@ -418,7 +409,6 @@
         "no-tool",
         "short",
         "numeric-claims",
-        "no-faq",
         "few-internal-links"
       ]
     },

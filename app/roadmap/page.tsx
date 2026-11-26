@@ -23,6 +23,7 @@ import {
   Loader2,
   Tag
 } from "lucide-react"
+import { BreadcrumbSchema } from "@/components/seo/json-ld"
 
 interface Suggestion {
   id: string
@@ -233,6 +234,12 @@ export default function RoadmapSuggestionsPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 selection:bg-red-100 selection:text-red-900 flex flex-col justify-between">
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Roadmap", url: "/roadmap" }
+        ]}
+      />
       <Navbar variant="light" />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 w-full">

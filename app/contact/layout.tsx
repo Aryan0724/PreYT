@@ -1,24 +1,21 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Contact & Creator Support",
-  description: "Connect with the PreYT engineering and support team. Inquiries for API access, enterprise studio packaging, and creator partnerships.",
+  title: "Contact PreYT",
+  description:
+    "Contact PreYT for support, enterprise inquiries, or feedback about YouTube title, thumbnail, and packaging analysis tools.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/contact",
   },
   openGraph: {
-    title: "Contact & Creator Support",
-    description: "Get in touch with the PreYT team. Email support, partnerships, and technical questions.",
+    title: "Contact PreYT",
+    description: "Support, enterprise inquiries, and feedback for PreYT.",
     url: "https://preyt.integralgroups.in/contact",
     siteName: "PreYT",
+    type: "website",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact & Creator Support",
-    description: "Get in touch with the PreYT team. Email support, partnerships, and technical questions.",
-  }
 }
 
 export default function ContactLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return children
 }
