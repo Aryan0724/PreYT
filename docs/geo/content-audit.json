@@ -8,7 +8,7 @@
     "olderThan90d": 0,
     "numericClaims": 19,
     "ownPage": 7,
-    "duplicatePairs": 0
+    "duplicatePairs": 1
   },
   "posts": [
     {
@@ -19,8 +19,13 @@
       "publishedAt": "2026-10-25",
       "updatedAt": "2026-10-29",
       "ageDays": 33,
-      "problem": null,
-      "keywords": [],
+      "problem": "title-truncation",
+      "keywords": [
+        "youtube title too long",
+        "youtube title cut off",
+        "youtube title character limit",
+        "youtube title mobile truncation"
+      ],
       "tags": [
         "YouTube Title Length",
         "Mobile Truncation",
@@ -45,7 +50,6 @@
       "descriptionLength": 132,
       "legacyCluster": "title-truncation",
       "flags": [
-        "no-keywords",
         "short",
         "no-faq",
         "few-internal-links"
@@ -59,8 +63,13 @@
       "publishedAt": "2026-10-24",
       "updatedAt": "2026-10-29",
       "ageDays": 34,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-text",
+      "keywords": [
+        "youtube thumbnail text size",
+        "thumbnail text outline",
+        "thumbnail text unreadable",
+        "thumbnail safe zone"
+      ],
       "tags": [
         "Thumbnail Dimensions",
         "Safe Zones",
@@ -89,7 +98,6 @@
       "descriptionLength": 153,
       "legacyCluster": "thumbnail-text",
       "flags": [
-        "no-keywords",
         "short",
         "numeric-claims",
         "no-faq",
@@ -104,8 +112,13 @@
       "publishedAt": "2026-10-23",
       "updatedAt": "2026-10-29",
       "ageDays": 35,
-      "problem": null,
-      "keywords": [],
+      "problem": "ctr-diagnosis",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks"
+      ],
       "tags": [
         "CTR Optimization",
         "Computer Vision",
@@ -136,7 +149,6 @@
       "descriptionLength": 143,
       "legacyCluster": "ctr-diagnosis",
       "flags": [
-        "no-keywords",
         "short",
         "numeric-claims",
         "no-faq",
@@ -151,8 +163,13 @@
       "publishedAt": "2026-10-22",
       "updatedAt": "2026-10-29",
       "ageDays": 36,
-      "problem": null,
-      "keywords": [],
+      "problem": "idea-gap",
+      "keywords": [
+        "youtube niche saturated",
+        "youtube content gap",
+        "what to post next youtube",
+        "youtube video ideas for my niche"
+      ],
       "tags": [
         "Content Gaps",
         "Competitor Research",
@@ -179,7 +196,6 @@
       "descriptionLength": 152,
       "legacyCluster": "idea-gap",
       "flags": [
-        "no-keywords",
         "short",
         "numeric-claims",
         "no-faq",
@@ -194,8 +210,13 @@
       "publishedAt": "2026-10-21",
       "updatedAt": "2026-10-29",
       "ageDays": 37,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-choice",
+      "keywords": [
+        "choose between two youtube thumbnails",
+        "youtube thumbnail a b test",
+        "which thumbnail should i use",
+        "compare youtube thumbnails"
+      ],
       "tags": [
         "Thumbnail Testing",
         "A/B Testing",
@@ -220,7 +241,6 @@
       "descriptionLength": 154,
       "legacyCluster": "thumbnail-choice",
       "flags": [
-        "no-keywords",
         "short",
         "no-faq",
         "few-internal-links"
@@ -234,8 +254,13 @@
       "publishedAt": "2026-10-20",
       "updatedAt": "",
       "ageDays": 38,
-      "problem": null,
-      "keywords": [],
+      "problem": "ctr-diagnosis",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks"
+      ],
       "tags": [
         "Pre-Upload Audit",
         "Video Packaging",
@@ -260,7 +285,6 @@
       "descriptionLength": 145,
       "legacyCluster": "ctr-diagnosis",
       "flags": [
-        "no-keywords",
         "short",
         "no-faq",
         "few-internal-links"
@@ -274,8 +298,13 @@
       "publishedAt": "2026-10-18",
       "updatedAt": "",
       "ageDays": 40,
-      "problem": null,
-      "keywords": [],
+      "problem": "title-truncation",
+      "keywords": [
+        "youtube title too long",
+        "youtube title cut off",
+        "youtube title character limit",
+        "youtube title mobile truncation"
+      ],
       "tags": [
         "Mobile Truncation",
         "YouTube Titles",
@@ -300,7 +329,6 @@
       "descriptionLength": 144,
       "legacyCluster": "title-truncation",
       "flags": [
-        "no-keywords",
         "short",
         "no-faq",
         "few-internal-links"
@@ -314,8 +342,13 @@
       "publishedAt": "2026-10-15",
       "updatedAt": "",
       "ageDays": 43,
-      "problem": null,
-      "keywords": [],
+      "problem": "idea-gap",
+      "keywords": [
+        "youtube niche saturated",
+        "youtube content gap",
+        "what to post next youtube",
+        "youtube video ideas for my niche"
+      ],
       "tags": [
         "Competitor Analysis",
         "Topic Discovery",
@@ -341,7 +374,6 @@
       "descriptionLength": 149,
       "legacyCluster": "idea-gap",
       "flags": [
-        "no-keywords",
         "short",
         "numeric-claims",
         "no-faq",
@@ -398,8 +430,13 @@
       "publishedAt": "2026-11-01",
       "updatedAt": "",
       "ageDays": 26,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-choice",
+      "keywords": [
+        "choose between two youtube thumbnails",
+        "youtube thumbnail a b test",
+        "which thumbnail should i use",
+        "compare youtube thumbnails"
+      ],
       "tags": [
         "Change Thumbnail After Upload",
         "YouTube Thumbnails",
@@ -427,7 +464,6 @@
       "descriptionLength": 188,
       "legacyCluster": "thumbnail-choice",
       "flags": [
-        "no-keywords",
         "numeric-claims",
         "few-internal-links"
       ]
@@ -440,8 +476,13 @@
       "publishedAt": "2026-11-02",
       "updatedAt": "",
       "ageDays": 25,
-      "problem": null,
-      "keywords": [],
+      "problem": "ctr-diagnosis",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks"
+      ],
       "tags": [
         "YouTube CTR",
         "Impressions",
@@ -468,7 +509,6 @@
       "descriptionLength": 159,
       "legacyCluster": "ctr-diagnosis",
       "flags": [
-        "no-keywords",
         "few-internal-links"
       ]
     },
@@ -524,8 +564,13 @@
       "publishedAt": "2026-11-03",
       "updatedAt": "",
       "ageDays": 24,
-      "problem": null,
-      "keywords": [],
+      "problem": "idea-gap",
+      "keywords": [
+        "youtube niche saturated",
+        "youtube content gap",
+        "what to post next youtube",
+        "youtube video ideas for my niche"
+      ],
       "tags": [
         "Outlier Detection",
         "Niche Research",
@@ -556,7 +601,6 @@
       "descriptionLength": 190,
       "legacyCluster": "idea-gap",
       "flags": [
-        "no-keywords",
         "numeric-claims",
         "few-internal-links"
       ]
@@ -905,8 +949,13 @@
       "publishedAt": "2026-11-10",
       "updatedAt": "",
       "ageDays": 17,
-      "problem": null,
-      "keywords": [],
+      "problem": "idea-generation",
+      "keywords": [
+        "youtube video ideas",
+        "what should i make next",
+        "youtube idea generator",
+        "validate youtube video idea"
+      ],
       "tags": [
         "Video Ideas",
         "Content Strategy",
@@ -934,7 +983,6 @@
       "descriptionLength": 201,
       "legacyCluster": "idea-generation",
       "flags": [
-        "no-keywords",
         "numeric-claims"
       ]
     },
@@ -988,8 +1036,13 @@
       "publishedAt": "2026-11-11",
       "updatedAt": "",
       "ageDays": 16,
-      "problem": null,
-      "keywords": [],
+      "problem": "ctr-diagnosis",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks"
+      ],
       "tags": [
         "CTR",
         "Impressions",
@@ -1015,7 +1068,6 @@
       "descriptionLength": 201,
       "legacyCluster": "ctr-diagnosis",
       "flags": [
-        "no-keywords",
         "own-page"
       ]
     },
@@ -1027,8 +1079,13 @@
       "publishedAt": "2026-11-11",
       "updatedAt": "",
       "ageDays": 16,
-      "problem": null,
-      "keywords": [],
+      "problem": "ctr-diagnosis",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks"
+      ],
       "tags": [
         "Packaging",
         "Thumbnails",
@@ -1053,9 +1110,7 @@
       "titleLength": 50,
       "descriptionLength": 195,
       "legacyCluster": "ctr-diagnosis",
-      "flags": [
-        "no-keywords"
-      ]
+      "flags": []
     },
     {
       "slug": "how-to-grow-on-youtube-in-2027",
@@ -1149,8 +1204,13 @@
       "publishedAt": "2026-11-18",
       "updatedAt": "",
       "ageDays": 9,
-      "problem": null,
-      "keywords": [],
+      "problem": "ctr-diagnosis",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks"
+      ],
       "tags": [
         "Thumbnail Test",
         "Feed Size Legibility",
@@ -1179,7 +1239,6 @@
       "descriptionLength": 216,
       "legacyCluster": "ctr-diagnosis",
       "flags": [
-        "no-keywords",
         "short",
         "own-page"
       ]
@@ -1192,8 +1251,13 @@
       "publishedAt": "2026-11-18",
       "updatedAt": "",
       "ageDays": 9,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-contrast",
+      "keywords": [
+        "youtube thumbnail too dark",
+        "youtube thumbnail low contrast",
+        "thumbnail unreadable on phone",
+        "thumbnail looks blurry"
+      ],
       "tags": [
         "Mobile Feed",
         "Thumbnail Clarity",
@@ -1219,7 +1283,6 @@
       "descriptionLength": 176,
       "legacyCluster": "thumbnail-contrast",
       "flags": [
-        "no-keywords",
         "short",
         "own-page",
         "few-internal-links"
@@ -1233,8 +1296,13 @@
       "publishedAt": "2026-11-19",
       "updatedAt": "",
       "ageDays": 8,
-      "problem": null,
-      "keywords": [],
+      "problem": "title-truncation",
+      "keywords": [
+        "youtube title too long",
+        "youtube title cut off",
+        "youtube title character limit",
+        "youtube title mobile truncation"
+      ],
       "tags": [
         "Title Truncation",
         "Mobile Feed",
@@ -1262,7 +1330,6 @@
       "descriptionLength": 167,
       "legacyCluster": "title-truncation",
       "flags": [
-        "no-keywords",
         "short",
         "own-page"
       ]
@@ -1275,8 +1342,13 @@
       "publishedAt": "2026-11-19",
       "updatedAt": "",
       "ageDays": 8,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-contrast",
+      "keywords": [
+        "youtube thumbnail too dark",
+        "youtube thumbnail low contrast",
+        "thumbnail unreadable on phone",
+        "thumbnail looks blurry"
+      ],
       "tags": [
         "Contrast Ratio",
         "Thumbnail Legibility",
@@ -1304,7 +1376,6 @@
       "descriptionLength": 200,
       "legacyCluster": "thumbnail-contrast",
       "flags": [
-        "no-keywords",
         "short",
         "own-page"
       ]
@@ -1317,8 +1388,13 @@
       "publishedAt": "2026-11-20",
       "updatedAt": "",
       "ageDays": 7,
-      "problem": null,
-      "keywords": [],
+      "problem": "ctr-diagnosis",
+      "keywords": [
+        "high impressions low ctr youtube",
+        "youtube ctr dropping",
+        "youtube views dropping after upload",
+        "youtube impressions but no clicks"
+      ],
       "tags": [
         "Thumbnail Score",
         "Scoring Rubric",
@@ -1346,7 +1422,6 @@
       "descriptionLength": 165,
       "legacyCluster": "ctr-diagnosis",
       "flags": [
-        "no-keywords",
         "own-page"
       ]
     },
@@ -1358,8 +1433,13 @@
       "publishedAt": "2026-11-20",
       "updatedAt": "",
       "ageDays": 7,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-choice",
+      "keywords": [
+        "choose between two youtube thumbnails",
+        "youtube thumbnail a b test",
+        "which thumbnail should i use",
+        "compare youtube thumbnails"
+      ],
       "tags": [
         "Thumbnail Testing",
         "Privacy",
@@ -1387,7 +1467,6 @@
       "descriptionLength": 193,
       "legacyCluster": "thumbnail-choice",
       "flags": [
-        "no-keywords",
         "own-page"
       ]
     },
@@ -2400,5 +2479,13 @@
       ]
     }
   ],
-  "duplicatePairs": []
+  "duplicatePairs": [
+    {
+      "a": "mobile-viewport-truncation-youtube-titles",
+      "b": "youtube-title-cut-off",
+      "score": 0.6,
+      "titleScore": 0.27,
+      "keywordScore": 1
+    }
+  ]
 }

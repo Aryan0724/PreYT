@@ -179,8 +179,8 @@ for (let i = 0; i < posts.length; i += 1) {
       new Set(posts[i].keywords.map((keyword) => keyword.toLowerCase())),
       new Set(posts[j].keywords.map((keyword) => keyword.toLowerCase()))
     )
-    const score = Math.max(titleScore, keywordScore)
-    if (score >= 0.5) {
+    const score = Math.max(titleScore, keywordScore * 0.6)
+    if (titleScore >= 0.5 || (titleScore >= 0.25 && keywordScore >= 0.8)) {
       duplicatePairs.push({
         a: posts[i].slug,
         b: posts[j].slug,
