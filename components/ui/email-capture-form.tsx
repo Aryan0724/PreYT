@@ -141,7 +141,7 @@ export function EmailCaptureForm({
         <p className="text-xs text-red-600 font-medium">{message}</p>
       )}
       <p className="text-[11px] text-neutral-400">
-        No signup. No spam. Unsubscribe anytime.{" "}
+        No signup. No spam. Just this email.{" "}
         <Link
           href="/legal/privacy"
           className="underline underline-offset-2 hover:text-neutral-600"
