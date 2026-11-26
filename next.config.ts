@@ -69,6 +69,14 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // The 2026 CTR report was published twice: a legacy blog page and the
+        // benchmark page. They were near-identical and both indexable. Keep the
+        // benchmark URL as the canonical report and send the old URL there.
+        source: "/blog/yt-thumbnail-ctr-benchmark-report-2026",
+        destination: "/benchmark/yt-thumbnail-ctr-report",
+        permanent: true,
+      },
+      {
         source: "/sitemap-main.xml",
         destination: "/sitemap.xml",
         permanent: true,

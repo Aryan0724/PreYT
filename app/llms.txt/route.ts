@@ -69,6 +69,9 @@ PreYT writes practical, hedged guidance. It does not claim that a score predicts
 ## Tools
 ${toolLines}
 
+## Research
+- [YouTube Thumbnail CTR Benchmark Report 2026](${SITE}/benchmark/yt-thumbnail-ctr-report): first-party methodology, findings and stated limitations.
+
 ## Guides
 ${guideLines}
 

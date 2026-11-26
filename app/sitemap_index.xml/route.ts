@@ -6,7 +6,7 @@ export async function GET() {
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://preyt.integralgroups.in/sitemap.xml</loc>
-    <lastmod>2026-10-30T10:45:00.000Z</lastmod>
+    <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>
 </sitemapindex>`
 

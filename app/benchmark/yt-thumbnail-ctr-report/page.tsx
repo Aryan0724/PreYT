@@ -34,7 +34,6 @@ export default function BenchmarkReportPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Benchmark", url: "/benchmark" },
           { name: "YouTube Thumbnail CTR Benchmark Report 2026", url: "/benchmark/yt-thumbnail-ctr-report" },
         ]}
       />
