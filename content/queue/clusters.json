@@ -246,6 +246,39 @@
         "thumbnail colour contrast",
         "thumbnail in greyscale"
       ]
+    },
+    "title-search-intent": {
+      "label": "Matching title wording to search",
+      "tool": "title-analyzer",
+      "searchIntent": "I do not know whether to write the title for search or for the browse feed",
+      "keywords": [
+        "youtube title search query",
+        "should youtube title match search",
+        "youtube title keywords",
+        "search vs browse title"
+      ]
+    },
+    "thumbnail-topic-clarity": {
+      "label": "Whether the thumbnail explains the video",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "my thumbnail looks good but viewers cannot tell what the video is about",
+      "keywords": [
+        "youtube thumbnail not clear",
+        "thumbnail tells what video is about",
+        "unclear youtube thumbnail",
+        "thumbnail topic"
+      ]
+    },
+    "thumbnail-branding": {
+      "label": "Logos and channel branding on thumbnails",
+      "tool": "thumbnail-analyzer",
+      "searchIntent": "I want the channel to be recognisable without a logo on every card",
+      "keywords": [
+        "logo on youtube thumbnail",
+        "youtube thumbnail branding",
+        "channel logo thumbnail",
+        "watermark youtube thumbnail"
+      ]
     }
   }
 }

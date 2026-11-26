@@ -167,6 +167,26 @@
     {
       "slug": "youtube-title-emoji",
       "status": "pending"
+    },
+    {
+      "slug": "does-your-thumbnail-have-too-many-focal-points",
+      "status": "pending"
+    },
+    {
+      "slug": "does-your-thumbnail-say-what-the-video-is-about",
+      "status": "pending"
+    },
+    {
+      "slug": "should-the-title-give-away-the-ending",
+      "status": "pending"
+    },
+    {
+      "slug": "should-your-logo-be-on-every-youtube-thumbnail",
+      "status": "pending"
+    },
+    {
+      "slug": "should-youtube-title-match-search-query",
+      "status": "pending"
     }
   ]
 }
