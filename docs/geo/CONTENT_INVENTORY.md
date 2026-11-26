@@ -27,7 +27,7 @@ Total: 56 | cluster: 43 | tool: 48 | FAQ: 56 | short (<700 words): 12 | older th
 | `what-is-the-best-youtube-title-length` | 2026-10-25 | 661 | title-truncation | title-analyzer | 0 | yes | short, few-internal-links |
 | `when-is-the-best-time-to-upload-on-youtube` | 2026-11-05 | 1164 | ΓÇö | ΓÇö | 5 | yes | no-cluster, no-tool, numeric-claims |
 | `why-are-my-youtube-views-dropping` | 2026-11-03 | 1283 | ΓÇö | public-feed-previewer | 4 | yes | no-cluster, numeric-claims |
-| `why-are-my-youtube-views-stuck` | 2026-11-10 | 1284 | ΓÇö | public-feed-previewer | 3 | yes | no-cluster, numeric-claims |
+| `why-are-my-youtube-views-stuck` | 2026-11-10 | 1284 | ΓÇö | public-feed-previewer | 5 | yes | no-cluster, numeric-claims |
 | `why-high-impressions-low-ctr-youtube` | 2026-11-11 | 1501 | ctr-diagnosis | thumbnail-analyzer | 14 | yes | own-page |
 | `why-is-my-new-youtube-video-not-getting-views` | 2026-11-09 | 1288 | ΓÇö | public-feed-previewer | 10 | yes | no-cluster, numeric-claims |
 | `why-is-my-youtube-video-flopping` | 2026-11-03 | 1570 | ΓÇö | public-feed-previewer | 2 | yes | no-cluster, numeric-claims, few-internal-links |
