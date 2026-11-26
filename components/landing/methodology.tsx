@@ -1,31 +1,31 @@
 ﻿import Link from "next/link"
-import { Check, X, ArrowRight, ShieldCheck } from "lucide-react"
+import { Check, X } from "lucide-react"
 
 const comparisons = [
   {
     capability: "Title Optimization",
-    traditional: "Intuition-based drafting & polling team on Slack",
-    preyt: "Scored against 14M benchmark uploads on 14 heuristics",
+    traditional: "Drafting by feel, then asking the team in Slack",
+    preyt: "Checks mobile truncation, length, power words and clarifier tags in the browser",
   },
   {
     capability: "Mobile Feed Safety",
-    traditional: "Titles truncate with ellipsis on mobile viewports",
-    preyt: "Automated 54-character safe-zone enforcement",
+    traditional: "Assuming the desktop preview is what viewers see",
+    preyt: "Previews the title at phone width and shows where it truncates",
   },
   {
     capability: "Thumbnail Contrast",
-    traditional: "Viewed in isolation inside Photoshop / Figma",
-    preyt: "Live contrast simulation inside YouTube dark & light feeds",
+    traditional: "Judging the image in isolation inside Photoshop or Figma",
+    preyt: "Samples focal contrast and luminance at feed size, including the timestamp zone",
   },
   {
     capability: "Topic Selection",
-    traditional: "Producing videos on topics already saturated",
-    preyt: "Detects surge velocity 2-3 weeks ahead of competitor saturation",
+    traditional: "Producing videos on topics the niche has already covered",
+    preyt: "Surfaces recurring questions and gaps from public search and comment signals",
   },
   {
-    capability: "0:30 Hook Retention",
-    traditional: "Viewers drop off due to title-to-content mismatch",
-    preyt: "Pacing curve aligns title stakes with first 30 seconds of video",
+    capability: "Title-to-Content Match",
+    traditional: "Finding out about a promise mismatch after publishing",
+    preyt: "Compares the title's promise with the opening transcript before you film",
   },
 ]
 
@@ -33,17 +33,16 @@ export function Methodology() {
   return (
     <section id="methodology" className="py-24 bg-neutral-50/50 border-b border-neutral-200">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
         <div className="max-w-3xl mb-16 space-y-3">
           <div className="text-xs font-mono font-semibold text-neutral-500 uppercase tracking-wider">
             [ METHODOLOGY COMPARISON ]
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-neutral-950 tracking-tight">
-            Engineering precision vs. intuition-based guesswork.
+            Repeatable checks vs. intuition-based guesswork.
           </h2>
           <p className="text-base text-neutral-600 max-w-2xl font-normal leading-relaxed">
-            Why leading YouTube channels and media studios replace gut feeling with deterministic pre-upload modeling.
+            What each check measures, and what it deliberately does not claim to predict.
           </p>
         </div>
 
@@ -54,7 +53,7 @@ export function Methodology() {
               <tr>
                 <th className="py-3.5 px-5 font-semibold w-1/4">CAPABILITY</th>
                 <th className="py-3.5 px-5 font-semibold w-3/8 text-neutral-400">TRADITIONAL WORKFLOW</th>
-                <th className="py-3.5 px-5 font-semibold w-3/8 text-red-600 font-bold">PREYT INTELLIGENCE</th>
+                <th className="py-3.5 px-5 font-semibold w-3/8 text-red-600 font-bold">PREYT CHECK</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 text-neutral-700">
@@ -81,14 +80,15 @@ export function Methodology() {
           </table>
         </div>
 
-        {/* Studio Evidence Quote */}
+        {/* Evidence boundary */}
         <div className="mt-12 p-7 rounded-2xl bg-white border border-neutral-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1 max-w-2xl">
             <p className="text-sm text-neutral-800 leading-relaxed font-normal">
-              &ldquo;PreYT eliminated the debate over titles and packaging before our weekly uploads. Having deterministic data on mobile cutoff and curiosity loops increased our channel average CTR from 4.2% to 8.9%.&rdquo;
+              PreYT does not publish customer CTR claims it cannot verify. The table above
+              describes what the tools check; your own analytics decide whether a change worked.
             </p>
             <div className="text-xs text-neutral-500 pt-1">
-              <span className="font-semibold text-neutral-900">Marcus Rivera</span> • Head of Content Production, TechSprint (720K Subscribers)
+              No invented benchmarks, testimonials or before/after numbers.
             </div>
           </div>
 
@@ -96,10 +96,9 @@ export function Methodology() {
             href="/signup"
             className="shrink-0 px-5 py-2.5 bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold rounded-lg transition-colors"
           >
-            Audit Your Channel
+            Run a free audit
           </Link>
         </div>
-
       </div>
     </section>
   )

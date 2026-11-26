@@ -1,6 +1,6 @@
-# PreYT GEO / AI-Search Implementation Audit
+﻿# PreYT GEO / AI-Search Implementation Audit
 
-**Run 1 — Steps 0–13: repository, crawler, Cloudflare and Vercel audit**
+**Run 1 â€” Steps 0â€“13: repository, crawler, Cloudflare and Vercel audit**
 **Date:** 27 November 2026
 **Branch:** `feature/geo-ai-search-optimization`
 **Site:** https://preyt.integralgroups.in
@@ -17,9 +17,9 @@ This document records what was checked, what was changed, what passed, and what 
 | Framework | Next.js `16.2.6` | `package.json`, build output |
 | UI | React 19 | `package.json` |
 | Hosting | Vercel | `Server: Vercel`, `X-Vercel-Id`, `X-Vercel-Cache` |
-| DNS | `preyt.integralgroups.in` CNAME → `d99418406dacfa33.vercel-dns-017.com` | `Resolve-DnsName` |
+| DNS | `preyt.integralgroups.in` CNAME â†’ `d99418406dacfa33.vercel-dns-017.com` | `Resolve-DnsName` |
 | DNS provider for zone | Cloudflare nameservers (`harley.ns.cloudflare.com`, `tia.ns.cloudflare.com`) | `Resolve-DnsName -Type NS integralgroups.in` |
-| Cloudflare proxy for this host | **Off** — no `cf-ray` header, direct Vercel response | live headers |
+| Cloudflare proxy for this host | **Off** â€” no `cf-ray` header, direct Vercel response | live headers |
 | Published blog posts | 56 (`isPublished: true`) | `lib/blog-data.ts` |
 | Sitemap URLs before Run 1 | 91 | live `/sitemap.xml` |
 | Sitemap URLs after Run 1 | 92 | local build |
@@ -60,12 +60,12 @@ This is the strongest part of the current setup. The sitemap is not advertising 
 
 | Route | Before Run 1 |
 |---|---|
-| `/dashboard` | 307 → `/login?redirect=%2Fdashboard` (proxy) |
-| `/onboarding` | 307 → login (proxy) |
+| `/dashboard` | 307 â†’ `/login?redirect=%2Fdashboard` (proxy) |
+| `/onboarding` | 307 â†’ login (proxy) |
 | `/admin` | **200, indexable**, rendered the admin telemetry component |
 | `/api/admin/overview` (no auth) | 401 |
 | `/login`, `/signup` | 200, `noindex, follow` |
-| `/register` | 308 → `/signup` |
+| `/register` | 308 â†’ `/signup` |
 
 ---
 
@@ -104,15 +104,15 @@ This is the strongest part of the current setup. The sitemap is not advertising 
 - `/dashboard/admin` is covered by the existing proxy and redirects unauthenticated visitors to `/login`.
 - `/admin` is disallowed in robots.
 
-**Local verification:** `/admin` → 307 `/dashboard/admin` → 307 `/login?redirect=%2Fdashboard%2Fadmin`.
+**Local verification:** `/admin` â†’ 307 `/dashboard/admin` â†’ 307 `/login?redirect=%2Fdashboard%2Fadmin`.
 
-**Still open:** the admin auth module contains a hardcoded master password and session secret. See §5.1. That is a credential-rotation task, not a routing task, and was not changed silently.
+**Still open:** the admin auth module contains a hardcoded master password and session secret. See Â§5.1. That is a credential-rotation task, not a routing task, and was not changed silently.
 
 ### 3.4 The CTR benchmark report was published twice
 
 **Finding:**
-- `/blog/yt-thumbnail-ctr-benchmark-report-2026` — 200, indexable, not in the sitemap, not in `BLOG_POSTS`, not linked from the blog index.
-- `/benchmark/yt-thumbnail-ctr-report` — 200, indexable, not in the sitemap.
+- `/blog/yt-thumbnail-ctr-benchmark-report-2026` â€” 200, indexable, not in the sitemap, not in `BLOG_POSTS`, not linked from the blog index.
+- `/benchmark/yt-thumbnail-ctr-report` â€” 200, indexable, not in the sitemap.
 - The two pages were near-identical (same title, description, data, methodology; different canonical and breadcrumb).
 - Both were absent from the sitemap, so neither was being actively submitted.
 
@@ -121,13 +121,13 @@ This is the strongest part of the current setup. The sitemap is not advertising 
 - Deleted the duplicate `app/blog/yt-thumbnail-ctr-benchmark-report-2026/page.tsx`.
 - Added `/benchmark/yt-thumbnail-ctr-report` to `app/sitemap.ts`.
 
-**Local verification:** legacy URL → 308 → benchmark URL; sitemap contains the benchmark URL and not the duplicate.
+**Local verification:** legacy URL â†’ 308 â†’ benchmark URL; sitemap contains the benchmark URL and not the duplicate.
 
 ### 3.5 Broken breadcrumb to `/benchmark`
 
 **Finding:** the benchmark page's `BreadcrumbSchema` included `{ name: "Benchmark", url: "/benchmark" }`, but `/benchmark` returns 404.
 
-**Fix:** removed the dead breadcrumb item. The structured data now goes Home → report.
+**Fix:** removed the dead breadcrumb item. The structured data now goes Home â†’ report.
 
 **Local verification:** built HTML no longer contains `"url":"/benchmark"`.
 
@@ -156,32 +156,32 @@ This is the strongest part of the current setup. The sitemap is not advertising 
 
 ---
 
-## 4. Step status — Run 1 (Steps 0–13)
+## 4. Step status â€” Run 1 (Steps 0â€“13)
 
 The titles below are the audit themes for this run. A step is not complete unless the verification column passed.
 
 | Step | Theme | Status | Evidence / blocker |
 |---:|---|---|---|
 | 0 | Branch, baseline type check, baseline lint | **COMPLETED** | Branch created; `npx tsc --noEmit` clean before and after. Lint baseline is not clean (926 problems / 453 errors), mostly pre-existing `no-explicit-any`. |
-| 1 | Repository and stack verification | **COMPLETED** | Next.js 16.2.6, React 19, Vercel, Cloudflare DNS-only. See §1. |
-| 2 | Route inventory (public vs private) | **COMPLETED** | 60 page routes, 48 API routes. See §1 and §2.3. |
+| 1 | Repository and stack verification | **COMPLETED** | Next.js 16.2.6, React 19, Vercel, Cloudflare DNS-only. See Â§1. |
+| 2 | Route inventory (public vs private) | **COMPLETED** | 60 page routes, 48 API routes. See Â§1 and Â§2.3. |
 | 3 | Metadata and canonical audit | **COMPLETED** | All 91 sitemap URLs had a canonical; 0 mismatches. Root `metadataBase` is correct. |
 | 4 | robots.txt audit | **COMPLETED** | Two-source conflict found and fixed; generated route verified locally. |
 | 5 | sitemap.xml audit | **COMPLETED** | 91/91 URLs 200, 0 noindex, 0 canonical mismatch; missing benchmark and stale lastmod fixed. |
 | 6 | AI crawler access | **COMPLETED** | `OAI-SearchBot`, `GPTBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended` allowed; private paths blocked. Verified live after deploy. |
 | 7 | Googlebot / Bingbot crawl simulation | **COMPLETED** | Both UAs returned 200 on `/`, `/blog`, `/robots.txt`, `/sitemap.xml`. |
-| 8 | Private route protection | **PARTIAL** | `/dashboard`, `/onboarding`, `/api/admin/*` protected. `/admin` fixed by redirect. **Hardcoded admin credentials remain** (§5.1). |
+| 8 | Private route protection | **PARTIAL** | `/dashboard`, `/onboarding`, `/api/admin/*` protected. `/admin` fixed by redirect. **Hardcoded admin credentials remain** (Â§5.1). |
 | 9 | Structured data baseline | **COMPLETED (baseline)** | Breadcrumb JSON-LD present; dead `/benchmark` item fixed. Full schema audit belongs to Run 2. |
-| 10 | Cloudflare configuration audit | **BLOCKED** | No Cloudflare proxy on this host; dashboard access required to change. See §5.2. |
+| 10 | Cloudflare configuration audit | **BLOCKED** | No Cloudflare proxy on this host; dashboard access required to change. See Â§5.2. |
 | 11 | Vercel configuration audit | **COMPLETED (audit + dead cron fix)** | Cache/HSTS/domain verified; dead cron removed. Project-level settings and deployment protection still need dashboard access. |
-| 12 | Search Console / Bing Webmaster verification | **BLOCKED** | No live `google-site-verification` or `msvalidate.01` meta tag; account access required. See §5.3. |
+| 12 | Search Console / Bing Webmaster verification | **BLOCKED** | No live `google-site-verification` or `msvalidate.01` meta tag; account access required. See Â§5.3. |
 | 13 | Baseline documentation and blocker register | **COMPLETED** | This document plus `IMPLEMENTATION_LOG.md`. |
 
 ---
 
 ## 5. Unresolved problems and exact blockers
 
-### 5.1 CRITICAL — hardcoded admin credentials in source
+### 5.1 CRITICAL â€” hardcoded admin credentials in source
 
 `app/api/admin/auth/route.ts` contains:
 
@@ -194,7 +194,7 @@ This is a committed secret. If the repository is public, the admin surface must 
 
 **Required action (owner):**
 1. Rotate the admin password and session secret.
-2. Set `ADMIN_MASTER_PASSWORD`, `ADMIN_MASTER_PIN`, and `ADMIN_SESSION_SECRET` in Vercel → Project → Settings → Environment Variables (Production and Preview).
+2. Set `ADMIN_MASTER_PASSWORD`, `ADMIN_MASTER_PIN`, and `ADMIN_SESSION_SECRET` in Vercel â†’ Project â†’ Settings â†’ Environment Variables (Production and Preview).
 3. Remove the hardcoded values and the `"aryan0724"` fallbacks from `app/api/admin/auth/route.ts`.
 4. Invalidate existing `preyt_admin_session` cookies by changing the secret.
 5. Re-test: `/api/admin/overview` without a cookie must stay 401; with the new session it must return 200.
@@ -208,8 +208,8 @@ This is not marked complete. It is a security blocker independent of GEO.
 **Consequence:** Cloudflare WAF, bot fight mode, cache rules, transform rules, and AI-crawler controls are not applied. Any blueprint step that assumes Cloudflare is in front of the site is not executable in the current architecture.
 
 **Owner action (choose one):**
-- **Option A — keep direct-to-Vercel (recommended unless there is a specific Cloudflare need).** Do nothing; document that Cloudflare is DNS-only. Vercel already provides TLS, HSTS, and edge caching.
-- **Option B — proxy through Cloudflare.** In the Cloudflare dashboard, change the `preyt` CNAME to proxied (orange cloud). Then re-test: `cf-ray` should appear, Vercel should still serve the origin, and SSL/TLS mode must be Full (strict). Watch for double-cache and redirect-loop issues. This requires dashboard ownership.
+- **Option A â€” keep direct-to-Vercel (recommended unless there is a specific Cloudflare need).** Do nothing; document that Cloudflare is DNS-only. Vercel already provides TLS, HSTS, and edge caching.
+- **Option B â€” proxy through Cloudflare.** In the Cloudflare dashboard, change the `preyt` CNAME to proxied (orange cloud). Then re-test: `cf-ray` should appear, Vercel should still serve the origin, and SSL/TLS mode must be Full (strict). Watch for double-cache and redirect-loop issues. This requires dashboard ownership.
 
 No Cloudflare change was made.
 
@@ -244,7 +244,7 @@ These were observed during the route audit and are intentionally **not** changed
 - Seven legacy posts have their own hand-built page that shadows `app/blog/[slug]/page.tsx`:
   `is-my-youtube-thumbnail-good`, `is-thumbnail-tester-safe`, `why-high-impressions-low-ctr-youtube`, `youtube-thumbnail-blurry-on-mobile`, `youtube-thumbnail-contrast`, `youtube-thumbnail-score-meaning`, `youtube-title-cut-off`.
   They have canonicals and tools, but they do not use the newer `BlogToolCta`, `BlogSidebarCta`, or `EmailCaptureForm` components. The shared template's funnel does not reach them.
-- `/help-center` is `noindex` and still contains “being built” copy while presenting a knowledge-base navigation. It needs a single verified feature/plan source of truth before it can be indexed or rewritten.
+- `/help-center` is `noindex` and still contains â€œbeing builtâ€ copy while presenting a knowledge-base navigation. It needs a single verified feature/plan source of truth before it can be indexed or rewritten.
 - `/intelligence` contains predictive claims (CTR lifts, confidence intervals) that need source-code or ML-pipeline evidence, or a rewrite as heuristics.
 - `/waitlist` is indexable and canonical but absent from the sitemap. Decide whether it is a public landing page (add to sitemap) or a conversion form (noindex).
 - `/manifest.webmanifest` returns 404. Not a GEO blocker.
@@ -288,9 +288,9 @@ npx tsc --noEmit  # clean
 | `/robots.txt` | Generated route; includes `/admin`, `/spec`, Googlebot/Bingbot/AI groups, sitemap line |
 | `/sitemap.xml` | 92 URLs; benchmark present; duplicate absent; lastmod `2026-11-27` |
 | `/llms.txt` | Benchmark present; 56 blog URLs |
-| `/admin` | 307 → `/dashboard/admin` |
-| `/dashboard/admin` | 307 → `/login?redirect=%2Fdashboard%2Fadmin` |
-| `/blog/yt-thumbnail-ctr-benchmark-report-2026` | 308 → `/benchmark/yt-thumbnail-ctr-report` |
+| `/admin` | 307 â†’ `/dashboard/admin` |
+| `/dashboard/admin` | 307 â†’ `/login?redirect=%2Fdashboard%2Fadmin` |
+| `/blog/yt-thumbnail-ctr-benchmark-report-2026` | 308 â†’ `/benchmark/yt-thumbnail-ctr-report` |
 | `/benchmark/yt-thumbnail-ctr-report` | 200; canonical correct; no `/benchmark` breadcrumb |
 | `/sitemap_index.xml` | Valid index; build-time lastmod |
 
@@ -302,34 +302,63 @@ npx tsc --noEmit  # clean
 | `/sitemap.xml` | 200, 92 URLs; benchmark present; duplicate absent; static lastmod `2026-11-27T00:00:00.000Z` |
 | Full sitemap crawl | 92/92 URLs 200; 0 missing canonical; 0 `noindex`; 0 canonical mismatch |
 | `/llms.txt` | 200, 19,680 bytes; benchmark present; 56 blog URLs |
-| `/admin` | 307 → `/dashboard/admin` → 307 → `/login?redirect=%2Fdashboard%2Fadmin`; final 200 `noindex, follow` |
-| `/blog/yt-thumbnail-ctr-benchmark-report-2026` | 308 → `/benchmark/yt-thumbnail-ctr-report` |
+| `/admin` | 307 â†’ `/dashboard/admin` â†’ 307 â†’ `/login?redirect=%2Fdashboard%2Fadmin`; final 200 `noindex, follow` |
+| `/blog/yt-thumbnail-ctr-benchmark-report-2026` | 308 â†’ `/benchmark/yt-thumbnail-ctr-report` |
 | `/benchmark/yt-thumbnail-ctr-report` | 200; self-canonical; no `/benchmark` breadcrumb |
 | Googlebot UA on `/`, `/blog`, `/robots.txt`, `/sitemap.xml`, `/llms.txt` | 200 on all five |
 | Bingbot UA on the same five | 200 on all five |
-| `/dashboard` | 307 → `/login?redirect=%2Fdashboard` |
+| `/dashboard` | 307 â†’ `/login?redirect=%2Fdashboard` |
 | Cloudflare proxy | still off (no `cf-ray`); unchanged |
 
 ---
 
-## 8. What “done” means for Run 1
+## 8. What â€œdoneâ€ means for Run 1
 
 Run 1 is **done for the technical discovery scope** because every code-level check passed locally and in production:
 
-1. Deployed to production on `main` (`66ecae8`). ✅
-2. Live `/robots.txt` serves the generated rules, not the old static file. ✅
-3. Live `/sitemap.xml` has 92 URLs and includes the benchmark report. ✅
-4. Live `/llms.txt` includes the benchmark report and all 56 guides. ✅
-5. Live `/admin` redirects to `/dashboard/admin` and then to login. ✅
-6. Live legacy benchmark URL returns 308 to the canonical benchmark report. ✅
-7. Live Googlebot and Bingbot requests return 200 on all key URLs. ✅
-8. Full 92-URL crawl audit: 0 non-200, 0 missing canonical, 0 noindex, 0 canonical mismatch. ✅
+1. Deployed to production on `main` (`66ecae8`). âœ…
+2. Live `/robots.txt` serves the generated rules, not the old static file. âœ…
+3. Live `/sitemap.xml` has 92 URLs and includes the benchmark report. âœ…
+4. Live `/llms.txt` includes the benchmark report and all 56 guides. âœ…
+5. Live `/admin` redirects to `/dashboard/admin` and then to login. âœ…
+6. Live legacy benchmark URL returns 308 to the canonical benchmark report. âœ…
+7. Live Googlebot and Bingbot requests return 200 on all key URLs. âœ…
+8. Full 92-URL crawl audit: 0 non-200, 0 missing canonical, 0 noindex, 0 canonical mismatch. âœ…
 
 Run 1 is **not** a clean bill of health for the whole site. These owner actions are still outstanding:
 
-- Rotate the hardcoded admin password and session secret (§5.1). **Critical.**
-- Decide whether to keep Cloudflare DNS-only or proxy the host (§5.2).
-- Verify Google Search Console and Bing Webmaster Tools, then submit the sitemap (§5.3).
-- Resolve the deferred content issues in Run 2 (§5.5).
+- Rotate the hardcoded admin password and session secret (Â§5.1). **Critical.**
+- Decide whether to keep Cloudflare DNS-only or proxy the host (Â§5.2).
+- Verify Google Search Console and Bing Webmaster Tools, then submit the sitemap (Â§5.3).
+- Resolve the deferred content issues in Run 2 (Â§5.5).
 
 The correct status is: **technical discovery blockers fixed and verified in production; security and account-level blockers remain.**
+
+---
+
+## Run 2 - Content library audit and product consistency (2026-11-27)
+
+### A5.5 update (previously deferred)
+
+| Item | Status | Evidence / action |
+|---|---|---|
+| `/intelligence` predictive claims | **Fixed (page)** | Rewrote `app/intelligence/page.tsx` to remove CTR prediction, +/-4.2% confidence interval, 28%/45% lift claims, and closed-loop telemetry. Page now states heuristic checks and evidence boundaries. Code-level `predicted_ctr` fallback fields still exist in `app/api/creator/compare/route.ts` and need API/consumer review before removal. |
+| Free-audit allowance reconciliation | **Audited/fixed where found** | No "3 audits/month" or user credit allowance claim found in app/components/content. Pricing states "free during early access, no card, no seat limit". Waitlist copy previously implied daily AI credits/scans; reconciled to early-access-free messaging. Admin dashboard "quota" panel is YouTube API quota, not user audit allowance. |
+| `/help-center` "being built" | **Fixed** | Replaced ComingSoonLight/noindex placeholder with a real indexable help-center index linking to tools, guides, blog, benchmark, pricing, contact, legal. |
+| 7 legacy static blog pages | **Classified, not rewritten** | `is-my-youtube-thumbnail-good`, `is-thumbnail-tester-safe`, `why-high-impressions-low-ctr-youtube`, `youtube-thumbnail-blurry-on-mobile`, `youtube-thumbnail-contrast`, `youtube-thumbnail-score-meaning`, `youtube-title-cut-off` remain custom pages shadowing `[slug]`. Kept for now; need CTA/tracking/evidence parity review. |
+| `/waitlist` indexability | **Guarded** | Added `app/waitlist/layout.tsx` with `noindex, follow`; copy reconciled. Owner should confirm whether it remains a campaign page or should be removed from sitemap. |
+
+### Content audit
+
+- Inventory: `docs/geo/content-audit.json`, `docs/geo/CONTENT_INVENTORY.md`.
+- Classification: `docs/geo/CONTENT_ARCHITECTURE.md`.
+- 56 posts: 7 KEEP, 49 UPDATE, 0 MERGE/REDIRECT/NOINDEX/DELETE. (Updated after tool-embed regex fix and 7 cluster mappings.)
+- Main gaps: missing problem cluster (15), missing tool embed (8), thin <700 words (13), missing FAQ (9), numeric claims needing evidence review (19), missing keywords (most posts).
+- No near-duplicate pairs at 0.50 Jaccard threshold.
+
+### Run 2 verification
+
+- `node scripts/content-audit.js --json` regenerated inventory after edits.
+- `npx tsc --noEmit` clean (see log).
+- No user WIP files staged.
+

@@ -384,28 +384,31 @@ export default async function BlogPostPage({ params }: PageProps) {
   const problemKey =
     post.problem ?? (legacyClusterData.posts as Record<string, string>)[post.slug]
   const clusterCta = problemKey ? CLUSTER_CTA_COPY[problemKey] : undefined
+  const cluster =
+    problemKey
+      ? (clusterData.clusters as Record<string, { label: string; tool: string }>)[problemKey]
+      : undefined
+  const clusterToolCta = cluster?.tool ? TOOL_CTAS[cluster.tool] : undefined
+  const primaryToolCta = toolCta ?? clusterToolCta
   const cta = {
-    eyebrow: toolCta?.eyebrow ?? "PRE-UPLOAD PACKAGING DIAGNOSTIC",
+    eyebrow: primaryToolCta?.eyebrow ?? "PRE-UPLOAD PACKAGING DIAGNOSTIC",
     headline:
       clusterCta?.headline ??
-      toolCta?.headline ??
+      primaryToolCta?.headline ??
       "Test your title and thumbnail before spending 40 hours filming.",
     body:
       clusterCta?.body ??
-      toolCta?.body ??
+      primaryToolCta?.body ??
       "The PreYT engine simulates mobile screen cutoffs, checks dark theme contrast, and flags missing curiosity hooks in your title.",
-    href: toolCta?.href ?? "/tools/youtube-feed-preview",
-    button: toolCta?.button ?? "Open Free Mobile Simulator",
+    href: primaryToolCta?.href ?? "/tools/youtube-feed-preview",
+    button: primaryToolCta?.button ?? "Open Free Mobile Simulator",
   }
 
   // Structured data: the topic is the cluster when the post came through the
   // queue, otherwise its category. The tool is named separately so a crawler
   // can associate the article with the thing that answers it. Every post that
   // embeds a tool gets this, not only the ones written since clusters existed.
-  const cluster = problemKey
-    ? (clusterData.clusters as Record<string, { label: string; tool: string }>)[problemKey]
-    : undefined
-  const toolName = embeddedTool ? TOOL_NAMES[embeddedTool] : undefined
+  const toolName = (embeddedTool ? TOOL_NAMES[embeddedTool] : undefined) ?? (cluster?.tool ? TOOL_NAMES[cluster.tool] : undefined)
   const jsonLdKeywords = [...new Set([...(post.keywords ?? []), ...post.tags])].join(", ")
 
   const jsonLd = {
@@ -736,7 +739,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 body={cta.body}
                 button={cta.button}
                 postSlug={post.slug}
-                tool={embeddedTool}
+                tool={embeddedTool ?? cluster?.tool}
               />
 
               {/* Checklist lead magnet — the reader's problem is "I don't know what to check",
@@ -831,7 +834,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 body={cta.body}
                 button={cta.button}
                 postSlug={post.slug}
-                tool={embeddedTool}
+                tool={embeddedTool ?? cluster?.tool}
               />
 
             </aside>

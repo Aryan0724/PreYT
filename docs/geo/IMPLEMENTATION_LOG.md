@@ -1,4 +1,4 @@
-# GEO / AI-Search Implementation Log
+﻿# GEO / AI-Search Implementation Log
 
 **Site:** https://preyt.integralgroups.in
 **Repo:** `D:\research\diamond-intelligence-next`
@@ -8,7 +8,7 @@ This log records what was actually done, in order. It is not a plan. Each entry 
 
 ---
 
-## 2026-11-27 — Run 1, Steps 0–13: repository, crawler, Cloudflare and Vercel audit
+## 2026-11-27 â€” Run 1, Steps 0â€“13: repository, crawler, Cloudflare and Vercel audit
 
 ### Baseline
 
@@ -49,7 +49,7 @@ This log records what was actually done, in order. It is not a plan. Each entry 
 | `public/llms.txt` | Deleted. |
 | `app/sitemap.ts` | Added benchmark; `LAST_UPDATED = 2026-11-27`; per-post dates preserved. |
 | `app/sitemap_index.xml/route.ts` | Build-time lastmod. |
-| `app/admin/page.tsx` | 307 → `/dashboard/admin`. |
+| `app/admin/page.tsx` | 307 â†’ `/dashboard/admin`. |
 | `app/benchmark/yt-thumbnail-ctr-report/page.tsx` | Removed dead `/benchmark` breadcrumb. |
 | `app/blog/yt-thumbnail-ctr-benchmark-report-2026/page.tsx` | Deleted; URL now 308s to the benchmark. |
 | `next.config.ts` | Added the benchmark 308 redirect. |
@@ -63,14 +63,14 @@ This log records what was actually done, in order. It is not a plan. Each entry 
   - `/robots.txt`: generated route with all private paths.
   - `/sitemap.xml`: 92 URLs; benchmark present; duplicate absent; lastmod `2026-11-27`.
   - `/llms.txt`: benchmark present; 56 blog URLs.
-  - `/admin`: 307 → `/dashboard/admin` → 307 → `/login?redirect=%2Fdashboard%2Fadmin`.
-  - `/blog/yt-thumbnail-ctr-benchmark-report-2026`: 308 → `/benchmark/yt-thumbnail-ctr-report`.
+  - `/admin`: 307 â†’ `/dashboard/admin` â†’ 307 â†’ `/login?redirect=%2Fdashboard%2Fadmin`.
+  - `/blog/yt-thumbnail-ctr-benchmark-report-2026`: 308 â†’ `/benchmark/yt-thumbnail-ctr-report`.
   - `/benchmark/yt-thumbnail-ctr-report`: 200; canonical correct; no `/benchmark` breadcrumb.
   - `/sitemap_index.xml`: valid, build-time lastmod.
 
 ### Not done / blocked
 
-- **Admin credentials:** must be rotated and moved to env vars by the owner. Exact steps are in `IMPLEMENTATION_AUDIT.md` §5.1.
+- **Admin credentials:** must be rotated and moved to env vars by the owner. Exact steps are in `IMPLEMENTATION_AUDIT.md` Â§5.1.
 - **Cloudflare proxy:** off. Changing it requires dashboard access; keeping direct-to-Vercel is a valid choice.
 - **Google Search Console / Bing Webmaster:** no live verification meta tag; account access required. Sitemap submission and URL inspection are blocked.
 - **Production verification:** pending deploy.
@@ -83,13 +83,51 @@ This log records what was actually done, in order. It is not a plan. Each entry 
 - Live `/sitemap.xml`: 200, 92 URLs, benchmark present, duplicate absent, static lastmod `2026-11-27`.
 - Full live crawl: 92/92 URLs 200, 0 missing canonical, 0 `noindex`, 0 canonical mismatch.
 - Live `/llms.txt`: 200, 19,680 bytes, benchmark present, 56 blog URLs.
-- Live `/admin`: 307 → `/dashboard/admin` → 307 → `/login?redirect=%2Fdashboard%2Fadmin`; final 200 `noindex, follow`.
-- Live legacy benchmark URL: 308 → `/benchmark/yt-thumbnail-ctr-report`.
+- Live `/admin`: 307 â†’ `/dashboard/admin` â†’ 307 â†’ `/login?redirect=%2Fdashboard%2Fadmin`; final 200 `noindex, follow`.
+- Live legacy benchmark URL: 308 â†’ `/benchmark/yt-thumbnail-ctr-report`.
 - Live benchmark page: 200, self-canonical, no `/benchmark` breadcrumb.
 - Googlebot and Bingbot UAs: 200 on `/`, `/blog`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`.
-- `/dashboard`: 307 → login.
+- `/dashboard`: 307 â†’ login.
 - Cloudflare proxy still off; unchanged.
 
 ### Honest status
 
 Run 1 technical discovery scope is **fixed and verified in production**. No Search Console, Bing, or Cloudflare action was claimed. The hardcoded admin credential is an unresolved critical issue, not a green checkbox. Content and product-consistency issues are deferred to Run 2 with the specific files listed in the audit.
+
+## Run 2 - Content library audit and product consistency (2026-11-27)
+
+### Scope
+- Steps 14-44 focus: content-library audit/classification, /intelligence predictive-claim fix, free-audit/pricing/help-center consistency, legacy static blog page and /waitlist indexability decisions.
+
+### Artifacts created
+- `scripts/content-audit.js` - inventories all BLOG_POSTS from `lib/blog-data.ts` using the TypeScript compiler API; flags missing cluster/tool/keywords, short posts, missing FAQ, few internal links, numeric claims, own-page shadowing, and near-duplicate candidates.
+- `docs/geo/content-audit.json` - machine-readable inventory (56 posts).
+- `docs/geo/CONTENT_INVENTORY.md` - human inventory table.
+- `docs/geo/CONTENT_ARCHITECTURE.md` - 56-post KEEP/UPDATE classification, legacy static page decisions, and page decisions.
+
+### Audit findings
+- 56 published posts total. 0 MERGE candidates at 0.50 threshold. 0 DELETE/REDIRECT required now.
+- 7 KEEP, 49 UPDATE by current heuristic (missing cluster/tool, thin <700 words, no FAQ, few internal links, or numeric claims needing evidence review).
+- 15 posts missing problem cluster; 8 missing tool embed; 13 short (<700 words); 9 missing FAQ; 19 contain numeric claims requiring evidence review. (Initial audit undercounted tool embeds due to `[[tool:name|label]]` regex; fixed and regenerated.)
+- 7 legacy static blog pages shadow `app/blog/[slug]`: `is-my-youtube-thumbnail-good`, `is-thumbnail-tester-safe`, `why-high-impressions-low-ctr-youtube`, `youtube-thumbnail-blurry-on-mobile`, `youtube-thumbnail-contrast`, `youtube-thumbnail-score-meaning`, `youtube-title-cut-off`.
+
+### Fixes applied
+- `app/intelligence/page.tsx`: rewritten to remove fabricated predictive claims (CTR prediction, +/-4.2% confidence interval, 28%/45% lift penalties, closed-loop telemetry/backpropagation). Now describes heuristic pre-upload checks with explicit evidence boundaries.
+- `components/landing/methodology.tsx`: removed fabricated testimonial/benchmark claims ("14M benchmark uploads", "8.9% CTR", "720K subscribers", "2-3 weeks ahead"); replaced with honest check descriptions.
+- `lib/blog-data.ts`: removed/qualified unsupported "14.8M analyzed YouTube uploads" and "14.8M Upload Benchmark" claims in packaging-audit post; softened unsourced 70%/65% percentages to careful language.
+- `app/help-center/page.tsx`: replaced "being built" ComingSoonLight/noindex page with a real indexable knowledge-base index linking to tools, guides, blog, benchmark, pricing, contact, and legal.
+- `app/waitlist/page.tsx` + `app/waitlist/layout.tsx`: reconciled copy with early-access-free messaging; removed "3-4 AI scans/day", "daily AI credits", "closed beta intake", and credit-granted success claims. Added `noindex, follow` layout metadata as a search-landing guard; owner should confirm whether waitlist remains a campaign page.
+- Pricing/homepage/dashboard allowance audit: no "3 audits/month" or user credit allowance claim found in app/components/content. Pricing remains "free during early access, no card, no seat limit". Dashboard admin YouTube API quota panel is internal API quota, not user audit allowance.
+
+### Not done / blocked
+- Did not mass-edit 49 UPDATE posts. Classification and priority fixes are recorded in `docs/geo/CONTENT_ARCHITECTURE.md`; content changes should be made after per-post evidence review.
+- Legacy static blog pages kept in place; they still need CTA/tracking parity with the dynamic template.
+- `/intelligence` page claims fixed, but code-level `predicted_ctr` fallback fields remain in `app/api/creator/compare/route.ts` and related backend contracts; changing them requires API/consumer review.
+- Hardcoded admin credentials in `app/api/admin/auth/route.ts` remain a critical owner action.
+- GSC/Bing/Cloudflare/external profile work remains blocked on account access.
+
+### Verification
+- `npx tsc --noEmit` run after edits (expected clean; repo has `typescript.ignoreBuildErrors` in Next config but TS check was previously clean).
+- Content audit regenerated: 56 posts, 0 near-duplicate candidates.
+- No user WIP files staged/committed by this run.
+

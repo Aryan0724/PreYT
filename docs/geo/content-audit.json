@@ -1,0 +1,2400 @@
+﻿{
+  "summary": {
+    "total": 56,
+    "withCluster": 41,
+    "withTool": 48,
+    "withFaq": 47,
+    "short": 13,
+    "olderThan90d": 0,
+    "numericClaims": 19,
+    "ownPage": 7,
+    "duplicatePairs": 0
+  },
+  "posts": [
+    {
+      "slug": "what-is-the-best-youtube-title-length",
+      "title": "What is the Best YouTube Title Length for Maximum CTR in 2026?",
+      "description": "There is no universal character count. What survives on mobile, how truncation works, and how to test your own title in the browser.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-10-25",
+      "updatedAt": "2026-10-29",
+      "ageDays": 33,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "YouTube Title Length",
+        "Mobile Truncation",
+        "CTR",
+        "Title Optimization"
+      ],
+      "relatedSlugs": [
+        "mobile-viewport-truncation-youtube-titles",
+        "how-to-improve-youtube-thumbnail-ctr",
+        "youtube-title-cut-off"
+      ],
+      "words": 509,
+      "headings": 5,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 62,
+      "descriptionLength": 132,
+      "legacyCluster": "title-truncation",
+      "flags": [
+        "no-keywords",
+        "short",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-size-and-safe-zones",
+      "title": "YouTube Thumbnail Size, Dimensions & Safe Zones Guide (2026 Blueprint)",
+      "description": "Complete technical guide to YouTube thumbnail resolution (1280x720), file sizes, and the critical bottom-right timestamp safe zone that ruins mobile CTR.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-10-24",
+      "updatedAt": "2026-10-29",
+      "ageDays": 34,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Thumbnail Dimensions",
+        "Safe Zones",
+        "Timestamp Danger Zone",
+        "Design Blueprint"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "how-to-improve-youtube-thumbnail-ctr",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-blurry-on-mobile",
+        "youtube-thumbnail-contrast"
+      ],
+      "words": 466,
+      "headings": 5,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [
+        "4K"
+      ],
+      "ownPage": false,
+      "titleLength": 70,
+      "descriptionLength": 153,
+      "legacyCluster": "thumbnail-text",
+      "flags": [
+        "no-keywords",
+        "short",
+        "numeric-claims",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "how-to-improve-youtube-thumbnail-ctr",
+      "title": "How to Improve YouTube Thumbnail CTR: 7 Computer Vision Heuristics",
+      "description": "Increase YouTube CTR using luminance edge separation, dark-theme contrast, color temperature calibration, and the 120-pixel mobile squint test.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-10-23",
+      "updatedAt": "2026-10-29",
+      "ageDays": 35,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "CTR Optimization",
+        "Computer Vision",
+        "Thumbnail Design",
+        "Packaging Science"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "youtube-thumbnail-size-and-safe-zones",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-blurry-on-mobile",
+        "youtube-thumbnail-contrast"
+      ],
+      "words": 557,
+      "headings": 8,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [
+        "3200K",
+        "6500K",
+        "4K"
+      ],
+      "ownPage": false,
+      "titleLength": 66,
+      "descriptionLength": 143,
+      "legacyCluster": "ctr-diagnosis",
+      "flags": [
+        "no-keywords",
+        "short",
+        "numeric-claims",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "how-to-find-youtube-content-gaps",
+      "title": "How to Find YouTube Content Gaps: The Complete Whitespace Research Guide",
+      "description": "Discover high-demand topics with low competition. Frameworks for mining comment sections, evaluating saturation scores, and formulating high-CTR angles.",
+      "categorySlug": "competitor-research",
+      "publishedAt": "2026-10-22",
+      "updatedAt": "2026-10-29",
+      "ageDays": 36,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Content Gaps",
+        "Competitor Research",
+        "Audience Demand",
+        "Topic Discovery"
+      ],
+      "relatedSlugs": [
+        "reverse-engineering-competitor-comment-demand-gaps",
+        "how-to-audit-youtube-video-packaging-before-filming"
+      ],
+      "words": 586,
+      "headings": 6,
+      "toolEmbeds": [
+        "content-gap-finder"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [
+        "84 views",
+        "500k"
+      ],
+      "ownPage": false,
+      "titleLength": 72,
+      "descriptionLength": 152,
+      "legacyCluster": "idea-gap",
+      "flags": [
+        "no-keywords",
+        "short",
+        "numeric-claims",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "how-to-test-thumbnails-before-publishing",
+      "title": "How to Test YouTube Thumbnails Before Publishing: Avoid Burning Initial Impressions",
+      "description": "Why post-upload A/B testing harms initial distribution velocity. Learn how to simulate and benchmark thumbnail variants on mobile feeds before publishing.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-10-21",
+      "updatedAt": "2026-10-29",
+      "ageDays": 37,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Thumbnail Testing",
+        "A/B Testing",
+        "Pre-Upload Workflow",
+        "CTR Simulation"
+      ],
+      "relatedSlugs": [
+        "how-to-improve-youtube-thumbnail-ctr",
+        "youtube-thumbnail-size-and-safe-zones",
+        "is-thumbnail-tester-safe"
+      ],
+      "words": 500,
+      "headings": 5,
+      "toolEmbeds": [
+        "thumbnail-tester"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 83,
+      "descriptionLength": 154,
+      "legacyCluster": "thumbnail-choice",
+      "flags": [
+        "no-keywords",
+        "short",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "how-to-audit-youtube-video-packaging-before-filming",
+      "title": "How to Audit YouTube Video Packaging Before Filming",
+      "description": "Why 80% of video success is decided in packaging. Learn to benchmark title tension, mobile cutoff limits, and thumbnail contrast before you film.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-10-20",
+      "updatedAt": "",
+      "ageDays": 38,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Pre-Upload Audit",
+        "Video Packaging",
+        "CTR Optimization",
+        "Curiosity Loop"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "mobile-viewport-truncation-youtube-titles",
+        "how-to-test-thumbnails-before-publishing"
+      ],
+      "words": 574,
+      "headings": 4,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 51,
+      "descriptionLength": 145,
+      "legacyCluster": "ctr-diagnosis",
+      "flags": [
+        "no-keywords",
+        "short",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "mobile-viewport-truncation-youtube-titles",
+      "title": "Mobile Viewport Truncation: Where YouTube Titles Get Cut Off",
+      "description": "YouTube titles truncate at different points depending on the device. How the mobile cut works, and how to front-load the promise so it survives.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-10-18",
+      "updatedAt": "",
+      "ageDays": 40,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Mobile Truncation",
+        "YouTube Titles",
+        "CTR",
+        "Packaging"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "how-to-audit-youtube-video-packaging-before-filming",
+        "youtube-title-cut-off"
+      ],
+      "words": 547,
+      "headings": 5,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 60,
+      "descriptionLength": 144,
+      "legacyCluster": "title-truncation",
+      "flags": [
+        "no-keywords",
+        "short",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "reverse-engineering-competitor-comment-demand-gaps",
+      "title": "Reverse-Engineering Competitor Comment Gaps for High-Retention Video Ideas",
+      "description": "Top creators leave viewer questions unanswered in comments. Learn how to mine competitor comment demand to discover proven, unsaturated video topics.",
+      "categorySlug": "competitor-research",
+      "publishedAt": "2026-10-15",
+      "updatedAt": "",
+      "ageDays": 43,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Competitor Analysis",
+        "Topic Discovery",
+        "Comment Mining",
+        "Audience Demand"
+      ],
+      "relatedSlugs": [
+        "how-to-find-youtube-content-gaps",
+        "how-to-audit-youtube-video-packaging-before-filming"
+      ],
+      "words": 504,
+      "headings": 5,
+      "toolEmbeds": [
+        "content-gap-finder"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [
+        "500,000 views"
+      ],
+      "ownPage": false,
+      "titleLength": 74,
+      "descriptionLength": 149,
+      "legacyCluster": "idea-gap",
+      "flags": [
+        "no-keywords",
+        "short",
+        "numeric-claims",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-seo-vs-suggested-browse-algorithm",
+      "title": "YouTube SEO vs. Suggested Browse: Where Views Actually Come From in 2026",
+      "description": "Video tag keyword stuffing is dead. YouTube distribution is driven by Browse impressions, topic velocity, and feed contrast. Here is what moves views.",
+      "categorySlug": "youtube-seo",
+      "publishedAt": "2026-10-12",
+      "updatedAt": "",
+      "ageDays": 46,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "YouTube SEO",
+        "Browse Features",
+        "Suggested Videos",
+        "Algorithm"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "how-to-audit-youtube-video-packaging-before-filming"
+      ],
+      "words": 486,
+      "headings": 5,
+      "toolEmbeds": [],
+      "internalBlogLinks": 0,
+      "hasFaq": false,
+      "numericClaims": [
+        "100 views"
+      ],
+      "ownPage": false,
+      "titleLength": 72,
+      "descriptionLength": 150,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool",
+        "short",
+        "numeric-claims",
+        "no-faq",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "change-youtube-thumbnail-after-upload",
+      "title": "Can You Change a YouTube Thumbnail After Upload? (2026 Guide)",
+      "description": "Yes, you can change and re-change a YouTube thumbnail any time, even after significant traffic. Learn exactly how, when changing helps or hurts views, and how to decide before you publish.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-01",
+      "updatedAt": "",
+      "ageDays": 26,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Change Thumbnail After Upload",
+        "YouTube Thumbnails",
+        "CTR",
+        "Pre-Upload Testing"
+      ],
+      "relatedSlugs": [
+        "how-to-test-thumbnails-before-publishing",
+        "youtube-thumbnail-size-and-safe-zones",
+        "how-to-improve-youtube-thumbnail-ctr"
+      ],
+      "words": 1527,
+      "headings": 7,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 1,
+      "hasFaq": true,
+      "numericClaims": [
+        "100 impressions",
+        "500 impressions"
+      ],
+      "ownPage": false,
+      "titleLength": 61,
+      "descriptionLength": 188,
+      "legacyCluster": "thumbnail-choice",
+      "flags": [
+        "no-keywords",
+        "numeric-claims",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "what-is-a-good-youtube-ctr",
+      "title": "What Is a Good CTR on YouTube? Honest Benchmarks for 2026",
+      "description": "What counts as a good click-through rate on YouTube, why your own channel median is the benchmark that matters, and the traps that make CTR numbers misleading.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-02",
+      "updatedAt": "",
+      "ageDays": 25,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "YouTube CTR",
+        "Impressions",
+        "Benchmarks",
+        "Thumbnail Packaging"
+      ],
+      "relatedSlugs": [
+        "how-to-improve-youtube-thumbnail-ctr",
+        "change-youtube-thumbnail-after-upload",
+        "why-high-impressions-low-ctr-youtube",
+        "how-to-test-thumbnails-before-publishing",
+        "youtube-seo-vs-suggested-browse-algorithm"
+      ],
+      "words": 1468,
+      "headings": 7,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 1,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 57,
+      "descriptionLength": 159,
+      "legacyCluster": "ctr-diagnosis",
+      "flags": [
+        "no-keywords",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "why-is-my-youtube-video-flopping",
+      "title": "Why Is My YouTube Video Flopping? A Diagnostic Guide (2026)",
+      "description": "A structured diagnosis for underperforming YouTube videos: locate the failure point ΓÇö impressions, CTR, retention, or audience ΓÇö before changing anything, and the pre-upload checks that prevent the commonest cases.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-03",
+      "updatedAt": "",
+      "ageDays": 24,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Video Performance",
+        "Diagnostics",
+        "YouTube Analytics",
+        "Packaging"
+      ],
+      "relatedSlugs": [
+        "what-is-a-good-youtube-ctr",
+        "how-to-improve-youtube-thumbnail-ctr",
+        "youtube-seo-vs-suggested-browse-algorithm",
+        "how-to-test-thumbnails-before-publishing",
+        "why-is-my-new-youtube-video-not-getting-views"
+      ],
+      "words": 1570,
+      "headings": 8,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 2,
+      "hasFaq": true,
+      "numericClaims": [
+        "5 videos"
+      ],
+      "ownPage": false,
+      "titleLength": 59,
+      "descriptionLength": 214,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "numeric-claims",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "how-to-find-outlier-youtube-videos",
+      "title": "How to Find Outlier YouTube Videos in Any Niche (2026)",
+      "description": "The outlier ratio method: find videos that massively overperform their channel's own baseline, read the signal without fooling yourself, and turn it into packaging decisions before you film.",
+      "categorySlug": "competitor-research",
+      "publishedAt": "2026-11-03",
+      "updatedAt": "",
+      "ageDays": 24,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Outlier Detection",
+        "Niche Research",
+        "Packaging",
+        "Competitor Analysis"
+      ],
+      "relatedSlugs": [
+        "how-to-find-youtube-content-gaps",
+        "reverse-engineering-competitor-comment-demand-gaps",
+        "why-is-my-youtube-video-flopping",
+        "youtube-seo-vs-suggested-browse-algorithm"
+      ],
+      "words": 1448,
+      "headings": 7,
+      "toolEmbeds": [
+        "content-gap-finder"
+      ],
+      "internalBlogLinks": 2,
+      "hasFaq": true,
+      "numericClaims": [
+        "400,000 views",
+        "90,000 views",
+        "40 uploads",
+        "40 channels"
+      ],
+      "ownPage": false,
+      "titleLength": 54,
+      "descriptionLength": 190,
+      "legacyCluster": "idea-gap",
+      "flags": [
+        "no-keywords",
+        "numeric-claims",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "why-is-my-youtube-video-not-getting-impressions",
+      "title": "Why Is My YouTube Video Not Getting Impressions? (2026)",
+      "description": "What YouTube impressions actually measure, why a video stops being tested on new audiences, and the inputs that earn wider distribution ΓÇö impressions explained honestly.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-03",
+      "updatedAt": "",
+      "ageDays": 24,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Impressions",
+        "Recommendation Systems",
+        "Diagnostics",
+        "Packaging"
+      ],
+      "relatedSlugs": [
+        "why-is-my-youtube-video-flopping",
+        "what-is-a-good-youtube-ctr",
+        "youtube-seo-vs-suggested-browse-algorithm",
+        "how-to-audit-youtube-video-packaging-before-filming",
+        "how-to-get-more-subscribers-on-youtube",
+        "title-vs-thumbnail-youtube"
+      ],
+      "words": 1457,
+      "headings": 6,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 4,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 55,
+      "descriptionLength": 169,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords"
+      ]
+    },
+    {
+      "slug": "why-are-my-youtube-views-dropping",
+      "title": "Why Are My YouTube Views Dropping? Honest Causes (2026)",
+      "description": "Views falling is usually decay, not damage. The real causes ΓÇö natural shelf decay, seasonality, comparison-window illusions, cannibalization ΓÇö and the diagnostic routine that separates them.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-03",
+      "updatedAt": "",
+      "ageDays": 24,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Views",
+        "Analytics",
+        "Diagnostics",
+        "Channel Strategy"
+      ],
+      "relatedSlugs": [
+        "why-is-my-youtube-video-not-getting-impressions",
+        "why-is-my-youtube-video-flopping",
+        "what-is-a-good-youtube-ctr",
+        "youtube-seo-vs-suggested-browse-algorithm"
+      ],
+      "words": 1283,
+      "headings": 6,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 4,
+      "hasFaq": true,
+      "numericClaims": [
+        "40 views"
+      ],
+      "ownPage": false,
+      "titleLength": 55,
+      "descriptionLength": 190,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "when-is-the-best-time-to-upload-on-youtube",
+      "title": "When Is the Best Time to Upload on YouTube? (2026 Honest Answer)",
+      "description": "How much upload time actually matters for YouTube views, how to read your own audience's active data instead of generic charts, and why publishing rhythm beats clock-watching.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-05",
+      "updatedAt": "",
+      "ageDays": 22,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Upload Timing",
+        "Publishing Rhythm",
+        "Analytics",
+        "Notifications"
+      ],
+      "relatedSlugs": [
+        "why-is-my-youtube-video-not-getting-impressions",
+        "why-are-my-youtube-views-dropping",
+        "why-is-my-youtube-video-flopping",
+        "change-youtube-thumbnail-after-upload"
+      ],
+      "words": 1164,
+      "headings": 6,
+      "toolEmbeds": [],
+      "internalBlogLinks": 5,
+      "hasFaq": true,
+      "numericClaims": [
+        "4 uploads"
+      ],
+      "ownPage": false,
+      "titleLength": 64,
+      "descriptionLength": 175,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "what-is-a-good-audience-retention-rate-on-youtube",
+      "title": "What Is a Good Audience Retention Rate on YouTube? (2026 Honest Answer)",
+      "description": "What audience retention measures, why there is no universal 'good' percentage, how to read your retention curve ΓÇö cliffs, slides, spikes ΓÇö and the pre-upload fixes that move it.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-05",
+      "updatedAt": "",
+      "ageDays": 22,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Audience Retention",
+        "Analytics",
+        "Benchmarks",
+        "Video Editing"
+      ],
+      "relatedSlugs": [
+        "why-is-my-youtube-video-flopping",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "why-are-my-youtube-views-dropping",
+        "what-is-a-good-youtube-ctr",
+        "how-to-get-more-subscribers-on-youtube"
+      ],
+      "words": 1429,
+      "headings": 6,
+      "toolEmbeds": [],
+      "internalBlogLinks": 6,
+      "hasFaq": true,
+      "numericClaims": [
+        "10 uploads"
+      ],
+      "ownPage": false,
+      "titleLength": 71,
+      "descriptionLength": 177,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "can-you-see-who-viewed-your-youtube-video",
+      "title": "Can You See Who Viewed Your YouTube Video? (What Analytics Do Show)",
+      "description": "The short answer is no ΓÇö and the boundary is deliberate. What YouTube analytics do reveal about viewers (aggregates, demographics, geographies) and what they will never show you.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-07",
+      "updatedAt": "",
+      "ageDays": 20,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Privacy",
+        "Analytics",
+        "Audience Insights",
+        "YouTube Studio"
+      ],
+      "relatedSlugs": [
+        "what-is-a-good-audience-retention-rate-on-youtube",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "why-are-my-youtube-views-dropping",
+        "what-is-a-good-youtube-ctr"
+      ],
+      "words": 1069,
+      "headings": 6,
+      "toolEmbeds": [],
+      "internalBlogLinks": 6,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 67,
+      "descriptionLength": 178,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool"
+      ]
+    },
+    {
+      "slug": "how-to-get-more-subscribers-on-youtube",
+      "title": "How to Get More Subscribers on YouTube (The Honest Way)",
+      "description": "Why people actually subscribe, what converts viewers into subscribers (and what wastes your breath), the dashboard diagnostics that show where your funnel leaks, and what honestly grows a channel.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-07",
+      "updatedAt": "",
+      "ageDays": 20,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Subscriber Growth",
+        "Channel Strategy",
+        "Analytics",
+        "Retention"
+      ],
+      "relatedSlugs": [
+        "what-is-a-good-audience-retention-rate-on-youtube",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "when-is-the-best-time-to-upload-on-youtube",
+        "can-you-see-who-viewed-your-youtube-video"
+      ],
+      "words": 1440,
+      "headings": 6,
+      "toolEmbeds": [],
+      "internalBlogLinks": 7,
+      "hasFaq": true,
+      "numericClaims": [
+        "1,000 subscribers",
+        "500 subscribers",
+        "100 subscribers"
+      ],
+      "ownPage": false,
+      "titleLength": 55,
+      "descriptionLength": 196,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "how-to-get-your-first-100-subscribers-on-youtube",
+      "title": "How Do I Get My First 100 Subscribers on YouTube? (The Honest Playbook)",
+      "description": "The first 100 subscribers come from people, not algorithms. Positioning, invites, community participation, and the catalog promise that makes strangers subscribe later.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-09",
+      "updatedAt": "",
+      "ageDays": 18,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Subscriber Growth",
+        "New Channels",
+        "Positioning",
+        "Community"
+      ],
+      "relatedSlugs": [
+        "how-to-get-more-subscribers-on-youtube",
+        "what-is-a-good-audience-retention-rate-on-youtube",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "how-to-find-youtube-content-gaps",
+        "why-is-my-new-youtube-video-not-getting-views",
+        "how-to-get-your-first-1000-subscribers-on-youtube",
+        "how-to-grow-on-youtube-in-2027"
+      ],
+      "words": 1138,
+      "headings": 6,
+      "toolEmbeds": [],
+      "internalBlogLinks": 6,
+      "hasFaq": true,
+      "numericClaims": [
+        "100 subscribers",
+        "6 uploads"
+      ],
+      "ownPage": false,
+      "titleLength": 71,
+      "descriptionLength": 168,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "why-is-my-new-youtube-video-not-getting-views",
+      "title": "Why Is My New YouTube Video Not Getting Views? (What's Actually Normal)",
+      "description": "What the first week of a new upload really looks like: how discovery loads in, what's genuinely normal versus an actual problem, the self-inflicted delays worth checking, and what to do instead of panicking.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-09",
+      "updatedAt": "",
+      "ageDays": 18,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "New Uploads",
+        "Video Diagnostics",
+        "Impressions",
+        "Analytics"
+      ],
+      "relatedSlugs": [
+        "why-is-my-youtube-video-flopping",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "when-is-the-best-time-to-upload-on-youtube",
+        "change-youtube-thumbnail-after-upload"
+      ],
+      "words": 1288,
+      "headings": 6,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 10,
+      "hasFaq": true,
+      "numericClaims": [
+        "12 views",
+        "0 impressions",
+        "0 views"
+      ],
+      "ownPage": false,
+      "titleLength": 71,
+      "descriptionLength": 207,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "how-to-generate-youtube-video-ideas",
+      "title": "How to Generate YouTube Video Ideas That Actually Fit Your Channel",
+      "description": "A systematic way to generate YouTube video ideas: mine your own catalog and comments, read observed demand in your niche, and filter ideas by packaging feasibility instead of guessing from trend lists.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-10",
+      "updatedAt": "",
+      "ageDays": 17,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Video Ideas",
+        "Content Strategy",
+        "Content Gaps",
+        "Packaging"
+      ],
+      "relatedSlugs": [
+        "how-to-find-youtube-content-gaps",
+        "reverse-engineering-competitor-comment-demand-gaps",
+        "how-to-audit-youtube-video-packaging-before-filming",
+        "how-to-get-more-subscribers-on-youtube"
+      ],
+      "words": 1421,
+      "headings": 6,
+      "toolEmbeds": [
+        "idea-generator"
+      ],
+      "internalBlogLinks": 10,
+      "hasFaq": true,
+      "numericClaims": [
+        "20 videos"
+      ],
+      "ownPage": false,
+      "titleLength": 66,
+      "descriptionLength": 201,
+      "legacyCluster": "idea-generation",
+      "flags": [
+        "no-keywords",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "why-are-my-youtube-views-stuck",
+      "title": "Why Are My YouTube Views Stuck at 300? (Frozen View Counts, Explained)",
+      "description": "Why public YouTube view counts freeze at round numbers, the difference between counting behavior and actual distribution, the checks worth doing once, and why a stuck count is almost never a performance verdict.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-10",
+      "updatedAt": "",
+      "ageDays": 17,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "View Counts",
+        "Analytics",
+        "Video Diagnostics",
+        "New Uploads"
+      ],
+      "relatedSlugs": [
+        "why-is-my-new-youtube-video-not-getting-views",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "why-are-my-youtube-views-dropping",
+        "what-is-a-good-audience-retention-rate-on-youtube"
+      ],
+      "words": 1284,
+      "headings": 6,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 3,
+      "hasFaq": true,
+      "numericClaims": [
+        "301 views"
+      ],
+      "ownPage": false,
+      "titleLength": 70,
+      "descriptionLength": 211,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "why-high-impressions-low-ctr-youtube",
+      "title": "High Impressions but Low CTR on YouTube? (The Mismatch, Explained)",
+      "description": "What high impressions with low click-through really means: where the mismatch shows up by traffic source, the packaging mistakes that cause it, and the fix sequence that changes the number most safely.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-11",
+      "updatedAt": "",
+      "ageDays": 16,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "CTR",
+        "Impressions",
+        "Thumbnail Testing",
+        "Packaging"
+      ],
+      "relatedSlugs": [
+        "what-is-a-good-youtube-ctr",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "how-to-test-thumbnails-before-publishing",
+        "why-is-my-youtube-video-flopping"
+      ],
+      "words": 1501,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 14,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": true,
+      "titleLength": 66,
+      "descriptionLength": 201,
+      "legacyCluster": "ctr-diagnosis",
+      "flags": [
+        "no-keywords",
+        "own-page"
+      ]
+    },
+    {
+      "slug": "title-vs-thumbnail-youtube",
+      "title": "Title vs Thumbnail: Which Matters More on YouTube?",
+      "description": "The honest answer isn't one winner ΓÇö it's a division of labor. Where each element dominates (browse vs search), the wasted-promise mistakes that cost clicks, and how to decide which to fix first.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-11",
+      "updatedAt": "",
+      "ageDays": 16,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Packaging",
+        "Thumbnails",
+        "Titles",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "why-high-impressions-low-ctr-youtube",
+        "what-is-a-good-youtube-ctr",
+        "how-to-audit-youtube-video-packaging-before-filming",
+        "what-is-the-best-youtube-title-length"
+      ],
+      "words": 1135,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 11,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 50,
+      "descriptionLength": 195,
+      "legacyCluster": "ctr-diagnosis",
+      "flags": [
+        "no-keywords"
+      ]
+    },
+    {
+      "slug": "how-to-grow-on-youtube-in-2027",
+      "title": "How to Grow on YouTube in 2027 (What Carries Over, What Changes)",
+      "description": "A 2027 growth plan for YouTube creators: the fundamentals that carry over unchanged, what's genuinely shifting around packaging and discovery, and a December prep list to start the year ahead of the wave.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-11",
+      "updatedAt": "",
+      "ageDays": 16,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Channel Growth",
+        "2027",
+        "Strategy",
+        "Packaging",
+        "Planning"
+      ],
+      "relatedSlugs": [
+        "how-to-get-more-subscribers-on-youtube",
+        "how-to-get-your-first-100-subscribers-on-youtube",
+        "how-to-audit-youtube-video-packaging-before-filming",
+        "why-is-my-youtube-video-not-getting-impressions"
+      ],
+      "words": 1045,
+      "headings": 6,
+      "toolEmbeds": [],
+      "internalBlogLinks": 16,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 64,
+      "descriptionLength": 204,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool"
+      ]
+    },
+    {
+      "slug": "how-to-get-your-first-1000-subscribers-on-youtube",
+      "title": "From 100 to 1,000 Subscribers: The Stage Nobody Explains",
+      "description": "The 100-to-1,000 phase works differently from the first hundred: four systems that scale a channel, the dashboard milestones that mark real progress, the stalls specific to this stage, and an honest timeline.",
+      "categorySlug": "video-strategy",
+      "publishedAt": "2026-11-11",
+      "updatedAt": "",
+      "ageDays": 16,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Subscriber Growth",
+        "Channel Growth",
+        "Analytics",
+        "Strategy"
+      ],
+      "relatedSlugs": [
+        "how-to-get-your-first-100-subscribers-on-youtube",
+        "how-to-get-more-subscribers-on-youtube",
+        "how-to-grow-on-youtube-in-2027",
+        "what-is-a-good-audience-retention-rate-on-youtube",
+        "why-is-my-youtube-video-not-getting-impressions",
+        "when-is-the-best-time-to-upload-on-youtube"
+      ],
+      "words": 1230,
+      "headings": 6,
+      "toolEmbeds": [],
+      "internalBlogLinks": 14,
+      "hasFaq": true,
+      "numericClaims": [
+        "100 subscribers",
+        "1,000 subscribers",
+        "200 subscribers"
+      ],
+      "ownPage": false,
+      "titleLength": 56,
+      "descriptionLength": 208,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "no-tool",
+        "numeric-claims"
+      ]
+    },
+    {
+      "slug": "is-my-youtube-thumbnail-good",
+      "title": "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
+      "description": "A practical, honest test for judging a thumbnail before upload: feed-size legibility, focal contrast, dark-mode separation, the timestamp safe zone, and what a score cannot tell you. Includes a free instant analyzer.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-18",
+      "updatedAt": "",
+      "ageDays": 9,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Thumbnail Test",
+        "Feed Size Legibility",
+        "Contrast",
+        "Safe Zones",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-size-and-safe-zones",
+        "how-to-improve-youtube-thumbnail-ctr",
+        "how-to-test-thumbnails-before-publishing",
+        "title-vs-thumbnail-youtube",
+        "what-is-a-good-youtube-ctr",
+        "youtube-thumbnail-contrast"
+      ],
+      "words": 492,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 4,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": true,
+      "titleLength": 55,
+      "descriptionLength": 216,
+      "legacyCluster": "ctr-diagnosis",
+      "flags": [
+        "no-keywords",
+        "short",
+        "own-page"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-blurry-on-mobile",
+      "title": "Why Your YouTube Thumbnail Looks Blurry on Mobile (and How to Fix It)",
+      "description": "It usually is not blur ΓÇö it is detail density collapsing at feed size. The three real causes of soft-looking thumbnails on phones, the fix for each, and a free 30-second check.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-18",
+      "updatedAt": "",
+      "ageDays": 9,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Mobile Feed",
+        "Thumbnail Clarity",
+        "Detail Density",
+        "Design Fixes"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-size-and-safe-zones",
+        "is-my-youtube-thumbnail-good",
+        "how-to-improve-youtube-thumbnail-ctr",
+        "title-vs-thumbnail-youtube"
+      ],
+      "words": 397,
+      "headings": 7,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 1,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": true,
+      "titleLength": 69,
+      "descriptionLength": 176,
+      "legacyCluster": "thumbnail-contrast",
+      "flags": [
+        "no-keywords",
+        "short",
+        "own-page",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-title-cut-off",
+      "title": "Will Your YouTube Title Get Cut Off? Test It Before You Publish",
+      "description": "Why mobile feeds cut titles mid-sentence, how to test your exact title in seconds, and the tail rules that keep the payoff visible. Free checker embedded in the guide.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-19",
+      "updatedAt": "",
+      "ageDays": 8,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Title Truncation",
+        "Mobile Feed",
+        "Title Testing",
+        "Copywriting",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "mobile-viewport-truncation-youtube-titles",
+        "title-vs-thumbnail-youtube",
+        "is-my-youtube-thumbnail-good",
+        "what-is-a-good-youtube-ctr"
+      ],
+      "words": 451,
+      "headings": 7,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 3,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": true,
+      "titleLength": 63,
+      "descriptionLength": 167,
+      "legacyCluster": "title-truncation",
+      "flags": [
+        "no-keywords",
+        "short",
+        "own-page"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-contrast",
+      "title": "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
+      "description": "Contrast is the cheapest click lever you control. The working subject-to-background ratio, why dark mode changes the answer, three fixes that do not need a redesign, and a free in-browser measurement.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-19",
+      "updatedAt": "",
+      "ageDays": 8,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Contrast Ratio",
+        "Thumbnail Legibility",
+        "Dark Mode",
+        "Feed Size",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "is-my-youtube-thumbnail-good",
+        "how-to-improve-youtube-thumbnail-ctr",
+        "youtube-thumbnail-size-and-safe-zones",
+        "youtube-thumbnail-blurry-on-mobile",
+        "title-vs-thumbnail-youtube"
+      ],
+      "words": 491,
+      "headings": 7,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 4,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": true,
+      "titleLength": 54,
+      "descriptionLength": 200,
+      "legacyCluster": "thumbnail-contrast",
+      "flags": [
+        "no-keywords",
+        "short",
+        "own-page"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-score-meaning",
+      "title": "What Does Your YouTube Thumbnail Score Actually Mean?",
+      "description": "A thumbnail score is a checklist converted into a number, not a CTR forecast. What the 78/100 is built from, why two tools disagree, and which differences are noise.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-20",
+      "updatedAt": "",
+      "ageDays": 7,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Thumbnail Score",
+        "Scoring Rubric",
+        "Contrast",
+        "Safe Zones",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-size-and-safe-zones",
+        "youtube-thumbnail-blurry-on-mobile",
+        "how-to-improve-youtube-thumbnail-ctr"
+      ],
+      "words": 792,
+      "headings": 7,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 6,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": true,
+      "titleLength": 53,
+      "descriptionLength": 165,
+      "legacyCluster": "ctr-diagnosis",
+      "flags": [
+        "no-keywords",
+        "own-page"
+      ]
+    },
+    {
+      "slug": "is-thumbnail-tester-safe",
+      "title": "Is It Safe to Upload Your YouTube Thumbnail to a Tester?",
+      "description": "A thumbnail tester can process your file in the browser or send it to a server. How to tell which one you are using, what an unreleased thumbnail can reveal, and how to check in under a minute.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-20",
+      "updatedAt": "",
+      "ageDays": 7,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Thumbnail Testing",
+        "Privacy",
+        "Client-Side Processing",
+        "Pre-Upload",
+        "Browser Tools"
+      ],
+      "relatedSlugs": [
+        "is-my-youtube-thumbnail-good",
+        "how-to-test-thumbnails-before-publishing",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-size-and-safe-zones",
+        "youtube-thumbnail-blurry-on-mobile"
+      ],
+      "words": 712,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-tester"
+      ],
+      "internalBlogLinks": 3,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": true,
+      "titleLength": 56,
+      "descriptionLength": 193,
+      "legacyCluster": "thumbnail-choice",
+      "flags": [
+        "no-keywords",
+        "own-page"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-feed-preview",
+      "title": "How Do You Preview a YouTube Thumbnail in the Feed Before Publishing?",
+      "description": "A feed preview shows your thumbnail and title at the size viewers actually see. What it can catch, what it cannot predict, and how to check the mobile card before you publish.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-22",
+      "updatedAt": "",
+      "ageDays": 5,
+      "problem": "thumbnail-feed",
+      "keywords": [
+        "youtube thumbnail preview",
+        "how my video looks in feed",
+        "youtube feed simulator",
+        "thumbnail at phone size"
+      ],
+      "tags": [
+        "Thumbnail Preview",
+        "Mobile Feed",
+        "Pre-Publish Checks",
+        "Titles",
+        "YouTube Design"
+      ],
+      "relatedSlugs": [
+        "how-to-test-thumbnails-before-publishing",
+        "youtube-thumbnail-blurry-on-mobile",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-size-and-safe-zones"
+      ],
+      "words": 890,
+      "headings": 6,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 69,
+      "descriptionLength": 175,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "how-to-choose-between-two-youtube-thumbnails",
+      "title": "How Do You Choose Between Two YouTube Thumbnails?",
+      "description": "Two thumbnails, one upload. A practical way to compare contrast, luminance, and clutter without guessing, plus the differences that are too small to matter.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-22",
+      "updatedAt": "",
+      "ageDays": 5,
+      "problem": "thumbnail-choice",
+      "keywords": [
+        "choose between two youtube thumbnails",
+        "compare youtube thumbnails",
+        "which thumbnail should i use"
+      ],
+      "tags": [
+        "Thumbnail Testing",
+        "A/B Comparison",
+        "Contrast",
+        "Design Decisions",
+        "YouTube CTR"
+      ],
+      "relatedSlugs": [
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-score-meaning",
+        "how-to-test-thumbnails-before-publishing",
+        "why-high-impressions-low-ctr-youtube"
+      ],
+      "words": 800,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 2,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 49,
+      "descriptionLength": 156,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-text-readability",
+      "title": "Is the Text on My YouTube Thumbnail Readable at Feed Size?",
+      "description": "Thumbnail text fails for four reasons: size, contrast, weight, and volume. How to test readability at phone size, and what a pixel analyzer can and cannot tell you.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-22",
+      "updatedAt": "",
+      "ageDays": 5,
+      "problem": "thumbnail-text",
+      "keywords": [
+        "youtube thumbnail text readable",
+        "thumbnail text too small",
+        "thumbnail text at feed size"
+      ],
+      "tags": [
+        "Thumbnail Text",
+        "Readability",
+        "Contrast",
+        "Mobile Feed",
+        "Thumbnail Design"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-blurry-on-mobile",
+        "youtube-title-cut-off",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-score-meaning"
+      ],
+      "words": 899,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 2,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 58,
+      "descriptionLength": 164,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-looks-different-on-tv",
+      "title": "Why Does My YouTube Thumbnail Look Different on a TV?",
+      "description": "Gamma, viewing distance, HDR, and overscan change how a thumbnail reads on a television. What to check in contrast and luminance so it survives both phone and TV.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-22",
+      "updatedAt": "",
+      "ageDays": 5,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Thumbnail Design",
+        "TV Viewing",
+        "Contrast",
+        "Luminance",
+        "Safe Zones"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-blurry-on-mobile",
+        "youtube-thumbnail-size-and-safe-zones",
+        "youtube-thumbnail-score-meaning",
+        "is-my-youtube-thumbnail-good"
+      ],
+      "words": 853,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 53,
+      "descriptionLength": 162,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-title-thumbnail-match",
+      "title": "Do Your YouTube Title and Thumbnail Say the Same Thing?",
+      "description": "A title and thumbnail should tell one promise, not two. How to check whether they repeat, contradict, or complement each other, and how to test the pair before publishing.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-23",
+      "updatedAt": "",
+      "ageDays": 4,
+      "problem": "packaging-credibility",
+      "keywords": [
+        "youtube title thumbnail match",
+        "thumbnail promise vs video",
+        "title and thumbnail say different things"
+      ],
+      "tags": [
+        "YouTube Titles",
+        "Thumbnail Strategy",
+        "Packaging",
+        "Curiosity Gap",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "title-vs-thumbnail-youtube",
+        "youtube-title-cut-off",
+        "what-is-the-best-youtube-title-length",
+        "is-my-youtube-thumbnail-good",
+        "why-high-impressions-low-ctr-youtube"
+      ],
+      "words": 853,
+      "headings": 6,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 4,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 55,
+      "descriptionLength": 171,
+      "legacyCluster": null,
+      "flags": []
+    },
+    {
+      "slug": "youtube-thumbnail-dark-mode",
+      "title": "Does Your YouTube Thumbnail Work in Dark Mode?",
+      "description": "Dark mode changes the card around your thumbnail, not the file. How to check luminance and contrast so the subject survives both themes, and when a separate version is not worth it.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-23",
+      "updatedAt": "",
+      "ageDays": 4,
+      "problem": "thumbnail-contrast",
+      "keywords": [
+        "youtube thumbnail dark mode",
+        "thumbnail in dark theme",
+        "thumbnail contrast dark mode"
+      ],
+      "tags": [
+        "Dark Mode",
+        "Thumbnail Contrast",
+        "Luminance",
+        "YouTube Design",
+        "Mobile Feed"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-score-meaning",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-blurry-on-mobile",
+        "why-high-impressions-low-ctr-youtube"
+      ],
+      "words": 804,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 46,
+      "descriptionLength": 181,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-title-numbers",
+      "title": "Do Numbers in YouTube Titles Increase Clicks?",
+      "description": "Numbers add specificity and set expectations, but they are not a cheat code. When a number helps a title, when it hurts, and how to test one without guessing.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-23",
+      "updatedAt": "",
+      "ageDays": 4,
+      "problem": "title-specificity",
+      "keywords": [
+        "numbers in youtube titles",
+        "should youtube titles have numbers",
+        "youtube title list number"
+      ],
+      "tags": [
+        "YouTube Titles",
+        "Numbers",
+        "Specificity",
+        "Title Testing",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "youtube-title-cut-off",
+        "title-vs-thumbnail-youtube",
+        "youtube-title-thumbnail-match",
+        "why-high-impressions-low-ctr-youtube"
+      ],
+      "words": 816,
+      "headings": 6,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [
+        "1,000 subscribers"
+      ],
+      "ownPage": false,
+      "titleLength": 45,
+      "descriptionLength": 158,
+      "legacyCluster": null,
+      "flags": [
+        "numeric-claims",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-title-question-vs-statement",
+      "title": "Should Your YouTube Title Be a Question or a Statement?",
+      "description": "Questions open a loop; statements make a claim. How to choose the form that fits your video, and how to test whether the title still works after truncation.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-23",
+      "updatedAt": "",
+      "ageDays": 4,
+      "problem": "title-specificity",
+      "keywords": [
+        "youtube title question or statement",
+        "question vs statement youtube title",
+        "youtube title format question"
+      ],
+      "tags": [
+        "YouTube Titles",
+        "Questions",
+        "Statements",
+        "Curiosity",
+        "Title Testing"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "youtube-title-cut-off",
+        "title-vs-thumbnail-youtube",
+        "youtube-title-thumbnail-match",
+        "is-my-youtube-thumbnail-good"
+      ],
+      "words": 803,
+      "headings": 7,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 1,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 55,
+      "descriptionLength": 156,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-before-after",
+      "title": "Do Before-and-After Thumbnails Work on YouTube?",
+      "description": "A before-and-after thumbnail promises a visible change in one glance. What makes the format read at feed size, when it fails, and how to check both halves.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-23",
+      "updatedAt": "",
+      "ageDays": 4,
+      "problem": null,
+      "keywords": [],
+      "tags": [
+        "Thumbnail Design",
+        "Before and After",
+        "Visual Contrast",
+        "Feed Size",
+        "YouTube CTR"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-contrast",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-blurry-on-mobile",
+        "why-high-impressions-low-ctr-youtube"
+      ],
+      "words": 765,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 47,
+      "descriptionLength": 155,
+      "legacyCluster": null,
+      "flags": [
+        "no-cluster",
+        "no-keywords",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-3-second-test",
+      "title": "What Is the 3-Second Thumbnail Test?",
+      "description": "A three-second test checks what a viewer understands before they decide to scroll. How to run it, what counts as a pass, and what to change when it fails.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-24",
+      "updatedAt": "",
+      "ageDays": 3,
+      "problem": "thumbnail-feed",
+      "keywords": [
+        "3 second thumbnail test",
+        "thumbnail first impression",
+        "youtube thumbnail glance test"
+      ],
+      "tags": [
+        "Thumbnail Testing",
+        "Feed Preview",
+        "Comprehension",
+        "Pre-Publish Checks",
+        "YouTube Design"
+      ],
+      "relatedSlugs": [
+        "how-to-test-thumbnails-before-publishing",
+        "youtube-thumbnail-feed-preview",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-blurry-on-mobile"
+      ],
+      "words": 742,
+      "headings": 6,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 36,
+      "descriptionLength": 154,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-arrows-circles",
+      "title": "Do Arrows and Circles on YouTube Thumbnails Still Work?",
+      "description": "Arrows and circles direct attention, but they also add clutter. When the annotations help a thumbnail read, when they hurt it, and how to check the result at feed size.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-24",
+      "updatedAt": "",
+      "ageDays": 3,
+      "problem": "thumbnail-clutter",
+      "keywords": [
+        "arrows and circles youtube thumbnail",
+        "thumbnail graphics clutter",
+        "youtube thumbnail annotations"
+      ],
+      "tags": [
+        "Thumbnail Design",
+        "Arrows",
+        "Annotations",
+        "Clutter",
+        "Feed Size"
+      ],
+      "relatedSlugs": [
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-blurry-on-mobile",
+        "youtube-thumbnail-score-meaning"
+      ],
+      "words": 740,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 55,
+      "descriptionLength": 168,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-same-template-every-video",
+      "title": "Should You Use the Same Thumbnail Template for Every Video?",
+      "description": "A template makes a channel recognisable, but it can also make every upload look the same. When consistency helps, when it hides the promise, and how to test the pattern.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-24",
+      "updatedAt": "",
+      "ageDays": 3,
+      "problem": "thumbnail-consistency",
+      "keywords": [
+        "same thumbnail template every video",
+        "youtube thumbnail template",
+        "channel thumbnail consistency"
+      ],
+      "tags": [
+        "Thumbnail Templates",
+        "Channel Branding",
+        "Consistency",
+        "Thumbnail Design",
+        "Series"
+      ],
+      "relatedSlugs": [
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-score-meaning",
+        "why-high-impressions-low-ctr-youtube",
+        "youtube-thumbnail-text-readability"
+      ],
+      "words": 788,
+      "headings": 6,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 59,
+      "descriptionLength": 169,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-text-outline-or-shadow",
+      "title": "Does Thumbnail Text Need an Outline or a Shadow?",
+      "description": "Outlines and drop shadows solve different problems: hard separation versus depth. How to pick one, when to use both, and the mistake that makes either look cheap.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-24",
+      "updatedAt": "",
+      "ageDays": 3,
+      "problem": "thumbnail-text",
+      "keywords": [
+        "thumbnail text outline",
+        "thumbnail text shadow",
+        "youtube thumbnail text readability"
+      ],
+      "tags": [
+        "Thumbnail Text",
+        "Legibility",
+        "Contrast",
+        "Design"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-dark-mode",
+        "youtube-thumbnail-blurry-on-mobile",
+        "youtube-thumbnail-size-and-safe-zones"
+      ],
+      "words": 1094,
+      "headings": 7,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 48,
+      "descriptionLength": 162,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-face-expression",
+      "title": "Does the Expression on a Thumbnail Face Matter More Than the Face?",
+      "description": "A recognisable face and an expressive one do different jobs. How expression, eye direction and framing change what a viewer reads in a fraction of a second.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-24",
+      "updatedAt": "",
+      "ageDays": 3,
+      "problem": "thumbnail-subject",
+      "keywords": [
+        "thumbnail face expression",
+        "face vs object thumbnail",
+        "youtube thumbnail with face"
+      ],
+      "tags": [
+        "Thumbnail Design",
+        "Faces",
+        "Emotion",
+        "Click-Through Rate"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-contrast",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-score-meaning",
+        "title-vs-thumbnail-youtube",
+        "how-to-improve-youtube-thumbnail-ctr"
+      ],
+      "words": 1030,
+      "headings": 8,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 66,
+      "descriptionLength": 156,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-colors-perception",
+      "title": "Do Thumbnail Colours Change How a Video Is Perceived?",
+      "description": "Colour sets an expectation before anyone reads the title. What warm, cool, high-saturation and muted palettes signal, and how to check that your palette is not fighting the subject.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-25",
+      "updatedAt": "",
+      "ageDays": 2,
+      "problem": "thumbnail-contrast",
+      "keywords": [
+        "thumbnail colours perception",
+        "youtube thumbnail color meaning",
+        "thumbnail color psychology"
+      ],
+      "tags": [
+        "Thumbnail Design",
+        "Colour",
+        "Contrast",
+        "Branding"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-dark-mode",
+        "youtube-thumbnail-score-meaning",
+        "how-to-improve-youtube-thumbnail-ctr",
+        "is-my-youtube-thumbnail-good"
+      ],
+      "words": 949,
+      "headings": 7,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 53,
+      "descriptionLength": 181,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-title-colon-vs-dash",
+      "title": "Is a Colon Better Than a Dash in a YouTube Title?",
+      "description": "Punctuation changes pacing, emphasis and how much of a title survives truncation. When a colon earns its space, when a dash reads faster, and when to drop both.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-25",
+      "updatedAt": "",
+      "ageDays": 2,
+      "problem": "title-punctuation",
+      "keywords": [
+        "colon vs dash youtube title",
+        "youtube title punctuation",
+        "youtube title separator"
+      ],
+      "tags": [
+        "YouTube Titles",
+        "Punctuation",
+        "Copywriting",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "what-is-the-best-youtube-title-length",
+        "youtube-title-cut-off",
+        "mobile-viewport-truncation-youtube-titles",
+        "youtube-title-thumbnail-match",
+        "title-vs-thumbnail-youtube"
+      ],
+      "words": 933,
+      "headings": 8,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 49,
+      "descriptionLength": 160,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-title-first-word",
+      "title": "How Much Does the First Word of a Title Matter?",
+      "description": "The first word is the only part of a title guaranteed to survive truncation. How front-loading the promise changes comprehension, search matching and mobile scanning.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-25",
+      "updatedAt": "",
+      "ageDays": 2,
+      "problem": "title-curiosity",
+      "keywords": [
+        "first word youtube title",
+        "youtube title front loading",
+        "title first word importance"
+      ],
+      "tags": [
+        "YouTube Titles",
+        "Truncation",
+        "Copywriting",
+        "Mobile"
+      ],
+      "relatedSlugs": [
+        "youtube-title-cut-off",
+        "mobile-viewport-truncation-youtube-titles",
+        "what-is-the-best-youtube-title-length",
+        "youtube-title-thumbnail-match",
+        "title-vs-thumbnail-youtube"
+      ],
+      "words": 905,
+      "headings": 8,
+      "toolEmbeds": [
+        "title-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 47,
+      "descriptionLength": 166,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-minimal-vs-busy",
+      "title": "Is a Minimal Thumbnail Better Than a Busy One?",
+      "description": "Clutter costs attention, but so does emptiness. How to decide how much belongs in a thumbnail, and how to test whether the focal point survives at feed size.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-25",
+      "updatedAt": "",
+      "ageDays": 2,
+      "problem": "thumbnail-clutter",
+      "keywords": [
+        "minimal vs busy thumbnail",
+        "busy youtube thumbnail",
+        "simple thumbnail better"
+      ],
+      "tags": [
+        "Thumbnail Design",
+        "Composition",
+        "Focal Point",
+        "CTR"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-contrast",
+        "youtube-thumbnail-feed-preview",
+        "is-my-youtube-thumbnail-good",
+        "youtube-thumbnail-blurry-on-mobile"
+      ],
+      "words": 886,
+      "headings": 8,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 46,
+      "descriptionLength": 157,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-text-left-or-right",
+      "title": "Should Thumbnail Text Sit on the Left or the Right?",
+      "description": "Placement decides what the eye hits first and what the duration badge covers. How reading direction, subject position and the bottom-right corner should shape your layout.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-25",
+      "updatedAt": "",
+      "ageDays": 2,
+      "problem": "thumbnail-text",
+      "keywords": [
+        "thumbnail text left or right",
+        "youtube thumbnail text placement",
+        "thumbnail layout text"
+      ],
+      "tags": [
+        "Thumbnail Layout",
+        "Safe Zones",
+        "Composition",
+        "Mobile"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-size-and-safe-zones",
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-feed-preview",
+        "youtube-thumbnail-looks-different-on-tv",
+        "youtube-thumbnail-contrast"
+      ],
+      "words": 886,
+      "headings": 7,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [
+        "80 percent"
+      ],
+      "ownPage": false,
+      "titleLength": 51,
+      "descriptionLength": 171,
+      "legacyCluster": null,
+      "flags": [
+        "numeric-claims",
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-duration-badge",
+      "title": "Does the Duration Badge Change Thumbnail Design?",
+      "description": "The duration badge covers a real part of your thumbnail and varies with video length. How to design the bottom-right corner so nothing important disappears.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-26",
+      "updatedAt": "",
+      "ageDays": 1,
+      "problem": "thumbnail-badge",
+      "keywords": [
+        "duration badge thumbnail design",
+        "youtube thumbnail bottom right",
+        "timestamp overlay thumbnail"
+      ],
+      "tags": [
+        "Thumbnail Layout",
+        "Safe Zones",
+        "Mobile Feed",
+        "YouTube UI"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-size-and-safe-zones",
+        "youtube-thumbnail-feed-preview",
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-looks-different-on-tv",
+        "how-to-improve-youtube-thumbnail-ctr"
+      ],
+      "words": 878,
+      "headings": 8,
+      "toolEmbeds": [
+        "public-feed-previewer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 48,
+      "descriptionLength": 156,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-series-episode-numbers",
+      "title": "Should Series Episodes Be Numbered on the Thumbnail?",
+      "description": "Numbers make a series scannable but can cap its reach. When to number episodes, where the number belongs, and how to keep it from becoming the whole design.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-26",
+      "updatedAt": "",
+      "ageDays": 1,
+      "problem": "thumbnail-series",
+      "keywords": [
+        "episode numbers on thumbnail",
+        "youtube series thumbnail",
+        "numbered thumbnails"
+      ],
+      "tags": [
+        "Thumbnail Design",
+        "Series",
+        "Numbering",
+        "Channel Strategy"
+      ],
+      "relatedSlugs": [
+        "youtube-thumbnail-feed-preview",
+        "youtube-thumbnail-text-readability",
+        "youtube-thumbnail-size-and-safe-zones",
+        "is-my-youtube-thumbnail-good",
+        "how-to-improve-youtube-thumbnail-ctr"
+      ],
+      "words": 885,
+      "headings": 8,
+      "toolEmbeds": [
+        "thumbnail-analyzer"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 52,
+      "descriptionLength": 156,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-niche-too-saturated",
+      "title": "Is Your YouTube Niche Too Saturated? How to Tell the Difference",
+      "description": "A crowded niche and a saturated one are not the same thing. How to check whether the demand is actually met before you abandon a topic you understand.",
+      "categorySlug": "competitor-research",
+      "publishedAt": "2026-11-26",
+      "updatedAt": "",
+      "ageDays": 1,
+      "problem": "idea-gap",
+      "keywords": [
+        "youtube niche too saturated",
+        "is my niche saturated",
+        "saturated youtube niches",
+        "how to know if a niche is saturated"
+      ],
+      "tags": [
+        "Niche Research",
+        "Content Gaps",
+        "Competitor Research",
+        "Video Strategy"
+      ],
+      "relatedSlugs": [
+        "how-to-find-youtube-content-gaps",
+        "reverse-engineering-competitor-comment-demand-gaps",
+        "how-to-find-outlier-youtube-videos",
+        "how-to-generate-youtube-video-ideas",
+        "why-is-my-youtube-video-not-getting-impressions"
+      ],
+      "words": 1085,
+      "headings": 9,
+      "toolEmbeds": [
+        "content-gap-finder"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 63,
+      "descriptionLength": 150,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    },
+    {
+      "slug": "youtube-thumbnail-a-b-test",
+      "title": "Can You A/B Test YouTube Thumbnails? What Actually Gets Compared",
+      "description": "A native thumbnail test compares images on watch time, not clicks. What that changes about how you read the result, and how to run a fair comparison when you do not have the feature.",
+      "categorySlug": "titles-thumbnails",
+      "publishedAt": "2026-11-26",
+      "updatedAt": "",
+      "ageDays": 1,
+      "problem": "thumbnail-choice",
+      "keywords": [
+        "youtube thumbnail a/b test",
+        "test and compare youtube thumbnails",
+        "can you test thumbnails on youtube",
+        "thumbnail split test"
+      ],
+      "tags": [
+        "Thumbnail Testing",
+        "Click-Through Rate",
+        "Analytics",
+        "Packaging"
+      ],
+      "relatedSlugs": [
+        "how-to-choose-between-two-youtube-thumbnails",
+        "how-to-test-thumbnails-before-publishing",
+        "is-thumbnail-tester-safe",
+        "what-is-a-good-youtube-ctr",
+        "youtube-thumbnail-feed-preview"
+      ],
+      "words": 1141,
+      "headings": 9,
+      "toolEmbeds": [
+        "thumbnail-tester"
+      ],
+      "internalBlogLinks": 0,
+      "hasFaq": true,
+      "numericClaims": [],
+      "ownPage": false,
+      "titleLength": 64,
+      "descriptionLength": 182,
+      "legacyCluster": null,
+      "flags": [
+        "few-internal-links"
+      ]
+    }
+  ],
+  "duplicatePairs": []
+}

@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -96,24 +96,22 @@ export default function WaitlistPage() {
                 animate={{ opacity: 1, x: 0 }}
                 className="text-[9px] font-mono font-bold text-[#FF0000] uppercase tracking-[0.2em] mb-4"
               >
-                [ 01 / CLOSED_BETA_INTAKE ]
+                [ EARLY ACCESS ]
               </motion.div>
               <h1 className="font-display text-5xl md:text-6xl font-bold mb-6 text-zinc-900 tracking-tight">
-                Join the <br />
-                <span className="text-[#FF0000]">Select Few.</span>
+                Get <br /><span className="text-[#FF0000]">early access updates.</span>
               </h1>
               <p className="text-xs font-mono text-zinc-500 leading-relaxed max-w-lg">
-                Access to preYT is reserved for active creators during our early infrastructure phase.
-                Waitlist requests are reviewed manually by the Integral Groups Studio engineering team.
+                PreYT is in early access. If you want product updates or want us to review your channel workflow, leave your details below.
               </p>
             </div>
 
             <div className="space-y-3">
               {[
-                { icon: Zap, label: "3–4 AI thumbnail scans per day" },
-                { icon: Sparkles, label: "Priority onboarding for established channels" },
-                { icon: ChevronRight, label: "Direct engineering & workflow intelligence integration" },
-                { icon: ChevronRight, label: "Early access to upgraded pre-upload prediction engines" },
+                { icon: Zap, label: "Free during early access — no card required" },
+                { icon: Sparkles, label: "Pre-upload checks for titles, thumbnails and feed preview" },
+                { icon: ChevronRight, label: "Research tools for ideas and content gaps" },
+                { icon: ChevronRight, label: "Product updates when new checks ship" },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-3 text-xs font-mono text-zinc-600">
                   <div className="w-6 h-6 rounded-[3px] bg-white border border-zinc-200 flex items-center justify-center shadow-sm flex-shrink-0">
@@ -123,27 +121,7 @@ export default function WaitlistPage() {
                 </div>
               ))}
             </div>
-
-            {/* Credit preview */}
-            <div className="p-5 rounded-[4px] border border-zinc-200 bg-white shadow-[3px_3px_0px_rgba(0,0,0,0.04)] space-y-3">
-              <div className="text-[9px] font-mono font-bold text-zinc-400 uppercase tracking-widest">[ Daily AI Credits ]</div>
-              <div className="flex items-center gap-4">
-                <div className="text-center">
-                  <div className="text-3xl font-bold font-display text-zinc-900">3</div>
-                  <div className="text-[9px] font-mono text-zinc-400 uppercase tracking-wider mt-1">Standard</div>
-                </div>
-                <div className="text-zinc-300 font-mono">→</div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold font-display text-emerald-600">4</div>
-                  <div className="text-[9px] font-mono text-emerald-600 uppercase tracking-wider mt-1">With Showcase</div>
-                </div>
-                <div className="text-[10px] font-mono text-zinc-400 leading-relaxed flex-1">
-                  Allow preYT to publicly feature your channel and unlock +1 daily scan.
-                </div>
-              </div>
-            </div>
           </div>
-
           {/* Right: Form */}
           <div className="relative">
             <AnimatePresence mode="wait">
@@ -159,21 +137,8 @@ export default function WaitlistPage() {
                   <div className="w-20 h-20 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-[4px] flex items-center justify-center mx-auto mb-8">
                     <CheckCircle2 className="w-10 h-10" />
                   </div>
-                  <h3 className="font-display text-3xl font-bold mb-2 text-zinc-900">Application Received.</h3>
-                  <p className="text-zinc-500 text-xs font-mono mb-6">Your beta profile is under review by our engineering team.</p>
-
-                  {/* Credits granted indicator */}
-                  <div className="p-4 rounded-[4px] bg-[#FAF9F6] border border-zinc-200 mb-8 space-y-2">
-                    <div className="flex items-center justify-center gap-2 text-zinc-900 font-bold text-sm">
-                      <Zap className="w-4 h-4 text-amber-500" />
-                      <span>{creditsGranted} daily AI scans assigned</span>
-                    </div>
-                    {showcaseBonus && (
-                      <div className="text-xs text-emerald-400 font-semibold">
-                        ✅ +1 showcase credit unlocked — thanks for supporting preYT!
-                      </div>
-                    )}
-                  </div>
+                  <h3 className="font-display text-3xl font-bold mb-2 text-zinc-900">Request received.</h3>
+                  <p className="text-zinc-500 text-xs font-mono mb-8">We&apos;ve recorded your details. PreYT is free during early access — you can use the tools while we review requests.</p>
 
                   <button
                     onClick={resetForm}
@@ -340,3 +305,4 @@ export default function WaitlistPage() {
     </PageTransition>
   )
 }
+
