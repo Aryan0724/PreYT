@@ -77,6 +77,13 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // Near-duplicate truncation post. The custom /blog/youtube-title-cut-off
+        // page is the stronger canonical resource; redirect the overlapping slug.
+        source: "/blog/mobile-viewport-truncation-youtube-titles",
+        destination: "/blog/youtube-title-cut-off",
+        permanent: true,
+      },
+      {
         source: "/sitemap-main.xml",
         destination: "/sitemap.xml",
         permanent: true,
