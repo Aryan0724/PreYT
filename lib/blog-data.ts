@@ -2875,8 +2875,8 @@ What to carry forward from the legend: it described the *counting pipeline*, not
 Three honest signals that the number isn't stuck: the video actually stopped being shown:
 
 * **Impressions have flatlined.** In Reach, the impressions chart had stopped advancing days ago — not pausing, stopped. That's the offset of the [distribution loop](/blog/why-is-my-youtube-video-not-getting-impressions) closing, not a counter artifact; the analysis belongs to the impressions post, and the remedy begins with packaging and audience-fit deductions rather than waiting for a count.
-* **Realtime is dead AND impressions are dead.** The last-48-hours Realtime meter showing near-zero concurrent viewers with no impressions arriving fresh is a stalled-start reading: the right framework is the [new-video cold-start guide](/why-is-my-new-youtube-video-not-getting-views) normal-versus-problem distinction.
-* **The video's curve ends cleanly, not in batches.** A genuinely finished distribution run looks like decay — the shaped, smooth declining curve of the [views-dropping spectrum](/why-are-my-youtube-views-dropping) — not a flat line punctuated with overnight catches-up.
+* **Realtime is dead AND impressions are dead.** The last-48-hours Realtime meter showing near-zero concurrent viewers with no impressions arriving fresh is a stalled-start reading: the right framework is the [new-video cold-start guide](/blog/why-is-my-new-youtube-video-not-getting-views) normal-versus-problem distinction.
+* **The video's curve ends cleanly, not in batches.** A genuinely finished distribution run looks like decay — the shaped, smooth declining curve of the [views-dropping spectrum](/blog/why-are-my-youtube-views-dropping) - not a flat line punctuated with overnight catches-up.
 
 Distinguishing these from counting behavior takes one skill above all: reading Impressions and Realtime *alongside* the public counter instead of instead of it.
 
