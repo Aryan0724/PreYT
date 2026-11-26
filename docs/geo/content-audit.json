@@ -1,7 +1,7 @@
 ﻿{
   "summary": {
     "total": 56,
-    "withCluster": 41,
+    "withCluster": 43,
     "withTool": 48,
     "withFaq": 47,
     "short": 13,
@@ -1532,8 +1532,12 @@
       "publishedAt": "2026-11-22",
       "updatedAt": "",
       "ageDays": 5,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-contrast",
+      "keywords": [
+        "youtube thumbnail looks different on tv",
+        "thumbnail on tv vs phone",
+        "thumbnail contrast tv"
+      ],
       "tags": [
         "Thumbnail Design",
         "TV Viewing",
@@ -1561,8 +1565,6 @@
       "descriptionLength": 162,
       "legacyCluster": null,
       "flags": [
-        "no-cluster",
-        "no-keywords",
         "few-internal-links"
       ]
     },
@@ -1751,8 +1753,12 @@
       "publishedAt": "2026-11-23",
       "updatedAt": "",
       "ageDays": 4,
-      "problem": null,
-      "keywords": [],
+      "problem": "thumbnail-feed",
+      "keywords": [
+        "before and after youtube thumbnail",
+        "split thumbnail youtube",
+        "before after thumbnail feed size"
+      ],
       "tags": [
         "Thumbnail Design",
         "Before and After",
@@ -1780,8 +1786,6 @@
       "descriptionLength": 155,
       "legacyCluster": null,
       "flags": [
-        "no-cluster",
-        "no-keywords",
         "few-internal-links"
       ]
     },

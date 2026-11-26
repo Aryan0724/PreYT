@@ -4001,6 +4001,8 @@ Often yes, when the text sits over a busy or variable background. A tight shadow
       "youtube-thumbnail-score-meaning",
       "is-my-youtube-thumbnail-good"
     ],
+    problem: "thumbnail-contrast",
+    keywords: ["youtube thumbnail looks different on tv","thumbnail on tv vs phone","thumbnail contrast tv"],
     isPublished: true,
     tableOfContents: [
       { id: "why-does-a-thumbnail-look-different-on-a-tv", title: "Why Does a Thumbnail Look Different on a TV?", level: 2 },
@@ -4529,6 +4531,8 @@ Long enough to state the question, short enough to survive truncation. Put the s
       "youtube-thumbnail-blurry-on-mobile",
       "why-high-impressions-low-ctr-youtube"
     ],
+    problem: "thumbnail-feed",
+    keywords: ["before and after youtube thumbnail","split thumbnail youtube","before after thumbnail feed size"],
     isPublished: true,
     tableOfContents: [
       { id: "why-do-before-and-after-thumbnails-get-attention", title: "Why Do Before-and-After Thumbnails Get Attention?", level: 2 },

@@ -15,13 +15,13 @@ Source: `docs/geo/content-audit.json` + manual rules.
 
 | Slug | Date | Words | Cluster | Tool | Action | Notes |
 |---|---:|---:|---|---|---|---|
-| `what-is-the-best-youtube-title-length` | undefined | 501 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords |
+| `what-is-the-best-youtube-title-length` | undefined | 509 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ; missing keywords |
 | `youtube-thumbnail-size-and-safe-zones` | undefined | 466 | thumbnail-text | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords |
 | `how-to-improve-youtube-thumbnail-ctr` | undefined | 557 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords |
 | `how-to-find-youtube-content-gaps` | undefined | 586 | idea-gap | content-gap-finder | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords |
 | `how-to-test-thumbnails-before-publishing` | undefined | 500 | thumbnail-choice | thumbnail-tester | **UPDATE** | thin (<700 words); no FAQ; missing keywords |
-| `how-to-audit-youtube-video-packaging-before-filming` | undefined | 583 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; missing keywords |
-| `mobile-viewport-truncation-youtube-titles` | undefined | 530 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords |
+| `how-to-audit-youtube-video-packaging-before-filming` | undefined | 574 | ctr-diagnosis | thumbnail-analyzer | **UPDATE** | thin (<700 words); no FAQ; missing keywords |
+| `mobile-viewport-truncation-youtube-titles` | undefined | 547 | title-truncation | title-analyzer | **UPDATE** | thin (<700 words); no FAQ; missing keywords |
 | `reverse-engineering-competitor-comment-demand-gaps` | undefined | 504 | idea-gap | content-gap-finder | **UPDATE** | thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords |
 | `youtube-seo-vs-suggested-browse-algorithm` | undefined | 486 | — | — | **UPDATE** | no problem cluster; no tool embed; thin (<700 words); no FAQ; numeric claims need evidence review; missing keywords; very thin/off-core but salvageable if reframed |
 | `change-youtube-thumbnail-after-upload` | undefined | 1527 | thumbnail-choice | thumbnail-analyzer | **UPDATE** | no FAQ; numeric claims need evidence review; missing keywords |
@@ -48,29 +48,29 @@ Source: `docs/geo/content-audit.json` + manual rules.
 | `youtube-thumbnail-contrast` | undefined | 491 | thumbnail-contrast | thumbnail-analyzer | **KEEP** | custom landing page; keep canonical at /blog/youtube-thumbnail-contrast; thin (<700 words); no FAQ; missing keywords |
 | `youtube-thumbnail-score-meaning` | undefined | 792 | ctr-diagnosis | thumbnail-analyzer | **KEEP** | custom landing page; keep canonical at /blog/youtube-thumbnail-score-meaning; no FAQ; missing keywords |
 | `is-thumbnail-tester-safe` | undefined | 712 | thumbnail-choice | thumbnail-tester | **KEEP** | custom landing page; keep canonical at /blog/is-thumbnail-tester-safe; no FAQ; missing keywords |
-| `youtube-thumbnail-feed-preview` | undefined | 890 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `how-to-choose-between-two-youtube-thumbnails` | undefined | 800 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `youtube-thumbnail-text-readability` | undefined | 899 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `youtube-thumbnail-looks-different-on-tv` | undefined | 853 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `youtube-title-thumbnail-match` | undefined | 853 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `youtube-thumbnail-dark-mode` | undefined | 804 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `youtube-title-numbers` | undefined | 816 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; numeric claims need evidence review; missing keywords |
-| `youtube-title-question-vs-statement` | undefined | 803 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `youtube-thumbnail-before-after` | undefined | 765 | — | — | **UPDATE** | no problem cluster; no tool embed; no FAQ; missing keywords |
-| `youtube-thumbnail-3-second-test` | undefined | 742 | thumbnail-feed | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-arrows-circles` | undefined | 740 | thumbnail-clutter | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-same-template-every-video` | undefined | 788 | thumbnail-consistency | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-text-outline-or-shadow` | undefined | 1094 | thumbnail-text | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-face-expression` | undefined | 1030 | thumbnail-subject | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-colors-perception` | undefined | 949 | thumbnail-contrast | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-title-colon-vs-dash` | undefined | 933 | title-punctuation | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-title-first-word` | undefined | 905 | title-curiosity | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-minimal-vs-busy` | undefined | 886 | thumbnail-clutter | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-text-left-or-right` | undefined | 886 | thumbnail-text | — | **UPDATE** | no tool embed; no FAQ; numeric claims need evidence review |
-| `youtube-thumbnail-duration-badge` | undefined | 878 | thumbnail-badge | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-series-episode-numbers` | undefined | 885 | thumbnail-series | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-niche-too-saturated` | undefined | 1085 | idea-gap | — | **UPDATE** | no tool embed; no FAQ |
-| `youtube-thumbnail-a-b-test` | undefined | 1141 | thumbnail-choice | — | **UPDATE** | no tool embed; no FAQ |
+| `youtube-thumbnail-feed-preview` | undefined | 890 | thumbnail-feed | public-feed-previewer | **UPDATE** | no FAQ |
+| `how-to-choose-between-two-youtube-thumbnails` | undefined | 800 | thumbnail-choice | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-text-readability` | undefined | 899 | thumbnail-text | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-looks-different-on-tv` | undefined | 853 | thumbnail-contrast | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-title-thumbnail-match` | undefined | 853 | packaging-credibility | title-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-dark-mode` | undefined | 804 | thumbnail-contrast | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-title-numbers` | undefined | 816 | title-specificity | title-analyzer | **UPDATE** | no FAQ; numeric claims need evidence review |
+| `youtube-title-question-vs-statement` | undefined | 803 | title-specificity | title-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-before-after` | undefined | 765 | thumbnail-feed | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-3-second-test` | undefined | 742 | thumbnail-feed | public-feed-previewer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-arrows-circles` | undefined | 740 | thumbnail-clutter | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-same-template-every-video` | undefined | 788 | thumbnail-consistency | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-text-outline-or-shadow` | undefined | 1094 | thumbnail-text | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-face-expression` | undefined | 1030 | thumbnail-subject | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-colors-perception` | undefined | 949 | thumbnail-contrast | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-title-colon-vs-dash` | undefined | 933 | title-punctuation | title-analyzer | **UPDATE** | no FAQ |
+| `youtube-title-first-word` | undefined | 905 | title-curiosity | title-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-minimal-vs-busy` | undefined | 886 | thumbnail-clutter | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-text-left-or-right` | undefined | 886 | thumbnail-text | thumbnail-analyzer | **UPDATE** | no FAQ; numeric claims need evidence review |
+| `youtube-thumbnail-duration-badge` | undefined | 878 | thumbnail-badge | public-feed-previewer | **UPDATE** | no FAQ |
+| `youtube-thumbnail-series-episode-numbers` | undefined | 885 | thumbnail-series | thumbnail-analyzer | **UPDATE** | no FAQ |
+| `youtube-niche-too-saturated` | undefined | 1085 | idea-gap | content-gap-finder | **UPDATE** | no FAQ |
+| `youtube-thumbnail-a-b-test` | undefined | 1141 | thumbnail-choice | thumbnail-tester | **UPDATE** | no FAQ |
 
 ## Legacy static blog pages
 

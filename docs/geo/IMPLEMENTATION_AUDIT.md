@@ -353,7 +353,7 @@ The correct status is: **technical discovery blockers fixed and verified in prod
 - Inventory: `docs/geo/content-audit.json`, `docs/geo/CONTENT_INVENTORY.md`.
 - Classification: `docs/geo/CONTENT_ARCHITECTURE.md`.
 - 56 posts: 7 KEEP, 49 UPDATE, 0 MERGE/REDIRECT/NOINDEX/DELETE. (Updated after tool-embed regex fix and 7 cluster mappings.)
-- Main gaps: missing problem cluster (15), missing tool embed (8), thin <700 words (13), missing FAQ (9), numeric claims needing evidence review (19), missing keywords (most posts).
+- Main gaps: missing problem cluster (13), missing tool embed (8), thin <700 words (13), missing FAQ (9), numeric claims needing evidence review (19), missing keywords (most posts).
 - No near-duplicate pairs at 0.50 Jaccard threshold.
 
 ### Run 2 verification
@@ -361,4 +361,5 @@ The correct status is: **technical discovery blockers fixed and verified in prod
 - `node scripts/content-audit.js --json` regenerated inventory after edits.
 - `npx tsc --noEmit` clean (see log).
 - No user WIP files staged.
+
 

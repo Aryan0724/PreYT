@@ -1,6 +1,6 @@
 ﻿# Content inventory
 
-Total: 56 | cluster: 41 | tool: 48 | FAQ: 47 | short (<700 words): 13 | older than 90d: 0 | numeric claims: 19 | own page: 7 | duplicate candidates: 0
+Total: 56 | cluster: 43 | tool: 48 | FAQ: 47 | short (<700 words): 13 | older than 90d: 0 | numeric claims: 19 | own page: 7 | duplicate candidates: 0
 
 | Slug | Date | Words | Cluster | Tool | Links | FAQ | Flags |
 |---|---:|---:|---|---|---:|---|---|
@@ -37,7 +37,7 @@ Total: 56 | cluster: 41 | tool: 48 | FAQ: 47 | short (<700 words): 13 | older th
 | `youtube-thumbnail-3-second-test` | 2026-11-24 | 742 | thumbnail-feed | public-feed-previewer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-a-b-test` | 2026-11-26 | 1141 | thumbnail-choice | thumbnail-tester | 0 | yes | few-internal-links |
 | `youtube-thumbnail-arrows-circles` | 2026-11-24 | 740 | thumbnail-clutter | thumbnail-analyzer | 0 | yes | few-internal-links |
-| `youtube-thumbnail-before-after` | 2026-11-23 | 765 | ΓÇö | thumbnail-analyzer | 0 | yes | no-cluster, no-keywords, few-internal-links |
+| `youtube-thumbnail-before-after` | 2026-11-23 | 765 | thumbnail-feed | thumbnail-analyzer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-blurry-on-mobile` | 2026-11-18 | 397 | thumbnail-contrast | thumbnail-analyzer | 1 | yes | no-keywords, short, own-page, few-internal-links |
 | `youtube-thumbnail-colors-perception` | 2026-11-25 | 949 | thumbnail-contrast | thumbnail-analyzer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-contrast` | 2026-11-19 | 491 | thumbnail-contrast | thumbnail-analyzer | 4 | yes | no-keywords, short, own-page |
@@ -45,7 +45,7 @@ Total: 56 | cluster: 41 | tool: 48 | FAQ: 47 | short (<700 words): 13 | older th
 | `youtube-thumbnail-duration-badge` | 2026-11-26 | 878 | thumbnail-badge | public-feed-previewer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-face-expression` | 2026-11-24 | 1030 | thumbnail-subject | thumbnail-analyzer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-feed-preview` | 2026-11-22 | 890 | thumbnail-feed | public-feed-previewer | 0 | yes | few-internal-links |
-| `youtube-thumbnail-looks-different-on-tv` | 2026-11-22 | 853 | ΓÇö | thumbnail-analyzer | 0 | yes | no-cluster, no-keywords, few-internal-links |
+| `youtube-thumbnail-looks-different-on-tv` | 2026-11-22 | 853 | thumbnail-contrast | thumbnail-analyzer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-minimal-vs-busy` | 2026-11-25 | 886 | thumbnail-clutter | thumbnail-analyzer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-same-template-every-video` | 2026-11-24 | 788 | thumbnail-consistency | thumbnail-analyzer | 0 | yes | few-internal-links |
 | `youtube-thumbnail-score-meaning` | 2026-11-20 | 792 | ctr-diagnosis | thumbnail-analyzer | 6 | yes | no-keywords, own-page |

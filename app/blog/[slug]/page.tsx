@@ -390,18 +390,19 @@ export default async function BlogPostPage({ params }: PageProps) {
       : undefined
   const clusterToolCta = cluster?.tool ? TOOL_CTAS[cluster.tool] : undefined
   const primaryToolCta = toolCta ?? clusterToolCta
+  const hasSpecificCta = Boolean(primaryToolCta || clusterCta)
   const cta = {
-    eyebrow: primaryToolCta?.eyebrow ?? "PRE-UPLOAD PACKAGING DIAGNOSTIC",
+    eyebrow: primaryToolCta?.eyebrow ?? "PREYT RESOURCES",
     headline:
       clusterCta?.headline ??
       primaryToolCta?.headline ??
-      "Test your title and thumbnail before spending 40 hours filming.",
+      "More packaging checks and guides",
     body:
       clusterCta?.body ??
       primaryToolCta?.body ??
-      "The PreYT engine simulates mobile screen cutoffs, checks dark theme contrast, and flags missing curiosity hooks in your title.",
-    href: primaryToolCta?.href ?? "/tools/youtube-feed-preview",
-    button: primaryToolCta?.button ?? "Open Free Mobile Simulator",
+      "Browse the free tools and guides for title, thumbnail and feed checks. Use the one that matches the problem you are actually solving.",
+    href: primaryToolCta?.href ?? "/features",
+    button: primaryToolCta?.button ?? "Explore features",
   }
 
   // Structured data: the topic is the cluster when the post came through the

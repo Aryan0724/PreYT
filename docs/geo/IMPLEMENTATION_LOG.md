@@ -108,7 +108,7 @@ Run 1 technical discovery scope is **fixed and verified in production**. No Sear
 ### Audit findings
 - 56 published posts total. 0 MERGE candidates at 0.50 threshold. 0 DELETE/REDIRECT required now.
 - 7 KEEP, 49 UPDATE by current heuristic (missing cluster/tool, thin <700 words, no FAQ, few internal links, or numeric claims needing evidence review).
-- 15 posts missing problem cluster; 8 missing tool embed; 13 short (<700 words); 9 missing FAQ; 19 contain numeric claims requiring evidence review. (Initial audit undercounted tool embeds due to `[[tool:name|label]]` regex; fixed and regenerated.)
+- 13 posts missing problem cluster; 8 missing tool embed; 13 short (<700 words); 9 missing FAQ; 19 contain numeric claims requiring evidence review. (Initial audit undercounted tool embeds due to `[[tool:name|label]]` regex; fixed and regenerated.)
 - 7 legacy static blog pages shadow `app/blog/[slug]`: `is-my-youtube-thumbnail-good`, `is-thumbnail-tester-safe`, `why-high-impressions-low-ctr-youtube`, `youtube-thumbnail-blurry-on-mobile`, `youtube-thumbnail-contrast`, `youtube-thumbnail-score-meaning`, `youtube-title-cut-off`.
 
 ### Fixes applied
@@ -130,4 +130,5 @@ Run 1 technical discovery scope is **fixed and verified in production**. No Sear
 - `npx tsc --noEmit` run after edits (expected clean; repo has `typescript.ignoreBuildErrors` in Next config but TS check was previously clean).
 - Content audit regenerated: 56 posts, 0 near-duplicate candidates.
 - No user WIP files staged/committed by this run.
+
 
