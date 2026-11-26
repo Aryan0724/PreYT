@@ -1,7 +1,9 @@
 "use client"
 
 import React, { useState } from "react"
-import { CheckCircle2, Mail } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, CheckCircle2, Mail } from "lucide-react"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 export interface CaptureResults {
   overallScore: number
@@ -22,6 +24,8 @@ export function EmailCaptureForm({
   kind = "thumbnail",
   heading,
   description,
+  nextHref,
+  nextLabel,
 }: {
   source: string
   results?: Record<string, unknown>
@@ -31,6 +35,9 @@ export function EmailCaptureForm({
   kind?: "thumbnail" | "title" | "checklist"
   heading?: string
   description?: string
+  /** Optional next step shown after the email is sent, so the success state is not a dead end. */
+  nextHref?: string
+  nextLabel?: string
 }) {
   const [email, setEmail] = useState("")
   const [state, setState] = useState<CaptureState>("idle")
@@ -41,6 +48,7 @@ export function EmailCaptureForm({
     if (!email.trim()) return
     setState("submitting")
     setMessage("")
+    trackFunnelEvent("email_capture_started", { source, kind })
     try {
       const res = await fetch("/api/capture-email", {
         method: "POST",
@@ -51,8 +59,10 @@ export function EmailCaptureForm({
       if (!res.ok) {
         throw new Error(data.error || "Email delivery failed. Please try again.")
       }
+      trackFunnelEvent("email_capture_completed", { source, kind })
       setState("success")
     } catch (err: unknown) {
+      trackFunnelEvent("email_capture_failed", { source, kind })
       setMessage(
         err instanceof Error
           ? err.message
@@ -71,17 +81,28 @@ export function EmailCaptureForm({
 
   if (state === "success") {
     return (
-      <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
-        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-        <div>
-          <h4 className="font-bold text-emerald-900 text-sm">
-            Sent to {email}
-          </h4>
-          <p className="text-emerald-800/80 text-xs mt-1">
-            Check your inbox. {successDetail} If it&apos;s not there in a minute,
-            check spam.
-          </p>
+      <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div>
+            <h4 className="font-bold text-emerald-900 text-sm">
+              Sent to {email}
+            </h4>
+            <p className="text-emerald-800/80 text-xs mt-1">
+              Check your inbox. {successDetail} If it&apos;s not there in a minute,
+              check spam.
+            </p>
+          </div>
         </div>
+        {nextHref && (
+          <Link
+            href={nextHref}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
+          >
+            {nextLabel ?? "Run the check now"}
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        )}
       </div>
     )
   }

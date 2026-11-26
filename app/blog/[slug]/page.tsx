@@ -5,11 +5,11 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { getPostBySlug, getAllPosts } from "@/lib/blog-data"
 import clusterData from "@/content/queue/clusters.json"
+import legacyClusterData from "@/content/queue/legacy-clusters.json"
 import {
   Clock,
   Calendar,
   User,
-  ArrowRight,
   ChevronRight,
   Sparkles,
   Tag,
@@ -23,6 +23,7 @@ import { IdeaGenerator } from "@/components/tools/idea-generator"
 import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
 import { ContentGapFinder } from "@/components/tools/content-gap-finder"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
+import { BlogToolCta, BlogSidebarCta } from "@/components/blog/blog-tool-cta"
 
 /**
  * Interactive tools that a post can embed by writing a block like
@@ -101,6 +102,111 @@ const TOOL_CTAS: Record<
     body: "Compare what the niche publishes against what viewers keep asking for, then pick the gap worth filming.",
     href: "/youtube-content-gap-finder",
     button: "Find my gap",
+  },
+}
+
+/**
+ * Per-cluster CTA copy. The tool callout above says what the tool measures; this
+ * one says the reader's problem back to them, which is the version that converts.
+ * Keyed by `problem` in content/queue/clusters.json, with the tool CTA as the
+ * fallback for hand-written posts that predate clusters.
+ */
+const CLUSTER_CTA_COPY: Record<string, { headline: string; body: string }> = {
+  "thumbnail-contrast": {
+    headline: "Is your subject disappearing into the background?",
+    body: "Run the card through the analyzer. It measures focal contrast and average luminance, the two numbers that decide whether the subject separates at feed size.",
+  },
+  "thumbnail-choice": {
+    headline: "Two thumbnails, no clear winner?",
+    body: "Compare them side by side on contrast, safe-zone risk and legibility at phone size before you commit one to the upload.",
+  },
+  "thumbnail-clutter": {
+    headline: "Too many things competing for the click?",
+    body: "The analyzer reports focal contrast and a glanceability score, so you can see which element is winning the first look.",
+  },
+  "thumbnail-text": {
+    headline: "Is your thumbnail text readable at phone size?",
+    body: "Check contrast, luminance and the bottom-right safe zone before the duration badge covers the punchline.",
+  },
+  "thumbnail-badge": {
+    headline: "Is the duration badge sitting on something important?",
+    body: "Preview the card in the real feed layout and keep the lower-right corner clear of faces, text and detail.",
+  },
+  "thumbnail-subject": {
+    headline: "Should the face or the object lead?",
+    body: "Run the frame through the analyzer and check which subject actually separates from the background at small size.",
+  },
+  "thumbnail-consistency": {
+    headline: "Does your channel still look like itself?",
+    body: "Compare the new card against the old look at feed size, and check that the palette and framing still read as one channel.",
+  },
+  "thumbnail-series": {
+    headline: "Can viewers tell your episodes apart?",
+    body: "Check the card at phone size. The episode marker has to survive the shrink, or the series turns into a wall of similar images.",
+  },
+  "thumbnail-feed": {
+    headline: "How does the card actually look in the feed?",
+    body: "Preview it in the mobile and desktop layouts, with the title and duration badge in place, before you publish.",
+  },
+  "title-truncation": {
+    headline: "Is your payoff cut off on mobile?",
+    body: "The title analyzer shows exactly where the mobile cut lands, so you can move the promise into the visible half.",
+  },
+  "title-curiosity": {
+    headline: "Does your title leave a reason to click?",
+    body: "Check the wording at phone width and see whether the interesting part survives the cut.",
+  },
+  "title-specificity": {
+    headline: "Is your title specific enough to be found?",
+    body: "The analyzer flags length, numbers and clarifiers, so you can see whether the specifics survive long enough to matter.",
+  },
+  "title-punctuation": {
+    headline: "Is your punctuation helping or interrupting?",
+    body: "Preview the title at phone width and see how the structure reads before the feed truncates it.",
+  },
+  "idea-gap": {
+    headline: "Is this topic already covered to death?",
+    body: "Run the niche through the gap finder before you spend a week filming something the audience has seen ten times.",
+  },
+  "idea-generation": {
+    headline: "Not sure what to make next?",
+    body: "Turn a topic into a shortlist of angles, then keep the ones your audience already asks about.",
+  },
+  "ctr-diagnosis": {
+    headline: "Impressions are fine. The clicks are not.",
+    body: "Run the thumbnail through the analyzer and check contrast, luminance and the safe zone before you blame the topic.",
+  },
+  "title-format": {
+    headline: "Does the title shape match the video?",
+    body: "Test the wording at phone width and see whether the format still reads after the cut.",
+  },
+  "packaging-credibility": {
+    headline: "Is the hook promising something the video pays off?",
+    body: "Check the title's claim at phone width, then watch the first minute as a stranger would.",
+  },
+  "thumbnail-refresh": {
+    headline: "Is an old thumbnail costing you impressions?",
+    body: "Compare the old card against the new one at feed size before you swap it, so you are not trading a known performer for an unknown one.",
+  },
+  "title-refresh": {
+    headline: "Is an old title hiding its payoff?",
+    body: "The analyzer shows where the rewrite gets cut off, so the query and the hook both survive.",
+  },
+  "thumbnail-accessibility": {
+    headline: "Does the card survive greyscale and compression?",
+    body: "Check contrast and luminance, the measurements behind whether the subject still separates without colour.",
+  },
+  "title-search-intent": {
+    headline: "Is the title written for search or for browse?",
+    body: "See whether the query survives the mobile cut, then decide which surface the video is actually for.",
+  },
+  "thumbnail-topic-clarity": {
+    headline: "Can a stranger tell what the video is about?",
+    body: "Run the image through the analyzer and check that the subject separates enough to be read at feed size.",
+  },
+  "thumbnail-branding": {
+    headline: "Is your logo helping recognition or eating the click?",
+    body: "Check average luminance and focal contrast to see whether the mark is competing with the subject.",
   },
 }
 
@@ -273,13 +379,31 @@ export default async function BlogPostPage({ params }: PageProps) {
   const postFaqs = extractPostFaqs(post.content)
   const embeddedTool = [...post.content.matchAll(/\[\[tool:([a-z0-9-]+)/g)].map((m) => m[1])[0]
   const toolCta = embeddedTool ? TOOL_CTAS[embeddedTool] : undefined
+  // Queue posts carry `problem` themselves; the hand-written ones are mapped in
+  // legacy-clusters.json. Both feed the CTA copy and the structured-data topic.
+  const problemKey =
+    post.problem ?? (legacyClusterData.posts as Record<string, string>)[post.slug]
+  const clusterCta = problemKey ? CLUSTER_CTA_COPY[problemKey] : undefined
+  const cta = {
+    eyebrow: toolCta?.eyebrow ?? "PRE-UPLOAD PACKAGING DIAGNOSTIC",
+    headline:
+      clusterCta?.headline ??
+      toolCta?.headline ??
+      "Test your title and thumbnail before spending 40 hours filming.",
+    body:
+      clusterCta?.body ??
+      toolCta?.body ??
+      "The PreYT engine simulates mobile screen cutoffs, checks dark theme contrast, and flags missing curiosity hooks in your title.",
+    href: toolCta?.href ?? "/tools/youtube-feed-preview",
+    button: toolCta?.button ?? "Open Free Mobile Simulator",
+  }
 
   // Structured data: the topic is the cluster when the post came through the
   // queue, otherwise its category. The tool is named separately so a crawler
   // can associate the article with the thing that answers it. Every post that
   // embeds a tool gets this, not only the ones written since clusters existed.
-  const cluster = post.problem
-    ? (clusterData.clusters as Record<string, { label: string; tool: string }>)[post.problem]
+  const cluster = problemKey
+    ? (clusterData.clusters as Record<string, { label: string; tool: string }>)[problemKey]
     : undefined
   const toolName = embeddedTool ? TOOL_NAMES[embeddedTool] : undefined
   const jsonLdKeywords = [...new Set([...(post.keywords ?? []), ...post.tags])].join(", ")
@@ -604,31 +728,16 @@ export default async function BlogPostPage({ params }: PageProps) {
                 })}
               </div>
 
-              {/* In-Article Feature Callout Box — matched to the tool the post embeds */}
-              <div className="my-8 p-6 sm:p-8 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-4">
-                <div className="flex items-center gap-2 text-xs font-mono font-bold text-red-600 uppercase tracking-wider">
-                  <Sparkles className="w-4 h-4 text-red-600" />
-                  <span>{toolCta?.eyebrow ?? "PRE-UPLOAD PACKAGING DIAGNOSTIC"}</span>
-                </div>
-                <h4 className="text-xl font-bold text-neutral-950 tracking-tight">
-                  {toolCta?.headline ?? "Test your title and thumbnail before spending 40 hours filming."}
-                </h4>
-                <p className="text-sm text-neutral-600 leading-relaxed">
-                  {toolCta?.body ??
-                    "The PreYT engine simulates mobile screen cutoffs, checks dark theme contrast, and flags missing curiosity hooks in your title."}
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-4">
-                  <Link
-                    href={toolCta?.href ?? "/tools/youtube-feed-preview"}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-xs"
-                  >
-                    {toolCta?.button ?? "Open Free Mobile Simulator"} <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <span className="text-[11px] font-mono text-neutral-500">
-                    Free during early access · no card
-                  </span>
-                </div>
-              </div>
+              {/* In-Article Feature Callout Box — matched to the post's problem cluster */}
+              <BlogToolCta
+                href={cta.href}
+                eyebrow={cta.eyebrow}
+                headline={cta.headline}
+                body={cta.body}
+                button={cta.button}
+                postSlug={post.slug}
+                tool={embeddedTool}
+              />
 
               {/* Checklist lead magnet — the reader's problem is "I don't know what to check",
                   so give them the checklist and let the tools do the rest. */}
@@ -638,6 +747,8 @@ export default async function BlogPostPage({ params }: PageProps) {
                   kind="checklist"
                   heading="Take the checklist with you"
                   description="12 checks, each mapped to the free tool that tests it. No account, no card."
+                  nextHref={cta.href}
+                  nextLabel={cta.button}
                 />
               </div>
 
@@ -712,25 +823,16 @@ export default async function BlogPostPage({ params }: PageProps) {
                 </div>
               )}
 
-              {/* Sidebar Quick Audit CTA */}
-              <div className="p-6 bg-neutral-950 text-white rounded-2xl space-y-3 shadow-md">
-                <span className="text-[11px] font-mono text-red-500 font-bold uppercase tracking-wider">
-                  FREE CREATOR DIAGNOSTICS
-                </span>
-                <h4 className="text-base font-bold leading-snug">
-                  Never flop a YouTube upload again.
-                </h4>
-                <p className="text-xs text-neutral-300 leading-relaxed">
-                  Test your title, safe-area overlaps, and curiosity tension in our live simulated feed.
-                </p>
-                <Link
-                  href="/tools/youtube-feed-preview"
-                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-colors mt-2"
-                >
-                  <span>Launch Mobile Simulator</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              {/* Sidebar CTA — same problem as the article, visible for the whole read */}
+              <BlogSidebarCta
+                href={cta.href}
+                eyebrow="FREE CREATOR DIAGNOSTICS"
+                headline={cta.headline}
+                body={cta.body}
+                button={cta.button}
+                postSlug={post.slug}
+                tool={embeddedTool}
+              />
 
             </aside>
           </div>

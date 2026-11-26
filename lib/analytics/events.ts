@@ -34,6 +34,11 @@ export type FunnelEvent =
   | "first_analysis_started"
   | "first_analysis_completed"
   | "dashboard_activated"
+  | "blog_tool_cta_clicked"
+  | "blog_sidebar_cta_clicked"
+  | "email_capture_started"
+  | "email_capture_completed"
+  | "email_capture_failed"
 
 export function trackFunnelEvent(
   event: FunnelEvent,
