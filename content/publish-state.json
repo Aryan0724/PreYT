@@ -29,10 +29,11 @@
     ],
     "2026-11-26": [
       "youtube-thumbnail-duration-badge",
-      "youtube-thumbnail-series-episode-numbers"
+      "youtube-thumbnail-series-episode-numbers",
+      "youtube-niche-too-saturated"
     ]
   },
-  "lastPublishedAt": "2026-11-26T10:02:52.569Z",
+  "lastPublishedAt": "2026-11-26T13:46:41.569Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -137,6 +138,11 @@
     {
       "slug": "youtube-thumbnail-series-episode-numbers",
       "at": "2026-11-26T10:02:52.569Z",
+      "date": "2026-11-26"
+    },
+    {
+      "slug": "youtube-niche-too-saturated",
+      "at": "2026-11-26T13:46:41.569Z",
       "date": "2026-11-26"
     }
   ]
