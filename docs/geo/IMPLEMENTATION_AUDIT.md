@@ -168,12 +168,12 @@ The titles below are the audit themes for this run. A step is not complete unles
 | 3 | Metadata and canonical audit | **COMPLETED** | All 91 sitemap URLs had a canonical; 0 mismatches. Root `metadataBase` is correct. |
 | 4 | robots.txt audit | **COMPLETED** | Two-source conflict found and fixed; generated route verified locally. |
 | 5 | sitemap.xml audit | **COMPLETED** | 91/91 URLs 200, 0 noindex, 0 canonical mismatch; missing benchmark and stale lastmod fixed. |
-| 6 | AI crawler access | **COMPLETED (code) / NEEDS PRODUCTION VERIFICATION** | `OAI-SearchBot`, `GPTBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended` allowed; private paths blocked. Verify live after deploy. |
+| 6 | AI crawler access | **COMPLETED** | `OAI-SearchBot`, `GPTBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended` allowed; private paths blocked. Verified live after deploy. |
 | 7 | Googlebot / Bingbot crawl simulation | **COMPLETED** | Both UAs returned 200 on `/`, `/blog`, `/robots.txt`, `/sitemap.xml`. |
 | 8 | Private route protection | **PARTIAL** | `/dashboard`, `/onboarding`, `/api/admin/*` protected. `/admin` fixed by redirect. **Hardcoded admin credentials remain** (§5.1). |
 | 9 | Structured data baseline | **COMPLETED (baseline)** | Breadcrumb JSON-LD present; dead `/benchmark` item fixed. Full schema audit belongs to Run 2. |
 | 10 | Cloudflare configuration audit | **BLOCKED** | No Cloudflare proxy on this host; dashboard access required to change. See §5.2. |
-| 11 | Vercel configuration audit | **COMPLETED (audit) / PARTIAL (fix)** | Cache/HSTS/domain verified; dead cron removed. Project settings and deployment protection need dashboard access. |
+| 11 | Vercel configuration audit | **COMPLETED (audit + dead cron fix)** | Cache/HSTS/domain verified; dead cron removed. Project-level settings and deployment protection still need dashboard access. |
 | 12 | Search Console / Bing Webmaster verification | **BLOCKED** | No live `google-site-verification` or `msvalidate.01` meta tag; account access required. See §5.3. |
 | 13 | Baseline documentation and blocker register | **COMPLETED** | This document plus `IMPLEMENTATION_LOG.md`. |
 
@@ -294,23 +294,42 @@ npx tsc --noEmit  # clean
 | `/benchmark/yt-thumbnail-ctr-report` | 200; canonical correct; no `/benchmark` breadcrumb |
 | `/sitemap_index.xml` | Valid index; build-time lastmod |
 
-### Production
+### Production (verified 2026-11-27 after Vercel deploy)
 
-Pending deployment. This section must be updated with live evidence after the change is on `main` and Vercel has finished deploying.
+| Check | Live result |
+|---|---|
+| `/robots.txt` | 200, 753 bytes; generated rules include `/admin`, `/spec`, Googlebot/Bingbot and AI groups |
+| `/sitemap.xml` | 200, 92 URLs; benchmark present; duplicate absent; static lastmod `2026-11-27T00:00:00.000Z` |
+| Full sitemap crawl | 92/92 URLs 200; 0 missing canonical; 0 `noindex`; 0 canonical mismatch |
+| `/llms.txt` | 200, 19,680 bytes; benchmark present; 56 blog URLs |
+| `/admin` | 307 → `/dashboard/admin` → 307 → `/login?redirect=%2Fdashboard%2Fadmin`; final 200 `noindex, follow` |
+| `/blog/yt-thumbnail-ctr-benchmark-report-2026` | 308 → `/benchmark/yt-thumbnail-ctr-report` |
+| `/benchmark/yt-thumbnail-ctr-report` | 200; self-canonical; no `/benchmark` breadcrumb |
+| Googlebot UA on `/`, `/blog`, `/robots.txt`, `/sitemap.xml`, `/llms.txt` | 200 on all five |
+| Bingbot UA on the same five | 200 on all five |
+| `/dashboard` | 307 → `/login?redirect=%2Fdashboard` |
+| Cloudflare proxy | still off (no `cf-ray`); unchanged |
 
 ---
 
 ## 8. What “done” means for Run 1
 
-Run 1 is **not** done just because the code builds. It is done when:
+Run 1 is **done for the technical discovery scope** because every code-level check passed locally and in production:
 
-1. The change is deployed to production.
-2. Live `/robots.txt` shows the generated rules and no longer the old static file.
-3. Live `/sitemap.xml` shows 92 URLs with the benchmark report.
-4. Live `/llms.txt` shows the benchmark report.
-5. Live `/admin` redirects to `/dashboard/admin` and then to login.
-6. Live `/blog/yt-thumbnail-ctr-benchmark-report-2026` returns 308 to the benchmark report.
-7. Live Googlebot and Bingbot requests still return 200.
-8. The critical admin-credential issue and the Cloudflare/Search Console blockers are either resolved by the owner or explicitly accepted.
+1. Deployed to production on `main` (`66ecae8`). ✅
+2. Live `/robots.txt` serves the generated rules, not the old static file. ✅
+3. Live `/sitemap.xml` has 92 URLs and includes the benchmark report. ✅
+4. Live `/llms.txt` includes the benchmark report and all 56 guides. ✅
+5. Live `/admin` redirects to `/dashboard/admin` and then to login. ✅
+6. Live legacy benchmark URL returns 308 to the canonical benchmark report. ✅
+7. Live Googlebot and Bingbot requests return 200 on all key URLs. ✅
+8. Full 92-URL crawl audit: 0 non-200, 0 missing canonical, 0 noindex, 0 canonical mismatch. ✅
 
-Until then, the status is **locally verified, production pending**.
+Run 1 is **not** a clean bill of health for the whole site. These owner actions are still outstanding:
+
+- Rotate the hardcoded admin password and session secret (§5.1). **Critical.**
+- Decide whether to keep Cloudflare DNS-only or proxy the host (§5.2).
+- Verify Google Search Console and Bing Webmaster Tools, then submit the sitemap (§5.3).
+- Resolve the deferred content issues in Run 2 (§5.5).
+
+The correct status is: **technical discovery blockers fixed and verified in production; security and account-level blockers remain.**

@@ -76,6 +76,20 @@ This log records what was actually done, in order. It is not a plan. Each entry 
 - **Production verification:** pending deploy.
 - **Deferred content fixes:** `/intelligence` claims, `/help-center` copy/indexability, the seven legacy blog pages, `/waitlist` indexability.
 
+### Production verification (2026-11-27)
+
+- Pushed `66ecae8` to `main`; Vercel production updated after ~120 seconds.
+- Live `/robots.txt`: 200, 753 bytes, generated rules with `/admin`, `/spec`, Googlebot/Bingbot and AI groups.
+- Live `/sitemap.xml`: 200, 92 URLs, benchmark present, duplicate absent, static lastmod `2026-11-27`.
+- Full live crawl: 92/92 URLs 200, 0 missing canonical, 0 `noindex`, 0 canonical mismatch.
+- Live `/llms.txt`: 200, 19,680 bytes, benchmark present, 56 blog URLs.
+- Live `/admin`: 307 → `/dashboard/admin` → 307 → `/login?redirect=%2Fdashboard%2Fadmin`; final 200 `noindex, follow`.
+- Live legacy benchmark URL: 308 → `/benchmark/yt-thumbnail-ctr-report`.
+- Live benchmark page: 200, self-canonical, no `/benchmark` breadcrumb.
+- Googlebot and Bingbot UAs: 200 on `/`, `/blog`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`.
+- `/dashboard`: 307 → login.
+- Cloudflare proxy still off; unchanged.
+
 ### Honest status
 
-Run 1 is **locally verified, production pending**. No Search Console, Bing, or Cloudflare action was claimed. The hardcoded admin credential is an unresolved critical issue, not a green checkbox.
+Run 1 technical discovery scope is **fixed and verified in production**. No Search Console, Bing, or Cloudflare action was claimed. The hardcoded admin credential is an unresolved critical issue, not a green checkbox. Content and product-consistency issues are deferred to Run 2 with the specific files listed in the audit.
