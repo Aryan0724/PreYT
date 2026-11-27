@@ -11,7 +11,8 @@ import {
   Youtube,
   CheckCircle2,
   LogOut,
-  Sparkles
+  Sparkles,
+  MessageSquarePlus
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -24,9 +25,10 @@ interface SidebarProps {
   session: AuthSession | null
   connectedChannel?: YouTubeChannel | null
   onOpenConnect?: () => void
+  onOpenFeedback?: () => void
 }
 
-export function Sidebar({ session, connectedChannel, onOpenConnect }: SidebarProps) {
+export function Sidebar({ session, connectedChannel, onOpenConnect, onOpenFeedback }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -146,6 +148,17 @@ export function Sidebar({ session, connectedChannel, onOpenConnect }: SidebarPro
 
       {/* Bottom Utility Navigation & Sign Out */}
       <div className="p-3 border-t border-neutral-100 space-y-1">
+        {onOpenFeedback && (
+          <button
+            type="button"
+            onClick={onOpenFeedback}
+            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold text-neutral-700 bg-neutral-50 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer text-left"
+          >
+            <MessageSquarePlus className="h-4 w-4 shrink-0 text-red-600" />
+            <span>Share Feedback</span>
+          </button>
+        )}
+
         {bottomNav.map((item) => {
           const isActive = pathname === item.href
           const Icon = item.icon

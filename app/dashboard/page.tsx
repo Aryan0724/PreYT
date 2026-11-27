@@ -23,6 +23,7 @@ import { getStoredSession, AuthSession } from "@/lib/api/auth"
 import { getPersistedAudits, fetchServerAudits, PersistedAuditRecord } from "@/lib/api/analysis"
 import { Card } from "@/components/ui/card"
 import { ActivationWizard } from "@/components/dashboard/activation-wizard"
+import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 
 interface OutlierItem {
   id?: string
@@ -416,6 +417,13 @@ function DashboardOverviewContent() {
           </div>
         )}
       </section>
+
+      {/* ─── EASY CREATOR VIEWPOINT FEEDBACK ─── */}
+      <CreatorFeedbackPrompt
+        placement="overview_pulse"
+        contextLabel={session?.user?.niche ? `${session.user.niche} workspace` : undefined}
+        compact
+      />
 
       {/* ─── ACTIVATION WIZARD (FIRST-TIME USER 60-SEC VALUE FLOW) ─── */}
       <ActivationWizard

@@ -30,6 +30,7 @@ import {
 import { YouTubeChannel, getConnectedYouTubeChannel, setConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { ChannelWorkingAudit } from "@/components/dashboard/channel-working-audit"
+import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
@@ -660,6 +661,13 @@ export default function ChannelManagementPage() {
           })}
         </div>
       </div>
+
+      {/* Easy Channel Calibration Feedback */}
+      <CreatorFeedbackPrompt
+        placement="channel_calibration"
+        contextLabel={channel?.handle || selectedArchetype}
+        compact
+      />
     </div>
   )
 }

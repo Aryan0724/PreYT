@@ -13,32 +13,20 @@ const fromEmail = process.env.MAIL_FROM || "contact@integralgroups.in"
 const adminEmail = process.env.ADMIN_EMAIL || "aryantiwari@integralgroups.in"
 
 /**
- * Sends a premium styled email using either Resend or Nodemailer
+ * Sends a styled email via Nodemailer SMTP when configured, or falls back to Resend.
  */
 export async function sendEmail({
   to,
   subject,
   html,
+  replyTo,
 }: {
   to: string
   subject: string
   html: string
+  replyTo?: string
 }) {
-  if (resend) {
-    try {
-      const response = await resend.emails.send({
-        from: fromEmail,
-        to,
-        subject,
-        html,
-      })
-      return { success: true, provider: "resend", data: response }
-    } catch (err) {
-      console.warn("Resend API failed, falling back to SMTP:", err)
-    }
-  }
-
-  // Fallback to Nodemailer SMTP
+  // Prefer direct SMTP when configured so admin alerts and replies always use SMTP
   if (smtpHost && smtpUser && smtpPassword) {
     try {
       const transporter = nodemailer.createTransport({
@@ -54,18 +42,34 @@ export async function sendEmail({
       const info = await transporter.sendMail({
         from: fromEmail,
         to,
+        ...(replyTo ? { replyTo } : {}),
         subject,
         html,
       })
 
       return { success: true, provider: "smtp", messageId: info.messageId }
     } catch (err) {
-      console.error("Nodemailer SMTP sending failed:", err)
+      console.warn("Nodemailer SMTP sending failed, trying Resend fallback:", err)
+    }
+  }
+
+  if (resend) {
+    try {
+      const response = await resend.emails.send({
+        from: fromEmail,
+        to,
+        ...(replyTo ? { replyTo } : {}),
+        subject,
+        html,
+      })
+      return { success: true, provider: "resend", data: response }
+    } catch (err) {
+      console.error("Resend API failed:", err)
       return { success: false, error: err }
     }
   }
 
-  console.warn("No mail delivery configurations (Resend or SMTP) are active. Email suppressed.")
+  console.warn("No mail delivery configurations (SMTP or Resend) are active. Email suppressed.")
   return { success: false, reason: "No mail credentials configured." }
 }
 

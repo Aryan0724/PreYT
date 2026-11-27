@@ -1,11 +1,5 @@
 import type { Metadata } from "next"
-import { NotionNavbar } from "@/components/landing/notion-navbar"
-import { NotionHeroAnimation } from "@/components/landing/notion-hero-animation"
-import { NotionEngineeringSections } from "@/components/landing/notion-engineering-sections"
-import { LatestGuides } from "@/components/landing/latest-guides"
-import { NotionPricing } from "@/components/landing/notion-pricing"
-import { NotionBottomCta } from "@/components/landing/notion-bottom-cta"
-import { NotionFooter } from "@/components/landing/notion-footer"
+import { PreytLandingClient } from "@/components/landing/preyt-home/PreytLandingClient"
 
 export const metadata: Metadata = {
   title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
@@ -60,37 +54,13 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="landing-page-container min-h-screen bg-white text-[#191919] selection:bg-[#F0EFEA] selection:text-[#111111]">
+    <>
       {/* Structured Data for Search Engines */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      <div className="relative z-10">
-        {/* 1. Global Navigation Bar */}
-        <NotionNavbar />
-
-        <main className="w-full">
-          {/* 2. Big Bold Hero + Real Heuristic Pipeline Architecture Animation */}
-          <NotionHeroAnimation />
-
-          {/* 3. Deep Engineering Sections (Metrics Strip, Title Forensics, Geometry, Outlier Ratio Math) */}
-          <NotionEngineeringSections />
-
-          {/* 4. Newest guides, so fresh posts are discoverable from the top of the site */}
-          <LatestGuides />
-
-          {/* 5. Simple Transparent Pricing (3 Clean Cards: Free, Pro, Studio) */}
-          <NotionPricing />
-
-          {/* 6. High-Whitespace Bottom Conversion Block */}
-          <NotionBottomCta />
-        </main>
-
-        {/* 6. Minimalist Multi-Column Directory Footer */}
-        <NotionFooter />
-      </div>
-    </div>
+      <PreytLandingClient />
+    </>
   )
 }

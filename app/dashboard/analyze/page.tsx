@@ -35,6 +35,7 @@ import { HookStudio } from "@/components/dashboard/hook-studio"
 import { OutcomeTracker } from "@/components/dashboard/outcome-tracker"
 import { OriginalityCard } from "@/components/dashboard/originality-card"
 import { TranscriptPromiseCard } from "@/components/dashboard/transcript-promise-card"
+import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
@@ -384,7 +385,14 @@ function AnalyzeContent() {
                 optimizationPlan={analysisResult.data.master_report?.optimization_plan}
               />
 
-              {/* 9. Closed-Loop Feedback: Track Real YouTube Performance */}
+              {/* 9. Easy Creator Viewpoint Check */}
+              <CreatorFeedbackPrompt
+                placement="analysis_verdict"
+                contextLabel={`Score ${analysisResult.data.score} (${analysisResult.data.tier}) · ${analyzedTitle || "Audit"}`}
+                compact
+              />
+
+              {/* 10. Closed-Loop Feedback: Track Real YouTube Performance */}
               <OutcomeTracker
                 analysisId={analysisResult.metadata.analysis_id}
                 predictedScore={analysisResult.data.score}

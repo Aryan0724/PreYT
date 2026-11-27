@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { getStoredSession } from "@/lib/api/auth"
 import { fetchRadarTopics, RadarTopicItem } from "@/lib/api/radar"
+import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
@@ -316,6 +317,13 @@ function DiscoverContent() {
           </div>
         </div>
       )}
+
+      {/* Easy Viewpoint Feedback */}
+      <CreatorFeedbackPrompt
+        placement="discover_hub"
+        contextLabel={`Discover tab: ${activeTab} (${niche})`}
+        compact
+      />
     </div>
   )
 }

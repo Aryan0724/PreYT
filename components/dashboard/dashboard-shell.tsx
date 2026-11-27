@@ -25,7 +25,8 @@ import {
   History,
   ShieldCheck,
   HelpCircle,
-  Compass
+  Compass,
+  MessageSquarePlus
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -39,6 +40,7 @@ import {
   logoutUser
 } from "@/lib/api/auth"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
+import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
@@ -59,6 +61,7 @@ export function DashboardShell({
   const [channel, setChannel] = useState<YouTubeChannel | null>(null)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const userMenuRef = useRef<HTMLDivElement>(null)
 
   const handleConnectYouTube = async () => {
@@ -145,7 +148,12 @@ export function DashboardShell({
   return (
     <div className="flex h-screen overflow-hidden bg-white text-neutral-900">
       {/* Desktop Sidebar */}
-      <Sidebar session={session} connectedChannel={channel} onOpenConnect={handleConnectYouTube} />
+      <Sidebar
+        session={session}
+        connectedChannel={channel}
+        onOpenConnect={handleConnectYouTube}
+        onOpenFeedback={() => setFeedbackModalOpen(true)}
+      />
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-neutral-50/50">
@@ -228,6 +236,17 @@ export function DashboardShell({
             >
               <Bell className="h-4 w-4" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-600 rounded-full" />
+            </button>
+
+            {/* Quick Creator Feedback Trigger */}
+            <button
+              type="button"
+              onClick={() => setFeedbackModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-xs font-semibold text-neutral-700 transition-colors cursor-pointer"
+              title="Share quick feedback"
+            >
+              <MessageSquarePlus className="h-3.5 w-3.5 text-red-600" />
+              <span className="hidden lg:inline">Feedback</span>
             </button>
 
             {/* New Audit CTA */}
@@ -366,6 +385,13 @@ export function DashboardShell({
           </div>
         </div>
       </main>
+
+      <CreatorFeedbackPrompt
+        placement="topbar_quick"
+        variant="modal"
+        isOpen={feedbackModalOpen}
+        onClose={() => setFeedbackModalOpen(false)}
+      />
     </div>
   )
 }

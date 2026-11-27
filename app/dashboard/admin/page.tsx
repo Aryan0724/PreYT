@@ -53,7 +53,8 @@ import {
   ChevronDown,
   Mail,
   Copy,
-  Send
+  Send,
+  MessageSquarePlus
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -68,13 +69,28 @@ export default function AdminTelemetryPage() {
   const [securityStatus, setSecurityStatus] = useState<any>(null)
 
   // Primary Navigation Tabs
-  const [activeTab, setActiveTab] = useState<"cms" | "suggestions" | "visitors" | "users" | "inspector" | "outliers" | "health">("cms")
+  const [activeTab, setActiveTab] = useState<"cms" | "suggestions" | "feedback" | "visitors" | "users" | "inspector" | "outliers" | "health">("cms")
 
   // Suggestions Management State
   const [adminSuggestions, setAdminSuggestions] = useState<any[]>([])
   const [loadingSuggestions, setLoadingSuggestions] = useState(false)
   const [suggestionStatusFilter, setSuggestionStatusFilter] = useState("all")
   const [updatingSuggestionId, setUpdatingSuggestionId] = useState<string | null>(null)
+
+  // Dashboard Creator Feedback State
+  const [adminFeedback, setAdminFeedback] = useState<any[]>([])
+  const [feedbackStats, setFeedbackStats] = useState<any>({
+    total: 0,
+    new_count: 0,
+    helpful_count: 0,
+    needs_work_count: 0,
+    contact_opt_in_count: 0,
+    top_reasons: [],
+  })
+  const [loadingFeedback, setLoadingFeedback] = useState(false)
+  const [feedbackStatusFilter, setFeedbackStatusFilter] = useState("all")
+  const [feedbackPlacementFilter, setFeedbackPlacementFilter] = useState("all")
+  const [updatingFeedbackId, setUpdatingFeedbackId] = useState<string | null>(null)
 
   // Telemetry & Data State
   const [overview, setOverview] = useState<any>(null)
@@ -186,6 +202,7 @@ export default function AdminTelemetryPage() {
         fetchAllData()
         fetchCmsData()
         fetchAdminSuggestions()
+        fetchAdminFeedback()
       } else {
         setIsAdminAuthenticated(false)
       }
@@ -218,6 +235,7 @@ export default function AdminTelemetryPage() {
         fetchAllData()
         fetchCmsData()
         fetchAdminSuggestions()
+        fetchAdminFeedback()
       } else {
         setAuthError(data.error || "Incorrect master admin password. Please try again.")
       }
@@ -355,6 +373,65 @@ export default function AdminTelemetryPage() {
       }
     } catch (err) {
       console.warn("[Admin Suggestions] Clear error:", err)
+    }
+  }
+
+  // Fetch Dashboard Creator Feedback for Admin
+  const fetchAdminFeedback = async () => {
+    setLoadingFeedback(true)
+    try {
+      const res = await fetch("/api/admin/feedback", { cache: "no-store" })
+      const json = await res.json()
+      if (res.ok && json.feedback) {
+        setAdminFeedback(json.feedback)
+        if (json.stats) setFeedbackStats(json.stats)
+      }
+    } catch (err) {
+      console.warn("[Admin Feedback] Failed to fetch feedback:", err)
+    } finally {
+      setLoadingFeedback(false)
+    }
+  }
+
+  const handleUpdateFeedbackStatus = async (id: string, newStatus: string, adminNotes?: string) => {
+    setUpdatingFeedbackId(id)
+    try {
+      const res = await fetch("/api/admin/feedback", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: newStatus, admin_notes: adminNotes }),
+      })
+      if (res.ok) {
+        setAdminFeedback((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  status: newStatus,
+                  admin_notes: adminNotes !== undefined ? adminNotes : item.admin_notes,
+                }
+              : item
+          )
+        )
+      }
+    } catch (err) {
+      console.warn("[Admin Feedback] Update error:", err)
+    } finally {
+      setUpdatingFeedbackId(null)
+    }
+  }
+
+  const handleDeleteFeedback = async (id: string) => {
+    if (!confirm("Delete this feedback entry?")) return
+    try {
+      const res = await fetch(`/api/admin/feedback?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      })
+      if (res.ok) {
+        setAdminFeedback((prev) => prev.filter((item) => item.id !== id))
+      }
+    } catch (err) {
+      console.warn("[Admin Feedback] Delete error:", err)
     }
   }
 
@@ -899,7 +976,22 @@ export default function AdminTelemetryPage() {
           <ThumbsUp className="w-4 h-4" />
           <span>Feature Suggestions &amp; Votes</span>
           <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono font-bold">
-            {adminSuggestions.length || "5"}
+            {adminSuggestions.length || "0"}
+          </span>
+        </button>
+
+        <button
+          onClick={() => { setActiveTab("feedback"); fetchAdminFeedback() }}
+          className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            activeTab === "feedback"
+              ? "border-red-600 text-red-600 font-bold"
+              : "border-transparent text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          <MessageSquarePlus className="w-4 h-4" />
+          <span>Creator Feedback</span>
+          <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-bold">
+            {feedbackStats.new_count || adminFeedback.length || 0}
           </span>
         </button>
 
@@ -1979,6 +2071,232 @@ export default function AdminTelemetryPage() {
                 <h3 className="text-base font-bold text-neutral-900">No suggestions in this category</h3>
                 <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                   All mock suggestions have been cleared. When creators submit feature requests via the Roadmap page, they will appear here with live upvotes and downvotes.
+                </p>
+              </Card>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          TAB: CREATOR DASHBOARD FEEDBACK & OPTIONAL CONTACT INBOX
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "feedback" && (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-neutral-200 shadow-2xs">
+            <div>
+              <h2 className="text-lg font-bold text-neutral-950 flex items-center gap-2">
+                <MessageSquarePlus className="w-5 h-5 text-red-600" />
+                <span>In-Dashboard Creator Feedback Inbox</span>
+              </h2>
+              <p className="text-xs text-neutral-500 mt-1">
+                Every quick reaction, selected reason, freeform note, and optional follow-up contact from the creator dashboard — synced with SMTP email alerts.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={fetchAdminFeedback}
+              disabled={loadingFeedback}
+              className="px-3 py-1.5 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingFeedback ? "animate-spin" : ""}`} />
+              <span>Refresh Feedback</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Total Feedback</span>
+              <p className="text-2xl font-black text-neutral-950 mt-1">{adminFeedback.length}</p>
+            </Card>
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Unread / New</span>
+              <p className="text-2xl font-black text-red-600 mt-1">
+                {adminFeedback.filter((f) => f.status === "new").length}
+              </p>
+            </Card>
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Helpful / Spot On</span>
+              <p className="text-2xl font-black text-emerald-600 mt-1">
+                {adminFeedback.filter((f) => f.sentiment === "helpful").length}
+              </p>
+            </Card>
+            <Card className="p-4 border-neutral-200 bg-white shadow-2xs">
+              <span className="text-xs text-neutral-500 font-medium">Okay to Contact</span>
+              <p className="text-2xl font-black text-amber-600 mt-1">
+                {adminFeedback.filter((f) => f.contact_opt_in && (f.contact_email || f.channel_handle)).length}
+              </p>
+            </Card>
+          </div>
+
+          {Array.isArray(feedbackStats.top_reasons) && feedbackStats.top_reasons.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 bg-white p-4 rounded-2xl border border-neutral-200">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mr-1">
+                Top Chosen Reasons:
+              </span>
+              {feedbackStats.top_reasons.map((item: any) => (
+                <span
+                  key={item.label}
+                  className="px-2.5 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-xs font-medium text-neutral-800"
+                >
+                  {item.label} <strong className="text-red-600 ml-1">×{item.count}</strong>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <select
+              value={feedbackPlacementFilter}
+              onChange={(e) => setFeedbackPlacementFilter(e.target.value)}
+              className="px-3 py-1.5 rounded-xl border border-neutral-200 bg-white text-xs font-semibold text-neutral-700"
+            >
+              <option value="all">All Dashboard Locations</option>
+              <option value="analysis_verdict">Analysis Verdict</option>
+              <option value="overview_pulse">Overview Pulse</option>
+              <option value="discover_hub">Discover Hub</option>
+              <option value="channel_calibration">My Channel Benchmarks</option>
+              <option value="topbar_quick">Header / Sidebar Quick Modal</option>
+            </select>
+
+            <select
+              value={feedbackStatusFilter}
+              onChange={(e) => setFeedbackStatusFilter(e.target.value)}
+              className="px-3 py-1.5 rounded-xl border border-neutral-200 bg-white text-xs font-semibold text-neutral-700"
+            >
+              <option value="all">All Statuses</option>
+              <option value="new">New</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+
+          <div className="space-y-3">
+            {adminFeedback
+              .filter((item) => feedbackPlacementFilter === "all" || item.placement === feedbackPlacementFilter)
+              .filter((item) => feedbackStatusFilter === "all" || item.status === feedbackStatusFilter)
+              .map((item) => (
+                <Card key={item.id} className="p-5 border-neutral-200 bg-white shadow-2xs space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="space-y-2 flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                            item.sentiment === "helpful"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : item.sentiment === "mixed"
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : item.sentiment === "needs_work"
+                                  ? "bg-red-50 text-red-700 border-red-200"
+                                  : "bg-neutral-900 text-white border-neutral-900"
+                          }`}
+                        >
+                          {item.sentiment}
+                        </span>
+                        <span className="text-[10px] font-mono font-bold bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded border border-neutral-200">
+                          {item.placement}
+                        </span>
+                        {item.context_label && (
+                          <span className="text-[11px] font-mono text-neutral-500">
+                            {item.context_label}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                            item.email_delivered
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-neutral-50 text-neutral-500 border-neutral-200"
+                          }`}
+                        >
+                          {item.email_delivered
+                            ? `Email sent (${item.email_provider || "smtp"})`
+                            : "Stored in Admin"}
+                        </span>
+                        <span className="text-xs text-neutral-400 font-mono">
+                          {new Date(item.created_at).toLocaleString()}
+                        </span>
+                      </div>
+
+                      {Array.isArray(item.reasons) && item.reasons.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.reasons.map((r: string) => (
+                            <span
+                              key={r}
+                              className="px-2 py-0.5 rounded-md bg-red-50/70 border border-red-100 text-[11px] font-medium text-red-800"
+                            >
+                              {r}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {item.message ? (
+                        <p className="text-sm text-neutral-800 leading-relaxed whitespace-pre-wrap">
+                          {item.message}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-neutral-400 italic">
+                          Quick one-tap reaction (no extra written note).
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500 pt-1">
+                        <span>
+                          From: <strong className="text-neutral-800">{item.author_name || "Creator"}</strong>
+                        </span>
+                        {item.channel_handle && (
+                          <span className="font-mono text-neutral-700">{item.channel_handle}</span>
+                        )}
+                        {item.contact_email && (
+                          <a
+                            href={`mailto:${item.contact_email}?subject=${encodeURIComponent("Re: Your PreYT Feedback")}`}
+                            className="inline-flex items-center gap-1 font-semibold text-red-600 hover:underline"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                            <span>Reply to {item.contact_email}</span>
+                          </a>
+                        )}
+                        {item.contact_opt_in && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Follow-up OK
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <select
+                        value={item.status}
+                        onChange={(e) => handleUpdateFeedbackStatus(item.id, e.target.value)}
+                        disabled={updatingFeedbackId === item.id}
+                        className="px-3 py-1.5 rounded-xl border border-neutral-300 text-xs font-bold bg-neutral-50 text-neutral-800 cursor-pointer"
+                      >
+                        <option value="new">🔴 New</option>
+                        <option value="reviewed">🟡 Reviewed</option>
+                        <option value="resolved">🟢 Resolved</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFeedback(item.id)}
+                        className="p-1.5 rounded-lg border border-neutral-200 text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                        title="Delete feedback"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+
+            {adminFeedback
+              .filter((item) => feedbackPlacementFilter === "all" || item.placement === feedbackPlacementFilter)
+              .filter((item) => feedbackStatusFilter === "all" || item.status === feedbackStatusFilter).length === 0 && (
+              <Card className="p-12 text-center bg-white border-neutral-200 shadow-2xs space-y-2 rounded-2xl">
+                <MessageSquarePlus className="w-7 h-7 text-neutral-400 mx-auto" />
+                <h3 className="text-base font-bold text-neutral-900">No creator feedback yet</h3>
+                <p className="text-xs text-neutral-500 max-w-md mx-auto">
+                  When creators tap any feedback prompt across Overview, Analysis Verdict, Discover, Channel, or the Header button, it appears here immediately and emails your inbox.
                 </p>
               </Card>
             )}

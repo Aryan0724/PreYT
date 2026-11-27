@@ -11,6 +11,7 @@ import { ActionAngles } from "@/components/dashboard/action-angles"
 import { SeverityChecklist } from "@/components/dashboard/severity-checklist"
 import { TopicIntelligenceView } from "@/components/dashboard/topic-intelligence-view"
 import { ExpandableEvidence } from "@/components/dashboard/expandable-evidence"
+import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { ArrowLeft, Loader2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -104,7 +105,14 @@ export default function SavedAnalysisPage() {
         <TopicIntelligenceView topicData={data.topic_intelligence} />
       )}
 
-      {/* 5. Prioritized Optimization Checklist */}
+      {/* 5. Creator Viewpoint Feedback */}
+      <CreatorFeedbackPrompt
+        placement="analysis_verdict"
+        contextLabel={`Saved Audit #${result.metadata.analysis_id.slice(0, 8)} · Score ${data.score}`}
+        compact
+      />
+
+      {/* 6. Prioritized Optimization Checklist */}
       <SeverityChecklist
         improvements={data.improvements}
         optimizationPlan={data.master_report?.optimization_plan}
