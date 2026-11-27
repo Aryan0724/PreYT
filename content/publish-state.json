@@ -35,10 +35,11 @@
     ],
     "2026-11-27": [
       "youtube-thumbnail-face-size",
-      "youtube-thumbnail-how-many-words"
+      "youtube-thumbnail-how-many-words",
+      "youtube-title-brackets"
     ]
   },
-  "lastPublishedAt": "2026-11-27T10:07:55.135Z",
+  "lastPublishedAt": "2026-11-27T13:44:08.980Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -163,6 +164,11 @@
     {
       "slug": "youtube-thumbnail-how-many-words",
       "at": "2026-11-27T10:07:55.135Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "youtube-title-brackets",
+      "at": "2026-11-27T13:44:08.980Z",
       "date": "2026-11-27"
     }
   ]
