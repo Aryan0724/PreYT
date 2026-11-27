@@ -45,10 +45,11 @@
       "youtube-title-listicle-vs-story",
       "should-you-rewrite-old-youtube-titles",
       "should-you-update-old-youtube-thumbnails",
-      "youtube-thumbnail-colour-blind"
+      "youtube-thumbnail-colour-blind",
+      "youtube-title-all-caps"
     ]
   },
-  "lastPublishedAt": "2026-11-27T17:00:04.181Z",
+  "lastPublishedAt": "2026-11-27T17:04:27.916Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -223,6 +224,11 @@
     {
       "slug": "youtube-thumbnail-colour-blind",
       "at": "2026-11-27T17:00:04.181Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "youtube-title-all-caps",
+      "at": "2026-11-27T17:04:27.916Z",
       "date": "2026-11-27"
     }
   ]
