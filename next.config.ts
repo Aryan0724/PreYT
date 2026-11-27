@@ -4,9 +4,10 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  experimental: {
-    inlineCss: true,
-  },
+  // inlineCss was inlining ~171 KB of stylesheet into every document, which made
+  // /blog a 1 MB HTML response and starved crawl budget (Search Console had not
+  // recrawled /blog since 2026-08-05). Keep CSS as a cacheable external file.
+  experimental: {},
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.pravatar.cc" },
@@ -86,6 +87,18 @@ const nextConfig: NextConfig = {
       {
         source: "/sitemap-main.xml",
         destination: "/sitemap.xml",
+        permanent: true,
+      },
+      {
+        // Search Console reported these as 404s that Google had crawled. The
+        // posts live under /blog/; send the bare slugs there instead of a 404.
+        source: "/why-are-my-youtube-views-dropping",
+        destination: "/blog/why-are-my-youtube-views-dropping",
+        permanent: true,
+      },
+      {
+        source: "/why-is-my-new-youtube-video-not-getting-views",
+        destination: "/blog/why-is-my-new-youtube-video-not-getting-views",
         permanent: true,
       },
     ];
