@@ -42,10 +42,11 @@
       "youtube-thumbnail-clickbait-without-lying",
       "youtube-thumbnail-sidebar-size",
       "youtube-thumbnail-style-change",
-      "youtube-title-listicle-vs-story"
+      "youtube-title-listicle-vs-story",
+      "should-you-rewrite-old-youtube-titles"
     ]
   },
-  "lastPublishedAt": "2026-11-27T16:45:27.815Z",
+  "lastPublishedAt": "2026-11-27T16:49:41.935Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -205,6 +206,11 @@
     {
       "slug": "youtube-title-listicle-vs-story",
       "at": "2026-11-27T16:45:27.815Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "should-you-rewrite-old-youtube-titles",
+      "at": "2026-11-27T16:49:41.935Z",
       "date": "2026-11-27"
     }
   ]
