@@ -41,10 +41,11 @@
       "how-specific-should-a-youtube-title-be",
       "youtube-thumbnail-clickbait-without-lying",
       "youtube-thumbnail-sidebar-size",
-      "youtube-thumbnail-style-change"
+      "youtube-thumbnail-style-change",
+      "youtube-title-listicle-vs-story"
     ]
   },
-  "lastPublishedAt": "2026-11-27T16:41:20.476Z",
+  "lastPublishedAt": "2026-11-27T16:45:27.815Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -199,6 +200,11 @@
     {
       "slug": "youtube-thumbnail-style-change",
       "at": "2026-11-27T16:41:20.476Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "youtube-title-listicle-vs-story",
+      "at": "2026-11-27T16:45:27.815Z",
       "date": "2026-11-27"
     }
   ]
