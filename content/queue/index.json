@@ -207,7 +207,8 @@
     },
     {
       "slug": "should-youtube-title-match-search-query",
-      "status": "pending"
+      "status": "published",
+      "publishedAt": "2026-11-27T17:39:19.598Z"
     }
   ]
 }
