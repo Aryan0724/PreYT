@@ -47,10 +47,11 @@
       "should-you-update-old-youtube-thumbnails",
       "youtube-thumbnail-colour-blind",
       "youtube-title-all-caps",
-      "youtube-title-emoji"
+      "youtube-title-emoji",
+      "does-your-thumbnail-have-too-many-focal-points"
     ]
   },
-  "lastPublishedAt": "2026-11-27T17:14:52.599Z",
+  "lastPublishedAt": "2026-11-27T17:20:09.044Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -235,6 +236,11 @@
     {
       "slug": "youtube-title-emoji",
       "at": "2026-11-27T17:14:52.599Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "does-your-thumbnail-have-too-many-focal-points",
+      "at": "2026-11-27T17:20:09.044Z",
       "date": "2026-11-27"
     }
   ]
