@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { getStoredSession } from "@/lib/api/auth"
 import { ActivationWizard } from "@/components/dashboard/activation-wizard"
+import { PreytBrand } from "@/components/ui/preyt-brand"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
@@ -20,20 +21,23 @@ function OnboardingContent() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-neutral-950 flex flex-col justify-between p-3 sm:p-8 overflow-x-hidden w-full">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between p-3 sm:p-8 overflow-x-hidden w-full">
       {/* Top Header */}
       <div className="flex items-center justify-between max-w-2xl w-full mx-auto py-2 px-1">
-        <Link href="/dashboard" className="flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-red-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-            P
-          </div>
-          <span className="text-lg font-bold text-white tracking-tight">PreYT</span>
+        <Link href="/dashboard" className="flex items-center gap-2 shrink-0" aria-label="PreYT Studio">
+          <PreytBrand variant="light" size="md" />
         </Link>
         <Link
           href="/dashboard"
-          className="text-xs text-neutral-400 hover:text-white transition-colors shrink-0"
+          onClick={() => {
+            try {
+              localStorage.setItem("preyt_onboarding_done", "1")
+              document.cookie = "preyt_onboarding_done=1; path=/; max-age=31536000; SameSite=Lax"
+            } catch {}
+          }}
+          className="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors shrink-0"
         >
-          Skip to Dashboard →
+          Skip to Studio →
         </Link>
       </div>
 

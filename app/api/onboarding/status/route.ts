@@ -29,11 +29,20 @@ export async function GET(req: NextRequest) {
 
     const userId = extractUserId(req)
     const state = getOnboardingState(userId)
+    const doneCookie = req.cookies.get("preyt_onboarding_done")?.value === "1"
+
+    const effectiveState: OnboardingState = doneCookie
+      ? {
+          ...state,
+          onboarding_completed: state.onboarding_completed || true,
+          onboarding_skipped: true,
+        }
+      : state
 
     return NextResponse.json({
       authenticated: true,
-      onboarding: state,
-      state
+      onboarding: effectiveState,
+      state: effectiveState,
     })
   } catch (error: any) {
     console.error("[Onboarding Status Error]", error)
@@ -78,11 +87,19 @@ export async function POST(req: NextRequest) {
     }
 
     const updated = updateOnboardingState(userId, updates)
-    return NextResponse.json({
+    const res = NextResponse.json({
       success: true,
       onboarding: updated,
       state: updated
     })
+    if (action === "skip" || action === "complete") {
+      res.cookies.set("preyt_onboarding_done", "1", {
+        path: "/",
+        maxAge: 31536000,
+        sameSite: "lax",
+      })
+    }
+    return res
   } catch (error: any) {
     console.error("[Onboarding Update Error]", error)
     return NextResponse.json({ error: "Failed to update onboarding state" }, { status: 500 })

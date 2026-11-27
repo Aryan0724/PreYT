@@ -27,7 +27,7 @@ import {
   BarChart2,
   Unlink
 } from "lucide-react"
-import { YouTubeChannel, getConnectedYouTubeChannel, setConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
+import { YouTubeChannel, disconnectYouTubeChannel, getConnectedYouTubeChannel, setConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { ChannelWorkingAudit } from "@/components/dashboard/channel-working-audit"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
@@ -155,24 +155,14 @@ export default function ChannelManagementPage() {
 
   const handleDisconnect = () => {
     if (confirm("Disconnect this channel from your workspace?")) {
-      setConnectedYouTubeChannel(null as any)
+      disconnectYouTubeChannel()
       setChannel(null)
       setRecentVideos([])
     }
   }
 
   const handleConnectYouTube = async () => {
-    try {
-      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/dashboard/channel")
-      const data = await res.json()
-      if (data.configured && data.url) {
-        window.location.href = data.url
-        return
-      }
-      setGoogleUnavailable(true)
-    } catch {
-      setGoogleUnavailable(true)
-    }
+    window.dispatchEvent(new CustomEvent("preyt_open_connect_channel"))
   }
 
   useEffect(() => {

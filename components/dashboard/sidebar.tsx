@@ -1,190 +1,337 @@
 "use client"
 
 import {
-  Home,
-  ActivitySquare,
-  Compass,
-  Tv,
-  Settings,
+  GitCompareArrows,
   HelpCircle,
-  ChevronDown,
-  Youtube,
-  CheckCircle2,
+  Home,
+  LayoutGrid,
   LogOut,
+  MessageSquarePlus,
+  Radar,
+  Scissors,
+  Settings,
+  ShieldCheck,
   Sparkles,
-  MessageSquarePlus
+  Tv,
+  Youtube,
+  ChevronRight,
 } from "lucide-react"
 import Link from "next/link"
-import Image from "next/image"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { AuthSession, YouTubeChannel, logoutUser } from "@/lib/api/auth"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
+import { PreytBrand } from "@/components/ui/preyt-brand"
 
 interface SidebarProps {
   session: AuthSession | null
   connectedChannel?: YouTubeChannel | null
+  latestAuditScore?: number | null
   onOpenConnect?: () => void
   onOpenFeedback?: () => void
 }
 
-export function Sidebar({ session, connectedChannel, onOpenConnect, onOpenFeedback }: SidebarProps) {
+function formatCompact(num: number | string | undefined): string {
+  if (!num) return ""
+  const n = typeof num === "string" ? parseInt(num, 10) : num
+  if (isNaN(n) || n <= 0) return ""
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`
+  return String(n)
+}
+
+export function Sidebar({
+  session,
+  connectedChannel,
+  latestAuditScore,
+  onOpenConnect,
+  onOpenFeedback,
+}: SidebarProps) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
+
+  const activeTabParam = searchParams?.get("tab")
+  const activeViewParam = searchParams?.get("view")
 
   const handleLogout = async () => {
     await logoutUser()
     router.push("/login")
   }
 
-  // Consolidated to the 4 primary destinations (Preserving full sub-route highlights)
-  const mainNav = [
+  const featureNav = [
     {
-      id: "overview",
-      icon: Home,
-      label: "Overview",
-      href: "/dashboard",
-      isActive: pathname === "/dashboard"
-    },
-    {
-      id: "analyze",
-      icon: ActivitySquare,
-      label: "Analyze",
+      id: "audit",
+      icon: LayoutGrid,
+      label: "Packaging Audit",
       href: "/dashboard/analyze",
-      isActive: pathname.startsWith("/dashboard/analyze") || pathname.startsWith("/dashboard/history") || pathname.startsWith("/dashboard/analysis")
+      badge: latestAuditScore ? `${latestAuditScore}` : "Live",
+      isActive:
+        (pathname.startsWith("/dashboard/analyze") &&
+          activeTabParam !== "compare" &&
+          activeViewParam !== "mobile") ||
+        pathname.startsWith("/dashboard/analysis") ||
+        pathname.startsWith("/dashboard/history"),
     },
     {
-      id: "discover",
-      icon: Compass,
-      label: "Discover",
+      id: "mobile",
+      icon: Scissors,
+      label: "Phone Feed View",
+      href: "/dashboard/analyze?view=mobile",
+      badge: "50ch",
+      isActive:
+        pathname.startsWith("/dashboard/analyze") && activeViewParam === "mobile",
+    },
+    {
+      id: "compare",
+      icon: GitCompareArrows,
+      label: "A/B Split Lab",
+      href: "/dashboard/analyze?tab=compare",
+      badge: "vs 2",
+      isActive:
+        pathname.startsWith("/dashboard/analyze") && activeTabParam === "compare",
+    },
+    {
+      id: "retention",
+      icon: ShieldCheck,
+      label: "Retention Shield",
+      href: "/dashboard/lab",
+      badge: "30s",
+      isActive: pathname.startsWith("/dashboard/lab"),
+    },
+    {
+      id: "outliers",
+      icon: Radar,
+      label: "Outliers & Radar",
       href: "/dashboard/discover",
-      isActive: pathname.startsWith("/dashboard/discover") || pathname.startsWith("/dashboard/radar") || pathname.startsWith("/dashboard/niche") || pathname.startsWith("/dashboard/ideas") || pathname.startsWith("/dashboard/topic")
-    },
-    {
-      id: "channel",
-      icon: Tv,
-      label: "My Channel",
-      href: "/dashboard/channel",
-      isActive: pathname.startsWith("/dashboard/channel")
+      badge: "10×",
+      isActive:
+        pathname.startsWith("/dashboard/discover") ||
+        pathname.startsWith("/dashboard/radar") ||
+        pathname.startsWith("/dashboard/niche") ||
+        pathname.startsWith("/dashboard/topic"),
     },
   ]
 
-  const bottomNav = [
-    { id: "settings", icon: Settings, label: "Settings", href: "/dashboard/settings" },
-    { id: "help", icon: HelpCircle, label: "Help & Docs", href: "/help-center" },
+  const aiNav = [
+    {
+      id: "ai-hooks",
+      icon: Sparkles,
+      label: "PreYT AI Hooks",
+      href: "/dashboard/ideas",
+      isActive: pathname.startsWith("/dashboard/ideas"),
+    },
   ]
+
+  const isOverviewActive = pathname === "/dashboard"
+  const isChannelActive = pathname.startsWith("/dashboard/channel")
 
   return (
-    <aside className="hidden md:flex w-64 flex-col h-screen sticky top-0 shrink-0 bg-white border-r border-neutral-200">
+    <aside className="hidden md:flex w-64 flex-col h-screen sticky top-0 shrink-0 bg-white border-r border-[#EAEFF4]">
       {/* Brand Header */}
-      <div className="h-16 flex items-center px-6 border-b border-neutral-100 shrink-0">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <Image
-            src="/preyt-logo-light.png"
-            alt="PreYT"
-            width={116}
-            height={36}
-            className="h-8 w-auto object-contain"
-            priority
-          />
+      <div className="h-16 flex items-center justify-between px-5 border-b border-[#EAEFF4] shrink-0">
+        <Link href="/dashboard" className="flex items-center gap-2" aria-label="PreYT Studio">
+          <PreytBrand variant="light" size="md" />
         </Link>
+        <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-[10px] font-semibold">
+          Studio
+        </span>
       </div>
 
-      {/* Workspace / Connected Channel Selector */}
-      <div className="px-4 py-3 border-b border-neutral-100">
-        <button
-          type="button"
-          onClick={onOpenConnect}
-          className="w-full flex items-center justify-between p-2 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 transition-colors cursor-pointer text-left group"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <SafeAvatar
-              src={connectedChannel?.avatarUrl}
-              alt={connectedChannel?.title || "Channel"}
-              width={32}
-              height={32}
-              className="w-8 h-8 rounded-full object-cover border border-neutral-200 shrink-0"
-              fallbackClassName="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs shrink-0"
-              fallbackIcon={<Youtube className="w-4 h-4 fill-red-600" />}
-              fallbackText={connectedChannel?.title || "C"}
-            />
-            <div className="min-w-0">
-              <div className="flex items-center gap-1">
-                <p className="text-xs font-bold text-neutral-900 truncate">
-                  {connectedChannel?.title || session?.workspace?.name || "Personal Creator"}
-                </p>
-                {connectedChannel && <CheckCircle2 className="w-3 h-3 text-red-600 shrink-0 fill-red-50" />}
-              </div>
-              <p className="text-[10px] text-neutral-500 font-mono truncate">
-                {connectedChannel ? connectedChannel.handle : "Click to connect channel"}
-              </p>
-            </div>
+      {/* Grouped Navigation matching Homepage PreYTDashboard */}
+      <nav
+        className="flex-1 overflow-y-auto px-3.5 py-4 space-y-5"
+        aria-label="Dashboard Navigation"
+      >
+        <div>
+          <p className="px-2.5 mb-2 text-[10px] font-bold tracking-[0.08em] uppercase text-slate-400">
+            Intelligence
+          </p>
+          <Link
+            href="/dashboard"
+            className={cn(
+              "flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all",
+              isOverviewActive
+                ? "bg-linear-to-r from-[#4F74FF] to-[#2F5AE8] text-white shadow-[0_8px_18px_rgba(47,90,232,0.24)]"
+                : "text-slate-600 hover:text-slate-950 hover:bg-slate-50"
+            )}
+          >
+            <span className="flex items-center gap-2.5">
+              <Home className={cn("w-4 h-4 shrink-0", isOverviewActive ? "text-white" : "text-slate-400")} />
+              <span>Channel Intelligence</span>
+            </span>
+          </Link>
+        </div>
+
+        <div>
+          <p className="px-2.5 mb-2 text-[10px] font-bold tracking-[0.08em] uppercase text-slate-400">
+            Software Features
+          </p>
+          <div className="space-y-1">
+            {featureNav.map((item) => {
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors",
+                    item.isActive
+                      ? "bg-[#EFF4FF] text-[#2557E5] font-semibold"
+                      : "text-slate-600 hover:text-slate-950 hover:bg-slate-50"
+                  )}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={cn(
+                        "w-4 h-4 shrink-0",
+                        item.isActive ? "text-[#2557E5]" : "text-slate-400"
+                      )}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums shrink-0",
+                      item.isActive
+                        ? "bg-white text-[#2557E5] border border-blue-200/80"
+                        : "bg-slate-100 text-slate-500"
+                    )}
+                  >
+                    {item.badge}
+                  </span>
+                </Link>
+              )
+            })}
           </div>
-          <ChevronDown className="h-4 w-4 text-neutral-400 group-hover:text-neutral-700 shrink-0 ml-1" />
-        </button>
-      </div>
+        </div>
 
-      {/* Primary Navigation (4 core destinations) */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label="Dashboard Navigation">
-        {mainNav.map((item) => {
-          const Icon = item.icon
-          return (
+        <div>
+          <p className="px-2.5 mb-2 text-[10px] font-bold tracking-[0.08em] uppercase text-slate-400">
+            AI Studio
+          </p>
+          <div className="space-y-1">
+            {aiNav.map((item) => {
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors",
+                    item.isActive
+                      ? "bg-[#EFF4FF] text-[#2557E5] font-semibold"
+                      : "text-slate-600 hover:text-slate-950 hover:bg-slate-50"
+                  )}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon
+                      className={cn(
+                        "w-4 h-4 shrink-0",
+                        item.isActive ? "text-[#2557E5]" : "text-slate-400"
+                      )}
+                    />
+                    <span>{item.label}</span>
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Connected Channel Presets / My Channel Box */}
+        <div>
+          <p className="px-2.5 mb-2 text-[10px] font-bold tracking-[0.08em] uppercase text-slate-400">
+            Connected Channel
+          </p>
+          <div className="rounded-xl border border-[#EAEFF4] bg-[#F8FAFC] p-2.5 space-y-2">
+            <button
+              type="button"
+              onClick={onOpenConnect}
+              className="w-full flex items-center gap-2.5 text-left cursor-pointer group"
+            >
+              <SafeAvatar
+                src={connectedChannel?.avatarUrl}
+                alt={connectedChannel?.title || "Channel"}
+                width={32}
+                height={32}
+                className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
+                fallbackClassName="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-100 flex items-center justify-center shrink-0"
+                fallbackIcon={<Youtube className="w-4 h-4 fill-red-600" />}
+                fallbackText={connectedChannel?.title || "YT"}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-slate-900 truncate">
+                  {connectedChannel?.title || "Connect YouTube"}
+                </p>
+                <p className="text-[11px] text-slate-500 font-mono truncate">
+                  {connectedChannel
+                    ? `${connectedChannel.handle}${formatCompact(connectedChannel.subscriberCount) ? ` · ${formatCompact(connectedChannel.subscriberCount)}` : ""}`
+                    : "Click to sync channel"}
+                </p>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 shrink-0" />
+            </button>
+
             <Link
-              key={item.id}
-              href={item.href}
+              href="/dashboard/channel"
               className={cn(
-                "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors",
-                item.isActive
-                  ? "bg-red-50 text-red-700 font-semibold shadow-xs"
-                  : "text-neutral-600 hover:text-neutral-950 hover:bg-neutral-50"
+                "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors",
+                isChannelActive
+                  ? "bg-white text-blue-700 border border-blue-200"
+                  : "text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent"
               )}
             >
-              <Icon className={cn("h-4 w-4 shrink-0", item.isActive ? "text-red-600" : "text-neutral-400")} />
-              <span>{item.label}</span>
+              <span className="flex items-center gap-1.5">
+                <Tv className="w-3.5 h-3.5" />
+                <span>Channel DNA &amp; Peers</span>
+              </span>
+              <span>→</span>
             </Link>
-          )
-        })}
+          </div>
+        </div>
       </nav>
 
       {/* Bottom Utility Navigation & Sign Out */}
-      <div className="p-3 border-t border-neutral-100 space-y-1">
+      <div className="p-3 border-t border-[#EAEFF4] space-y-1 bg-white">
         {onOpenFeedback && (
           <button
             type="button"
             onClick={onOpenFeedback}
-            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold text-neutral-700 bg-neutral-50 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-700 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 transition-colors cursor-pointer text-left"
           >
-            <MessageSquarePlus className="h-4 w-4 shrink-0 text-red-600" />
+            <MessageSquarePlus className="h-4 w-4 shrink-0 text-blue-600" />
             <span>Share Feedback</span>
           </button>
         )}
 
-        {bottomNav.map((item) => {
-          const isActive = pathname === item.href
-          const Icon = item.icon
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium transition-colors",
-                isActive
-                  ? "bg-neutral-100 text-neutral-900 font-semibold"
-                  : "text-neutral-500 hover:text-neutral-900 hover:bg-neutral-50"
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          )
-        })}
+        <Link
+          href="/dashboard/settings"
+          className={cn(
+            "flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors",
+            pathname === "/dashboard/settings"
+              ? "bg-slate-100 text-slate-900 font-semibold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          )}
+        >
+          <Settings className="h-4 w-4 shrink-0 text-slate-400" />
+          <span>Settings</span>
+        </Link>
+
+        <Link
+          href="/help-center"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+        >
+          <HelpCircle className="h-4 w-4 shrink-0 text-slate-400" />
+          <span>Help &amp; Docs</span>
+        </Link>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium text-neutral-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer text-left"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left"
         >
-          <LogOut className="h-4 w-4 shrink-0 text-neutral-400 group-hover:text-red-600" />
+          <LogOut className="h-4 w-4 shrink-0 text-slate-400" />
           <span>Sign Out</span>
         </button>
       </div>

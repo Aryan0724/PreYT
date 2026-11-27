@@ -1,46 +1,41 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
-import { Sidebar } from "@/components/dashboard/sidebar"
+import { Suspense, useEffect, useRef, useState } from "react"
 import {
-  Search,
-  Bell,
-  Plus,
-  Youtube,
   CheckCircle2,
   ChevronDown,
-  LogOut,
-  User,
-  Sparkles,
-  Settings as SettingsIcon,
-  Menu,
-  X,
-  Tv,
-  Radar,
-  Home,
-  Flame,
-  Lightbulb,
-  ActivitySquare,
-  FlaskConical,
-  History,
-  ShieldCheck,
-  HelpCircle,
   Compass,
-  MessageSquarePlus
+  GitCompareArrows,
+  HelpCircle,
+  Home,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  MessageSquarePlus,
+  Plus,
+  Search,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  Sparkles,
+  Tv,
+  X,
+  Youtube,
 } from "lucide-react"
 import Link from "next/link"
-import Image from "next/image"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { Sidebar } from "@/components/dashboard/sidebar"
 import {
-  getStoredSession,
-  storeSession,
   AuthSession,
   YouTubeChannel,
   getConnectedYouTubeChannel,
-  logoutUser
+  getStoredSession,
+  logoutUser,
+  storeSession,
 } from "@/lib/api/auth"
+import { getPersistedAudits } from "@/lib/api/analysis"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
+import { ConnectChannelModal } from "@/components/dashboard/connect-channel-modal"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
@@ -51,36 +46,45 @@ function formatNumber(num: number | string | undefined): string {
   return n.toLocaleString()
 }
 
-export function DashboardShell({
+const COMMAND_DESTINATIONS = [
+  { label: "Channel Intelligence Overview", keywords: "home overview channel dna", href: "/dashboard", icon: Home },
+  { label: "Packaging Audit Studio", keywords: "analyze audit title thumbnail", href: "/dashboard/analyze", icon: LayoutGrid },
+  { label: "Phone Feed View (50ch cutoff)", keywords: "mobile feed preview cutoff", href: "/dashboard/analyze?view=mobile", icon: LayoutGrid },
+  { label: "A/B Split Lab (Compare Thumbnails)", keywords: "ab split compare test", href: "/dashboard/analyze?tab=compare", icon: GitCompareArrows },
+  { label: "Retention Shield", keywords: "retention intro hook 30s", href: "/dashboard/lab", icon: ShieldCheck },
+  { label: "Outliers & Niche Radar", keywords: "outliers radar discover ideas", href: "/dashboard/discover", icon: Compass },
+  { label: "PreYT AI Hooks Generator", keywords: "ai hooks script ideas", href: "/dashboard/ideas", icon: Sparkles },
+  { label: "My Channel & Benchmark Peers", keywords: "channel dna benchmark peers", href: "/dashboard/channel", icon: Tv },
+  { label: "Account & Channel Settings", keywords: "settings niche preferences", href: "/dashboard/settings", icon: SettingsIcon },
+]
+
+function DashboardShellInner({
   children,
 }: {
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
   const [session, setSession] = useState<AuthSession | null>(null)
   const [channel, setChannel] = useState<YouTubeChannel | null>(null)
+  const [latestAuditScore, setLatestAuditScore] = useState<number | null>(null)
+
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
-  const userMenuRef = useRef<HTMLDivElement>(null)
+  const [connectModalOpen, setConnectModalOpen] = useState(false)
+  const [connectError, setConnectError] = useState<string | null>(null)
+  const [ytNotice, setYtNotice] = useState<string | null>(null)
 
-  const handleConnectYouTube = async () => {
-    try {
-      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/dashboard")
-      const data = await res.json()
-      if (data.configured && data.url) {
-        window.location.href = data.url
-        return
-      }
-      // Google not configured yet or fallback — send user to channel manager
-      window.location.href = "/dashboard/channel"
-    } catch {
-      window.location.href = "/dashboard/channel"
-    }
-  }
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
+  const userMenuRef = useRef<HTMLDivElement>(null)
+  const commandInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    // 1. Check if Google OAuth callback set a session cookie that needs client-side storage
+    // 1. Hydrate Google OAuth session cookie if present
     if (typeof document !== "undefined") {
       const match = document.cookie.match(/preyt_session_data=([^;]+)/)
       if (match && match[1]) {
@@ -95,40 +99,81 @@ export function DashboardShell({
       }
     }
 
-    // 2. Load stored session
+    // 2. Load stored session & connected channel
     const currentSession = getStoredSession()
     if (currentSession?.access_token) {
       setSession(currentSession)
-      if (currentSession.user.youtube_channel) {
-        setChannel(currentSession.user.youtube_channel)
-      }
+      const ch = getConnectedYouTubeChannel() || currentSession.user.youtube_channel || null
+      if (ch) setChannel(ch)
+      const cachedAudits = getPersistedAudits(currentSession.user?.id)
+      if (cachedAudits[0]?.score) setLatestAuditScore(cachedAudits[0].score)
     } else {
       const ch = getConnectedYouTubeChannel()
       if (ch) setChannel(ch)
     }
 
-    // 3. Listen for dynamic channel changes
-    const handleChannelChange = (e: any) => {
-      setChannel(e.detail)
+    // 3. Handle OAuth callback query feedback
+    const ytErr = searchParams?.get("yt_error")
+    const ytOk = searchParams?.get("yt_connected")
+    if (ytErr) {
+      setConnectError(
+        ytErr === "no_channel_found"
+          ? "No YouTube channel was found on that Google account. Connect using any @handle below."
+          : "Google read-only permission wasn't granted — you can sync instantly by entering your @handle below."
+      )
+      setConnectModalOpen(true)
+    } else if (ytOk === "1") {
+      setYtNotice("YouTube channel connected cleanly via official read-only access.")
+      window.setTimeout(() => setYtNotice(null), 5000)
+    }
+
+    const handleChannelChange = (e: Event) => {
+      const detail = (e as CustomEvent).detail as YouTubeChannel | null
+      setChannel(detail)
       const s = getStoredSession()
       if (s) setSession(s)
     }
 
-    // 4. Click outside to close user menu
+    const handleOpenConnectEvt = () => setConnectModalOpen(true)
+    const handleOpenFeedbackEvt = () => setFeedbackModalOpen(true)
+
     const handleClickOutside = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setUserMenuOpen(false)
       }
     }
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        setCommandOpen((prev) => !prev)
+      } else if (e.key === "Escape") {
+        setCommandOpen(false)
+      }
+    }
+
     window.addEventListener("preyt_channel_changed", handleChannelChange)
+    window.addEventListener("preyt_open_connect_channel", handleOpenConnectEvt)
+    window.addEventListener("preyt_open_feedback", handleOpenFeedbackEvt)
     document.addEventListener("mousedown", handleClickOutside)
+    window.addEventListener("keydown", handleKeyDown)
 
     return () => {
       window.removeEventListener("preyt_channel_changed", handleChannelChange)
+      window.removeEventListener("preyt_open_connect_channel", handleOpenConnectEvt)
+      window.removeEventListener("preyt_open_feedback", handleOpenFeedbackEvt)
       document.removeEventListener("mousedown", handleClickOutside)
+      window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [])
+  }, [searchParams])
+
+  useEffect(() => {
+    if (commandOpen) {
+      window.setTimeout(() => commandInputRef.current?.focus(), 40)
+    } else {
+      setSearchQuery("")
+    }
+  }, [commandOpen])
 
   const handleLogout = async () => {
     setUserMenuOpen(false)
@@ -137,133 +182,140 @@ export function DashboardShell({
   }
 
   const mobileNav = [
-    { label: "Overview", icon: Home, href: "/dashboard" },
-    { label: "Analyze", icon: ActivitySquare, href: "/dashboard/analyze" },
-    { label: "Discover", icon: Compass, href: "/dashboard/discover" },
-    { label: "My Channel", icon: Tv, href: "/dashboard/channel" },
+    { label: "Channel Intelligence", icon: Home, href: "/dashboard" },
+    { label: "Packaging Audit", icon: LayoutGrid, href: "/dashboard/analyze" },
+    { label: "A/B Split Lab", icon: GitCompareArrows, href: "/dashboard/analyze?tab=compare" },
+    { label: "Outliers & Radar", icon: Compass, href: "/dashboard/discover" },
+    { label: "AI Hooks", icon: Sparkles, href: "/dashboard/ideas" },
+    { label: "Channel DNA", icon: Tv, href: "/dashboard/channel" },
     { label: "Settings", icon: SettingsIcon, href: "/dashboard/settings" },
     { label: "Help & Docs", icon: HelpCircle, href: "/help-center" },
   ]
 
+  const filteredCommands = COMMAND_DESTINATIONS.filter((item) => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return true
+    return item.label.toLowerCase().includes(q) || item.keywords.includes(q)
+  })
+
   return (
-    <div className="flex h-screen overflow-hidden bg-white text-neutral-900">
-      {/* Desktop Sidebar */}
+    <div className="flex h-screen overflow-hidden bg-[#F8FAFC] text-slate-900">
+      {/* Studio Sidebar matching Homepage PreYTDashboard */}
       <Sidebar
         session={session}
         connectedChannel={channel}
-        onOpenConnect={handleConnectYouTube}
+        latestAuditScore={latestAuditScore}
+        onOpenConnect={() => {
+          setConnectError(null)
+          setConnectModalOpen(true)
+        }}
         onOpenFeedback={() => setFeedbackModalOpen(true)}
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-neutral-50/50">
-        
-        {/* Top Header */}
-        <header className="h-16 border-b border-neutral-200 bg-white flex items-center justify-between px-4 sm:px-6 shrink-0 z-30">
-          
-          {/* Left: Mobile hamburger & search */}
-          <div className="flex items-center gap-3">
-            {/* Mobile Hamburger Button */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#F8FAFC]">
+        {/* Top Studio Bar */}
+        <header className="h-16 border-b border-[#EAEFF4] bg-white flex items-center justify-between px-4 sm:px-6 shrink-0 z-30">
+          <div className="flex items-center gap-3 flex-1 max-w-md">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 -ml-2 rounded-xl text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 md:hidden cursor-pointer"
+              className="p-2 -ml-2 rounded-xl text-slate-600 hover:text-slate-950 hover:bg-slate-100 md:hidden cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
 
-            <div className="relative max-w-xs hidden sm:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
-              <input
-                type="search"
-                placeholder="Search topics, ideas, videos..."
-                className="w-full pl-9 pr-10 py-1.5 rounded-lg text-sm bg-neutral-50 border border-neutral-200 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-red-500 focus:bg-white transition-all"
-              />
-              <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border border-neutral-200 bg-white text-[10px] font-medium text-neutral-400">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              className="w-full max-w-xs hidden sm:flex items-center justify-between pl-3 pr-2.5 py-1.5 rounded-xl text-xs bg-[#F8FAFC] border border-[#EAEFF4] text-slate-400 hover:border-slate-300 hover:text-slate-600 transition-all cursor-pointer"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Search className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">Search tools, benchmarks, or outliers...</span>
+              </span>
+              <kbd className="px-1.5 py-0.5 rounded border border-slate-200 bg-white text-[10px] font-medium text-slate-400 shrink-0">
                 ⌘K
               </kbd>
-            </div>
+            </button>
           </div>
 
-          {/* Right Header Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
-            
-            {/* Connected YouTube Channel Badge */}
+            {/* Connected Channel Badge / Connect Trigger */}
             {channel ? (
               <button
                 type="button"
-                onClick={handleConnectYouTube}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 transition-colors text-left cursor-pointer group"
-                title="Click to switch or authorize channel via Google"
+                onClick={() => {
+                  setConnectError(null)
+                  setConnectModalOpen(true)
+                }}
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[#EAEFF4] bg-[#F8FAFC] hover:bg-slate-100 transition-colors text-left cursor-pointer group"
+                title="Switch or re-sync YouTube channel"
               >
                 <SafeAvatar
                   src={channel.avatarUrl}
                   alt={channel.title}
                   width={24}
                   height={24}
-                  className="w-6 h-6 rounded-full object-cover border border-neutral-200 shrink-0"
+                  className="w-6 h-6 rounded-full object-cover border border-slate-200 shrink-0"
                   fallbackClassName="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-xs shrink-0"
                   fallbackText={channel.title}
                 />
                 <div className="hidden sm:block">
                   <div className="flex items-center gap-1">
-                    <p className="text-xs font-bold text-neutral-900 truncate max-w-[120px]">{channel.title}</p>
-                    <CheckCircle2 className="w-3 h-3 text-red-600 fill-red-50" />
+                    <p className="text-xs font-bold text-slate-900 truncate max-w-[120px]">
+                      {channel.title}
+                    </p>
+                    <CheckCircle2 className="w-3 h-3 text-blue-600 fill-blue-50" />
                   </div>
-                  <p className="text-[10px] text-neutral-500 font-medium">
+                  <p className="text-[10px] text-slate-500 font-medium">
                     {formatNumber(channel.subscriberCount)} subs
                   </p>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-neutral-400 group-hover:text-neutral-700" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
               </button>
             ) : (
               <button
                 type="button"
-                onClick={handleConnectYouTube}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-200 bg-red-50/80 hover:bg-red-50 text-red-700 text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                onClick={() => {
+                  setConnectError(null)
+                  setConnectModalOpen(true)
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100/70 text-blue-700 text-xs font-semibold transition-all cursor-pointer"
               >
-                <Youtube className="w-4 h-4 text-red-600 fill-red-600" />
+                <Youtube className="w-3.5 h-3.5 text-red-600 fill-red-600" />
                 <span className="hidden sm:inline">Connect Channel</span>
                 <span className="sm:hidden">Connect</span>
               </button>
             )}
 
-            {/* Notifications */}
-            <button
-              className="relative p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors hidden sm:block"
-              aria-label="Notifications"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-600 rounded-full" />
-            </button>
-
-            {/* Quick Creator Feedback Trigger */}
+            {/* Quick Feedback Trigger */}
             <button
               type="button"
               onClick={() => setFeedbackModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-xs font-semibold text-neutral-700 transition-colors cursor-pointer"
-              title="Share quick feedback"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#EAEFF4] bg-[#F8FAFC] hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+              title="Share feedback"
             >
-              <MessageSquarePlus className="h-3.5 w-3.5 text-red-600" />
+              <MessageSquarePlus className="h-3.5 w-3.5 text-blue-600" />
               <span className="hidden lg:inline">Feedback</span>
             </button>
 
-            {/* New Audit CTA */}
+            {/* Primary Cobalt Studio Audit CTA matching Homepage Board */}
             <Link
               href="/dashboard/analyze"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] shadow-xs transition-all"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>New Audit</span>
+              <span>Audit Video</span>
             </Link>
 
-            {/* User Profile & Logout Dropdown */}
+            {/* User Profile Dropdown */}
             <div className="relative" ref={userMenuRef}>
               <button
                 type="button"
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-1.5 p-1 rounded-full border border-neutral-200 hover:border-neutral-300 bg-neutral-50 transition-all cursor-pointer"
+                className="flex items-center gap-1.5 p-1 rounded-full border border-[#EAEFF4] hover:border-slate-300 bg-[#F8FAFC] transition-all cursor-pointer"
                 aria-label="User Account Menu"
               >
                 <SafeAvatar
@@ -272,60 +324,62 @@ export function DashboardShell({
                   width={28}
                   height={28}
                   className="w-7 h-7 rounded-full object-cover shrink-0"
-                  fallbackClassName="w-7 h-7 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-bold shrink-0"
+                  fallbackClassName="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0"
                   fallbackText={session?.user?.full_name || "C"}
                 />
-                <ChevronDown className="w-3 h-3 text-neutral-400 mr-1" />
+                <ChevronDown className="w-3 h-3 text-slate-400 mr-1" />
               </button>
 
-              {/* Dropdown Menu */}
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-neutral-200 shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                  {/* User Meta */}
-                  <div className="px-4 py-3 border-b border-neutral-100">
-                    <p className="text-xs font-bold text-neutral-900 truncate">
+                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-[#EAEFF4] shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="px-4 py-3 border-b border-slate-100">
+                    <p className="text-xs font-bold text-slate-900 truncate">
                       {session?.user?.full_name || "Creator"}
                     </p>
-                    <p className="text-[11px] text-neutral-500 truncate">
+                    <p className="text-[11px] text-slate-500 truncate">
                       {session?.user?.email || "creator@channel.com"}
                     </p>
-                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-50 text-red-600 border border-red-100">
-                      PRO CREATOR WORKSPACE
+                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                      PREYT STUDIO PRO
                     </span>
                   </div>
 
-                  {/* Navigation Links */}
                   <div className="py-1">
-                    <Link
-                      href="/onboarding"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-50 transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false)
+                        setConnectModalOpen(true)
+                      }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-50 transition-colors cursor-pointer text-left"
                     >
-                      <Sparkles className="w-4 h-4 text-amber-500" />
-                      <span>Creator Onboarding Setup</span>
-                    </Link>
+                      <Youtube className="w-4 h-4 text-red-600" />
+                      <span>{channel ? "Switch YouTube Channel" : "Connect YouTube Channel"}</span>
+                    </button>
 
                     <Link
                       href="/dashboard/settings"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-50 transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-50 transition-colors"
                     >
-                      <SettingsIcon className="w-4 h-4 text-neutral-400" />
-                      <span>Account & Channel Settings</span>
+                      <SettingsIcon className="w-4 h-4 text-slate-400" />
+                      <span>Account &amp; Channel Settings</span>
                     </Link>
 
-                    <Link
-                      href="/dashboard/settings"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-50 transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false)
+                        setFeedbackModalOpen(true)
+                      }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-50 transition-colors cursor-pointer text-left"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>Subscription & Quotas</span>
-                    </Link>
+                      <MessageSquarePlus className="w-4 h-4 text-blue-600" />
+                      <span>Give Studio Feedback</span>
+                    </button>
                   </div>
 
-                  {/* Logout Button */}
-                  <div className="pt-1 border-t border-neutral-100">
+                  <div className="pt-1 border-t border-slate-100">
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -338,13 +392,12 @@ export function DashboardShell({
                 </div>
               )}
             </div>
-
           </div>
         </header>
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-neutral-200 bg-white p-4 space-y-3 z-40 animate-in slide-in-from-top duration-200 shadow-md">
+          <div className="md:hidden border-b border-[#EAEFF4] bg-white p-4 space-y-3 z-40 shadow-md">
             <div className="grid grid-cols-2 gap-2">
               {mobileNav.map((item) => {
                 const isActive = pathname === item.href
@@ -355,21 +408,34 @@ export function DashboardShell({
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold transition-all ${
-                      isActive ? "bg-red-50 text-red-700" : "bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
+                      isActive
+                        ? "bg-blue-50 text-blue-700 border border-blue-100"
+                        : "bg-slate-50 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span>{item.label}</span>
+                    <span className="truncate">{item.label}</span>
                   </Link>
                 )
               })}
             </div>
 
-            <div className="pt-2 border-t border-neutral-100">
+            <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  setFeedbackModalOpen(true)
+                }}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 cursor-pointer"
+              >
+                <MessageSquarePlus className="w-4 h-4" />
+                <span>Feedback</span>
+              </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 transition-all cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 cursor-pointer"
               >
                 <LogOut className="w-4 h-4 text-red-600" />
                 <span>Sign Out</span>
@@ -378,14 +444,101 @@ export function DashboardShell({
           </div>
         )}
 
+        {ytNotice && (
+          <div className="mx-4 sm:mx-6 mt-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              {ytNotice}
+            </span>
+            <button
+              type="button"
+              onClick={() => setYtNotice(null)}
+              className="text-emerald-700 hover:text-emerald-950 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Main Content Viewport */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto w-full">
-            {children}
-          </div>
+          <div className="max-w-6xl mx-auto w-full">{children}</div>
         </div>
       </main>
 
+      {/* Command Search Palette (⌘K) */}
+      {commandOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-start justify-center pt-20 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCommandOpen(false)
+          }}
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100">
+              <Search className="w-4 h-4 text-slate-400" />
+              <input
+                ref={commandInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Jump to tool, Channel DNA, Outliers, or Settings..."
+                className="flex-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setCommandOpen(false)}
+                className="text-[11px] font-mono text-slate-400 px-1.5 py-0.5 rounded border border-slate-200 cursor-pointer"
+              >
+                ESC
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-2 space-y-1">
+              {filteredCommands.map((cmd) => {
+                const Icon = cmd.icon
+                return (
+                  <button
+                    key={cmd.href}
+                    type="button"
+                    onClick={() => {
+                      setCommandOpen(false)
+                      router.push(cmd.href)
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors cursor-pointer"
+                  >
+                    <Icon className="w-4 h-4 text-slate-400" />
+                    <span>{cmd.label}</span>
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setCommandOpen(false)
+                  setConnectModalOpen(true)
+                }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors cursor-pointer"
+              >
+                <Youtube className="w-4 h-4 text-red-600" />
+                <span>Connect or Switch YouTube Channel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Unified Channel Connection Modal */}
+      <ConnectChannelModal
+        isOpen={connectModalOpen}
+        onClose={() => {
+          setConnectModalOpen(false)
+          setConnectError(null)
+        }}
+        initialError={connectError}
+        redirectPath={pathname || "/dashboard"}
+      />
+
+      {/* Global Quick Feedback Modal */}
       <CreatorFeedbackPrompt
         placement="topbar_quick"
         variant="modal"
@@ -393,5 +546,13 @@ export function DashboardShell({
         onClose={() => setFeedbackModalOpen(false)}
       />
     </div>
+  )
+}
+
+export function DashboardShell({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+      <DashboardShellInner>{children}</DashboardShellInner>
+    </Suspense>
   )
 }

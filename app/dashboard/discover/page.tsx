@@ -156,16 +156,22 @@ function DiscoverContent() {
                     key={idx}
                     className="overflow-hidden border border-neutral-200 rounded-2xl bg-white hover:border-neutral-300 transition-all shadow-2xs flex flex-col group"
                   >
-                    <div className="relative aspect-video w-full bg-neutral-900 overflow-hidden">
-                      <Image
-                        src={v.thumbnail || v.thumbnail_url || "https://picsum.photos/seed/outlier/640/360"}
-                        alt={v.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        unoptimized
-                      />
-                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-red-600 text-white font-mono font-bold text-[10px] shadow-sm">
-                        {multiplier > 0 ? `${Number(multiplier).toFixed(1)}x Median` : "Breakthrough"}
+                    <div className="relative aspect-video w-full bg-slate-900 overflow-hidden">
+                      {v.thumbnail || v.thumbnail_url ? (
+                        <Image
+                          src={v.thumbnail || v.thumbnail_url}
+                          alt={v.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          unoptimized
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-linear-to-br from-slate-800 to-slate-950 flex items-center justify-center p-3 text-center text-xs font-mono text-slate-300">
+                          {v.title}
+                        </div>
+                      )}
+                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-slate-950/85 text-white font-mono font-bold text-[10px] shadow-sm">
+                        {multiplier > 0 ? `${Number(multiplier).toFixed(1)}× Median` : "Outlier"}
                       </div>
                     </div>
 

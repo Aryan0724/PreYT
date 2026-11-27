@@ -59,6 +59,14 @@ function AnalyzeContent() {
     setSession(getStoredSession())
   }, [])
 
+  useEffect(() => {
+    if (searchParams.get("tab") === "compare") {
+      setActiveTab("compare")
+    } else if (searchParams.get("tab") === "analyze") {
+      setActiveTab("analyze")
+    }
+  }, [searchParams])
+
   // 1-Click Sample Demo Auto-Loader (Instant Try-Before-Commit Flow)
   useEffect(() => {
     const sampleKey = searchParams.get("sample") || searchParams.get("demo")

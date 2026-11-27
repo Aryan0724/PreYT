@@ -16,13 +16,17 @@ export async function GET(req: NextRequest) {
   const proto = req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https")
   const baseUrl = `${proto}://${host}`
 
-  // Parse state for redirect destination
+  // Parse state for redirect destination & requested OAuth scope
   let redirectTarget = "/dashboard"
+  let requestedScope = "login"
   if (stateParam) {
     try {
       const parsed = JSON.parse(Buffer.from(stateParam, "base64").toString("utf-8"))
       if (parsed.redirect && typeof parsed.redirect === "string" && parsed.redirect.startsWith("/")) {
         redirectTarget = parsed.redirect
+      }
+      if (typeof parsed.scope === "string") {
+        requestedScope = parsed.scope
       }
     } catch {
       // Default to /dashboard
@@ -62,6 +66,7 @@ export async function GET(req: NextRequest) {
     // 2. Fetch authenticated YouTube Channel(s) owned by this Google account
     let connectedChannel: any = null
     let availableChannels: any[] = []
+    let youtubeConnectError: string | null = null
 
     try {
       const youtube = google.youtube({ version: "v3", auth: oauth2Client })
@@ -82,9 +87,14 @@ export async function GET(req: NextRequest) {
           totalViews: Number(item.statistics?.viewCount || 0)
         }))
         connectedChannel = availableChannels[0]
+      } else if (requestedScope === "youtube") {
+        youtubeConnectError = "no_channel_found"
       }
     } catch (ytErr: any) {
-      console.warn("[PreYT Google Callback] YouTube channel query note:", ytErr)
+      console.warn("[PreYT Google Callback] YouTube channel query note:", ytErr?.message || ytErr)
+      if (requestedScope === "youtube") {
+        youtubeConnectError = "youtube_permission_denied"
+      }
     }
 
     // 3. Assemble User & Workspace Session
@@ -134,24 +144,19 @@ export async function GET(req: NextRequest) {
       console.warn("[PreYT Google Callback] User sync notice:", syncErr?.message)
     }
 
-    // Determine target redirect with zero friction
-    const hasNicheConfigured = Boolean(req.cookies.get("preyt_user_niche")?.value)
-    let targetUrl: string
-
-    if (redirectTarget === "/dashboard" || redirectTarget === "/onboarding") {
-      // First-time or uncalibrated creators land directly on Country & Niche setup
-      if (!hasNicheConfigured) {
-        targetUrl = `${baseUrl}/onboarding?step=setup`
-      } else {
-        targetUrl = `${baseUrl}/dashboard`
-      }
-    } else {
-      targetUrl = `${baseUrl}${redirectTarget}`
+    // Send signed-in creators directly into the Studio dashboard (never loop them through blocking onboarding popups)
+    let targetUrl = `${baseUrl}${redirectTarget === "/onboarding" ? "/dashboard" : redirectTarget}`
+    if (requestedScope === "youtube") {
+      const sep = targetUrl.includes("?") ? "&" : "?"
+      targetUrl = youtubeConnectError
+        ? `${targetUrl}${sep}yt_error=${encodeURIComponent(youtubeConnectError)}`
+        : `${targetUrl}${sep}yt_connected=1`
     }
 
     const res = NextResponse.redirect(targetUrl)
     res.cookies.set("preyt_token", sessionData.access_token, { path: "/", maxAge: 2592000, sameSite: "lax" })
     res.cookies.set("preyt_session_data", encodedSession, { path: "/", maxAge: 2592000, sameSite: "lax" })
+    res.cookies.set("preyt_onboarding_done", "1", { path: "/", maxAge: 31536000, sameSite: "lax" })
     if (connectedChannel?.handle) {
       res.cookies.set("preyt_yt_channel", encodeURIComponent(connectedChannel.handle), { path: "/", maxAge: 2592000, sameSite: "lax" })
     }

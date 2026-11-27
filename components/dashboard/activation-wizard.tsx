@@ -24,9 +24,10 @@ import {
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { trackFunnelEvent } from "@/lib/analytics/events"
-import { analyzePackage } from "@/lib/api/analysis"
+import { analyzePackage, savePersistedAuditRecord } from "@/lib/api/analysis"
+import { setConnectedYouTubeChannel } from "@/lib/api/auth"
 import { AnalysisResult } from "@/lib/types/analysis"
-import { savePersistedAuditRecord } from "@/lib/api/analysis"
+import { PreytBrand } from "@/components/ui/preyt-brand"
 
 interface ActivationWizardProps {
   userId?: string
@@ -94,9 +95,22 @@ export function ActivationWizard({
       : null
   )
 
+  // Path C: Instant @handle + Read-Only OAuth Channel Connect
+  const [channelHandleInput, setChannelHandleInput] = useState("")
+  const [connectingChannel, setConnectingChannel] = useState(false)
+  const [oauthChannelLoading, setOauthChannelLoading] = useState(false)
+  const [channelConnectError, setChannelConnectError] = useState<string | null>(null)
+
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // 1. Initial State Hydration from Server & URL overrides
+  const markOnboardingDoneLocally = () => {
+    try {
+      localStorage.setItem("preyt_onboarding_done", "1")
+      document.cookie = "preyt_onboarding_done=1; path=/; max-age=31536000; SameSite=Lax"
+    } catch {}
+  }
+
+  // 1. Initial State Hydration from Server & Durable Client Flag
   useEffect(() => {
     if (urlStep) {
       setIsOpen(true)
@@ -130,6 +144,17 @@ export function ActivationWizard({
       return
     }
 
+    // Never re-open modal once user has skipped or completed on this browser
+    const alreadyDoneClient =
+      typeof window !== "undefined" &&
+      (localStorage.getItem("preyt_onboarding_done") === "1" ||
+        document.cookie.includes("preyt_onboarding_done=1"))
+    if (alreadyDoneClient && mode === "modal") {
+      setIsOpen(false)
+      setCheckingStatus(false)
+      return
+    }
+
     fetch("/api/onboarding/status")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -152,6 +177,7 @@ export function ActivationWizard({
   // Skip Onboarding handler
   const handleSkip = async () => {
     trackFunnelEvent("onboarding_skipped", { userId, step: currentStep })
+    markOnboardingDoneLocally()
     setIsOpen(false)
     try {
       await fetch("/api/onboarding/status", {
@@ -256,6 +282,12 @@ export function ActivationWizard({
 
   // Finish Activation & Close Modal
   const handleFinish = () => {
+    markOnboardingDoneLocally()
+    fetch("/api/onboarding/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "complete" })
+    }).catch(() => {})
     trackFunnelEvent("onboarding_completed", {
       objective: selectedObjective,
       userId,
@@ -263,6 +295,51 @@ export function ActivationWizard({
     })
     setIsOpen(false)
     if (onComplete) onComplete()
+  }
+
+  const handleWizardConnectHandle = async () => {
+    const query = channelHandleInput.trim()
+    if (!query) return
+    setConnectingChannel(true)
+    setChannelConnectError(null)
+    try {
+      const res = await fetch("/api/youtube/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: query }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.channel) {
+        setChannelConnectError(data.error || "Channel handle not found. Check spelling and try again.")
+        return
+      }
+      setConnectedYouTubeChannel(data.channel)
+      handleFinish()
+      router.push("/dashboard")
+    } catch {
+      setChannelConnectError("Network error while connecting channel.")
+    } finally {
+      setConnectingChannel(false)
+    }
+  }
+
+  const handleWizardGoogleReadOnly = async () => {
+    setOauthChannelLoading(true)
+    setChannelConnectError(null)
+    markOnboardingDoneLocally()
+    try {
+      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/dashboard")
+      const data = await res.json().catch(() => ({}))
+      if (data.configured && data.url) {
+        window.location.href = data.url
+        return
+      }
+      setChannelConnectError(data.message || "Google OAuth unavailable — enter your @handle above instead.")
+    } catch {
+      setChannelConnectError("Could not start Google OAuth — enter your @handle above instead.")
+    } finally {
+      setOauthChannelLoading(false)
+    }
   }
 
   if (checkingStatus || !isOpen) return null
@@ -300,16 +377,16 @@ export function ActivationWizard({
           {/* ─── STEP 1: WELCOME ─── */}
           {currentStep === "welcome" && (
             <div className="space-y-6 py-4 text-center max-w-lg mx-auto">
-              <div className="w-16 h-16 rounded-2xl bg-red-50 text-red-600 mx-auto flex items-center justify-center border border-red-100 shadow-xs">
-                <Sparkles className="w-8 h-8 fill-red-50" />
+              <div className="inline-flex items-center justify-center px-5 py-3 rounded-2xl bg-slate-50 border border-slate-200 mx-auto">
+                <PreytBrand variant="light" size="lg" />
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
-                  Welcome to PreYT.
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                  Welcome to PreYT Studio.
                 </h2>
-                <p className="text-sm sm:text-base text-neutral-500 leading-relaxed">
-                  Let's make your next YouTube decision smarter. In 60 seconds, you'll experience how data-driven packaging predicts viewer clicks before you film.
+                <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
+                  See mobile cutoffs, badge collisions, contrast gaps, and opening hook alignment before hitting publish.
                 </p>
               </div>
 
@@ -635,61 +712,94 @@ export function ActivationWizard({
 
               {/* PATH C: UNDERSTAND MY CHANNEL */}
               {selectedObjective === "understand_channel" && (
-                <div className="space-y-6 text-center sm:text-left">
+                <div className="space-y-5 text-center sm:text-left">
                   <div className="space-y-1">
-                    <span className="text-xs font-bold text-neutral-600 uppercase font-mono tracking-wider">
+                    <span className="text-xs font-bold text-blue-600 uppercase font-mono tracking-wider">
                       Channel Intelligence Path
                     </span>
                     <h3 className="text-xl font-bold text-neutral-900 tracking-tight">
                       Connect your YouTube channel for Channel DNA
                     </h3>
                     <p className="text-xs text-neutral-500">
-                      Channel DNA audits your recent videos to uncover packaging consistency, outlier retention traits, and audience click bottlenecks.
+                      Calibrate PreYT to your recent uploads, average CTR baselines, and audience packaging leaks.
                     </p>
                   </div>
 
-                  <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/70 space-y-3">
+                  {channelConnectError && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 text-left">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{channelConnectError}</span>
+                    </div>
+                  )}
+
+                  {/* Instant Handle Connect */}
+                  <div className="p-4 rounded-2xl border border-neutral-200 bg-neutral-50/80 space-y-3 text-left">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-bold text-neutral-900">Instant Sync via @Handle or Channel URL</p>
+                      <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Fastest</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={channelHandleInput}
+                        onChange={(e) => setChannelHandleInput(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleWizardConnectHandle()}
+                        placeholder="e.g. @MKBHD or youtube.com/@yourchannel"
+                        className="flex-1 px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-xs text-neutral-900 focus:outline-none focus:border-blue-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleWizardConnectHandle}
+                        disabled={connectingChannel || !channelHandleInput.trim()}
+                        className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {connectingChannel ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                        <span>Connect</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Official Read-Only OAuth */}
+                  <div className="p-4 rounded-2xl border border-neutral-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
                         <Youtube className="w-5 h-5 fill-red-600" />
                       </div>
-                      <div className="text-left space-y-0.5">
+                      <div>
                         <p className="text-xs font-bold text-neutral-900">Official YouTube Read-Only Access</p>
-                        <p className="text-[11px] text-neutral-500">PreYT only reads public channel statistics and video packaging data.</p>
+                        <p className="text-[11px] text-neutral-500">Reads public channel stats &amp; recent uploads automatically via Google.</p>
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={handleWizardGoogleReadOnly}
+                      disabled={oauthChannelLoading}
+                      className="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                    >
+                      {oauthChannelLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Youtube className="w-4 h-4 fill-red-500 text-red-500" />}
+                      <span>Authorize Read-Only</span>
+                    </button>
                   </div>
 
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => setCurrentStep("objective")}
-                      className="text-xs font-semibold text-neutral-500 hover:text-neutral-800"
+                      className="text-xs font-semibold text-neutral-500 hover:text-neutral-800 cursor-pointer"
                     >
                       ← Back to objectives
                     </button>
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                      <button
-                        type="button"
-                        onClick={handleSkip}
-                        className="px-4 py-3 rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-50 font-semibold text-xs"
-                      >
-                        Skip connection for now
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          handleFinish()
-                          router.push("/dashboard/channel")
-                        }}
-                        className="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
-                      >
-                        <Youtube className="w-4 h-4 fill-white" />
-                        <span>Connect Channel</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleSkip()
+                        router.push("/dashboard")
+                      }}
+                      className="px-4 py-2.5 rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-50 font-semibold text-xs cursor-pointer"
+                    >
+                      Skip for now &amp; open Studio →
+                    </button>
                   </div>
                 </div>
               )}

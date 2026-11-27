@@ -21,13 +21,14 @@ import { loginUser, getStoredSession, sendOtp, verifyOtpCode, clearSession } fro
 import { trackFunnelEvent } from "@/lib/analytics/events"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { OtpInput } from "@/components/auth/otp-input"
+import { PreytBrand } from "@/components/ui/preyt-brand"
 
 type AuthStep = "initial" | "otp" | "password"
 
 function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectDestination = searchParams.get("redirect") || "/onboarding?step=setup"
+  const redirectDestination = searchParams.get("redirect") || "/dashboard"
 
   const [step, setStep] = useState<AuthStep>("initial")
   const [email, setEmail] = useState("")
@@ -175,14 +176,7 @@ function LoginContent() {
       {/* Brand & Headline */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4 sm:px-0">
         <Link href="/" className="flex items-center justify-center mb-6 group transition-opacity hover:opacity-90" aria-label="PreYT Home">
-          <Image
-            src="/preyt-logo-light.png"
-            alt="PreYT"
-            width={140}
-            height={44}
-            className="h-10 w-auto object-contain"
-            priority
-          />
+          <PreytBrand variant="light" size="lg" />
         </Link>
 
         <div className="text-center space-y-2 mb-6">
