@@ -192,7 +192,8 @@
     },
     {
       "slug": "does-your-thumbnail-say-what-the-video-is-about",
-      "status": "pending"
+      "status": "published",
+      "publishedAt": "2026-11-27T17:24:29.822Z"
     },
     {
       "slug": "should-the-title-give-away-the-ending",

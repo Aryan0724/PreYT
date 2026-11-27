@@ -48,10 +48,11 @@
       "youtube-thumbnail-colour-blind",
       "youtube-title-all-caps",
       "youtube-title-emoji",
-      "does-your-thumbnail-have-too-many-focal-points"
+      "does-your-thumbnail-have-too-many-focal-points",
+      "does-your-thumbnail-say-what-the-video-is-about"
     ]
   },
-  "lastPublishedAt": "2026-11-27T17:20:09.044Z",
+  "lastPublishedAt": "2026-11-27T17:24:29.822Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -241,6 +242,11 @@
     {
       "slug": "does-your-thumbnail-have-too-many-focal-points",
       "at": "2026-11-27T17:20:09.044Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "does-your-thumbnail-say-what-the-video-is-about",
+      "at": "2026-11-27T17:24:29.822Z",
       "date": "2026-11-27"
     }
   ]
