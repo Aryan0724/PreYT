@@ -34,10 +34,11 @@
       "youtube-thumbnail-a-b-test"
     ],
     "2026-11-27": [
-      "youtube-thumbnail-face-size"
+      "youtube-thumbnail-face-size",
+      "youtube-thumbnail-how-many-words"
     ]
   },
-  "lastPublishedAt": "2026-11-27T00:31:06.414Z",
+  "lastPublishedAt": "2026-11-27T10:07:55.135Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -157,6 +158,11 @@
     {
       "slug": "youtube-thumbnail-face-size",
       "at": "2026-11-27T00:31:06.414Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "youtube-thumbnail-how-many-words",
+      "at": "2026-11-27T10:07:55.135Z",
       "date": "2026-11-27"
     }
   ]
