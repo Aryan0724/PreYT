@@ -37,10 +37,11 @@
       "youtube-thumbnail-face-size",
       "youtube-thumbnail-how-many-words",
       "youtube-title-brackets",
-      "youtube-video-ideas-small-channel"
+      "youtube-video-ideas-small-channel",
+      "how-specific-should-a-youtube-title-be"
     ]
   },
-  "lastPublishedAt": "2026-11-27T16:25:46.521Z",
+  "lastPublishedAt": "2026-11-27T16:29:53.759Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -175,6 +176,11 @@
     {
       "slug": "youtube-video-ideas-small-channel",
       "at": "2026-11-27T16:25:46.521Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "how-specific-should-a-youtube-title-be",
+      "at": "2026-11-27T16:29:53.759Z",
       "date": "2026-11-27"
     }
   ]
