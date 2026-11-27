@@ -39,10 +39,11 @@
       "youtube-title-brackets",
       "youtube-video-ideas-small-channel",
       "how-specific-should-a-youtube-title-be",
-      "youtube-thumbnail-clickbait-without-lying"
+      "youtube-thumbnail-clickbait-without-lying",
+      "youtube-thumbnail-sidebar-size"
     ]
   },
-  "lastPublishedAt": "2026-11-27T16:33:31.300Z",
+  "lastPublishedAt": "2026-11-27T16:37:24.321Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -187,6 +188,11 @@
     {
       "slug": "youtube-thumbnail-clickbait-without-lying",
       "at": "2026-11-27T16:33:31.300Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "youtube-thumbnail-sidebar-size",
+      "at": "2026-11-27T16:37:24.321Z",
       "date": "2026-11-27"
     }
   ]
