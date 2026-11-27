@@ -50,10 +50,11 @@
       "youtube-title-emoji",
       "does-your-thumbnail-have-too-many-focal-points",
       "does-your-thumbnail-say-what-the-video-is-about",
-      "should-the-title-give-away-the-ending"
+      "should-the-title-give-away-the-ending",
+      "should-your-logo-be-on-every-youtube-thumbnail"
     ]
   },
-  "lastPublishedAt": "2026-11-27T17:30:29.106Z",
+  "lastPublishedAt": "2026-11-27T17:34:51.492Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -253,6 +254,11 @@
     {
       "slug": "should-the-title-give-away-the-ending",
       "at": "2026-11-27T17:30:29.106Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "should-your-logo-be-on-every-youtube-thumbnail",
+      "at": "2026-11-27T17:34:51.492Z",
       "date": "2026-11-27"
     }
   ]
