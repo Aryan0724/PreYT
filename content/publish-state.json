@@ -43,10 +43,11 @@
       "youtube-thumbnail-sidebar-size",
       "youtube-thumbnail-style-change",
       "youtube-title-listicle-vs-story",
-      "should-you-rewrite-old-youtube-titles"
+      "should-you-rewrite-old-youtube-titles",
+      "should-you-update-old-youtube-thumbnails"
     ]
   },
-  "lastPublishedAt": "2026-11-27T16:49:41.935Z",
+  "lastPublishedAt": "2026-11-27T16:53:56.198Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -211,6 +212,11 @@
     {
       "slug": "should-you-rewrite-old-youtube-titles",
       "at": "2026-11-27T16:49:41.935Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "should-you-update-old-youtube-thumbnails",
+      "at": "2026-11-27T16:53:56.198Z",
       "date": "2026-11-27"
     }
   ]
