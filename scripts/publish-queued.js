@@ -379,13 +379,13 @@ async function main() {
     path.relative(ROOT, STATE_FILE).replace(/\\/g, "/"),
   ]
   run("git", ["add", ...rel])
-  const commit = run("git", ["commit", "-m", `content(auto): ${meta.title}`])
+  const commit = run("git", ["commit", "-m", `content(auto): ${meta.title}`], { shell: false })
   if (!commit.ok) {
     rollback()
     fail(`git commit failed:\n${commit.out.slice(-800)}`)
   }
   const commitLine = commit.out.split("\n")[0]
-  const push = run("git", ["push", "origin", "main"])
+  const push = run("git", ["push", "origin", "HEAD:main"])
   if (!push.ok) {
     fail(`git push failed (commit kept locally):\n${push.out.slice(-800)}`)
   }
