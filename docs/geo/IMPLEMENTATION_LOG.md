@@ -158,3 +158,39 @@ pm run build passed; audit/inventory/architecture/log/audit docs updated.
 - **Code review:** pp/api/creator/compare/route.ts still contains predicted_ctr fallback fields; page claims removed but API contract needs product decision.
 - **Content backlog:** 49 posts marked UPDATE (mostly metadata/FAQ/keywords already improved; remaining work is per-post evidence review, thin expansion, and few-internal-links). 7 legacy static blog pages need CTA/tracking parity review. 13 off-core posts intentionally unclustered.
 - **Deploy:** local build passes; production deploy/push not performed in this pass unless explicitly requested. Verify live after deploy.
+
+## 2026-11-27 (19:30-20:00 UTC) - GSC access was there; crawl budget was the real fault
+
+**Correction first.** Earlier runs recorded Search Console as "BLOCKED - account access required". That was wrong. The credentials exist outside the repo, at `D:\research\gsc-key.json` + `gsc-client.js` (service account `preyt-gsc@preyt-seo.iam.gserviceaccount.com`, `siteOwner` on `sc-domain:preyt.integralgroups.in`) and `D:\research\bing-key.txt` + `bing-client.js`. I searched the repo and the env file, not the workspace root. The client also had a bug: `inspect` omitted `siteUrl`, so every call returned 403. Fixed.
+
+**What GSC actually says**
+
+| Check | Result |
+|---|---|
+| Manual actions | None |
+| Indexed pages | 117 |
+| Not indexed | 44 (22 crawled-not-indexed, 10 404, 5 redirect, 3 noindex, 2 robots, 2 canonical) |
+| Homepage last crawl | 2026-11-21 |
+| `/blog` last crawl | **2026-08-05** |
+| 19 newest posts | all **"URL is unknown to Google"** |
+| Newest URL with sitemap referral | **"No referring sitemaps detected"** |
+
+**Root cause.** `next.config.ts` had `experimental.inlineCss: true`, which inlined ~171 KB of CSS into every document. `/blog` was a 1,020 KB HTML response and Google had not recrawled it in four months, so the 19 new URLs had no discovery path - not through the sitemap (stale referral) and not through a crawled referring page.
+
+**Fixes shipped (commit b76fc03, live)**
+
+| Change | Evidence |
+|---|---|
+| Removed `experimental.inlineCss` | `/blog` 1,020 KB -> 502 KB, 0 inline style bytes, CSS served as one 169 KB immutable file |
+| 308 for two crawled 404s | `/why-are-my-youtube-views-dropping` and `/why-is-my-new-youtube-video-not-getting-views` now 308 to `/blog/...` |
+| Sitemap resubmitted after deploy | `PUT` 204, `lastSubmitted` 2026-11-27T19:52:48Z |
+
+**Indexing requests (GSC UI, daily quota)**
+
+Requested: `youtube-title-emoji`, `youtube-thumbnail-face-size`, `youtube-thumbnail-how-many-words`, `youtube-title-brackets`, `youtube-video-ideas-small-channel`, `how-specific-should-a-youtube-title-be`, `youtube-thumbnail-clickbait-without-lying`, `youtube-thumbnail-sidebar-size`, `youtube-thumbnail-style-change`, `youtube-title-listicle-vs-story`, `should-you-update-old-youtube-thumbnails`, `youtube-thumbnail-colour-blind`.
+
+Quota exhausted before these 7: `should-you-rewrite-old-youtube-titles`, `youtube-title-all-caps`, `does-your-thumbnail-have-too-many-focal-points`, `does-your-thumbnail-say-what-the-video-is-about`, `should-the-title-give-away-the-ending`, `should-your-logo-be-on-every-youtube-thumbnail`, `should-youtube-title-match-search-query`.
+
+**Bing.** `SubmitUrlBatch` returned 200 for all 19; `IndexNow` returned 200 for all 19; Bing reports 59 pages in index and 63 x 2xx crawls.
+
+**Honest limit.** None of this makes Google index the pages today. It removes the technical reason it could not, and puts 12 URLs into the priority crawl queue. The 40-post burst over six days is also a quality signal Google can price in on its own; that is not fixable by pinging.

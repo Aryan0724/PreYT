@@ -174,7 +174,7 @@ The titles below are the audit themes for this run. A step is not complete unles
 | 9 | Structured data baseline | **COMPLETED (baseline)** | Breadcrumb JSON-LD present; dead `/benchmark` item fixed. Full schema audit belongs to Run 2. |
 | 10 | Cloudflare configuration audit | **BLOCKED** | No Cloudflare proxy on this host; dashboard access required to change. See Â§5.2. |
 | 11 | Vercel configuration audit | **COMPLETED (audit + dead cron fix)** | Cache/HSTS/domain verified; dead cron removed. Project-level settings and deployment protection still need dashboard access. |
-| 12 | Search Console / Bing Webmaster verification | **BLOCKED** | No live `google-site-verification` or `msvalidate.01` meta tag; account access required. See Â§5.3. |
+| 12 | Search Console / Bing Webmaster verification | **COMPLETED** | Both properties were already verified and API-reachable. GSC service account `preyt-gsc@preyt-seo.iam.gserviceaccount.com` is `siteOwner` on `sc-domain:preyt.integralgroups.in`; Bing API key works on `https://preyt.integralgroups.in/`. See Â§5.3. |
 | 13 | Baseline documentation and blocker register | **COMPLETED** | This document plus `IMPLEMENTATION_LOG.md`. |
 
 ---
@@ -215,18 +215,37 @@ No Cloudflare change was made.
 
 ### 5.3 Search Console and Bing Webmaster verification
 
-**Evidence:** the live homepage has no `google-site-verification` or `msvalidate.01` meta tag. The root layout reads `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, but the env var is not set in the deployed build.
+**Corrected 2026-11-27.** The earlier "BLOCKED" verdict in this section was wrong: it looked for verification meta tags and repo-local code, and missed the working credentials that live outside the repo at `D:\research\gsc-key.json` + `gsc-client.js` and `D:\research\bing-key.txt` + `bing-client.js`.
 
-**Consequence:** Google/Bing ownership cannot be confirmed from the code alone. Sitemap submission, crawl-stat review, and IndexNow/Bing verification remain blocked.
+**Verified access:**
+- `gsc-client.js sites` returns `sc-domain:preyt.integralgroups.in` with `permissionLevel: siteOwner` (service account `preyt-gsc@preyt-seo.iam.gserviceaccount.com`).
+- `gsc-client.js sitemaps` returns `https://preyt.integralgroups.in/sitemap.xml`, `errors: 0`, `warnings: 0`.
+- `bing-client.js sites` returns `https://preyt.integralgroups.in/` with `IsVerified: true`.
+- The GSC UI is also reachable in the user's Chrome session (property `integralgroups.in`, account `aryantiwari0724@gmail.com`).
 
-**Owner action:**
-1. In Google Search Console, add the domain property (DNS TXT) or URL-prefix property.
-2. In Bing Webmaster Tools, import from Google or add the site; verify with the meta tag or DNS.
-3. If using meta tags, set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` in Vercel and redeploy; add the Bing tag to `app/layout.tsx` via an env var.
-4. Submit `https://preyt.integralgroups.in/sitemap.xml`.
-5. Use the live URL inspection / crawl tools to request indexing for the changed URLs: `/`, `/blog`, `/benchmark/yt-thumbnail-ctr-report`, `/robots.txt`, `/sitemap.xml`.
+**Crawl and index findings (same date, via URL Inspection API + UI):**
 
-No Search Console or Bing action was claimed.
+| Measurement | Result |
+|---|---|
+| Manual actions | **None** ("No issues detected") |
+| Pages indexed | 117 |
+| Pages not indexed | 44 (22 "Crawled - currently not indexed", 10 404, 5 redirect, 3 noindex, 2 robots, 2 canonical) |
+| Homepage last crawl | 2026-11-21 |
+| `/blog` last crawl | **2026-08-05** (four months stale) |
+| 19 newest posts (2026-11-27) | **all "URL is unknown to Google"** |
+| Posts crawled 2026-11-01/06/16 | indexed (`PASS`, `Submitted and indexed`) |
+| Sitemap referral for new URLs | **"No referring sitemaps detected"** |
+
+**Root cause found:** every document shipped ~171 KB of inline CSS because `next.config.ts` had `experimental.inlineCss: true`, making `/blog` a 1,020 KB HTML response. Google had not recrawled the blog hub since August, so the 19 new URLs had no discovery path (no sitemap referral, no crawled referring page).
+
+**Actions taken:**
+1. Removed `experimental.inlineCss`; CSS is now a cacheable 169 KB immutable file. Live `/blog` dropped 1,020 KB → 502 KB.
+2. Added 308 redirects for `/why-are-my-youtube-views-dropping` and `/why-is-my-new-youtube-video-not-getting-views` (both were crawled as 404).
+3. Resubmitted the sitemap (`PUT` 204) after the deploy.
+4. Requested indexing in the GSC UI for 12 of the 19 URLs; Google's daily quota was then exhausted. The remaining 7 are queued for the next quota window.
+5. Submitted all 19 URLs to Bing (`SubmitUrlBatch` 200) and pinged IndexNow (200).
+
+**Still open:** the remaining 7 URL-inspection requests, and Google's actual crawl of the 19 URLs. Neither can be forced faster than Google's queue.
 
 ### 5.4 Type and lint baseline is not clean
 
