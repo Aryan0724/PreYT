@@ -4378,3 +4378,81 @@ body {
     margin-top: 32px;
   }
 }
+
+/* =========================================================================
+   MOBILE 390px OVERFLOW & VIEWPORT HARDENING
+   ========================================================================= */
+.preyt-landing-root,
+.preyt-landing-root .dark-page,
+.preyt-landing-root .cream-footer-shell,
+.preyt-landing-root .section {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .product-board.product-board-light > *,
+  .product-board-light main,
+  .product-board-light aside {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    width: calc(100% - 24px);
+    height: 50px;
+    padding: 0 12px 0 14px;
+  }
+
+  .topbar .header-cta {
+    display: none;
+  }
+
+  .hero-copy {
+    margin: 28px auto 0;
+    padding: 0 16px 8px;
+  }
+
+  .eyebrow {
+    font-size: 11.5px;
+    line-height: 1.35;
+    padding: 4px 12px 4px 5px;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+    line-height: 1.08;
+    margin-top: 18px;
+  }
+
+  .hero-copy > p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .hero-cta-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .hero-cta-row > button {
+    width: 100%;
+  }
+
+  .board-wrap {
+    width: calc(100% - 24px);
+    margin: 44px auto 0;
+  }
+
+  .product-board.product-board-light,
+  .product-board-light .board-scroll-body {
+    overflow-x: hidden;
+  }
+}
