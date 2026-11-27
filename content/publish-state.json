@@ -46,10 +46,11 @@
       "should-you-rewrite-old-youtube-titles",
       "should-you-update-old-youtube-thumbnails",
       "youtube-thumbnail-colour-blind",
-      "youtube-title-all-caps"
+      "youtube-title-all-caps",
+      "youtube-title-emoji"
     ]
   },
-  "lastPublishedAt": "2026-11-27T17:04:27.916Z",
+  "lastPublishedAt": "2026-11-27T17:14:52.599Z",
   "history": [
     {
       "slug": "youtube-thumbnail-feed-preview",
@@ -229,6 +230,11 @@
     {
       "slug": "youtube-title-all-caps",
       "at": "2026-11-27T17:04:27.916Z",
+      "date": "2026-11-27"
+    },
+    {
+      "slug": "youtube-title-emoji",
+      "at": "2026-11-27T17:14:52.599Z",
       "date": "2026-11-27"
     }
   ]
