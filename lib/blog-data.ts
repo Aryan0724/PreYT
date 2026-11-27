@@ -6444,6 +6444,247 @@ No. If you change both, you learn nothing about either. Test the thumbnail with 
 
 Usually not as a formal test. With low impression volume the result is mostly noise. Spend the effort on the pre-publish checks instead, where you can see the problem without waiting for data.
 `
+  },
+  {
+    slug: "youtube-thumbnail-face-size",
+    title: "How Big Should Your Face Be in a YouTube Thumbnail?",
+    description: "There is no percentage rule, and chasing one produces worse thumbnails. What actually decides whether a face reads in the feed.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-27",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "A thumbnail crop with a face filling the right third of the frame"
+    },
+    tags: ["Thumbnail Design","Faces","Framing","Mobile Feed"],
+    relatedSlugs: [
+      "youtube-thumbnail-face-expression",
+      "youtube-thumbnail-before-after",
+      "youtube-thumbnail-contrast",
+      "youtube-thumbnail-3-second-test",
+      "is-my-youtube-thumbnail-good"
+    ],
+    problem: "thumbnail-subject",
+    keywords: ["how big should your face be in a youtube thumbnail","youtube thumbnail face size","face size thumbnail percentage","thumbnail framing face"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "how-big-should-your-face-be-in-a-youtube-thumbnail", title: "How Big Should Your Face Be in a YouTube Thumbnail?", level: 2 },
+      { id: "is-there-a-correct-face-size", title: "Is There a Correct Face Size?", level: 2 },
+      { id: "how-big-does-a-face-need-to-be-to-read-in-the-feed", title: "How Big Does a Face Need to Be to Read in the Feed?", level: 2 },
+      { id: "why-does-a-large-face-sometimes-read-worse", title: "Why Does a Large Face Sometimes Read Worse?", level: 2 },
+      { id: "how-much-space-should-the-face-take", title: "How Much Space Should the Face Take?", level: 2 },
+      { id: "should-the-face-be-cropped", title: "Should the Face Be Cropped?", level: 2 },
+      { id: "how-do-you-check-face-size-before-publishing", title: "How Do You Check Face Size Before Publishing?", level: 2 },
+      { id: "does-a-bigger-face-always-get-more-clicks", title: "Does a Bigger Face Always Get More Clicks?", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## How Big Should Your Face Be in a YouTube Thumbnail?
+
+There is no correct percentage, and the numbers people quote — fill half the frame, fill a third — are conventions dressed up as rules. What actually matters is whether the face still reads as a face and an emotion when the card is the size of a thumbnail in a phone feed.
+
+That is a different question from how large the face is in your editing timeline. A face can fill 60% of a 1280×720 canvas and still be unreadable, because the crop put the eyes in shadow or the background is the same tone as the skin. A smaller face with a clear edge and a readable expression can beat it comfortably.
+
+## Is There a Correct Face Size?
+
+No, but there are constraints that narrow the range.
+
+The face needs enough pixels to survive compression. YouTube's thumbnails are displayed small and re-encoded, and fine detail — eyelashes, skin texture, the difference between a smile and a grimace — is exactly what compression throws away first. A face that occupies a tiny part of the frame will lose the features that carry expression.
+
+The face also needs to leave room for the rest of the card. If it fills the frame, there is nowhere for a second element: the object, the text, the thing the video is about. That is not a size rule, it is a composition consequence.
+
+In practice, most readable face-led thumbnails put the head somewhere between a third and a half of the frame's height, positioned so the eyes sit near the upper third. That is a starting point, not a standard.
+
+## How Big Does a Face Need to Be to Read in the Feed?
+
+Big enough that the eyes and mouth are distinguishable at roughly the size of a large postage stamp.
+
+That is the whole test, and it is worth doing literally: export the thumbnail, shrink it to phone-feed size, and look at it from a normal viewing distance. If you can tell where the eyes are pointing and what the mouth is doing, the face is big enough. If it becomes a pale oval, it is not.
+
+The reason eyes and mouth matter specifically is that they carry nearly all of the expression. A face can lose its jawline, its hair detail and half its ear and still read. Lose the eyes and it stops being a person.
+
+## Why Does a Large Face Sometimes Read Worse?
+
+Because scale does not create separation. A big face against a background of similar brightness has soft edges, and soft edges are what the eye uses to find a shape. At feed size the face blurs into the background and the card looks flat.
+
+The other common failure is a large face with no negative space. The head crowds the frame, the title text has nowhere to sit, and the whole card becomes a wall of skin tones. Viewers do not read it as bold; they read it as unclear.
+
+There is also a subtler problem: a face too close to the camera loses context. If the viewer cannot see what the person is reacting to, the expression is a mood without a subject, and moods are easy to scroll past.
+
+## How Much Space Should the Face Take?
+
+Enough to be the subject, not so much that it becomes the background.
+
+A practical way to decide is to place the second element first. If the video has an object, a result, or a piece of text, put that where it needs to be, then fit the face around it. The face is usually the most flexible element because it can be cropped, turned, or moved to a corner without losing its meaning.
+
+If the video has no second element — a talking-head commentary, for instance — the face can take more of the frame, because there is nothing to share it with. In that case the expression has to do all the work, which pushes you back toward the readability test.
+
+## Should the Face Be Cropped?
+
+Usually yes, and more aggressively than feels comfortable. A full head with shoulders and background is a portrait. A crop that cuts the top of the head and one side of the face is a reaction shot, and reaction shots read faster.
+
+Cropping also solves the size problem without moving the camera: you can take a face that occupies a quarter of the frame and make it occupy half by cutting the empty space around it. The thing to protect is the eyeline — never crop so tight that the viewer cannot tell where the person is looking.
+
+## How Do You Check Face Size Before Publishing?
+
+Three checks, in order of how often they catch a real problem.
+
+First, the shrink test: view the card at phone size and confirm the eyes and mouth still read.
+
+Second, the contrast check: does the face separate from what is behind it?
+
+[[tool:thumbnail-analyzer|Check whether the face separates from the background]]
+
+The analyzer reports focal contrast and average luminance, which is the measurement behind "the face looks flat". If the face and the background sit in the same tonal range, no amount of extra size will fix it.
+
+Third, the squint test: squint until the detail disappears. What is left is the silhouette. If the silhouette is a head shape with no direction, the crop is too neutral; if it is a head turned toward something, the framing is doing its job.
+
+## Does a Bigger Face Always Get More Clicks?
+
+No. Faces are a shortcut for human stakes, and the shortcut only works when the face is doing something specific. A large, neutral, well-lit headshot is not more clickable than a smaller, expressive one — it is just larger.
+
+The variable that tends to matter is not size but specificity: a face reacting to a particular thing, in a particular direction, with a readable emotion. Size is how you make that legible. It is not the thing being communicated.
+
+## Frequently Asked Questions
+
+### Is there a percentage of the frame a face should fill?
+
+No standard exists. The useful threshold is legibility at feed size, which depends on contrast, crop and expression rather than area.
+
+### Should the face be on the left or the right?
+
+Either, as long as the eyes point toward the rest of the card. A face on the left looking right pulls the viewer across the thumbnail; a face looking off-frame pulls them out of it.
+
+### Can a thumbnail work without a face?
+
+Yes. Objects, results and text-led cards all work. A face is a reliable shortcut for stakes, not a requirement.
+
+### Does a bigger face help on mobile specifically?
+
+It helps only if it also survives the smaller render. A face that is large but low-contrast is harder to read on a phone than a smaller face with a clear edge.
+`
+  },
+  {
+    slug: "youtube-thumbnail-how-many-words",
+    title: "How Many Words Should a YouTube Thumbnail Have?",
+    description: "The working answer is three to five, and the reason is not a rule. What actually decides how much thumbnail text survives at phone size.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-27",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "A thumbnail with three short words of text next to a cluttered one with too many"
+    },
+    tags: ["Thumbnail Design","Thumbnail Text","Typography","Click-Through Rate"],
+    relatedSlugs: [
+      "youtube-thumbnail-text-readability",
+      "youtube-thumbnail-text-outline-or-shadow",
+      "youtube-thumbnail-arrows-circles",
+      "title-vs-thumbnail-youtube",
+      "is-my-youtube-thumbnail-good"
+    ],
+    problem: "thumbnail-text",
+    keywords: ["how many words on a youtube thumbnail","youtube thumbnail text amount","how much text thumbnail","thumbnail word count"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "how-many-words-should-a-youtube-thumbnail-have", title: "How Many Words Should a YouTube Thumbnail Have?", level: 2 },
+      { id: "does-word-count-matter-more-than-character-count", title: "Does Word Count Matter More Than Character Count?", level: 2 },
+      { id: "why-does-one-idea-beat-three", title: "Why Does One Idea Beat Three?", level: 2 },
+      { id: "where-should-the-words-sit", title: "Where Should the Words Sit?", level: 2 },
+      { id: "should-the-thumbnail-repeat-the-title", title: "Should the Thumbnail Repeat the Title?", level: 2 },
+      { id: "how-do-you-check-whether-the-words-survive-at-feed-size", title: "How Do You Check Whether the Words Survive at Feed Size?", level: 2 },
+      { id: "does-less-text-always-win", title: "Does Less Text Always Win?", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## How Many Words Should a YouTube Thumbnail Have?
+
+Three to five is the working answer, and it is worth knowing that it comes from constraint, not from a rule. A thumbnail is read at roughly the size of a postage stamp on a phone, in a feed where the viewer is already moving. Words that do not resolve in that glance are decoration.
+
+The number is a consequence of that. Short words survive shrinking; long ones turn into grey lines. A five-word thumbnail of short words can read better than a two-word thumbnail of long ones. Counting words is a proxy for the thing you actually care about: how much meaning survives at feed size.
+
+## Does Word Count Matter More Than Character Count?
+
+Character count is the more honest measure, because it predicts how much horizontal space the text takes. "Never do this" is twelve characters and three words. "Procrastination" is fifteen characters and one word. The second is harder to read at small size despite having fewer words.
+
+A useful way to think about it: a thumbnail caption has room for roughly one short clause. If you need a comma, you probably need a second thumbnail instead.
+
+The other variable is letter width. Narrow letters — i, l, t — pack tightly and stay legible. Wide ones — m, w, o — eat space. This is why two captions with the same character count can look completely different in the feed.
+
+## Why Does One Idea Beat Three?
+
+Because the thumbnail is not doing the explaining. It is doing the stopping.
+
+A viewer scrolling a feed makes a decision in a fraction of a second, and that decision is closer to "is there something here for me?" than "what is this about?". One idea can be absorbed in that moment. Three ideas require reading, and reading is what the title is for.
+
+The failure mode is a thumbnail that tries to summarise the video: the subject, the result, and the twist, all in text. By the time the viewer has parsed it, they have scrolled past. The thumbnails that work usually carry one word or phrase that creates a question, and let the title answer it.
+
+## Where Should the Words Sit?
+
+Anywhere they are not competing with the subject. The two common placements both work, for different reasons:
+
+**Beside the subject.** Text on the opposite side from the face or object creates a balanced card and gives each element its own space. This is the safer default.
+
+**Over the subject, with a clear backing.** Text on a solid shape — a band, a box, a shadow — can sit over the image without fighting it, provided the backing separates the letters from the background. Text directly on a busy photo fails, not because of the words but because of what is behind them.
+
+The placement that reliably fails is text over the busiest part of the image with no separation. It reads as noise at feed size even when it is perfectly legible at full size.
+
+## Should the Thumbnail Repeat the Title?
+
+Usually not word for word. Repetition wastes the second surface you have.
+
+The title and thumbnail are two halves of one promise, and the strongest pairing splits the work: the thumbnail carries the emotional or visual hook, the title carries the specifics. A thumbnail that says "I QUIT" and a title that explains what was quit is doing more than a thumbnail that says "I QUIT MY JOB" and a title that says the same thing.
+
+There is an exception. When the thumbnail text is a number, a name, or a comparison that the title cannot carry visually, repeating it is fine — the repetition reinforces rather than wastes. The problem is repeating whole sentences.
+
+## How Do You Check Whether the Words Survive at Feed Size?
+
+Two checks, and they catch different failures.
+
+The first is scale. Shrink the thumbnail to the size it appears in a phone feed and look at it from arm's length. If you cannot read the text without leaning in, the viewer will not read it either.
+
+The second is contrast. Text can be the right size and still disappear because it is the same tone as what is behind it.
+
+[[tool:thumbnail-analyzer|Check whether the text survives at feed size]]
+
+The analyzer reports contrast and average luminance across the frame, and flags the zones where text tends to be covered by the interface. A caption that sits in a low-contrast area will read as a smudge no matter how well it is set.
+
+A third check is worth doing by hand: cover the title and look only at the thumbnail. Can you tell what the video is about? If the words are the only thing carrying the meaning, and they are borderline legible, the card is fragile.
+
+## Does Less Text Always Win?
+
+No. A thumbnail with no text at all can work, but it is harder, because the image has to carry the whole hook. Text is a reliable way to add a specific idea to an image that would otherwise be generic.
+
+The right amount is the smallest number of words that makes the card unambiguous. For some videos that is zero. For most, it is a short phrase. For almost none, it is a sentence.
+
+## Frequently Asked Questions
+
+### Is there an official limit on thumbnail text?
+
+No. YouTube does not restrict how much text you put on a thumbnail. The limit is perceptual: how much survives being shrunk and compressed.
+
+### Should thumbnail text be all caps?
+
+Caps can help at small size because they have a consistent height, but long all-caps phrases are harder to read than mixed case. Short caps phrases work; full sentences in caps do not.
+
+### Can I use a number and a word together?
+
+Yes, and it is one of the stronger patterns: a number plus a noun reads as a single idea. "3 MISTAKES" is one thought, not two.
+
+### Does text on a thumbnail hurt click-through rate?
+
+Only when it is unreadable or when it repeats the title. Text that adds a specific idea the title does not carry tends to help.
+`
   }
 ]
 

@@ -117,11 +117,13 @@
     },
     {
       "slug": "youtube-thumbnail-face-size",
-      "status": "pending"
+      "status": "published",
+      "publishedAt": "2026-11-27T00:31:06.414Z"
     },
     {
       "slug": "youtube-thumbnail-how-many-words",
-      "status": "pending"
+      "status": "published",
+      "publishedAt": "2026-11-27T10:07:55.135Z"
     },
     {
       "slug": "youtube-title-brackets",
