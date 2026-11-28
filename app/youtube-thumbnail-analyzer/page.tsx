@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
+import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Eye, Layers, Smartphone } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -52,7 +51,12 @@ const THUMBNAIL_ANALYZER_FAQS = [
 
 export default function YouTubeThumbnailAnalyzerPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
+    <StandaloneToolShell
+      badge="Thumbnail Forensics"
+      title="YouTube Thumbnail Analyzer:"
+      accentTitle="Contrast, Safe Zones & Glanceability"
+      description="Test your thumbnail for mobile contrast, luminance separation, and bottom-right timestamp collisions before you hit upload."
+    >
       <SoftwareAppSchema
         name="PreYT YouTube Thumbnail Analyzer"
         description="Free online YouTube thumbnail analyzer for contrast ratios, safe-zone timestamp detection, and mobile glanceability scoring."
@@ -61,33 +65,14 @@ export default function YouTubeThumbnailAnalyzerPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Tools", url: "/features" },
+          { name: "Blog", url: "/blog" },
           { name: "YouTube Thumbnail Analyzer", url: "/youtube-thumbnail-analyzer" }
         ]}
       />
       <FaqSchema items={THUMBNAIL_ANALYZER_FAQS} />
-      <Navbar variant="light" />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Editorial Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ FREE BROWSER UTILITY // ZERO SIGNUP ]</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
-            YouTube Thumbnail Analyzer: <br />
-            <span className="text-red-600">Contrast, Safe Zones &amp; Glanceability</span>
-          </h1>
-
-          {/* 50-Word Direct Answer for Google AI Overviews & Featured Snippet */}
-          <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs sm:text-sm text-neutral-700 leading-relaxed max-w-2xl mx-auto font-normal">
-            A YouTube thumbnail analyzer tests your image for mobile contrast, luminance separation, and safe zones before uploading. By evaluating edge separation against dark and light feeds and keeping key subjects out of the bottom-right timestamp zone, creators optimize mobile glanceability and improve click-through rates (CTR).
-          </div>
-        </div>
-
-        {/* Interactive Analyzer Tool */}
-        <ThumbnailAnalyzer />
+      {/* Interactive Analyzer Tool */}
+      <ThumbnailAnalyzer />
 
         {/* Technical Architecture Deep Dive */}
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
@@ -178,11 +163,8 @@ export default function YouTubeThumbnailAnalyzerPage() {
             "how-to-improve-youtube-thumbnail-ctr",
             "what-is-a-good-youtube-ctr"
           ]}
-          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+          kicker="From the PreYT Blog"
         />
-      </main>
-
-      <Footer />
-    </div>
+    </StandaloneToolShell>
   )
 }

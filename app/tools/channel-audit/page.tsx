@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ChannelAuditPage() {
   return (
     <StandaloneToolShell
-      badge="BLOG READER TOOL · 3 FREE RUNS"
+      badge="Channel & Competitor Breakdown"
       title="YouTube Channel"
       accentTitle="Packaging Audit"
       description="Enter any channel @handle or URL to check live subscriber benchmarks, average views per upload, and channel performance."

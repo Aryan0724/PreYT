@@ -49,14 +49,14 @@ export function ToolTrialBanner({
       className={`mb-6 rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 ${
         isLocked
           ? "border-red-200 bg-red-50/80"
-          : "border-neutral-200 bg-neutral-50"
+          : "border-[#EAEFF4] bg-[#F8FAFC]"
       }`}
     >
-      <div className="flex items-center gap-2.5 text-xs font-medium text-neutral-700">
+      <div className="flex items-center gap-2.5 text-xs font-medium text-slate-700">
         {isLocked ? (
           <Lock className="w-4 h-4 text-red-600 shrink-0" />
         ) : (
-          <Sparkles className="w-4 h-4 text-red-600 shrink-0" />
+          <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
         )}
         <span>
           {isLocked ? (
@@ -70,7 +70,7 @@ export function ToolTrialBanner({
           ) : (
             <>
               Free blog preview:{" "}
-              <strong className="font-mono text-neutral-950">
+              <strong className="font-semibold text-slate-950">
                 {remaining} of {maxUses}
               </strong>{" "}
               free checks remaining before sign-in
@@ -81,7 +81,7 @@ export function ToolTrialBanner({
 
       <Link
         href={loginHref}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 px-3 py-1.5 text-[11px] font-bold text-white transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-[11px] font-bold text-white transition-colors"
       >
         <span>Sign In for Unlimited Access</span>
         <ArrowRight className="w-3 h-3" />
@@ -101,20 +101,20 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
   const [googleHint, setGoogleHint] = useState(false)
 
   return (
-    <div className="rounded-2xl border-2 border-red-200 bg-gradient-to-br from-white via-red-50/30 to-amber-50/30 p-6 sm:p-8 text-center space-y-5 shadow-sm">
-      <div className="mx-auto w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center shadow-sm">
-        <Lock className="w-6 h-6" />
+    <div className="rounded-2xl border border-[#EAEFF4] bg-[#F8FAFC] p-6 sm:p-8 text-center space-y-5 shadow-2xs">
+      <div className="mx-auto w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
+        <Lock className="w-5 h-5" />
       </div>
 
       <div className="space-y-2 max-w-lg mx-auto">
-        <span className="inline-block text-[10px] font-mono font-bold uppercase tracking-widest text-red-600 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
-          {maxUses} OF {maxUses} FREE CHECKS COMPLETED
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-0.5 rounded-full">
+          {maxUses} of {maxUses} free runs completed
         </span>
-        <h3 className="text-xl sm:text-2xl font-black text-neutral-950 tracking-tight">
+        <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
           Sign in to keep using {toolName}
         </h3>
-        <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-          You&apos;ve tested all {maxUses} free guest runs. Create a free PreYT account or sign in to run unlimited checks, save channel history, and access the full pre-upload studio.
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          You&apos;ve completed your {maxUses} free guest checks. Sign in free in 10 seconds to run unlimited audits, compare thumbnails, and save your channel history.
         </p>
       </div>
 
@@ -127,7 +127,7 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
 
         <Link
           href={loginHref}
-          className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-xs sm:text-sm font-bold transition-colors"
+          className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors"
         >
           <Mail className="w-4 h-4" />
           <span>Sign in with Email</span>
@@ -141,8 +141,8 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
         )}
       </div>
 
-      <p className="text-[11px] font-mono text-neutral-400">
-        No credit card required · Instant redirect back to {toolName}
+      <p className="text-[11px] text-slate-500">
+        No credit card required · Redirects straight back to {toolName}
       </p>
     </div>
   )

@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { ContentGapFinder } from "@/components/tools/content-gap-finder"
+import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Compass, Search, Sparkles } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -48,7 +47,12 @@ const GAP_FINDER_FAQS = [
 
 export default function YouTubeContentGapFinderPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
+    <StandaloneToolShell
+      badge="Topic Saturation & Demand Gaps"
+      title="YouTube Content Gap Finder:"
+      accentTitle="Underserved Viewer Demand"
+      description="Uncover questions viewers keep searching for on YouTube where top-ranking channels still leave clear packaging gaps."
+    >
       <SoftwareAppSchema
         name="PreYT YouTube Content Gap Finder"
         description="Free online YouTube content gap analysis tool to uncover unserved viewer demand, topic saturation, and packaging whitespace."
@@ -57,33 +61,14 @@ export default function YouTubeContentGapFinderPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Tools", url: "/features" },
+          { name: "Blog", url: "/blog" },
           { name: "YouTube Content Gap Finder", url: "/youtube-content-gap-finder" }
         ]}
       />
       <FaqSchema items={GAP_FINDER_FAQS} />
-      <Navbar variant="light" />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Editorial Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ COMPETITIVE WHITESPACE ANALYSIS // ZERO SIGNUP ]</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
-            YouTube Content Gap Finder: <br />
-            <span className="text-red-600">Discover Underserved Viewer Demand</span>
-          </h1>
-
-          {/* 50-Word Direct Answer for Google AI Overviews & Featured Snippet */}
-          <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs sm:text-sm text-neutral-700 leading-relaxed max-w-2xl mx-auto font-normal">
-            A YouTube content gap finder identifies underserved viewer questions and topic whitespace that competitor channels have overlooked. By extracting high-volume queries from comment sections and search intent where existing video quality is poor, creators can produce high-relevance videos that capture breakout algorithmic distribution.
-          </div>
-        </div>
-
-        {/* Interactive Content Gap Tool */}
-        <ContentGapFinder />
+      {/* Interactive Content Gap Tool */}
+      <ContentGapFinder />
 
         {/* Technical Deep Dive */}
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
@@ -174,11 +159,8 @@ export default function YouTubeContentGapFinderPage() {
             "how-to-audit-youtube-video-packaging-before-filming",
             "youtube-seo-vs-suggested-browse-algorithm"
           ]}
-          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+          kicker="From the PreYT Blog"
         />
-      </main>
-
-      <Footer />
-    </div>
+    </StandaloneToolShell>
   )
 }

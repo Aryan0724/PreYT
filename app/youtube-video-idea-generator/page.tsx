@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { IdeaGenerator } from "@/components/tools/idea-generator"
+import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Lightbulb, Target } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -48,7 +47,12 @@ const IDEA_GENERATOR_FAQS = [
 
 export default function YouTubeVideoIdeaGeneratorPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
+    <StandaloneToolShell
+      badge="AI Title Ideas & Real Video Breakdown"
+      title="YouTube Video Idea"
+      accentTitle="& Hook Generator"
+      description="Enter any topic keyword to get natural, phone-friendly titles paired with real YouTube reference breakdowns showing what works and why."
+    >
       <SoftwareAppSchema
         name="PreYT YouTube Video Idea Generator"
         description="Free online YouTube video idea generator producing high-CTR concepts, paired thumbnail briefs, and curiosity hooks."
@@ -57,33 +61,14 @@ export default function YouTubeVideoIdeaGeneratorPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Tools", url: "/features" },
+          { name: "Blog", url: "/blog" },
           { name: "YouTube Video Idea Generator", url: "/youtube-video-idea-generator" }
         ]}
       />
       <FaqSchema items={IDEA_GENERATOR_FAQS} />
-      <Navbar variant="light" />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Editorial Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ PACKAGING-FIRST IDEATION // ZERO FRICTION ]</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
-            YouTube Video Idea Generator: <br />
-            <span className="text-red-600">High-CTR Concepts &amp; Thumbnail Hooks</span>
-          </h1>
-
-          {/* 50-Word Direct Answer for Google AI Overviews & Featured Snippet */}
-          <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs sm:text-sm text-neutral-700 leading-relaxed max-w-2xl mx-auto font-normal">
-            A YouTube video idea generator produces high-demand content concepts paired with proven thumbnail compositions and curiosity-driven title hooks. By validating the packaging archetype before writing scripts or filming, creators ensure their video ideas target unserved audience demand and achieve high click-through rates on modern browse feeds.
-          </div>
-        </div>
-
-        {/* Interactive Idea Generator Tool */}
-        <IdeaGenerator />
+      {/* Interactive Idea Generator Tool */}
+      <IdeaGenerator />
 
         {/* Technical Deep Dive */}
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
@@ -174,11 +159,8 @@ export default function YouTubeVideoIdeaGeneratorPage() {
             "how-to-audit-youtube-video-packaging-before-filming",
             "why-is-my-youtube-video-flopping"
           ]}
-          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+          kicker="From the PreYT Blog"
         />
-      </main>
-
-      <Footer />
-    </div>
+    </StandaloneToolShell>
   )
 }

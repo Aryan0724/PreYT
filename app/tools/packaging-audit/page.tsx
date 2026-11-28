@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function PackagingAuditPage() {
   return (
     <StandaloneToolShell
-      badge="BLOG READER TOOL · 3 FREE RUNS"
+      badge="Pre-Upload Packaging Studio"
       title="Pre-Upload Packaging"
       accentTitle="Audit Studio"
       description="Combine title mobile cutoff checks, thumbnail visual inspection, and CTR readiness scoring before you publish."

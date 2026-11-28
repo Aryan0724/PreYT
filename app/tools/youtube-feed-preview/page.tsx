@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
+import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 
 export const metadata: Metadata = {
   title: "Free YouTube Thumbnail Previewer & Mobile Feed Tester",
@@ -45,7 +44,12 @@ const FEED_PREVIEW_FAQS = [
 
 export default function YouTubeFeedPreviewPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
+    <StandaloneToolShell
+      badge="Mobile & Desktop Feed Preview"
+      title="YouTube Thumbnail"
+      accentTitle="& Mobile Feed Simulator"
+      description="Test glanceability, safe-area duration overlaps, and title truncation cutoffs on simulated mobile and desktop feeds before you publish."
+    >
       <SoftwareAppSchema
         name="PreYT YouTube Thumbnail Previewer"
         description="Free browser-based YouTube feed simulator for creators to evaluate thumbnail contrast, safe area timestamp coverage, and title truncation."
@@ -54,33 +58,17 @@ export default function YouTubeFeedPreviewPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Tools", url: "/features" },
+          { name: "Blog", url: "/blog" },
           { name: "YouTube Thumbnail Previewer", url: "/tools/youtube-feed-preview" }
         ]}
       />
       <FaqSchema items={FEED_PREVIEW_FAQS} />
-      <Navbar variant="light" />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Editorial Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ FREE CREATOR UTILITY // ZERO SIGNUP ]</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
-            YouTube Thumbnail Previewer <br />
-            <span className="text-red-600">&amp; Mobile Feed Simulator</span>
-          </h1>
-          <p className="text-sm sm:text-base text-neutral-600 font-normal leading-relaxed max-w-2xl mx-auto">
-            Test glanceability, safe-area duration overlaps, and title truncation cutoffs on simulated mobile and desktop feeds before you publish.
-          </p>
-        </div>
+      {/* Interactive Simulator Component */}
+      <PublicFeedPreviewer />
 
-        {/* Interactive Simulator Component */}
-        <PublicFeedPreviewer />
-
-        {/* Educational Authority Deep Dive */}
-        <section className="mt-24 pt-16 border-t border-neutral-200 grid md:grid-cols-3 gap-10">
+      {/* Educational Authority Deep Dive */}
+      <section className="mt-16 pt-12 border-t border-[#EAEFF4] grid md:grid-cols-3 gap-8">
           <div className="space-y-3">
             <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ 01 / MOBILE_FIRST ]</div>
             <h2 className="text-lg font-bold text-neutral-950">The 54-Character Ellipsis Rule</h2>
@@ -116,17 +104,14 @@ export default function YouTubeFeedPreviewPage() {
 
             <div className="space-y-6">
               {FEED_PREVIEW_FAQS.map((faq, i) => (
-                <div key={i} className="p-6 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2">
-                  <h3 className="text-sm font-bold text-neutral-950">{faq.question}</h3>
-                  <p className="text-xs text-neutral-600 leading-relaxed">{faq.answer}</p>
+                <div key={i} className="p-6 rounded-2xl bg-white border border-[#EAEFF4] space-y-2">
+                  <h3 className="text-sm font-bold text-slate-950">{faq.question}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+    </StandaloneToolShell>
   )
 }

@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { TitleAnalyzer } from "@/components/tools/title-analyzer"
+import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Smartphone, Sparkles, BookOpen } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -52,7 +51,12 @@ const TITLE_ANALYZER_FAQS = [
 
 export default function YouTubeTitleAnalyzerPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
+    <StandaloneToolShell
+      badge="Mobile Cutoff & Hook Diagnostics"
+      title="YouTube Title Analyzer:"
+      accentTitle="Mobile Cutoffs & Curiosity Score"
+      description="Check whether your title fits inside YouTube's 54-character mobile cutoff, carries strong curiosity hooks, and earns higher click-through rate."
+    >
       <SoftwareAppSchema
         name="PreYT YouTube Title Analyzer"
         description="Free online YouTube video title analyzer for mobile character limits, curiosity gap evaluation, and high-CTR hook recommendations."
@@ -61,33 +65,14 @@ export default function YouTubeTitleAnalyzerPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Tools", url: "/features" },
+          { name: "Blog", url: "/blog" },
           { name: "YouTube Title Analyzer", url: "/youtube-title-analyzer" }
         ]}
       />
       <FaqSchema items={TITLE_ANALYZER_FAQS} />
-      <Navbar variant="light" />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Editorial Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ FREE CREATOR UTILITY // ZERO SIGNUP ]</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
-            YouTube Title Analyzer: <br />
-            <span className="text-red-600">Mobile Cutoffs &amp; Curiosity Score</span>
-          </h1>
-
-          {/* 50-Word Direct Answer for Google AI Overviews & Featured Snippet */}
-          <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs sm:text-sm text-neutral-700 leading-relaxed max-w-2xl mx-auto font-normal">
-            A YouTube title analyzer evaluates your video title for mobile truncation limits, curiosity gap strength, emotional power words, and click potential before publishing. Because 72% of views occur on mobile feeds where titles cut off after 54 characters, keeping your primary hook concise prevents viewers from scrolling past.
-          </div>
-        </div>
-
-        {/* Interactive Analyzer Tool */}
-        <TitleAnalyzer />
+      {/* Interactive Analyzer Tool */}
+      <TitleAnalyzer />
 
         {/* Technical Architecture Deep Dive */}
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
@@ -178,11 +163,8 @@ export default function YouTubeTitleAnalyzerPage() {
             "youtube-seo-vs-suggested-browse-algorithm",
             "how-to-improve-youtube-thumbnail-ctr"
           ]}
-          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+          kicker="From the PreYT Blog"
         />
-      </main>
-
-      <Footer />
-    </div>
+    </StandaloneToolShell>
   )
 }

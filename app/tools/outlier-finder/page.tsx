@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function OutlierFinderPage() {
   return (
     <StandaloneToolShell
-      badge="BLOG READER TOOL · 3 FREE RUNS"
+      badge="Niche Breakout Video Scanner"
       title="Outliers & Breakout"
       accentTitle="Packaging Finder"
       description="Search any niche to spot real YouTube uploads outperforming their channel average and inspect the packaging behind the spike."

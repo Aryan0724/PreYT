@@ -67,38 +67,42 @@ export default function BlogIndexPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 selection:bg-red-100 selection:text-red-900 flex flex-col justify-between">
+    <div className="min-h-screen bg-[#F6F8FB] text-[#111827] selection:bg-red-100 selection:text-red-900 flex flex-col justify-between">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <div>
-        <Navbar variant="light" />
+        <div className="bg-[#f8f6f1] border-b border-[#EAEFF4]">
+          <Navbar variant="light" />
 
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24">
-          {/* Header Banner */}
-          <div className="max-w-3xl space-y-4 mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono font-bold tracking-wider uppercase">
-              <BookOpen className="w-3.5 h-3.5 text-red-600" />
-              <span>THE PREYT RESOURCE HUB // PACKAGING BENCHMARKS & GUIDES</span>
+          {/* Hero Banner */}
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 text-center space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#e6e0d4] text-xs font-semibold text-[#5b564e] shadow-2xs">
+              <span className="px-2 py-0.5 rounded-full bg-[#e5381b] text-white text-[10px] font-bold uppercase tracking-wider">
+                RESOURCES
+              </span>
+              <span>Packaging Benchmarks &amp; Creator Research</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
-              Creator Research &amp; <br />
-              <span className="text-red-600">Packaging Intelligence.</span>
+            <h1 className="text-3xl sm:text-5xl font-black text-[#141414] tracking-tight leading-tight">
+              Creator Research &amp;{" "}
+              <span className="text-[#e5381b]">Packaging Intelligence</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-neutral-600 font-normal leading-relaxed">
-              Empirical insights, format-native OpenCV computer-vision heuristics, and title formulas derived from analyzing YouTube packaging and mobile feed behavior.
+            <p className="text-sm sm:text-base text-[#5b564e] font-medium leading-relaxed max-w-2xl mx-auto">
+              Real insights from analyzing YouTube titles, mobile truncation cutoffs, thumbnail legibility, and niche breakout patterns.
             </p>
           </div>
+        </div>
 
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
           {/* Category Filter Pills */}
-          <div className="mb-10 flex flex-wrap items-center gap-2 pt-6 border-t border-neutral-200">
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
             <Link
               href="/blog"
-              className="px-4 py-2 text-xs font-bold rounded-full bg-neutral-950 text-white transition-all shadow-xs"
+              className="px-4 py-2 text-xs font-bold rounded-full bg-[#141414] text-white transition-all shadow-2xs"
             >
               All Articles ({posts.length})
             </Link>
@@ -106,7 +110,7 @@ export default function BlogIndexPage() {
               <Link
                 key={cat.slug}
                 href={`/blog/category/${cat.slug}`}
-                className="px-4 py-2 text-xs font-semibold rounded-full bg-white border border-neutral-200 text-neutral-700 hover:border-red-500 hover:text-red-600 hover:bg-red-50/40 transition-all shadow-2xs"
+                className="px-4 py-2 text-xs font-semibold rounded-full bg-white border border-[#EAEFF4] text-slate-700 hover:border-slate-300 hover:text-slate-950 transition-all shadow-2xs"
               >
                 {cat.name}
               </Link>
@@ -115,46 +119,46 @@ export default function BlogIndexPage() {
 
           {/* Posts Grid */}
           {posts.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {posts.map((post) => (
                 <article
                   key={post.slug}
-                  className="rounded-2xl border border-neutral-200 bg-white hover:border-neutral-300 hover:shadow-md transition-all group flex flex-col justify-between overflow-hidden"
+                  className="rounded-2xl border border-[#EAEFF4] bg-white hover:border-slate-300 hover:shadow-sm transition-all group flex flex-col justify-between overflow-hidden"
                 >
-                  <div className="p-7 space-y-4 flex-1">
+                  <div className="p-6 space-y-3.5 flex-1">
                     {/* Meta Badge Bar */}
-                    <div className="flex items-center justify-between text-xs text-neutral-500 font-mono">
-                      <span className="px-2.5 py-1 rounded-md bg-neutral-100 font-semibold text-neutral-800 border border-neutral-200/60">
+                    <div className="flex items-center justify-between text-xs text-slate-500">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#F6F8FB] font-semibold text-slate-700 border border-[#EAEFF4] text-[11px]">
                         {post.category}
                       </span>
-                      <div className="flex items-center gap-1.5 text-neutral-400">
+                      <div className="flex items-center gap-1.5 text-slate-400 text-[11px]">
                         <Clock className="w-3.5 h-3.5" />
                         <span>{post.readTime}</span>
                       </div>
                     </div>
 
                     {/* Title */}
-                    <h2 className="text-xl font-bold text-neutral-950 leading-snug tracking-tight group-hover:text-red-600 transition-colors line-clamp-2">
+                    <h2 className="text-lg font-bold text-slate-950 leading-snug tracking-tight group-hover:text-[#e5381b] transition-colors line-clamp-2">
                       <Link href={`/blog/${post.slug}`} className="focus:outline-hidden">
                         {post.title}
                       </Link>
                     </h2>
 
                     {/* Description */}
-                    <p className="text-xs sm:text-sm text-neutral-600 font-normal leading-relaxed line-clamp-3">
+                    <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed line-clamp-3">
                       {post.description}
                     </p>
                   </div>
 
                   {/* Card Bottom Bar */}
-                  <div className="px-7 py-4 border-t border-neutral-100 bg-neutral-50/60 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-neutral-500 font-mono text-[11px]">
-                      <Calendar className="w-3.5 h-3.5 text-neutral-400" />
+                  <div className="px-6 py-3.5 border-t border-[#EAEFF4] bg-[#F8FAFC] flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
                       <span>{post.publishedAt}</span>
                     </div>
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="font-bold text-neutral-900 group-hover:text-red-600 flex items-center gap-1 transition-colors"
+                      className="font-bold text-slate-900 group-hover:text-[#e5381b] flex items-center gap-1 transition-colors"
                       aria-label={`Read guide: ${post.title}`}
                     >
                       <span>Read guide</span>
@@ -165,41 +169,44 @@ export default function BlogIndexPage() {
               ))}
             </div>
           ) : (
-            <div className="p-16 text-center border border-neutral-200 rounded-2xl bg-white shadow-xs">
-              <BookOpen className="w-10 h-10 text-neutral-400 mx-auto mb-3" />
-              <h3 className="text-lg font-bold text-neutral-900">No articles published yet</h3>
-              <p className="text-neutral-500 text-sm mt-1">Check back soon for new research reports from the PreYT team.</p>
+            <div className="p-16 text-center border border-[#EAEFF4] rounded-2xl bg-white shadow-2xs">
+              <BookOpen className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+              <h3 className="text-lg font-bold text-slate-900">No articles published yet</h3>
+              <p className="text-slate-500 text-sm mt-1">Check back soon for new research reports from the PreYT team.</p>
             </div>
           )}
 
           {/* Bottom Conversion Prompt */}
-          <div className="mt-16 p-8 sm:p-12 rounded-2xl bg-neutral-950 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
+          <div className="mt-14 p-8 sm:p-10 rounded-3xl bg-[#141414] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
             <div className="space-y-2 max-w-xl text-center md:text-left">
-              <div className="text-[10px] font-mono font-bold text-red-500 uppercase tracking-widest">[ DIAGNOSTIC SIMULATOR ]</div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#ff734a] uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Pre-Upload Packaging Studio</span>
+              </div>
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
-                Benchmark your draft thumbnail before you film
+                Test your draft before hitting upload
               </h3>
               <p className="text-xs sm:text-sm text-neutral-400">
-                Run your draft title and thumbnail in our mobile feed simulator. Check timestamp overlaps and 54-character cutoffs in under 30 seconds.
+                Try any PreYT diagnostic tool straight from our guides — get 3 free checks before signing in.
               </p>
             </div>
             <Link
-              href="/tools/youtube-feed-preview"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0"
+              href="/signup"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e5381b] hover:bg-[#cf2f15] text-white font-bold text-xs tracking-wide transition-colors shrink-0"
             >
-              Test Draft in Mobile Feed <ArrowRight className="w-4 h-4" />
+              Start Free in Studio <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
           {/* Checklist capture — for the reader who is not ready to run a tool yet */}
-          <div className="mt-6 p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200">
+          <div className="mt-6 p-6 sm:p-8 rounded-2xl bg-white border border-[#EAEFF4]">
             <EmailCaptureForm
               source="blog:index"
               kind="checklist"
               heading="Get the pre-upload checklist"
-              description="12 checks, each mapped to the free tool that tests it. No account, no card."
-              nextHref="/youtube-thumbnail-analyzer"
-              nextLabel="Check my thumbnail"
+              description="12 checks to run before every upload. No account, no card."
+              nextHref="/tools/packaging-audit"
+              nextLabel="Try Packaging Audit"
             />
           </div>
         </main>

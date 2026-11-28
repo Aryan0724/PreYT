@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { ThumbnailTester } from "@/components/tools/thumbnail-tester"
+import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Trophy, Layers } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -48,7 +47,12 @@ const THUMBNAIL_TESTER_FAQS = [
 
 export default function YouTubeThumbnailTesterPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
+    <StandaloneToolShell
+      badge="A/B Split Comparison Lab"
+      title="YouTube Thumbnail Tester:"
+      accentTitle="Compare Variants Before Publishing"
+      description="Compare two thumbnail & title options side-by-side in Dark and Light YouTube feeds to pick the clear winner before upload."
+    >
       <SoftwareAppSchema
         name="PreYT YouTube Thumbnail Tester"
         description="Free online YouTube thumbnail test and comparison tool for side-by-side A/B evaluation on mobile feeds."
@@ -57,33 +61,14 @@ export default function YouTubeThumbnailTesterPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Tools", url: "/features" },
+          { name: "Blog", url: "/blog" },
           { name: "YouTube Thumbnail Tester", url: "/youtube-thumbnail-tester" }
         ]}
       />
       <FaqSchema items={THUMBNAIL_TESTER_FAQS} />
-      <Navbar variant="light" />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Editorial Header */}
-        <div className="max-w-3xl mx-auto text-center space-y-4 mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ SIDE-BY-SIDE A/B COMPARISON // ZERO SIGNUP ]</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-tight">
-            YouTube Thumbnail Tester: <br />
-            <span className="text-red-600">Compare Variants Before Publishing</span>
-          </h1>
-
-          {/* 50-Word Direct Answer for Google AI Overviews & Featured Snippet */}
-          <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs sm:text-sm text-neutral-700 leading-relaxed max-w-2xl mx-auto font-normal">
-            A YouTube thumbnail tester allows creators to compare multiple thumbnail designs side-by-side in simulated mobile and desktop feeds before publishing. By evaluating subject contrast, safe-zone duration overlaps, and mobile glanceability across variants, creators identify the highest-converting artwork to maximize initial algorithmic reach.
-          </div>
-        </div>
-
-        {/* Interactive Thumbnail Tester Tool */}
-        <ThumbnailTester />
+      {/* Interactive Thumbnail Tester Tool */}
+      <ThumbnailTester />
 
         {/* Technical Architecture Deep Dive */}
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
@@ -174,11 +159,8 @@ export default function YouTubeThumbnailTesterPage() {
             "change-youtube-thumbnail-after-upload",
             "what-is-a-good-youtube-ctr"
           ]}
-          kicker="[ FROM THE PREYT RESEARCH HUB ]"
+          kicker="From the PreYT Blog"
         />
-      </main>
-
-      <Footer />
-    </div>
+    </StandaloneToolShell>
   )
 }

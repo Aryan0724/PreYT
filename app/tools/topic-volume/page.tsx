@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function TopicVolumePage() {
   return (
     <StandaloneToolShell
-      badge="BLOG READER TOOL · 3 FREE RUNS"
+      badge="YouTube Search Demand Explorer"
       title="YouTube Topic Search"
       accentTitle="Volume Explorer"
       description="Enter any topic keyword to see exact viewer search queries, estimated monthly YouTube volume, and competition difficulty."

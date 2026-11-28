@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function HookCheckerPage() {
   return (
     <StandaloneToolShell
-      badge="BLOG READER TOOL · 3 FREE RUNS"
+      badge="Intro Script & Retention Check"
       title="First 30-Second Hook"
       accentTitle="& Retention Check"
       description="Paste your video title and opening intro script to see if your first 30 seconds deliver on what viewers clicked for."
