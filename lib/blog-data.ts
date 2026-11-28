@@ -1864,7 +1864,7 @@ When a video's impressions are low and flat rather than missing entirely, it is 
 1. **The earliest test audiences didn't click.** YouTube starts small: it shows the card first to a slice of subscribers and likely matches. If that first group's click and retention signals look weak compared with your channel's past videos, the system widens less. Impressions are *earned wider*, not granted.
 2. **The packaging underperforms your own median.** Even once impressions exist, weak CTR tells the recommendation layer not to bother expanding the audience. [Our CTR guide](/blog/what-is-a-good-youtube-ctr) covers this; the honest minimum is: compare heart-to-heart with your last several videos.
 3. **The video matched nobody cleanly.** Packaging works on the edge of a real demand: an idea with a defined audience. A vague video ("AI content," "motivation," "my life") gives the system no audience to match it against. Specific beats broad for impressions — [our flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers the idea layer in depth.
-4. **The channel's own distribution state is cold.** After weeks without uploads, recommendation systems typically start a new video on a smaller test than usual. Channels that publish regularly tend to get initial test batches that grow faster than dormant ones. This is a channel-level pattern, not a per-video punishment.
+4. **The channel's own distribution state is cold.** After weeks without uploads, recommendation systems typically start a new video on a smaller test than usual. Channels that publish regularly tend to get initial test batches that grow faster than dormant ones. This is a channel-level pattern, not a per-video punishment. [Our best-time-to-upload guide](/blog/when-is-the-best-time-to-upload-on-youtube) covers the scheduling side of that rhythm.
 5. **The topic is too old or too seasonal.** A video about last year's announcement, or a specific holiday done on the wrong side of it, has no current demand for the feed to spend impressions on. Timing failures at topic level, not packaging.
 6. **Duplicated coverage.** If your new video substantially repeats a video that performed terribly two weeks ago, its baseline opens conservative. Wait, diversify angle, or merge topics before re-testing.
 
@@ -2064,8 +2064,8 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
   },
   {
     slug: "when-is-the-best-time-to-upload-on-youtube",
-    title: "When Is the Best Time to Upload on YouTube? (2026 Honest Answer)",
-    description: "How much upload time actually matters for YouTube views, how to read your own audience's active data instead of generic charts, and why publishing rhythm beats clock-watching.",
+    title: "Best Time to Upload Video on YouTube (2026 Honest Answer)",
+    description: "Best time to upload video on YouTube: publish shortly before your own audience is active. How to read Studio's active-hours chart, and why a generic chart cannot answer it for your channel.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-05",
@@ -2096,6 +2096,8 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
+**Short answer:** publish shortly before your own audience is active. For many channels that lands in a weekday late-afternoon or early-evening slot, but there is no universal best time — Studio → Analytics → Audience → "When your viewers are on YouTube" is the only chart built from your actual viewers. The sections below show how to read it and why a generic chart cannot answer it for your channel.
+
 ## Does Upload Time Even Matter?
 
 Partially — and less than almost any other lever in this stack. Upload time shapes the **first few hours** of a video's life: which slice of your audience is awake and active when the subscriber feed and notifications fire. That is a real, measurable effect. It is also small compared with what the video does after those hours.
