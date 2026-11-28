@@ -30,11 +30,11 @@ export const metadata: Metadata = {
 const VIDIQ_FAQS = [
   {
     question: "Do YouTube tags still matter for video reach in 2026?",
-    answer: "According to YouTube's official documentation, video tags play a minimal role in video discovery (<2% algorithmic weighting). They exist primarily to help surface videos when users frequently misspell keywords. Modern reach is overwhelmingly driven by Home and Suggested impressions, which rely on thumbnail glanceability, click-through rate (CTR), and average percentage viewed (APV)."
+    answer: "According to YouTube's official documentation, video tags play a minimal role in discovery and mainly help surface videos for frequently misspelled words. Reach is driven far more by how viewers respond to the thumbnail and title, and by watch behaviour, than by tags."
   },
   {
     question: "How does PreYT differ fundamentally from vidIQ?",
-    answer: "vidIQ focuses on search-engine optimization (SEO), keyword competition scores, and post-publish telemetry. PreYT operates upstream before publishing: it utilizes OpenCV computer vision, perceptual hash saturation shields, and archetype-calibrated CTR forecasting to ensure your thumbnail and title hook win the initial impression impression batch."
+    answer: "vidIQ focuses on search-engine optimization (SEO), keyword competition scores, and post-publish telemetry. PreYT works upstream, before publishing: it checks your actual draft for contrast, safe-zone collisions and mobile title truncation, and compares its visual fingerprint against common thumbnail formulas."
   },
   {
     question: "Can I use PreYT and vidIQ together?",

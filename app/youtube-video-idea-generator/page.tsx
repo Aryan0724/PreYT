@@ -106,7 +106,7 @@ export default function YouTubeVideoIdeaGeneratorPage() {
               </div>
               <h3 className="text-base font-bold text-neutral-950">The Idea Bottleneck</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                If the core concept does not immediately trigger curiosity or stakes, no thumbnail contrast or 4K camera quality can save it. The YouTube algorithm allocates initial impression batches based solely on packaging click velocity.
+                If the core concept does not trigger curiosity or stakes, no thumbnail contrast or camera quality can save it. Packaging is one of the signals that shapes early testing; the exact signals YouTube uses are not published.
               </p>
             </div>
 

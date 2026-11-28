@@ -12,7 +12,7 @@ export function OrganizationSchema({
   name = "PreYT",
   url = "https://preyt.integralgroups.in",
   logo = "https://preyt.integralgroups.in/preyt-logo-dark.png",
-  description = "Pre-upload YouTube packaging decision engine and performance forecasting platform.",
+  description = "Pre-upload YouTube packaging checks and creator intelligence tools.",
   sameAs = ["https://twitter.com/preYTAI"]
 }: OrganizationSchemaProps) {
   const schema = {

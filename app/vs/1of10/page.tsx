@@ -34,11 +34,11 @@ const ONEOF10_FAQS = [
   },
   {
     question: "Why can copying 1of10 outlier thumbnails hurt your CTR?",
-    answer: "The 'Copycat Saturation Penalty': when an outlier thumbnail goes viral, thousands of creators copy the exact composition (colors, layout, facial expressions). Within 2–4 weeks, viewers develop visual fatigue, and the YouTube recommendation model suppresses saturated packaging formulas. PreYT protects you using a 64-bit DCT perceptual hash (pHash) originality shield that measures visual formula saturation before you commit."
+    answer: "When an outlier thumbnail goes viral, many creators copy the same composition, colours and expressions. A thumbnail that looks like dozens of others is harder to tell apart in a crowded feed. PreYT checks your draft's visual fingerprint against common thumbnail formulas so you can see that overlap before you commit."
   },
   {
     question: "How does PreYT's feature set differ from 1of10?",
-    answer: "1of10 is an ideation database for discovering past outliers. PreYT provides outlier detection PLUS an active pre-upload diagnostic laboratory: OpenCV computer-vision analysis of your actual draft files, mobile safe-area timestamp checks, 54-character title truncation alerts, and archetype-calibrated CTR forecasting."
+    answer: "1of10 is an ideation database for discovering past outliers. PreYT adds pre-upload diagnostics: computer-vision checks on your actual draft files, mobile safe-area checks, title truncation alerts, and a visual fingerprint comparison against common thumbnail formulas."
   },
   {
     question: "Is there a free way to test thumbnail concepts before buying?",
