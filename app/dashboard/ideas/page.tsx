@@ -1,199 +1,136 @@
 "use client"
 
-import { useSearchParams, useRouter } from "next/navigation"
-import { useEffect, useState, Suspense } from "react"
-import { fetchRadarTopicDetail, RadarTopicItem } from "@/lib/api/radar"
-import { generateIdeas, IdeaOutput } from "@/lib/api/ideas"
+import { Suspense, useCallback, useEffect, useState } from "react"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import {
-  Loader2,
   ArrowRight,
-  Zap,
-  Target,
-  Sparkles,
-  Search,
-  Flame,
+  Check,
   CheckCircle2,
-  Sliders,
-  Smartphone,
+  Copy,
+  ExternalLink,
   Eye,
-  ShieldCheck,
-  HelpCircle,
-  TrendingUp
+  Loader2,
+  Search,
+  Smartphone,
+  Sparkles,
+  ThumbsDown,
+  ThumbsUp,
+  Youtube,
+  Zap,
 } from "lucide-react"
+import { generateIdeas, type IdeaOutput, type ReferenceVideoItem } from "@/lib/api/ideas"
+import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 
-const TRENDING_INSPIRATIONS = [
-  { name: "DeepSeek R1", slug: "deepseek-r1", category: "AI", tag: "BREAKING" },
-  { name: "AI Agents", slug: "ai-agents", category: "AI", tag: "HOT" },
-  { name: "Cursor AI", slug: "cursor-ai", category: "Technology", tag: "RISING" },
-  { name: "Apple Vision Pro", slug: "apple-vision-pro", category: "Technology", tag: "BREAKING" },
-  { name: "Raspberry Pi 5", slug: "raspberry-pi-5", category: "Technology", tag: "OPPORTUNITY" },
-  { name: "Solopreneur Micro SaaS", slug: "solopreneur-micro-saas", category: "Business", tag: "RISING" },
-  { name: "Bitcoin Halving Cycle", slug: "bitcoin-halving-cycle", category: "Finance", tag: "TRENDING" },
-  { name: "Monster Hunter Wilds", slug: "monster-hunter-wilds", category: "Gaming", tag: "HOT" },
+const SAMPLE_TOPICS = [
+  "How ancient women invented fire",
+  "Why electric cars lose range in winter",
+  "Budget home recording studio setup",
+  "How to learn coding from scratch",
+  "Personal finance habits in your 20s",
 ]
 
-function generateClientAngles(topicName: string): IdeaOutput[] {
-  const clean = topicName.trim()
-  return [
-    {
-      idea_id: "angle_1",
-      topic: clean,
-      angle: "Contrarian Hook",
-      title_concept: `Why Everyone is Wrong About ${clean}`,
-      format: "Video Essay / Breakdown",
-      audience: "Mid-to-advanced creators and enthusiasts seeking unvarnished truth",
-      hook: "Most creators misunderstand how this actually works. Here is the data proving the consensus wrong.",
-      why_now: "Audience fatigue with conventional hype creates massive demand for skeptical, authoritative perspectives.",
-      evidence: "High comment tension observed across benchmark channels (+3.1% CTR multiplier).",
-      difficulty: "Intermediate"
-    },
-    {
-      idea_id: "angle_2",
-      topic: clean,
-      angle: "High Curiosity Gap",
-      title_concept: `The Dark Truth Behind ${clean} (Hidden Data)`,
-      format: "Investigative Case Study",
-      audience: "Casual to serious learners intrigued by hidden industry mechanics",
-      hook: "I spent 40 hours auditing what happens behind the scenes. The results surprised me.",
-      why_now: "Curiosity gaps front-loaded under 45 characters achieve 8.2% baseline mobile CTR.",
-      evidence: "Unanswered questions in viewer comments signal an underserved information vacuum.",
-      difficulty: "High"
-    },
-    {
-      idea_id: "angle_3",
-      topic: clean,
-      angle: "Data-Backed Case Study",
-      title_concept: `I Tested ${clean} for 30 Days (Real Numbers)`,
-      format: "Personal Experiment / Proof",
-      audience: "Action-oriented viewers looking for concrete proof before investing time or money",
-      hook: "No theories, just raw metrics. Day 1 vs Day 30 transformed everything.",
-      why_now: "Proof-of-work experiments consistently outperform conceptual explainers in retention.",
-      evidence: "Viewers trust verified empirical logs over generic summary overviews.",
-      difficulty: "Intermediate"
-    },
-    {
-      idea_id: "angle_4",
-      topic: clean,
-      angle: "Zero-to-Hero Quick Win",
-      title_concept: `Master ${clean} in 15 Minutes (Step-by-Step)`,
-      format: "High-Paced Masterclass",
-      audience: "Beginners searching for an efficient, friction-free entry point",
-      hook: "Skip the 3-hour courses. These 3 foundational principles get you 80% of the results.",
-      why_now: "Evergreen search demand with sustained high conversion in related video feeds.",
-      evidence: "Strong long-tail search volume across global YouTube regions.",
-      difficulty: "Beginner"
-    }
-  ]
+function formatViews(num: number): string {
+  if (!num || num <= 0) return "0"
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`
+  if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`
+  return num.toLocaleString()
 }
 
 function IdeasContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const slug = searchParams.get("topic")
+  const initialTopicParam = searchParams.get("topic")
 
-  const [inputTopic, setInputTopic] = useState("")
-  const [activeTopicName, setActiveTopicName] = useState("")
-  const [topic, setTopic] = useState<RadarTopicItem | null>(null)
-  const [loadingTopic, setLoadingTopic] = useState(false)
+  const [inputTopic, setInputTopic] = useState(
+    initialTopicParam ? initialTopicParam.replace(/-/g, " ") : "How ancient women invented fire"
+  )
+  const [activeTopicName, setActiveTopicName] = useState(
+    initialTopicParam ? initialTopicParam.replace(/-/g, " ") : "How ancient women invented fire"
+  )
   const [ideas, setIdeas] = useState<IdeaOutput[]>([])
+  const [referenceVideos, setReferenceVideos] = useState<ReferenceVideoItem[]>([])
+  const [refFilter, setRefFilter] = useState<"all" | "good" | "bad">("all")
   const [generating, setGenerating] = useState(false)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
-  // 1. Initial Load: If slug exists, fetch radar details; otherwise use default topic
-  useEffect(() => {
-    if (slug) {
-      setLoadingTopic(true)
-      fetchRadarTopicDetail(slug, "IN")
-        .then((data) => {
-          setTopic(data)
-          setActiveTopicName(data.canonical_name)
-          setInputTopic(data.canonical_name)
-          handleGenerate(slug, data.canonical_name)
-        })
-        .catch(() => {
-          const fallbackName = slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
-          setActiveTopicName(fallbackName)
-          setInputTopic(fallbackName)
-          setIdeas(generateClientAngles(fallbackName))
-        })
-        .finally(() => setLoadingTopic(false))
-    } else {
-      // Default initial state
-      const defaultName = "AI Agents"
-      setActiveTopicName(defaultName)
-      setInputTopic(defaultName)
-      setIdeas(generateClientAngles(defaultName))
-    }
-  }, [slug])
+  const handleGenerate = useCallback(async (overrideTopic?: string) => {
+    const clean = (overrideTopic ?? inputTopic).trim()
+    if (!clean) return
+    if (overrideTopic) setInputTopic(clean)
 
-  const handleGenerate = async (targetSlug?: string, customName?: string) => {
-    const name = customName || inputTopic || activeTopicName
-    if (!name.trim()) return
     setGenerating(true)
-    setActiveTopicName(name)
+    setErrorMsg(null)
+    setActiveTopicName(clean)
 
     try {
-      const querySlug = targetSlug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
-      const res = await generateIdeas(querySlug, "IN")
-      if (res.ideas && res.ideas.length > 0) {
-        setIdeas(res.ideas)
-      } else {
-        setIdeas(generateClientAngles(name))
-      }
-    } catch {
-      setIdeas(generateClientAngles(name))
+      const res = await generateIdeas(clean, "US")
+      setIdeas(res.ideas || [])
+      setReferenceVideos(res.reference_videos || [])
+      setRefFilter("all")
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Could not generate title ideas right now.")
     } finally {
       setGenerating(false)
     }
+  }, [inputTopic])
+
+  useEffect(() => {
+    const startTopic = initialTopicParam
+      ? initialTopicParam.replace(/-/g, " ")
+      : "How ancient women invented fire"
+    handleGenerate(startTopic)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTopicParam])
+
+  const copyTitle = (text: string, id: string) => {
+    navigator.clipboard.writeText(text)
+    setCopiedId(id)
+    setTimeout(() => setCopiedId(null), 1800)
   }
 
-  const handleAnalyzePackage = (idea: IdeaOutput) => {
-    const params = new URLSearchParams()
-    params.set("title", idea.title_concept)
-    params.set("topic", idea.topic)
-    router.push(`/dashboard/analyze?${params.toString()}`)
-  }
+  const goodRefs = referenceVideos.filter((v) => v.performance_status === "good")
+  const badRefs = referenceVideos.filter((v) => v.performance_status === "bad")
+  const visibleRefs =
+    refFilter === "good"
+      ? goodRefs
+      : refFilter === "bad"
+      ? badRefs
+      : referenceVideos
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-16 animate-in fade-in duration-300">
+    <div className="max-w-6xl mx-auto space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-neutral-950 flex items-center gap-2.5">
-            <span>Idea Sandbox &amp; Packaging Lab</span>
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-amber-100 text-amber-800">
-              Algorithmic Angles
-            </span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>PreYT AI Hooks</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            Title Ideas, Opening Hooks &amp; Real Video Examples
           </h1>
-          <p className="text-xs text-neutral-600 mt-1">
-            Generate high-tension angles for any video topic and test them in Pre-Upload Intelligence before filming.
+          <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
+            Enter any topic or keyword. Get natural, phone-friendly video titles and opening lines — plus see real videos already uploaded on YouTube, which ones did well, and why others got fewer views.
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => handleGenerate()}
-          disabled={generating || !inputTopic.trim()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 transition-all cursor-pointer shadow-xs shrink-0"
-        >
-          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          <span>Generate New Angles</span>
-        </button>
       </div>
 
-      {/* Interactive Input Bar */}
-      <div className="p-5 rounded-2xl bg-white border border-neutral-200 card-shadow space-y-4">
-        <label className="text-xs font-bold text-neutral-900 uppercase tracking-wider block">
-          Enter Any Video Topic, Keyword, or Video Concept:
+      {/* Topic Input */}
+      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#EAEFF4] space-y-4">
+        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+          What is your next video about?
         </label>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-neutral-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={inputTopic}
               onChange={(e) => setInputTopic(e.target.value)}
-              placeholder="e.g. AI Agents, iPhone vs Android, How to Edit Faster, DeepSeek R1..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
+              placeholder="e.g. How ancient women invented fire, budget camera setup, coding interview..."
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm text-slate-900 focus:outline-none focus:border-blue-500"
               onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
             />
           </div>
@@ -201,160 +138,326 @@ function IdeasContent() {
             type="button"
             onClick={() => handleGenerate()}
             disabled={generating || !inputTopic.trim()}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="h-11 px-5 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-all inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
-            {generating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
-            <span>Generate Angles</span>
+            {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+            <span>{generating ? "Thinking..." : "Get Titles & Video Breakdown"}</span>
           </button>
         </div>
 
-        {/* Quick Trending Inspirations */}
-        <div className="pt-2 border-t border-neutral-100">
-          <p className="text-[11px] font-mono text-neutral-400 mb-2">Or select a trending topic from Creator Radar:</p>
-          <div className="flex flex-wrap gap-1.5">
-            {TRENDING_INSPIRATIONS.map((item) => (
-              <button
-                key={item.slug}
-                type="button"
-                onClick={() => {
-                  setInputTopic(item.name)
-                  handleGenerate(item.slug, item.name)
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  activeTopicName === item.name
-                    ? "bg-red-50 text-red-700 border-red-200 font-bold"
-                    : "bg-neutral-50 hover:bg-neutral-100 text-neutral-700 border-neutral-200"
-                }`}
-              >
-                <span>{item.name}</span>
-                <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-white border border-neutral-200 text-neutral-500">
-                  {item.tag}
-                </span>
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <span className="text-[11px] font-medium text-slate-400 mr-1">Try examples:</span>
+          {SAMPLE_TOPICS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => handleGenerate(t)}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                activeTopicName.toLowerCase() === t.toLowerCase()
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Topic Opportunity Context if loaded */}
-      {topic && (
-        <div className="p-4 rounded-xl bg-neutral-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-red-600 text-white">
-                {topic.classification}
-              </span>
-              <h3 className="font-bold text-sm">{topic.canonical_name}</h3>
-            </div>
-            <p className="text-xs text-neutral-300">{topic.why_this_matters}</p>
-          </div>
-          <div className="flex items-center gap-4 text-xs font-mono shrink-0">
-            <div>
-              <span className="text-neutral-400 block text-[10px]">Demand</span>
-              <span className="font-bold text-white">{Math.round(topic.metrics.demand)}/100</span>
-            </div>
-            <div>
-              <span className="text-neutral-400 block text-[10px]">Opportunity</span>
-              <span className="font-bold text-emerald-400">{Math.round(topic.opportunity.score)}/100</span>
-            </div>
-          </div>
+      {errorMsg && (
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+          {errorMsg}
         </div>
       )}
 
-      {/* Generated Angles Grid */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
+      {/* ─── SECTION 1: NATURAL SUGGESTED TITLES & OPENING HOOKS ─── */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-neutral-950 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-red-600" />
-              <span>4 Packaging Angles for &ldquo;{activeTopicName}&rdquo;</span>
+            <h2 className="text-base font-bold text-slate-900">
+              Suggested Titles &amp; Opening Hooks for &ldquo;{activeTopicName}&rdquo;
             </h2>
-            <p className="text-xs text-neutral-500">
-              Each angle targets a distinct psychological viewer trigger. Click to test in Pre-Upload Intelligence.
+            <p className="text-xs text-slate-500">
+              Written cleanly for real viewers — short enough so phones don&apos;t cut them off.
             </p>
           </div>
-          <span className="text-xs font-mono text-neutral-400">
-            {ideas.length} Algorithmic Angles
-          </span>
         </div>
 
         {generating ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-neutral-200">
-            <Loader2 className="w-8 h-8 animate-spin text-red-600" />
-            <p className="text-xs font-mono text-neutral-500">
-              Synthesizing curiosity gaps and title truncation benchmarks...
+          <div className="py-16 flex flex-col items-center justify-center gap-3 bg-white rounded-2xl border border-[#EAEFF4]">
+            <Loader2 className="w-7 h-7 animate-spin text-blue-600" />
+            <p className="text-xs text-slate-500">
+              Checking existing YouTube videos on this topic and writing tailored titles...
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {ideas.map((idea, index) => {
               const charCount = idea.title_concept.length
-              const isMobileSafe = charCount <= 45
+              const isMobileSafe = charCount <= 52
+              const cardId = idea.idea_id || String(index)
 
               return (
                 <div
-                  key={idea.idea_id || index}
-                  className="rounded-2xl border border-neutral-200 bg-white p-5 card-shadow hover:border-neutral-300 transition-all flex flex-col justify-between space-y-4 group"
+                  key={cardId}
+                  className="rounded-2xl border border-[#EAEFF4] bg-white p-5 hover:border-blue-200 transition-all flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-100 text-neutral-800 border border-neutral-200">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">
                         {idea.angle}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                        <TrendingUp className="w-3 h-3" />
-                        +{(2.1 + index * 0.4).toFixed(1)}% CTR
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                          isMobileSafe
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-amber-50 text-amber-700 border border-amber-200"
+                        }`}
+                      >
+                        <Smartphone className="w-3 h-3" />
+                        <span>
+                          {charCount} chars · {isMobileSafe ? "Fits on phone" : "Shorten slightly"}
+                        </span>
                       </span>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <h3 className="font-bold text-sm text-neutral-950 group-hover:text-red-600 transition-colors">
-                        &ldquo;{idea.title_concept}&rdquo;
-                      </h3>
-                      <div className="flex items-center gap-2 text-[11px] font-mono">
-                        <span className="text-neutral-400">{charCount} chars</span>
-                        <span>•</span>
-                        <span className={isMobileSafe ? "text-emerald-600 font-semibold flex items-center gap-0.5" : "text-amber-600 font-semibold"}>
-                          <Smartphone className="w-3 h-3" />
-                          {isMobileSafe ? "Mobile Safe (<45 chars)" : "Truncates on Phone"}
-                        </span>
-                      </div>
-                    </div>
+                    <h3 className="font-bold text-base text-slate-900 leading-snug">
+                      {idea.title_concept}
+                    </h3>
 
-                    <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-100 space-y-1.5 text-xs">
-                      <div className="flex items-center gap-1 text-neutral-500 font-mono text-[10px] uppercase font-bold">
-                        <span>Hook Narrative:</span>
-                      </div>
-                      <p className="text-neutral-700 font-normal leading-relaxed">
-                        {idea.hook}
+                    <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#EAEFF4] space-y-1">
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">
+                        Say this in your first 10 seconds
+                      </span>
+                      <p className="text-xs text-slate-700 leading-relaxed">
+                        &ldquo;{idea.hook}&rdquo;
                       </p>
                     </div>
 
-                    <p className="text-[11px] text-neutral-500 leading-snug">
-                      <strong>Why it works:</strong> {idea.why_now}
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      <strong className="text-slate-800">Why people click:</strong> {idea.why_now}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-neutral-100 flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-neutral-400">
-                      Tension: <strong className="text-neutral-800">{92 - index * 3}/100</strong>
-                    </span>
-
+                  <div className="pt-3 border-t border-[#EAEFF4] flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
-                      onClick={() => handleAnalyzePackage(idea)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-2xs"
+                      onClick={() => copyTitle(idea.title_concept, cardId)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <span>Audit in Pre-Upload</span>
-                      <ArrowRight className="w-3 h-3" />
+                      {copiedId === cardId ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-emerald-700">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy Title</span>
+                        </>
+                      )}
                     </button>
+
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/dashboard/lab?title=${encodeURIComponent(
+                          idea.title_concept
+                        )}&hook=${encodeURIComponent(idea.hook)}`}
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1"
+                      >
+                        <span>Check Opening Hook</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          router.push(
+                            `/dashboard/analyze?title=${encodeURIComponent(idea.title_concept)}`
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Test in Studio</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               )
             })}
           </div>
         )}
-      </div>
+      </section>
+
+      {/* ─── SECTION 2: REAL UPLOADED VIDEOS ON THIS KEYWORD (DOING GOOD VS BAD) ─── */}
+      <section className="rounded-2xl border border-[#EAEFF4] bg-white p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Youtube className="w-4 h-4 text-red-600 fill-red-600" />
+              <span>
+                Videos Already Uploaded for &ldquo;{activeTopicName}&rdquo;
+              </span>
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              See which videos beat their channel&apos;s normal views (and how) vs which ones got fewer views (and why).
+            </p>
+          </div>
+
+          {referenceVideos.length > 0 && (
+            <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs w-fit">
+              <button
+                type="button"
+                onClick={() => setRefFilter("all")}
+                className={`px-3 py-1 rounded-lg font-semibold cursor-pointer ${
+                  refFilter === "all" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"
+                }`}
+              >
+                All ({referenceVideos.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setRefFilter("good")}
+                className={`px-3 py-1 rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                  refFilter === "good" ? "bg-white text-emerald-700 shadow-2xs" : "text-slate-600"
+                }`}
+              >
+                <ThumbsUp className="w-3 h-3" />
+                <span>Doing Well ({goodRefs.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRefFilter("bad")}
+                className={`px-3 py-1 rounded-lg font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                  refFilter === "bad" ? "bg-white text-amber-700 shadow-2xs" : "text-slate-600"
+                }`}
+              >
+                <ThumbsDown className="w-3 h-3" />
+                <span>Got Fewer Views ({badRefs.length})</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {generating ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-44 rounded-xl bg-slate-100 animate-pulse border border-slate-200" />
+            ))}
+          </div>
+        ) : visibleRefs.length === 0 ? (
+          <div className="p-6 rounded-xl bg-[#F8FAFC] border border-[#EAEFF4] text-center text-xs text-slate-500">
+            {referenceVideos.length > 0
+              ? "No videos fell into this specific filter for that search — switch back to All above."
+              : "No public YouTube videos were returned for this exact query right now."}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {visibleRefs.map((v) => {
+              const isGood = v.performance_status === "good"
+              const isBad = v.performance_status === "bad"
+              return (
+                <div
+                  key={v.video_id}
+                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
+                    isGood
+                      ? "border-emerald-200 bg-emerald-50/25"
+                      : isBad
+                      ? "border-amber-200 bg-amber-50/25"
+                      : "border-[#EAEFF4] bg-[#F8FAFC]"
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row gap-3.5">
+                    <div className="sm:w-44 shrink-0 aspect-video rounded-lg overflow-hidden bg-slate-200 relative">
+                      <img
+                        src={v.thumbnail_url}
+                        alt={v.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                            isGood
+                              ? "bg-emerald-600 text-white"
+                              : isBad
+                              ? "bg-amber-600 text-white"
+                              : "bg-slate-700 text-white"
+                          }`}
+                        >
+                          {isGood ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : null}
+                          <span>
+                            {isGood
+                              ? `Doing Well (${v.performance_ratio.toFixed(1)}× avg)`
+                              : isBad
+                              ? `Underperforming (${v.performance_ratio.toFixed(1)}× avg)`
+                              : `Steady (${v.performance_ratio.toFixed(1)}× avg)`}
+                          </span>
+                        </span>
+                      </div>
+
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
+                        {v.title}
+                      </h3>
+
+                      <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <span className="truncate">{v.channel_name}</span>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-700 shrink-0">
+                          <Eye className="w-3 h-3" />
+                          {formatViews(v.video_views)} views
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <p
+                    className={`text-xs leading-relaxed p-3 rounded-lg border bg-white ${
+                      isGood
+                        ? "border-emerald-100 text-emerald-950"
+                        : isBad
+                        ? "border-amber-100 text-amber-950"
+                        : "border-slate-200 text-slate-700"
+                    }`}
+                  >
+                    {v.how_or_why}
+                  </p>
+
+                  <div className="flex items-center justify-between text-xs pt-0.5">
+                    <Link
+                      href={`/dashboard/analyze?title=${encodeURIComponent(v.title)}`}
+                      className="font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>Test &amp; beat this title</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+
+                    <a
+                      href={v.youtube_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-slate-500 hover:text-slate-800 inline-flex items-center gap-1"
+                    >
+                      <span>Watch on YouTube</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      <CreatorFeedbackPrompt
+        placement="discover_hub"
+        contextLabel={`PreYT AI Hooks: ${activeTopicName}`}
+        compact
+      />
     </div>
   )
 }
@@ -364,7 +467,7 @@ export default function IdeasPage() {
     <Suspense
       fallback={
         <div className="py-20 flex justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-neutral-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-slate-400" />
         </div>
       }
     >

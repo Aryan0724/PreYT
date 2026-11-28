@@ -1,7 +1,8 @@
 "use client"
 
-import React, { useMemo, useState } from "react"
+import React, { Suspense, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   AlertTriangle,
   ArrowRight,
@@ -39,11 +40,22 @@ function tokenize(text: string): string[] {
     .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
 }
 
-export default function HookCheckPage() {
+function HookCheckContent() {
+  const searchParams = useSearchParams()
   const [title, setTitle] = useState("")
   const [introScript, setIntroScript] = useState("")
   const [hasChecked, setHasChecked] = useState(false)
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null)
+
+  useEffect(() => {
+    const qTitle = searchParams.get("title")
+    const qHook = searchParams.get("hook")
+    if (qTitle) setTitle(qTitle)
+    if (qHook) {
+      setIntroScript(qHook)
+      if (qTitle) setHasChecked(true)
+    }
+  }, [searchParams])
 
   const analysis = useMemo(() => {
     const cleanTitle = title.trim()
@@ -380,5 +392,13 @@ export default function HookCheckPage() {
         compact
       />
     </div>
+  )
+}
+
+export default function HookCheckPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">Loading hook check...</div>}>
+      <HookCheckContent />
+    </Suspense>
   )
 }
