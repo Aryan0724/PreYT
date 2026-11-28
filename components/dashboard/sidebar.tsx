@@ -9,6 +9,7 @@ import {
   MessageSquarePlus,
   Radar,
   Scissors,
+  Search,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -94,10 +95,18 @@ export function Sidebar({
     {
       id: "retention",
       icon: ShieldCheck,
-      label: "Retention Shield",
+      label: "First 30s Hook Check",
       href: "/dashboard/lab",
       badge: "30s",
       isActive: pathname.startsWith("/dashboard/lab"),
+    },
+    {
+      id: "topic",
+      icon: Search,
+      label: "Topic Search Volume",
+      href: "/dashboard/topic",
+      badge: "Search",
+      isActive: pathname.startsWith("/dashboard/topic"),
     },
     {
       id: "outliers",
@@ -108,8 +117,7 @@ export function Sidebar({
       isActive:
         pathname.startsWith("/dashboard/discover") ||
         pathname.startsWith("/dashboard/radar") ||
-        pathname.startsWith("/dashboard/niche") ||
-        pathname.startsWith("/dashboard/topic"),
+        pathname.startsWith("/dashboard/niche"),
     },
   ]
 
@@ -284,7 +292,7 @@ export function Sidebar({
             >
               <span className="flex items-center gap-1.5">
                 <Tv className="w-3.5 h-3.5" />
-                <span>Channel DNA &amp; Peers</span>
+                <span>My Channel Breakdown</span>
               </span>
               <span>→</span>
             </Link>

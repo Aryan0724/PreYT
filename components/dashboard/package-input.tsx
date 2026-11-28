@@ -1,7 +1,18 @@
 "use client"
 
 import React, { useState, useRef, useCallback, useEffect } from "react"
-import { Upload, X, ArrowRight, Settings2, Sparkles, Layers } from "lucide-react"
+import {
+  Upload,
+  X,
+  ArrowRight,
+  Settings2,
+  Sparkles,
+  Layers,
+  Zap,
+  Cpu,
+  TrendingUp,
+  Clapperboard,
+} from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -189,31 +200,31 @@ export function PackageInput({
         <div className="mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold text-foreground tracking-tight">
-                Packaging Decision Studio
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+                Check Your Thumbnail &amp; Title
               </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Simulate mobile feed glanceability, title truncation cutoffs, and audience curiosity before filming.
+              <p className="text-sm text-slate-500 mt-1">
+                Preview how your video stands out on phone feeds, catch cut-off titles, and spot quick fixes before uploading.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-50 text-red-600 border border-red-200 shrink-0">
-              Zero Signup Needed
+            <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 shrink-0">
+              Pre-Publish Check
             </span>
           </div>
         </div>
 
         {/* 1-Click Instant Sample Demo Bar */}
-        <div className="p-3.5 mb-8 rounded-2xl bg-gradient-to-r from-red-50/80 to-amber-50/60 border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-red-600 text-white flex items-center justify-center text-xs font-black shadow-2xs">
-              ⚡
+        <div className="p-3.5 mb-8 rounded-2xl bg-[#F8FAFC] border border-[#EAEFF4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <Zap className="w-4 h-4" />
             </span>
             <div>
-              <span className="text-xs font-bold text-neutral-900 block">
-                No thumbnail ready? Try a 1-click sample audit:
+              <span className="text-xs font-bold text-slate-900 block">
+                Want to test with an example first?
               </span>
-              <span className="text-[11px] text-neutral-500">
-                Experience real OpenCV glanceability, CatBoost score, and retention analysis immediately.
+              <span className="text-[11px] text-slate-500">
+                Load a sample thumbnail and title to see the full breakdown right away.
               </span>
             </div>
           </div>
@@ -222,23 +233,26 @@ export function PackageInput({
             <button
               type="button"
               onClick={() => onLoadSample ? onLoadSample("tech_docker") : window.location.assign("/dashboard/analyze?sample=tech_docker")}
-              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-200 text-xs font-bold transition-all shadow-2xs hover:border-red-300 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50/50 text-slate-800 border border-slate-200 hover:border-blue-300 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
             >
-              💻 Tech (Local AI)
+              <Cpu className="w-3.5 h-3.5 text-blue-600" />
+              <span>Tech Review</span>
             </button>
             <button
               type="button"
               onClick={() => onLoadSample ? onLoadSample("finance_cloud") : window.location.assign("/dashboard/analyze?sample=finance_cloud")}
-              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-200 text-xs font-bold transition-all shadow-2xs hover:border-red-300 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50/50 text-slate-800 border border-slate-200 hover:border-blue-300 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
             >
-              📈 Finance ($0 Cloud)
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Finance</span>
             </button>
             <button
               type="button"
               onClick={() => onLoadSample ? onLoadSample("doc_media") : window.location.assign("/dashboard/analyze?sample=doc_media")}
-              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-200 text-xs font-bold transition-all shadow-2xs hover:border-red-300 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50/50 text-slate-800 border border-slate-200 hover:border-blue-300 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
             >
-              🎬 Documentary
+              <Clapperboard className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Documentary</span>
             </button>
           </div>
         </div>
@@ -246,11 +260,11 @@ export function PackageInput({
         {/* Thumbnail Upload Area with Clipboard paste */}
         <div className="space-y-3 mb-8">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
               1. Thumbnail (16:9)
             </label>
-            <span className="text-[11px] font-semibold text-red-600 bg-red-600/10 px-2 py-0.5 rounded border border-red-600/20">
-              Supports Ctrl+V Paste
+            <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/80">
+              Paste with Ctrl+V
             </span>
           </div>
 
@@ -332,15 +346,15 @@ export function PackageInput({
           />
         </div>
 
-        {/* Archetype & Category Selector (Consolidated - No double selection) */}
+        {/* Format & Style Selector */}
         <div className="space-y-2 mb-6">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-primary" />
-              <span>3. Channel Archetype & Niche</span>
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-blue-600" />
+              <span>3. Video Style</span>
             </label>
-            <span className="text-[11px] font-mono text-muted-foreground">
-              Calibrates packaging rules
+            <span className="text-[11px] text-slate-400">
+              Tailors tips to your format
             </span>
           </div>
           <select
@@ -442,13 +456,13 @@ export function PackageInput({
           type="submit"
           disabled={isLoading}
           size="lg"
-          className="w-full h-14 text-base rounded-xl font-bold bg-red-600 hover:bg-red-700 text-white shadow-md"
+          className="w-full h-13 text-sm sm:text-base rounded-xl font-bold bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-[0_8px_20px_rgba(37,99,235,0.25)] cursor-pointer"
         >
           {isLoading ? (
-            "Auditing packaging on mobile feed..."
+            "Checking thumbnail & title..."
           ) : (
             <>
-              Predict Video Packaging Performance <ArrowRight className="ml-2 w-4 h-4" />
+              Score My Thumbnail &amp; Title <ArrowRight className="ml-2 w-4 h-4" />
             </>
           )}
         </Button>

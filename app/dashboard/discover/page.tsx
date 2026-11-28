@@ -150,16 +150,19 @@ function DiscoverContent() {
           ) : outliers.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {outliers.slice(0, 8).map((v: any, idx: number) => {
-                const multiplier = v.multiplier || v.outlierScore || 2.4
+                const multiplier = v.outlier_ratio ?? v.multiplier ?? v.outlierScore ?? 0
+                const thumb = v.thumbnail_url || v.thumbnail
+                const chName = v.channel_name || v.channel || v.channel_title || "YouTube Creator"
+                const vidViews = v.video_views ?? v.views
                 return (
                   <Card
-                    key={idx}
-                    className="overflow-hidden border border-neutral-200 rounded-2xl bg-white hover:border-neutral-300 transition-all shadow-2xs flex flex-col group"
+                    key={v.video_id || v.id || idx}
+                    className="overflow-hidden border border-[#EAEFF4] rounded-2xl bg-white hover:border-blue-200 transition-all shadow-2xs flex flex-col group"
                   >
                     <div className="relative aspect-video w-full bg-slate-900 overflow-hidden">
-                      {v.thumbnail || v.thumbnail_url ? (
+                      {thumb ? (
                         <Image
-                          src={v.thumbnail || v.thumbnail_url}
+                          src={thumb}
                           alt={v.title}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -171,23 +174,23 @@ function DiscoverContent() {
                         </div>
                       )}
                       <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-slate-950/85 text-white font-mono font-bold text-[10px] shadow-sm">
-                        {multiplier > 0 ? `${Number(multiplier).toFixed(1)}× Median` : "Outlier"}
+                        {multiplier > 0 ? `${Number(multiplier).toFixed(1)}× Channel Avg` : "Live Outlier"}
                       </div>
                     </div>
 
                     <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                       <div className="space-y-1">
-                        <p className="text-xs font-bold text-neutral-900 line-clamp-2 leading-snug">
+                        <p className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
                           {v.title}
                         </p>
-                        <p className="text-[11px] text-neutral-500">
-                          {v.channel || v.channel_title || "Creator"}
+                        <p className="text-[11px] text-slate-500">
+                          {chName}
                         </p>
                       </div>
 
-                      <div className="pt-2 border-t border-neutral-100 flex items-center justify-between text-[11px]">
-                        <span className="font-mono text-neutral-600">
-                          {v.views ? `${Number(v.views).toLocaleString()} views` : "High Velocity"}
+                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span className="font-mono text-slate-600">
+                          {vidViews ? `${Number(vidViews).toLocaleString()} views` : "Live velocity"}
                         </span>
                         <Link
                           href={`/dashboard/analyze?title=${encodeURIComponent(v.title)}`}

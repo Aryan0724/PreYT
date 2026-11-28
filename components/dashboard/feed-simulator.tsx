@@ -24,6 +24,7 @@ export interface FeedSimulatorProps {
   channelName?: string
   clashRisk?: boolean
   warnings?: string[]
+  initialViewMode?: "desktop" | "mobile" | "sidebar"
 }
 
 interface CompetitorVideo {
@@ -103,12 +104,17 @@ export function FeedSimulator({
   title,
   channelName = "Your Channel",
   clashRisk = false,
-  warnings = []
+  warnings = [],
+  initialViewMode = "desktop"
 }: FeedSimulatorProps) {
-  const [viewMode, setViewMode] = useState<"desktop" | "mobile" | "sidebar">("desktop")
+  const [viewMode, setViewMode] = useState<"desktop" | "mobile" | "sidebar">(initialViewMode)
   const [themeMode, setThemeMode] = useState<"dark" | "light">("dark")
   const [showDangerZone, setShowDangerZone] = useState<boolean>(true)
   const [highlightMyVideo, setHighlightMyVideo] = useState<boolean>(true)
+
+  React.useEffect(() => {
+    setViewMode(initialViewMode)
+  }, [initialViewMode])
 
   const isDark = themeMode === "dark"
   const mobileCutoff = 52
@@ -370,9 +376,9 @@ export function FeedSimulator({
                         >
                           {v.title}
                         </h4>
-                        <div className={`text-xs mt-1 truncate ${isDark ? "text-neutral-400" : "text-neutral-600"}`}>
+                        <div className={`text-xs mt-1 truncate flex items-center gap-1 ${isDark ? "text-neutral-400" : "text-neutral-600"}`}>
                           <span>{v.channel}</span>
-                          {v.verified && <span className="ml-1 text-[11px]">✓</span>}
+                          {v.verified && <CheckCircle2 className="w-3 h-3 text-slate-400 shrink-0" />}
                         </div>
                         <div className={`text-[11px] ${isDark ? "text-neutral-500" : "text-neutral-500"}`}>
                           <span>{v.views}</span> • <span>{v.timeAgo}</span>

@@ -85,9 +85,9 @@ const DEFAULT_HEADLINES: Record<
     placeholder: "e.g. 'Great tech ideas, would love smaller 10K-sub channel outliers too...'",
   },
   channel_calibration: {
-    title: "Did your channel calibration & benchmarks feel accurate?",
-    subtitle: "One quick click helps us calibrate creator archetypes.",
-    placeholder: "e.g. 'Connect worked fast, want to add 2 specific channels to watch...'",
+    title: "Was your channel breakdown clear and helpful?",
+    subtitle: "One quick click helps us make channel insights even easier to read.",
+    placeholder: "e.g. 'Loved seeing my top vs slower videos, wish I could filter by Shorts vs long-form...'",
   },
   topbar_quick: {
     title: "Share quick feedback with the PreYT team",
@@ -345,13 +345,14 @@ export function CreatorFeedbackPrompt({
                     key={reason}
                     type="button"
                     onClick={() => toggleReason(reason)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1 ${
                       selected
                         ? "bg-red-600 text-white border-red-600 shadow-2xs"
                         : "bg-white text-neutral-700 border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50"
                     }`}
                   >
-                    {selected ? `✓ ${reason}` : reason}
+                    {selected && <CheckCircle2 className="w-3 h-3 shrink-0" />}
+                    <span>{reason}</span>
                   </button>
                 )
               })}

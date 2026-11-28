@@ -287,12 +287,25 @@ export default function NicheIntelligencePage() {
 
           {/* Outlier Video Cards */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                <Flame className="w-4 h-4 text-orange-600" />
-                <span>Top Viral Outlier Videos ({data.outliers.length} detected)</span>
-              </h2>
-              <span className="text-xs text-neutral-500 font-mono">Sorted by Outlier Multiplier</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-orange-600" />
+                  <span>Top Breakout Videos ({data.outliers.length} found)</span>
+                </h2>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                    (data as { is_live_youtube?: boolean }).is_live_youtube
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-slate-100 text-slate-600 border-slate-200"
+                  }`}
+                >
+                  {(data as { is_live_youtube?: boolean }).is_live_youtube
+                    ? "Live YouTube Data"
+                    : "Reference Patterns"}
+                </span>
+              </div>
+              <span className="text-xs text-neutral-500 font-mono">Sorted by Views vs Channel Avg</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

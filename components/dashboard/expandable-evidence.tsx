@@ -140,7 +140,7 @@ export function ExpandableEvidence({
                   </div>
                   <p className="text-[11px] text-muted-foreground">
                     {brightness >= 90 && brightness <= 180
-                      ? "✓ Optimal dark/light mode balance across mobile AMOLED screens."
+                      ? "Optimal dark and light mode balance across mobile screens."
                       : "Slight edge: ensure dark background has adequate separation."}
                   </p>
                 </div>
@@ -163,7 +163,7 @@ export function ExpandableEvidence({
                   </div>
                   <p className="text-[11px] text-emerald-700 font-medium">
                     {contrastRatio >= 4.5
-                      ? `✓ Surpasses WCAG 2.1 AA threshold (4.5:1). Subject pops at fast scroll.`
+                      ? `Strong readability (${contrastRatio}:1 contrast). Subject stands out during fast scroll.`
                       : "Moderate separation: boost rim lighting or drop-shadow."}
                   </p>
                 </div>
@@ -374,8 +374,8 @@ export function ExpandableEvidence({
                 </span>
                 <ul className="space-y-1.5">
                   {strengths.map((s, i) => (
-                    <li key={i} className="text-xs text-foreground flex items-start gap-1.5">
-                      <span className="text-emerald-600 font-bold shrink-0">✓</span>
+                    <li key={i} className="text-xs text-foreground flex items-start gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                       <span>{s}</span>
                     </li>
                   ))}
@@ -390,8 +390,8 @@ export function ExpandableEvidence({
                 </span>
                 <ul className="space-y-1.5">
                   {weaknesses.map((w, i) => (
-                    <li key={i} className="text-xs text-foreground flex items-start gap-1.5">
-                      <span className="text-amber-600 font-bold shrink-0">⚠</span>
+                    <li key={i} className="text-xs text-foreground flex items-start gap-2">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                       <span>{w}</span>
                     </li>
                   ))}

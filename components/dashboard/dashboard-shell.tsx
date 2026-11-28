@@ -47,14 +47,15 @@ function formatNumber(num: number | string | undefined): string {
 }
 
 const COMMAND_DESTINATIONS = [
-  { label: "Channel Intelligence Overview", keywords: "home overview channel dna", href: "/dashboard", icon: Home },
+  { label: "Channel Intelligence Overview", keywords: "home overview channel", href: "/dashboard", icon: Home },
   { label: "Packaging Audit Studio", keywords: "analyze audit title thumbnail", href: "/dashboard/analyze", icon: LayoutGrid },
   { label: "Phone Feed View (50ch cutoff)", keywords: "mobile feed preview cutoff", href: "/dashboard/analyze?view=mobile", icon: LayoutGrid },
-  { label: "A/B Split Lab (Compare Thumbnails)", keywords: "ab split compare test", href: "/dashboard/analyze?tab=compare", icon: GitCompareArrows },
-  { label: "Retention Shield", keywords: "retention intro hook 30s", href: "/dashboard/lab", icon: ShieldCheck },
+  { label: "A/B Split Lab (Compare 2 Options)", keywords: "ab split compare test", href: "/dashboard/analyze?tab=compare", icon: GitCompareArrows },
+  { label: "First 30s Hook Check", keywords: "retention intro hook 30s script", href: "/dashboard/lab", icon: ShieldCheck },
+  { label: "Topic Search Volume", keywords: "topic keyword search volume queries", href: "/dashboard/topic", icon: Search },
   { label: "Outliers & Niche Radar", keywords: "outliers radar discover ideas", href: "/dashboard/discover", icon: Compass },
   { label: "PreYT AI Hooks Generator", keywords: "ai hooks script ideas", href: "/dashboard/ideas", icon: Sparkles },
-  { label: "My Channel & Benchmark Peers", keywords: "channel dna benchmark peers", href: "/dashboard/channel", icon: Tv },
+  { label: "My Channel Breakdown", keywords: "channel dna benchmark peers winners", href: "/dashboard/channel", icon: Tv },
   { label: "Account & Channel Settings", keywords: "settings niche preferences", href: "/dashboard/settings", icon: SettingsIcon },
 ]
 
@@ -184,10 +185,13 @@ function DashboardShellInner({
   const mobileNav = [
     { label: "Channel Intelligence", icon: Home, href: "/dashboard" },
     { label: "Packaging Audit", icon: LayoutGrid, href: "/dashboard/analyze" },
+    { label: "Phone Feed View", icon: LayoutGrid, href: "/dashboard/analyze?view=mobile" },
     { label: "A/B Split Lab", icon: GitCompareArrows, href: "/dashboard/analyze?tab=compare" },
+    { label: "First 30s Hook Check", icon: ShieldCheck, href: "/dashboard/lab" },
+    { label: "Topic Search Volume", icon: Search, href: "/dashboard/topic" },
     { label: "Outliers & Radar", icon: Compass, href: "/dashboard/discover" },
     { label: "AI Hooks", icon: Sparkles, href: "/dashboard/ideas" },
-    { label: "Channel DNA", icon: Tv, href: "/dashboard/channel" },
+    { label: "My Channel Breakdown", icon: Tv, href: "/dashboard/channel" },
     { label: "Settings", icon: SettingsIcon, href: "/dashboard/settings" },
     { label: "Help & Docs", icon: HelpCircle, href: "/help-center" },
   ]

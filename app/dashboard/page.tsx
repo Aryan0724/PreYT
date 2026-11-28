@@ -33,14 +33,19 @@ import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-p
 
 interface OutlierItem {
   id?: string
+  video_id?: string
   title: string
   thumbnail?: string
   thumbnail_url?: string
   channel?: string
+  channel_name?: string
   channel_title?: string
   views?: number | string
+  video_views?: number | string
   multiplier?: number
+  outlier_ratio?: number
   outlierScore?: number
+  youtube_url?: string
 }
 
 function formatCompact(num: number | string | undefined): string {
@@ -55,41 +60,41 @@ function formatCompact(num: number | string | undefined): string {
 
 const DNA_WORKING_BY_NICHE = [
   {
-    title: "Concise mobile-safe title framing",
-    metric: "≤ 50 chars",
-    detail: "Keeping your core curiosity hook before character 50 stops Android & iOS ellipsis cutoffs.",
+    title: "Put your main hook in the first 50 characters",
+    metric: "Under 50 chars",
+    detail: "YouTube phones cut off long titles around letter 50. Keep the best part up front so nobody misses it.",
   },
   {
-    title: "High foreground-to-feed luminance contrast",
-    metric: "≥ 5.2:1 target",
-    detail: "Crisp subject separation holds clickability across both YouTube Dark and Light themes.",
+    title: "Make your main subject pop off the background",
+    metric: "Easy 0.5s read",
+    detail: "High contrast between your face or object and the background makes viewers stop scrolling in Light & Dark mode.",
   },
   {
-    title: "00:00–00:30 title promise payoff",
-    metric: "85%+ retention",
-    detail: "Confirming the thumbnail and title tension in your opening 2 sentences prevents early drops.",
+    title: "Pay off the title right in the first 30 seconds",
+    metric: "Keep early viewers",
+    detail: "Skip long 'hey guys' intros. Confirm the video's main promise in your first two sentences so viewers stay.",
   },
 ]
 
 const DNA_LEAKS_TO_CHECK = [
   {
-    title: "14:20 timestamp badge zone collision",
-    metric: "Bottom-right risk",
-    detail: "Avoid placing subtitles, arrows, or logos in the bottom-right 20% covered by YouTube duration badges.",
+    title: "Check the bottom-right corner for the time stamp",
+    metric: "Bottom-right covered",
+    detail: "YouTube covers the bottom-right of every thumbnail with the video length (like 14:20). Keep faces and text away from it.",
     cta: "Check in Packaging Audit",
     href: "/dashboard/analyze",
   },
   {
-    title: "Over-worded title trailing off in Browse",
-    metric: "> 55 chars truncated",
-    detail: "Verify exact 2-line mobile wrapping against rival videos before locking your upload title.",
+    title: "See if your title gets cut off on a phone screen",
+    metric: "Over 55 chars risk",
+    detail: "Preview how your title wraps next to real videos on a phone before you hit publish.",
     cta: "Open Phone Feed View",
     href: "/dashboard/analyze?view=mobile",
   },
   {
-    title: "Single-concept thumbnail gamble",
-    metric: "No A/B pretest",
-    detail: "Score two framing or text variants side-by-side before spending publish momentum.",
+    title: "Compare two thumbnail + title ideas side-by-side",
+    metric: "2-way check",
+    detail: "Never guess between two designs — test Variant A vs Variant B in seconds before publishing.",
     cta: "Open A/B Split Lab",
     href: "/dashboard/analyze?tab=compare",
   },
@@ -535,8 +540,8 @@ function DashboardOverviewContent() {
         <div className="lg:col-span-5 rounded-2xl border border-[#EAEFF4] bg-white p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Channel DNA Diagnostic</h2>
-              <p className="text-xs text-slate-500">What drives clicks vs. what leaks retention</p>
+              <h2 className="text-sm font-bold text-slate-900">Your Next Steps to Get More Clicks</h2>
+              <p className="text-xs text-slate-500">Simple checklist before you hit upload</p>
             </div>
             <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
               <button
@@ -548,7 +553,7 @@ function DashboardOverviewContent() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Working (3)
+                What Works (3)
               </button>
               <button
                 type="button"
@@ -559,7 +564,7 @@ function DashboardOverviewContent() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Leaks (3)
+                Quick Fixes (3)
               </button>
             </div>
           </div>
@@ -643,11 +648,13 @@ function DashboardOverviewContent() {
           ) : outliers.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {outliers.map((video, idx) => {
-                const multiplier = video.multiplier || video.outlierScore || 3.2
-                const thumb = video.thumbnail || video.thumbnail_url
+                const multiplier = video.outlier_ratio ?? video.multiplier ?? video.outlierScore ?? 0
+                const thumb = video.thumbnail_url || video.thumbnail
+                const chName = video.channel_name || video.channel || video.channel_title || "YouTube Creator"
+                const vidViews = video.video_views ?? video.views
                 return (
                   <div
-                    key={video.id || idx}
+                    key={video.video_id || video.id || idx}
                     className="rounded-xl border border-[#EAEFF4] bg-white overflow-hidden hover:border-blue-200 transition-all flex flex-col justify-between group"
                   >
                     <div>
@@ -664,7 +671,7 @@ function DashboardOverviewContent() {
                           </div>
                         )}
                         <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-slate-950/85 backdrop-blur-xs text-white font-mono font-bold text-[10px]">
-                          {Number(multiplier).toFixed(1)}× Median
+                          {multiplier > 0 ? `${Number(multiplier).toFixed(1)}× Channel Avg` : "Live Outlier"}
                         </span>
                       </div>
                       <div className="p-3 space-y-1">
@@ -672,14 +679,14 @@ function DashboardOverviewContent() {
                           {video.title}
                         </h3>
                         <p className="text-[11px] text-slate-500 truncate">
-                          {video.channel || video.channel_title || "Creator Channel"}
+                          {chName}
                         </p>
                       </div>
                     </div>
 
                     <div className="px-3 pb-3 pt-1 flex items-center justify-between text-[11px] border-t border-slate-100 mt-1">
                       <span className="font-mono text-slate-500">
-                        {video.views ? `${formatCompact(video.views)} views` : "High velocity"}
+                        {vidViews ? `${formatCompact(vidViews)} views` : "Live traction"}
                       </span>
                       <Link
                         href={`/dashboard/analyze?title=${encodeURIComponent(video.title)}`}

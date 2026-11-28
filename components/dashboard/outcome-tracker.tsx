@@ -204,8 +204,9 @@ export function OutcomeTracker({
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                 Model Status
               </span>
-              <span className="text-xs font-bold text-emerald-600 block mt-1">
-                ✓ Auto-Calibrated
+              <span className="text-xs font-bold text-emerald-600 inline-flex items-center gap-1 mt-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Auto-Calibrated</span>
               </span>
             </div>
           </div>

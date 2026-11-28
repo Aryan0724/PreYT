@@ -14,11 +14,12 @@ import {
   Trophy,
   Upload,
   Layers,
-  History
+  History,
+  Smartphone
 } from "lucide-react"
 import Link from "next/link"
 
-import { getStoredSession, AuthSession } from "@/lib/api/auth"
+import { getStoredSession, getConnectedYouTubeChannel, AuthSession } from "@/lib/api/auth"
 import { analyzePackage } from "@/lib/api/analysis"
 import { AnalysisResult, AnalysisStatus } from "@/lib/types/analysis"
 import { getSamplePackage, SAMPLE_PACKAGES } from "@/lib/sample-analyses"
@@ -46,23 +47,40 @@ interface VariantItem {
   title: string
 }
 
+const DEFAULT_PHONE_PREVIEW_THUMB =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0F172A"/><stop offset="55%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#2563EB"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="930" cy="360" r="210" fill="#60A5FA" fill-opacity="0.18"/><text x="90" y="305" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="78" font-weight="900">UPLOAD YOUR</text><text x="90" y="395" fill="#93C5FD" font-family="Arial,sans-serif" font-size="78" font-weight="900">THUMBNAIL</text><text x="90" y="465" fill="#E2E8F0" font-family="Arial,sans-serif" font-size="34" font-weight="600">See how it reads on a real phone screen</text></svg>`
+  )
+
 function AnalyzeContent() {
   const searchParams = useSearchParams()
 
-  const [activeTab, setActiveTab] = useState<"analyze" | "compare">("analyze")
+  const [activeTab, setActiveTab] = useState<"analyze" | "mobile" | "compare">("analyze")
   const [status, setStatus] = useState<AnalysisStatus>("IDLE")
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [session, setSession] = useState<AuthSession | null>(null)
+  const [channelName, setChannelName] = useState<string>("Your Channel")
+  const [mobileThumbUrl, setMobileThumbUrl] = useState<string>(DEFAULT_PHONE_PREVIEW_THUMB)
+  const [mobileTitle, setMobileTitle] = useState<string>(
+    "I Tested 7 Tools So You Don't Have To"
+  )
 
   useEffect(() => {
     setSession(getStoredSession())
+    const ch = getConnectedYouTubeChannel()
+    if (ch?.title) setChannelName(ch.title)
   }, [])
 
   useEffect(() => {
-    if (searchParams.get("tab") === "compare") {
+    const viewParam = searchParams.get("view")
+    const tabParam = searchParams.get("tab")
+    if (viewParam === "mobile") {
+      setActiveTab("mobile")
+    } else if (tabParam === "compare") {
       setActiveTab("compare")
-    } else if (searchParams.get("tab") === "analyze") {
+    } else if (tabParam === "analyze" || (!viewParam && !tabParam)) {
       setActiveTab("analyze")
     }
   }, [searchParams])
@@ -156,26 +174,14 @@ function AnalyzeContent() {
     })
   }
 
-  const addVariant = () => {
-    if (variants.length >= 4) return
-    setVariants((prev) => [
-      ...prev,
-      { id: String(prev.length + 1), file: null, preview: null, title: "" }
-    ])
-  }
-
-  const removeVariant = (idx: number) => {
-    if (variants.length <= 2) return
-    setVariants((prev) => prev.filter((_, i) => i !== idx))
-  }
-
   const handleCompareSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setCompareError(null)
 
-    const validVariants = variants.filter((v) => v.file && v.title.trim())
+    const twoVariants = variants.slice(0, 2)
+    const validVariants = twoVariants.filter((v) => v.file && v.title.trim())
     if (validVariants.length < 2) {
-      setCompareError("Please provide at least 2 complete variants (thumbnail + title).")
+      setCompareError("Please add both Variant A and Variant B (thumbnail + title).")
       return
     }
 
@@ -233,18 +239,31 @@ function AnalyzeContent() {
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            Single Audit
+            Packaging Audit
           </button>
           <button
+            type="button"
+            onClick={() => setActiveTab("mobile")}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              activeTab === "mobile"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            Phone Feed View
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("compare")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeTab === "compare"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <GitCompare className="w-3.5 h-3.5" />
-            A/B Split Test
+            A/B Split Lab (2)
           </button>
           <Link
             href="/dashboard/history"
@@ -255,6 +274,85 @@ function AnalyzeContent() {
           </Link>
         </div>
       </div>
+
+      {/* Mode M: Standalone Phone Feed Preview */}
+      {activeTab === "mobile" && (
+        <div className="space-y-6">
+          <Card className="p-5 sm:p-6 border-[#EAEFF4] bg-white rounded-2xl space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                  Phone Feed View
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  See exactly how your thumbnail and title look on a phone screen before publishing. Titles longer than 52 letters usually get cut off.
+                </p>
+              </div>
+              <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold shrink-0">
+                Instant Live Preview
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-4 space-y-1.5">
+                <label className="text-xs font-semibold text-slate-700 block">
+                  Upload Thumbnail (16:9)
+                </label>
+                <label className="flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] hover:border-blue-400 hover:bg-blue-50/40 text-xs font-semibold text-slate-700 cursor-pointer transition-colors">
+                  <Upload className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>Choose thumbnail image...</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (!file) return
+                      const reader = new FileReader()
+                      reader.onload = (ev) => {
+                        if (ev.target?.result) {
+                          setMobileThumbUrl(ev.target.result as string)
+                        }
+                      }
+                      reader.readAsDataURL(file)
+                    }}
+                  />
+                </label>
+              </div>
+
+              <div className="md:col-span-8 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Test Video Title
+                  </label>
+                  <span
+                    className={`text-xs font-mono font-semibold ${
+                      mobileTitle.length > 52 ? "text-amber-600" : "text-emerald-700"
+                    }`}
+                  >
+                    {mobileTitle.length} / 52 letters {mobileTitle.length > 52 ? "(Gets cut off on phones)" : "(Fits cleanly)"}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={mobileTitle}
+                  onChange={(e) => setMobileTitle(e.target.value)}
+                  placeholder="Type your video title to test mobile wrapping..."
+                  className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm text-slate-900 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+          </Card>
+
+          <FeedSimulator
+            initialViewMode="mobile"
+            thumbnailUrl={thumbnailPreviewUrl || mobileThumbUrl}
+            title={mobileTitle || analyzedTitle || "Your Candidate Video Title"}
+            channelName={channelName}
+            clashRisk={false}
+          />
+        </div>
+      )}
 
       {/* Mode A: Single Package Analysis */}
       {activeTab === "analyze" && (
@@ -422,53 +520,37 @@ function AnalyzeContent() {
         </div>
       )}
 
-      {/* Mode B: A/B Variant Comparison */}
+      {/* Mode B: A/B Variant Comparison (Strictly 2 Variants) */}
       {activeTab === "compare" && (
         <form onSubmit={handleCompareSubmit} className="space-y-6">
-          <Card className="p-8">
+          <Card className="p-6 sm:p-8 border-[#EAEFF4] bg-white rounded-2xl">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h3 className="text-xl font-bold text-foreground">
-                  Pre-Publish A/B Split Test
+                <h3 className="text-xl font-bold text-slate-900">
+                  A/B Split Test (Option A vs Option B)
                 </h3>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Test up to 4 thumbnail & title variations before spending render time.
+                <p className="text-sm text-slate-500 mt-0.5">
+                  Compare 2 thumbnail and title ideas side-by-side before publishing.
                 </p>
               </div>
-
-              {variants.length < 4 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={addVariant}
-                  className="rounded-xl"
-                >
-                  <Plus className="w-4 h-4 mr-1.5" />
-                  Add Variant
-                </Button>
-              )}
+              <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold shrink-0">
+                2 Variants Only
+              </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {variants.map((variant, idx) => (
+              {variants.slice(0, 2).map((variant, idx) => (
                 <div
                   key={variant.id}
-                  className="p-5 rounded-2xl border border-border bg-muted/10 space-y-4"
+                  className="p-5 rounded-2xl border border-[#EAEFF4] bg-[#F8FAFC] space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Variant {String.fromCharCode(65 + idx)}
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Option {String.fromCharCode(65 + idx)}
                     </span>
-                    {variants.length > 2 && (
-                      <button
-                        type="button"
-                        onClick={() => removeVariant(idx)}
-                        className="text-muted-foreground hover:text-destructive transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    <span className="text-[11px] font-medium text-slate-400">
+                      {idx === 0 ? "Idea A" : "Idea B"}
+                    </span>
                   </div>
 
                   {/* Thumbnail Upload Drop Area */}
