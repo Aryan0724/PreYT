@@ -100,6 +100,71 @@ export const OFFER_TOOLS: Record<string, OfferTool> = {
       "Output is a title angle, not a keyword list",
     ],
   },
+  "packaging-audit": {
+    id: "packaging-audit",
+    name: "Pre-Upload Packaging Audit Studio",
+    href: "/tools/packaging-audit",
+    headline: "Check your title & thumbnail together before upload",
+    body: "Run a quick pre-upload packaging audit covering 50-character mobile cutoffs, corner badges, and contrast.",
+    button: "Audit my packaging",
+    points: [
+      "Combined title cutoff and thumbnail readability score",
+      "Dark mode edge separation and timestamp corner check",
+      "Actionable pre-upload fixes before publishing",
+    ],
+  },
+  "hook-checker": {
+    id: "hook-checker",
+    name: "First 30s Hook & Retention Checker",
+    href: "/tools/hook-checker",
+    headline: "Does your opening 30 seconds match your title?",
+    body: "Paste your video title and opening script to catch slow greetings or promise mismatches before filming.",
+    button: "Check my 30s hook",
+    points: [
+      "Title-to-intro promise alignment score",
+      "Fluff and early drop-off phrase detection",
+      "Spoken pacing check under 30 seconds",
+    ],
+  },
+  "topic-volume": {
+    id: "topic-volume",
+    name: "YouTube Topic Search Volume Explorer",
+    href: "/tools/topic-volume",
+    headline: "Check what viewers actually search for on YouTube",
+    body: "See estimated monthly search demand, competition difficulty, and rising queries before committing to a topic.",
+    button: "Check topic volume",
+    points: [
+      "Estimated monthly YouTube search volume",
+      "Exact autocomplete phrases viewers type",
+      "Competition vs demand balance",
+    ],
+  },
+  "outlier-finder": {
+    id: "outlier-finder",
+    name: "YouTube Outlier Breakout Finder",
+    href: "/tools/outlier-finder",
+    headline: "Spot 5x–30x breakout videos in your niche",
+    body: "Find real YouTube uploads outperforming their channel average and study the title patterns behind the spike.",
+    button: "Find niche outliers",
+    points: [
+      "Live outlier multiplier against channel baseline",
+      "Real YouTube thumbnails and view counts",
+      "Proven packaging patterns in your niche",
+    ],
+  },
+  "channel-audit": {
+    id: "channel-audit",
+    name: "YouTube Channel Packaging Audit",
+    href: "/tools/channel-audit",
+    headline: "Inspect any channel's packaging performance live",
+    body: "Enter any YouTube @handle to see subscriber benchmarks, upload averages, and packaging insights.",
+    button: "Audit a channel",
+    points: [
+      "Live subscriber & average views per upload",
+      "Channel baseline benchmark calculation",
+      "No YouTube OAuth required for quick audit",
+    ],
+  },
 }
 
 export const DEFAULT_OFFER_TOOL = OFFER_TOOLS["thumbnail-analyzer"]
