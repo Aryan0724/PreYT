@@ -268,3 +268,14 @@ Fix (commits 25ef9ec, 398dc90):
 - `components/blog/blog-tool-cta.tsx` applies the override to the inline band, article-end callout and sidebar, so all three match the article.
 - New `components/conversion/query-intent-panel.tsx` restores the five-second panel as a separate component at z-[60] (above the sticky navbar), leaving the owner's `IntentOffer` stub and theme edits untouched.
 - Verified in the owner's Chrome: panel shows the new eyebrow, headline, three real checks, "FIND MY GAP" and the email field; the navbar no longer covers the top of the panel.
+
+## 2026-11-28 (17:00-18:00 UTC) - Internal linking rollout
+
+Owner asked for more internal links from the indexed pages while starting external link building.
+
+- New `lib/internal-links.ts` injects one contextual in-body link per topic phrase per article, on first natural occurrence, skipping self-links, headings, tables, code blocks and existing links.
+- New `components/blog/related-tool-links.tsx` renders a "Free tools for this topic" strip with the most relevant tool first.
+- Blog template applies both; the 8 hand-written legacy blog pages got the same strip.
+- Targets: the five tool pages, the two newer /tools pages and the two guides that need ranking help.
+- Verified live: strip present on template posts and legacy posts; in-body injection present where phrases occur naturally.
+- Commits f1e74e7, 0453c84.
