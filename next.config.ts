@@ -147,6 +147,27 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/:path*/opengraph-image",
+        headers: [
+          // These are image endpoints, not pages. Google was crawling them as
+          // documents and filing them under "Crawled - currently not indexed".
+          // noindex keeps them fetchable for social previews but out of the index.
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
+      {
+        source: "/:path*/twitter-image",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
+        source: "/opengraph-image",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
+        source: "/twitter-image",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         source: "/:path*\\.(png|jpg|jpeg|gif|webp|svg|ico)",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },

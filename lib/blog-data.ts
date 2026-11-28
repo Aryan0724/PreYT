@@ -65,6 +65,67 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "why-did-we-lose-our-name",
+    title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
+    description:
+      "When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. This post walks through the checks so your name stays findable.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-11-27",
+    updatedAt: "2026-11-28",
+    readTime: "4 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Why a channel or brand name stops appearing in YouTube search"
+    },
+    tags: ["Brand Search", "Channel Name", "YouTube SEO", "Metadata"],
+    relatedSlugs: [
+      "how-to-get-more-subscribers-on-youtube",
+      "youtube-title-cut-off",
+      "youtube-thumbnail-contrast"
+    ],
+    problem: "brand-search",
+    keywords: ["channel name not showing in search","brand name keyword youtube","youtube channel name search","why did i lose my name as a keyword"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-a-name-disappears", title: "Why a Name Disappears From Search", level: 2 },
+      { id: "the-checks", title: "The Checks That Matter", level: 2 },
+      { id: "fix-the-metadata", title: "Fix the Metadata", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why a Name Disappears From Search
+
+A channel or brand name rarely disappears because of a single penalty. More often the name stopped being the clearest signal on the page: the handle changed, the About section leads with keywords instead of the name, or the same name is spelled three different ways across the title, description and watermark.
+
+## The Checks That Matter
+
+1. Confirm the custom handle is claimed and matches the name you use everywhere else.
+2. Put the name in the first sentence of the channel About section, not after a keyword list.
+3. Use one spelling. If the name is two words, do not alternate between one word and two.
+4. Check that the name appears in the video title, not only in tags.
+
+## Fix the Metadata
+
+Make the name the first thing a viewer and a crawler see. Then re-check the channel and the site in Search Console after the change. Indexing is not instant, so give the crawler a reason to return: update the page, keep the sitemap current, and link to the page from a page that is already crawled.
+
+## Frequently Asked Questions
+
+**Why did my channel name stop appearing in YouTube search?**
+Usually an outdated handle, a recent rebrand that has not been re-crawled, or a name buried under keywords in the description and tags.
+
+**Do I need a logo on every thumbnail for brand recognition?**
+No. Consistency matters more than coverage: a small watermark in the same corner, a stable palette, and the same name spelling do more than a large logo.
+
+**How do I fix my name so it shows up in YouTube search?**
+Claim the handle, front-load the name in the About section and titles, use one spelling everywhere, and re-check indexing after the change.
+`,
+  },
+  {
     slug: "what-is-the-best-youtube-title-length",
     title: "What is the Best YouTube Title Length for Maximum CTR in 2026?",
     description: "There is no universal character count. What survives on mobile, how truncation works, and how to test your own title in the browser.",
