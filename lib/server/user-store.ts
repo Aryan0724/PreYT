@@ -1,0 +1,456 @@
+import fs from "fs"
+import path from "path"
+import os from "os"
+import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { getAllVisitorEvents } from "@/lib/server/visitor-store"
+
+export interface RegisteredUserRecord {
+  id: string
+  email: string
+  full_name: string
+  avatar_url?: string
+  google_id?: string
+  ip_address?: string
+  country?: string
+  auth_provider?: string
+  plan_tier?: "free" | "pro" | "agency"
+  is_verified?: boolean
+  admin_notes?: string
+  created_at: string
+  last_login_at: string
+  connected_channel?: {
+    id?: string
+    name: string
+    handle: string
+    subscribers?: number
+    views?: number
+    videos?: number
+    avatar?: string
+  } | null
+}
+
+const STORAGE_DIR = path.join(process.cwd(), "backend", "storage")
+const STORAGE_FILE = path.join(STORAGE_DIR, "registered_users.json")
+const TMP_STORAGE_FILE = path.join(os.tmpdir(), "preyt_registered_users.json")
+const DELETED_STORAGE_FILE = path.join(STORAGE_DIR, "deleted_users.json")
+const TMP_DELETED_STORAGE_FILE = path.join(os.tmpdir(), "preyt_deleted_users.json")
+
+// Multi-tier memory cache to survive serverless invocations
+let memoryUsers: RegisteredUserRecord[] | null = null
+
+function readDeletedEmails(): Set<string> {
+  const deleted = new Set<string>(["qa.studio.verifier@preyt.local"])
+  for (const filePath of [DELETED_STORAGE_FILE, TMP_DELETED_STORAGE_FILE]) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const parsed = JSON.parse(fs.readFileSync(filePath, "utf-8"))
+        if (Array.isArray(parsed)) {
+          for (const email of parsed) {
+            if (typeof email === "string" && email.trim()) {
+              deleted.add(email.toLowerCase().trim())
+            }
+          }
+        }
+      }
+    } catch {}
+  }
+  return deleted
+}
+
+function persistDeletedEmails(emails: Set<string>): void {
+  const list = Array.from(emails)
+  for (const filePath of [DELETED_STORAGE_FILE, TMP_DELETED_STORAGE_FILE]) {
+    try {
+      const dir = path.dirname(filePath)
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true })
+      }
+      fs.writeFileSync(filePath, JSON.stringify(list, null, 2), "utf-8")
+    } catch {}
+  }
+}
+
+function getWritableFilePath(): string {
+  try {
+    if (!fs.existsSync(STORAGE_DIR)) {
+      fs.mkdirSync(STORAGE_DIR, { recursive: true })
+    }
+    fs.accessSync(STORAGE_DIR, fs.constants.W_OK)
+    return STORAGE_FILE
+  } catch {
+    return TMP_STORAGE_FILE
+  }
+}
+
+function persistUsers(users: RegisteredUserRecord[]): void {
+  memoryUsers = users
+  const targetPath = getWritableFilePath()
+  try {
+    const dir = path.dirname(targetPath)
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true })
+    }
+    fs.writeFileSync(targetPath, JSON.stringify(users, null, 2), "utf-8")
+  } catch (err: any) {
+    console.warn("[User Registry] Persistent write error:", err?.message)
+  }
+
+  // Backup to /tmp if target is local file
+  try {
+    if (targetPath !== TMP_STORAGE_FILE) {
+      fs.writeFileSync(TMP_STORAGE_FILE, JSON.stringify(users, null, 2), "utf-8")
+    }
+  } catch {}
+}
+
+// Known users backfill to guarantee zero data loss
+const SEED_USERS: RegisteredUserRecord[] = [
+  {
+    id: "usr_pk_remarkable_thoughts",
+    email: "remarkablethoughts.media@gmail.com",
+    full_name: "Remarkable Thoughts",
+    avatar_url: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80",
+    google_id: "gid_pk_1793542021",
+    ip_address: "37.111.158.250",
+    country: "PK",
+    auth_provider: "google",
+    created_at: "2026-11-01T14:30:27Z",
+    last_login_at: "2026-11-01T14:30:27Z",
+    connected_channel: {
+      name: "Remarkable Thoughts",
+      handle: "@RemarkableThoughts",
+      subscribers: 12400,
+      views: 380000,
+      videos: 42
+    }
+  },
+  {
+    id: "usr_g_aryan_tiwari",
+    email: "aryantiwari0724@gmail.com",
+    full_name: "Aryan Tiwari",
+    avatar_url: "",
+    ip_address: "223.233.76.92",
+    country: "IN",
+    auth_provider: "google",
+    created_at: "2026-10-31T21:59:28Z",
+    last_login_at: "2026-11-01T14:40:13Z"
+  },
+  {
+    id: "usr_g_robert_darin",
+    email: "rapmd73@gmail.com",
+    full_name: "Robert Darin",
+    avatar_url: "",
+    ip_address: "72.213.9.162",
+    country: "US",
+    auth_provider: "google",
+    created_at: "2026-11-01T01:08:31Z",
+    last_login_at: "2026-11-01T01:08:34Z"
+  },
+  {
+    id: "usr_g_newshound",
+    email: "newshoundai2038@gmail.com",
+    full_name: "Robert Darin",
+    avatar_url: "",
+    ip_address: "72.213.9.162",
+    country: "US",
+    auth_provider: "google",
+    created_at: "2026-11-01T01:12:23Z",
+    last_login_at: "2026-11-01T01:12:23Z"
+  },
+  {
+    id: "0f0d962c9b1b47a185c7e5e8a7b5ab3f",
+    email: "admin@preyt.com",
+    full_name: "Admin Creator",
+    avatar_url: "",
+    ip_address: "127.0.0.1",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T06:17:37Z",
+    last_login_at: "2026-10-30T06:17:37Z"
+  },
+  {
+    id: "4ce7ec8e1bc1441698493dd8ce4ccddb",
+    email: "liveuser@integralgroups.in",
+    full_name: "Creator",
+    avatar_url: "",
+    ip_address: "34.238.192.57",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T10:18:46Z",
+    last_login_at: "2026-10-30T10:18:46Z"
+  },
+  {
+    id: "a1831eea266f406f910d388f44c116db",
+    email: "creator@preyt.com",
+    full_name: "Test Creator",
+    avatar_url: "",
+    ip_address: "127.0.0.1",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T11:51:04Z",
+    last_login_at: "2026-10-30T11:51:04Z"
+  },
+  {
+    id: "959ceca2b8c347c2a28e1c19377885ad",
+    email: "awesomecreator@preyt.com",
+    full_name: "Awesome Creator",
+    avatar_url: "",
+    ip_address: "127.0.0.1",
+    country: "IN",
+    auth_provider: "credentials",
+    created_at: "2026-10-30T11:59:34Z",
+    last_login_at: "2026-10-30T11:59:34Z"
+  }
+]
+
+function ensureStorageDir(): void {
+  try {
+    if (!fs.existsSync(STORAGE_DIR)) {
+      fs.mkdirSync(STORAGE_DIR, { recursive: true })
+    }
+  } catch (err) {
+    // Non-fatal if read-only filesystem (e.g. edge lambdas)
+  }
+}
+
+export function getAllRegisteredUsers(): RegisteredUserRecord[] {
+  if (memoryUsers !== null && memoryUsers.length > 0) {
+    return memoryUsers
+  }
+
+  ensureStorageDir()
+  let fileUsers: RegisteredUserRecord[] = []
+
+  const pathsToTry = [STORAGE_FILE, TMP_STORAGE_FILE]
+  for (const filePath of pathsToTry) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, "utf-8")
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          fileUsers = parsed
+          break
+        }
+      }
+    } catch (e) {
+      // Continue to next path
+    }
+  }
+
+  // Merge seed users with file users, keyed by email
+  const userMap = new Map<string, RegisteredUserRecord>()
+  for (const u of SEED_USERS) {
+    userMap.set(u.email.toLowerCase(), u)
+  }
+  for (const u of fileUsers) {
+    const existing = userMap.get(u.email.toLowerCase())
+    userMap.set(u.email.toLowerCase(), { ...existing, ...u })
+  }
+
+  // Cross-reference visitor telemetry events for zero-loss recovery of authenticated users
+  try {
+    const visitorEvents = getAllVisitorEvents()
+    for (const v of visitorEvents) {
+      if (v.user_email && v.user_email.trim() && v.user_email.includes("@")) {
+        const cleanEmail = v.user_email.toLowerCase().trim()
+        if (!userMap.has(cleanEmail)) {
+          userMap.set(cleanEmail, {
+            id: `usr_v_${cleanEmail.replace(/[^a-z0-9]/g, "_")}`,
+            email: cleanEmail,
+            full_name: v.user_name || cleanEmail.split("@")[0],
+            ip_address: v.ip_address,
+            country: v.country || "Unknown",
+            auth_provider: v.referrer?.includes("google") ? "google" : "email",
+            created_at: v.created_at,
+            last_login_at: v.created_at,
+            connected_channel: null
+          })
+        }
+      }
+    }
+  } catch (err: any) {
+    // Non-fatal
+  }
+
+  const deletedEmails = readDeletedEmails()
+  const merged = Array.from(userMap.values())
+    .filter((u) => !deletedEmails.has(u.email.toLowerCase().trim()))
+    .map((u) => ({
+      ...u,
+      plan_tier: u.plan_tier || "free",
+      is_verified: Boolean(u.is_verified || u.auth_provider === "google"),
+    }))
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+
+  memoryUsers = merged
+  return merged
+}
+
+export async function recordUserSignup(params: {
+  id?: string
+  email: string
+  full_name?: string
+  avatar_url?: string
+  google_id?: string
+  ip_address?: string
+  country?: string
+  auth_provider?: string
+  connected_channel?: any
+}): Promise<RegisteredUserRecord> {
+  const cleanEmail = params.email.toLowerCase().trim()
+  const now = new Date().toISOString()
+
+  const existingUsers = getAllRegisteredUsers()
+  const existingIdx = existingUsers.findIndex(u => u.email.toLowerCase() === cleanEmail)
+
+  let record: RegisteredUserRecord
+
+  if (existingIdx >= 0) {
+    const existing = existingUsers[existingIdx]
+    record = {
+      ...existing,
+      full_name: params.full_name || existing.full_name,
+      avatar_url: params.avatar_url || existing.avatar_url,
+      ip_address: params.ip_address || existing.ip_address,
+      country: params.country || existing.country,
+      last_login_at: now,
+      connected_channel: params.connected_channel || existing.connected_channel
+    }
+    existingUsers[existingIdx] = record
+  } else {
+    record = {
+      id: params.id || `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      email: cleanEmail,
+      full_name: params.full_name || cleanEmail.split("@")[0],
+      avatar_url: params.avatar_url || "",
+      google_id: params.google_id || undefined,
+      ip_address: params.ip_address || "127.0.0.1",
+      country: params.country || "Unknown",
+      auth_provider: params.auth_provider || "email",
+      created_at: now,
+      last_login_at: now,
+      connected_channel: params.connected_channel ? {
+        id: params.connected_channel.id,
+        name: params.connected_channel.title || params.connected_channel.name,
+        handle: params.connected_channel.handle,
+        subscribers: params.connected_channel.subscriberCount || params.connected_channel.subscribers,
+        views: params.connected_channel.totalViews || params.connected_channel.views,
+        videos: params.connected_channel.videoCount || params.connected_channel.videos,
+        avatar: params.connected_channel.avatarUrl || params.connected_channel.avatar
+      } : null
+    }
+    existingUsers.unshift(record)
+  }
+
+  // 1. Write to multi-tier persistent store
+persistUsers(existingUsers)
+
+  // 2. Also forward to Python backend database with timeout
+  try {
+    const backendUrl = getBackendBaseUrl()
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 4000)
+
+    await fetch(`${backendUrl}/admin/sync-user`, {
+      method: "POST",
+      headers: getBackendHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        user_id: record.id,
+        email: record.email,
+        full_name: record.full_name,
+        avatar_url: record.avatar_url,
+        google_id: record.google_id,
+        ip_address: record.ip_address,
+        youtube_channel: params.connected_channel
+      }),
+      signal: controller.signal
+    }).catch(err => {
+      console.warn("[User Registry] Python backend sync warning:", err?.message)
+    })
+    clearTimeout(timer)
+  } catch (err: any) {
+    // Non-blocking for client response
+  }
+
+  return record
+}
+
+export async function purgeUserChannel(userEmailOrId: string): Promise<boolean> {
+  const clean = userEmailOrId.toLowerCase().trim()
+  const users = getAllRegisteredUsers()
+  const target = users.find(u => u.email.toLowerCase() === clean || u.id === clean)
+
+  if (!target) return false
+
+  target.connected_channel = null
+  target.last_login_at = new Date().toISOString()
+
+  // 1. Write to multi-tier persistent store
+persistUsers(users)
+
+  // 2. Also forward purge to Python backend database
+  try {
+    const backendUrl = getBackendBaseUrl()
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 4000)
+
+    await fetch(`${backendUrl}/admin/sync-user`, {
+      method: "POST",
+      headers: getBackendHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        user_id: target.id,
+        email: target.email,
+        full_name: target.full_name,
+        youtube_channel: null
+      }),
+      signal: controller.signal
+    }).catch(() => {})
+    clearTimeout(timer)
+  } catch {}
+
+  return true
+}
+
+export function updateRegisteredUser(
+  userEmailOrId: string,
+  patch: {
+    plan_tier?: "free" | "pro" | "agency"
+    is_verified?: boolean
+    admin_notes?: string
+    full_name?: string
+  }
+): RegisteredUserRecord | null {
+  const clean = userEmailOrId.toLowerCase().trim()
+  const users = getAllRegisteredUsers()
+  const idx = users.findIndex((u) => u.email.toLowerCase() === clean || u.id === clean)
+  if (idx === -1) return null
+
+  const updated: RegisteredUserRecord = {
+    ...users[idx],
+    ...(patch.plan_tier ? { plan_tier: patch.plan_tier } : {}),
+    ...(typeof patch.is_verified === "boolean" ? { is_verified: patch.is_verified } : {}),
+    ...(typeof patch.admin_notes === "string" ? { admin_notes: patch.admin_notes } : {}),
+    ...(typeof patch.full_name === "string" && patch.full_name.trim()
+      ? { full_name: patch.full_name.trim() }
+      : {}),
+  }
+
+  users[idx] = updated
+  persistUsers(users)
+  return updated
+}
+
+export function deleteRegisteredUser(userEmailOrId: string): boolean {
+  const clean = userEmailOrId.toLowerCase().trim()
+  const users = getAllRegisteredUsers()
+  const target = users.find((u) => u.email.toLowerCase() === clean || u.id === clean)
+  if (!target) return false
+
+  const deleted = readDeletedEmails()
+  deleted.add(target.email.toLowerCase().trim())
+  persistDeletedEmails(deleted)
+
+  const remaining = users.filter((u) => u.email.toLowerCase() !== target.email.toLowerCase())
+  persistUsers(remaining)
+  return true
+}
