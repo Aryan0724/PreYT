@@ -9,7 +9,7 @@ import { ArrowRight, CheckCircle2, ShieldCheck, Trophy, Layers } from "lucide-re
 
 export const metadata: Metadata = {
   title: "Free YouTube Thumbnail Tester: Compare A/B Variants",
-  description: "Test and compare YouTube thumbnail variants side-by-side on live simulated mobile feeds. Benchmark contrast scores, safe areas, and predicted CTR before publishing.",
+  description: "Compare YouTube thumbnail variants side-by-side on simulated mobile and desktop feeds. Check contrast, subject size and safe zones before you publish. No login required.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/youtube-thumbnail-tester",
   },

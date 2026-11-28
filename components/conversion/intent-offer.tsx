@@ -1,46 +1,54 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ArrowRight, Sparkles, X } from "lucide-react"
+import { ArrowRight, Check, Loader2, Search, Sparkles, X } from "lucide-react"
 import { trackFunnelEvent } from "@/lib/analytics/events"
-import { getOfferTool } from "@/lib/conversion/offer-tools"
+import {
+  getOfferTool,
+  getSearchQueryFromReferrer,
+  matchToolFromPath,
+  matchToolFromQuery,
+  type OfferTool,
+} from "@/lib/conversion/offer-tools"
 
 type IntentOfferProps = {
-  /** Which tool answers this page's problem. */
+  /** Which tool answers this page's problem. Used when no search query is visible. */
   toolId?: string | null
-  /** Slug of the article, for attribution. */
-  postSlug: string
+  /** Slug of the article, for attribution. Optional so feature pages can use the panel. */
+  postSlug?: string
   /** The reader's problem, in their words. */
-  intent: string
-  /** Per-article copy overrides, so the offer repeats this article's problem. */
+  intent?: string
+  /** Per-page copy overrides. */
   eyebrow?: string
   headline?: string
   body?: string
   button?: string
   href?: string
-  /** Dwell before the offer appears. 3s by default. */
+  /** Dwell before the panel appears. Five seconds by default. */
   delayMs?: number
 }
 
+type SubmitState = "idle" | "sending" | "sent" | "error"
+
 /**
- * A non-blocking, intent-matched tool offer.
+ * Large intent panel shown after five seconds of reading.
  *
- * Deliberately NOT a full-screen interstitial: Google's guidance treats overlays
- * that cover the content as intrusive, and the conversion data agrees — popups
- * shown before any engagement raise bounce instead of lowering it. So this is a
- * corner card (bottom sheet on mobile) that never blocks the article, appears
- * once per session, and can be dismissed with the X or Escape.
+ * Personalisation, in priority order:
+ *  1. A search query carried by the referrer (Bing, DuckDuckGo, Yahoo, etc.).
+ *     Google strips the query from referrers, so this is best-effort, not guaranteed.
+ *  2. The article's own topic (toolId/intent), which is what the reader searched
+ *     for in practice on a topic-specific page.
+ *  3. The page path, so the panel also works on standalone feature pages.
  *
- * Triggers, whichever comes first:
- *  - 3 seconds of dwell on desktop, 8 seconds on mobile
- *  - 40% scroll depth
- *  - exit intent (pointer leaving through the top of the viewport)
+ * It is deliberately NOT a blocking interstitial: Google treats overlays that
+ * cover the article as intrusive on mobile. The panel sits beside the text on
+ * desktop and becomes a short bottom sheet on mobile, with a clear close control.
  */
 export function IntentOffer({
   toolId,
-  postSlug,
-  intent,
+  postSlug = "site",
+  intent = "",
   eyebrow,
   headline,
   body,
@@ -48,28 +56,45 @@ export function IntentOffer({
   href,
   delayMs,
 }: IntentOfferProps) {
-  const tool = getOfferTool(toolId)
+  const [tool, setTool] = useState<OfferTool>(() => getOfferTool(toolId))
+  const [query, setQuery] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const [email, setEmail] = useState("")
+  const [submitState, setSubmitState] = useState<SubmitState>("idle")
+  const [submitError, setSubmitError] = useState("")
+  const shown = useRef(false)
+
   const offer = {
-    eyebrow: eyebrow ?? "Free tool for this problem",
+    eyebrow: eyebrow ?? "Free check for this problem",
     headline: headline ?? tool.headline,
     body: body ?? tool.body,
     button: button ?? tool.button,
     href: href ?? tool.href,
   }
-  const [open, setOpen] = useState(false)
-  const [closing, setClosing] = useState(false)
-  const shown = useRef(false)
+
+  // Resolve the search signal once, on mount. The referrer is only available
+  // client-side, and Google normally omits the query, so page intent is the
+  // dependable fallback.
+  useEffect(() => {
+    const referrerQuery = getSearchQueryFromReferrer(document.referrer)
+    const fromQuery = referrerQuery ? matchToolFromQuery(referrerQuery) : null
+    const fromPage = toolId ? getOfferTool(toolId) : matchToolFromPath(window.location.pathname)
+    setQuery(referrerQuery)
+    if (fromQuery) setTool(fromQuery)
+    else if (fromPage) setTool(fromPage)
+  }, [toolId])
 
   const show = useCallback(
     (trigger: string) => {
-      if (shown.current) return
-      if (typeof window === "undefined") return
+      if (shown.current || typeof window === "undefined") return
+      if (document.visibilityState !== "visible") return
       try {
-        if (sessionStorage.getItem("preyt_offer_shown")) return
+        if (sessionStorage.getItem("preyt_intent_panel_v2_shown")) return
         if (sessionStorage.getItem("preyt_tool_clicked")) return
-        sessionStorage.setItem("preyt_offer_shown", "1")
+        sessionStorage.setItem("preyt_intent_panel_v2_shown", "1")
       } catch {
-        // Private mode or storage disabled: still show once per page view.
+        // Storage disabled: still show once for this page view.
       }
       shown.current = true
       setOpen(true)
@@ -78,49 +103,31 @@ export function IntentOffer({
         tool: tool.id,
         trigger,
         intent,
+        query: query || "",
+        source: query ? "search_query" : "page_intent",
       })
     },
-    [postSlug, tool.id, intent]
+    [postSlug, tool.id, intent, query]
   )
 
   useEffect(() => {
     if (typeof window === "undefined") return
-
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches
-    const dwell = delayMs ?? (isDesktop ? 3000 : 3000)
-
-    const timer = window.setTimeout(() => show("dwell"), dwell)
-
-    const onScroll = () => {
-      const doc = document.documentElement
-      const max = doc.scrollHeight - window.innerHeight
-      if (max <= 0) return
-      if (window.scrollY / max >= 0.4) show("scroll")
-    }
-
-    const onExit = (event: MouseEvent) => {
-      if (event.clientY > 0) return
-      if (event.relatedTarget) return
-      show("exit")
-    }
-
-    window.addEventListener("scroll", onScroll, { passive: true })
-    if (isDesktop) document.addEventListener("mouseout", onExit)
-
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener("scroll", onScroll)
-      document.removeEventListener("mouseout", onExit)
-    }
+    const timer = window.setTimeout(() => show("dwell_5s"), delayMs ?? 5000)
+    return () => window.clearTimeout(timer)
   }, [delayMs, show])
 
   const close = useCallback(
-    (reason: "dismiss" | "escape") => {
+    (reason: "dismiss" | "escape" | "not_now") => {
       setClosing(true)
-      trackFunnelEvent("intent_offer_dismissed", { post: postSlug, tool: tool.id, reason })
+      trackFunnelEvent("intent_offer_dismissed", {
+        post: postSlug,
+        tool: tool.id,
+        reason,
+        query: query || "",
+      })
       window.setTimeout(() => setOpen(false), 180)
     },
-    [postSlug, tool.id]
+    [postSlug, tool.id, query]
   )
 
   useEffect(() => {
@@ -132,37 +139,103 @@ export function IntentOffer({
     return () => document.removeEventListener("keydown", onKey)
   }, [open, close])
 
+  const submitEmail = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault()
+      if (!email || submitState === "sending") return
+      trackFunnelEvent("newsletter_signup_started", {
+        post: postSlug,
+        tool: tool.id,
+        surface: "intent_offer",
+        query: query || "",
+      })
+      setSubmitState("sending")
+      setSubmitError("")
+      try {
+        const response = await fetch("/api/capture-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            kind: "newsletter",
+            source: `intent-offer:${postSlug}:${tool.id}`,
+          }),
+        })
+        const data = await response.json()
+        if (!response.ok || !data.success) {
+          throw new Error(data?.error || "Could not sign you up. Please try again.")
+        }
+        setSubmitState("sent")
+        trackFunnelEvent("newsletter_signup_completed", {
+          post: postSlug,
+          tool: tool.id,
+          surface: "intent_offer",
+        })
+      } catch (error) {
+        setSubmitState("error")
+        setSubmitError(error instanceof Error ? error.message : "Could not sign you up.")
+        trackFunnelEvent("newsletter_signup_failed", {
+          post: postSlug,
+          tool: tool.id,
+          surface: "intent_offer",
+        })
+      }
+    },
+    [email, postSlug, tool.id, query, submitState]
+  )
+
   if (!open) return null
 
   return (
     <div
       role="dialog"
       aria-modal="false"
-      aria-label={`Suggested tool: ${tool.name}`}
-      className={`fixed z-40 left-3 right-3 bottom-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[380px] transition-all duration-200 ${
-        closing ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0"
+      aria-labelledby="preyt-intent-offer-title"
+      className={`fixed z-40 inset-x-3 bottom-3 sm:inset-x-auto sm:right-5 sm:top-5 sm:bottom-5 sm:w-[440px] transition-all duration-200 ${
+        closing
+          ? "opacity-0 translate-y-2 sm:translate-x-2 sm:translate-y-0"
+          : "opacity-100 translate-y-0"
       }`}
     >
-      <div className="relative rounded-2xl border border-neutral-200 bg-white shadow-xl overflow-hidden">
-        <div className="h-1 w-full bg-gradient-to-r from-red-600 via-red-500 to-orange-400" />
-        <button
-          type="button"
-          onClick={() => close("dismiss")}
-          aria-label="Dismiss suggestion"
-          className="absolute top-3 right-3 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
+      <div className="relative flex max-h-[62vh] sm:max-h-none h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl">
+        <div className="h-1.5 w-full shrink-0 bg-gradient-to-r from-red-600 via-red-500 to-orange-400" />
 
-        <div className="p-5 pr-12 space-y-3">
-          <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-red-600">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{offer.eyebrow}</span>
+        <div className="flex items-start justify-between gap-3 px-6 pt-5 pb-3">
+          <div className="flex items-start gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-red-600">
+            {query ? <Search className="mt-0.5 w-3.5 h-3.5 shrink-0" /> : <Sparkles className="mt-0.5 w-3.5 h-3.5 shrink-0" />}
+            <span>{query ? `Based on your search: “${query}”` : offer.eyebrow}</span>
           </div>
+          <button
+            type="button"
+            onClick={() => close("dismiss")}
+            aria-label="Dismiss suggestion"
+            className="shrink-0 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-          <h3 className="text-base font-bold text-neutral-950 leading-snug">{offer.headline}</h3>
-          <p className="text-xs text-neutral-600 leading-relaxed">{offer.body}</p>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4 space-y-4">
+          <h3 id="preyt-intent-offer-title" className="text-xl sm:text-2xl font-bold text-neutral-950 leading-snug">
+            {offer.headline}
+          </h3>
+          <p className="text-sm text-neutral-600 leading-relaxed">{offer.body}</p>
 
+          <ul className="space-y-2 border-y border-neutral-100 py-4">
+            {tool.points.map((point) => (
+              <li key={point} className="flex items-start gap-2 text-xs text-neutral-700 leading-relaxed">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+
+          {!query && intent ? (
+            <p className="text-[11px] text-neutral-400">Matched to this article: {intent.slice(0, 110)}</p>
+          ) : null}
+        </div>
+
+        <div className="shrink-0 border-t border-neutral-100 bg-neutral-50 px-6 py-5 space-y-3">
           <Link
             href={offer.href}
             onClick={() => {
@@ -173,27 +246,56 @@ export function IntentOffer({
                 post: postSlug,
                 tool: tool.id,
                 intent,
+                query: query || "",
                 href: offer.href,
               })
             }}
-            className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+            className="inline-flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors"
           >
             {offer.button}
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
 
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            <a
-              href="#newsletter"
-              onClick={() =>
-                trackFunnelEvent("intent_offer_newsletter_clicked", { post: postSlug, tool: tool.id })
-              }
-              className="text-neutral-500 underline underline-offset-2 hover:text-neutral-900"
-            >
-              Or email me the checklist
-            </a>
-            <span className="font-mono text-neutral-400">Free · no card</span>
-          </div>
+          {submitState === "sent" ? (
+            <p role="status" className="flex items-center gap-2 text-xs text-green-700 font-medium">
+              <Check className="w-4 h-4" /> Check your inbox — the checklist is on its way.
+            </p>
+          ) : (
+            <form onSubmit={submitEmail} className="space-y-2">
+              <label htmlFor="preyt-intent-email" className="block text-[11px] text-neutral-500">
+                Want the checklist first? No card, no daily emails.
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="preyt-intent-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  className="min-w-0 flex-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                />
+                <button
+                  type="submit"
+                  disabled={submitState === "sending"}
+                  className="shrink-0 rounded-lg border border-neutral-900 bg-neutral-900 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-neutral-800 disabled:opacity-60"
+                >
+                  {submitState === "sending" ? <Loader2 className="w-4 h-4 animate-spin" /> : "Email me"}
+                </button>
+              </div>
+              {submitState === "error" ? (
+                <p role="alert" className="text-[11px] text-red-600">{submitError}</p>
+              ) : null}
+            </form>
+          )}
+
+          <button
+            type="button"
+            onClick={() => close("not_now")}
+            className="w-full text-center text-[11px] text-neutral-400 hover:text-neutral-700"
+          >
+            Not now — keep reading
+          </button>
         </div>
       </div>
     </div>

@@ -108,3 +108,73 @@ export function getOfferTool(id?: string | null): OfferTool {
   if (!id) return DEFAULT_OFFER_TOOL
   return OFFER_TOOLS[id] ?? DEFAULT_OFFER_TOOL
 }
+
+/** Which tool answers a given search query. Longer/more specific terms win. */
+const QUERY_MATCHES: Array<{ toolId: string; terms: string[] }> = [
+  {
+    toolId: "thumbnail-tester",
+    terms: ["a/b", "a b test", "compare thumbnail", "two thumbnail", "variant", "which thumbnail", "test thumbnail"],
+  },
+  {
+    toolId: "public-feed-previewer",
+    terms: ["feed preview", "feed simulator", "simulate feed", "timestamp badge", "duration badge", "how will it look"],
+  },
+  {
+    toolId: "title-analyzer",
+    terms: ["title", "truncat", "cut off", "character limit", "headline", "hook", "title length", "mobile title"],
+  },
+  {
+    toolId: "content-gap-finder",
+    terms: ["content gap", "whitespace", "underserved", "competition", "gap analysis", "what to make"],
+  },
+  {
+    toolId: "idea-generator",
+    terms: ["idea", "topic", "video idea", "generate", "what should i make"],
+  },
+  {
+    toolId: "thumbnail-analyzer",
+    terms: ["thumbnail", "contrast", "clutter", "safe zone", "dark mode", "blurry", "legib", "focal", "feed size"],
+  },
+]
+
+/** Pick the tool whose terms appear in a query. Returns null when nothing matches. */
+export function matchToolFromQuery(query: string): OfferTool | null {
+  const q = query.toLowerCase()
+  for (const group of QUERY_MATCHES) {
+    if (group.terms.some((term) => q.includes(term))) return OFFER_TOOLS[group.toolId]
+  }
+  return null
+}
+
+/** Pick the tool from a page path (useful when the panel is dropped on a feature page). */
+export function matchToolFromPath(pathname: string): OfferTool | null {
+  const p = pathname.toLowerCase()
+  if (p.includes("title")) return OFFER_TOOLS["title-analyzer"]
+  if (p.includes("thumbnail-tester")) return OFFER_TOOLS["thumbnail-tester"]
+  if (p.includes("thumbnail") || p.includes("contrast") || p.includes("safe-zone")) return OFFER_TOOLS["thumbnail-analyzer"]
+  if (p.includes("content-gap")) return OFFER_TOOLS["content-gap-finder"]
+  if (p.includes("idea")) return OFFER_TOOLS["idea-generator"]
+  if (p.includes("feed")) return OFFER_TOOLS["public-feed-previewer"]
+  return null
+}
+
+/** Read an inbound search query from the referrer when the engine passes one. */
+export function getSearchQueryFromReferrer(referrer: string): string | null {
+  if (!referrer) return null
+  try {
+    const url = new URL(referrer)
+    const host = url.hostname.replace(/^www\./, "")
+    const engines = [
+      "google.", "bing.", "duckduckgo.", "yahoo.", "brave.", "ecosia.",
+      "startpage.", "yandex.", "search.", "mojeek.", "qwant.",
+    ]
+    if (!engines.some((e) => host.includes(e))) return null
+    for (const key of ["q", "query", "text", "p"]) {
+      const value = url.searchParams.get(key)
+      if (value && value.trim()) return value.trim().slice(0, 120)
+    }
+    return null
+  } catch {
+    return null
+  }
+}
