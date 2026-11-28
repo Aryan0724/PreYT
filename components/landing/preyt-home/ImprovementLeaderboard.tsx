@@ -55,31 +55,36 @@ export function ImprovementLeaderboard() {
       // Ignore storage errors
     }
 
-    fetch("/api/suggestions?sort=top")
+    fetch("/api/suggestions?sort=top", { cache: "no-store" })
       .then((res) => res.json())
       .then((json: { success?: boolean; suggestions?: Array<Record<string, unknown>> }) => {
-        if (json?.success && Array.isArray(json.suggestions) && json.suggestions.length > 0) {
-          const remoteEntries: LeaderboardEntry[] = json.suggestions.map((s) => ({
-            id: String(s.id || `srv-${Date.now()}`),
-            title: String(s.title || ""),
-            details: String(s.description || ""),
-            author: String(s.author_name || "Creator Member"),
-            channelSize: String(s.author_channel || "YouTube Creator"),
-            category: "Audit Engine",
-            status: mapStatusLabel(String(s.status || "")),
-            upvotes: Number(s.upvotes ?? 1),
-            downvotes: Number(s.downvotes ?? 0),
-            createdAt: s.created_at ? new Date(String(s.created_at)).getTime() : Date.now(),
-            timeLabel: s.created_at ? new Date(String(s.created_at)).toLocaleDateString() : "Recently",
-          }));
-          setEntries((curr) => {
-            const byId = new Map<string, LeaderboardEntry>();
-            for (const item of remoteEntries) byId.set(item.id, item);
-            for (const item of curr) {
-              if (!byId.has(item.id)) byId.set(item.id, item);
-            }
-            return Array.from(byId.values());
+        if (json?.success && Array.isArray(json.suggestions)) {
+          const remoteEntries: LeaderboardEntry[] = json.suggestions.map((s) => {
+            const rawCat = String(s.category || "").toLowerCase();
+            const mappedCategory: FeedbackCategory =
+              rawCat.includes("feed") || rawCat.includes("mobile") || rawCat.includes("thumb")
+                ? "Feed Simulator"
+                : rawCat.includes("out") || rawCat.includes("trend") || rawCat.includes("radar")
+                  ? "Outliers & Radar"
+                  : rawCat.includes("split") || rawCat.includes("a/b") || rawCat.includes("compare")
+                    ? "A/B Split Lab"
+                    : "Audit Engine";
+
+            return {
+              id: String(s.id || `srv-${Date.now()}`),
+              title: String(s.title || ""),
+              details: String(s.description || ""),
+              author: String(s.author_name || "Creator Member"),
+              channelSize: String(s.author_channel || "YouTube Creator"),
+              category: mappedCategory,
+              status: mapStatusLabel(String(s.status || "")),
+              upvotes: Number(s.upvotes ?? 1),
+              downvotes: Number(s.downvotes ?? 0),
+              createdAt: s.created_at ? new Date(String(s.created_at)).getTime() : Date.now(),
+              timeLabel: s.created_at ? new Date(String(s.created_at)).toLocaleDateString() : "Recently",
+            };
           });
+          setEntries(remoteEntries);
         }
       })
       .catch(() => {

@@ -57,6 +57,7 @@ const COMMAND_DESTINATIONS = [
   { label: "PreYT AI Hooks Generator", keywords: "ai hooks script ideas", href: "/dashboard/ideas", icon: Sparkles },
   { label: "My Channel Breakdown", keywords: "channel dna benchmark peers winners", href: "/dashboard/channel", icon: Tv },
   { label: "Account & Channel Settings", keywords: "settings niche preferences", href: "/dashboard/settings", icon: SettingsIcon },
+  { label: "Admin Console (CMS, Users, Health)", keywords: "admin cms pricing reviews testimonials users health", href: "/dashboard/admin", icon: ShieldCheck },
 ]
 
 function DashboardShellInner({
@@ -193,6 +194,7 @@ function DashboardShellInner({
     { label: "AI Hooks", icon: Sparkles, href: "/dashboard/ideas" },
     { label: "My Channel Breakdown", icon: Tv, href: "/dashboard/channel" },
     { label: "Settings", icon: SettingsIcon, href: "/dashboard/settings" },
+    { label: "Admin Console", icon: ShieldCheck, href: "/dashboard/admin" },
     { label: "Help & Docs", icon: HelpCircle, href: "/help-center" },
   ]
 
@@ -368,6 +370,15 @@ function DashboardShellInner({
                     >
                       <SettingsIcon className="w-4 h-4 text-slate-400" />
                       <span>Account &amp; Channel Settings</span>
+                    </Link>
+
+                    <Link
+                      href="/dashboard/admin"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-amber-800 bg-amber-50/60 hover:bg-amber-100/70 transition-colors"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-amber-600" />
+                      <span>Admin Console (CMS &amp; Users)</span>
                     </Link>
 
                     <button

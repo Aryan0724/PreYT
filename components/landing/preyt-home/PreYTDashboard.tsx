@@ -241,8 +241,10 @@ function MiniReachSparkline({ points }: { points: number[] }) {
 
 export function PreYTDashboard({
   titleInputRef,
+  defaultOutlierNiche = "tech",
 }: {
   titleInputRef: React.RefObject<HTMLInputElement | null>;
+  defaultOutlierNiche?: string;
 }) {
   const [archetypeIndex, setArchetypeIndex] = useState(0);
   const [sampleIndex, setSampleIndex] = useState(0);
@@ -261,6 +263,81 @@ export function PreYTDashboard({
   const [tourActive, setTourActive] = useState(true);
   const [tourStepIdx, setTourStepIdx] = useState(0);
   const [tourClicking, setTourClicking] = useState(false);
+  const [liveOutliers, setLiveOutliers] = useState(outlierBenchmarks);
+
+  useEffect(() => {
+    let active = true;
+    const formatCompactViews = (num: number) => {
+      if (!num || num <= 0) return "0";
+      if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+      if (num >= 1_000) return `${(num / 1_000).toFixed(0)}K`;
+      return String(num);
+    };
+
+    fetch(
+      `/api/creator/outlier?niche=${encodeURIComponent(defaultOutlierNiche || "tech")}&limit=5`,
+      { cache: "no-store" },
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          json: {
+            data?: {
+              outliers?: Array<{
+                title?: string;
+                channel_name?: string;
+                channel?: string;
+                video_views?: number;
+                views?: number;
+                channel_avg_views?: number;
+                outlier_ratio?: number;
+                multiplier?: number;
+              }>;
+            };
+            outliers?: Array<{
+              title?: string;
+              channel_name?: string;
+              channel?: string;
+              video_views?: number;
+              views?: number;
+              channel_avg_views?: number;
+              outlier_ratio?: number;
+              multiplier?: number;
+            }>;
+          } | null,
+        ) => {
+          const list = Array.isArray(json?.data?.outliers)
+            ? json.data.outliers
+            : Array.isArray(json?.outliers)
+              ? json.outliers
+              : [];
+          if (!active || list.length === 0) return;
+          setLiveOutliers(
+            list.map((o) => {
+              const title = String(o.title || "Untitled Video");
+              const viewsNum = Number(o.video_views ?? o.views ?? 0);
+              const avgNum = Number(o.channel_avg_views ?? 0);
+              const ratioNum = Number(o.outlier_ratio ?? o.multiplier ?? 1);
+              return {
+                niche: defaultOutlierNiche || "YouTube",
+                title,
+                channel: String(o.channel_name || o.channel || "Creator"),
+                baseline: avgNum > 0 ? formatCompactViews(avgNum) : "Baseline",
+                views: viewsNum > 0 ? formatCompactViews(viewsNum) : "Trending",
+                ratio: `${ratioNum.toFixed(1)}×`,
+                titleChars: title.length,
+                hook: title.slice(0, 48),
+              };
+            }),
+          );
+        },
+      )
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [defaultOutlierNiche]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -428,7 +505,7 @@ export function PreYTDashboard({
     }
   }
 
-  const filteredOutliers = outlierBenchmarks.filter(
+  const filteredOutliers = liveOutliers.filter(
     (item) =>
       !searchQuery.trim() ||
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -1584,7 +1661,7 @@ export function PreYTDashboard({
           {activeTab === "outliers" && (
             <div className="pm-section">
               <div className="pm-list">
-                {outlierBenchmarks.slice(0, 2).map((o) => (
+                {liveOutliers.slice(0, 2).map((o) => (
                   <div key={o.title} className="pm-outlier-row">
                     <div className="pm-outlier-top">
                       <span className="pm-badge-good">{o.ratio} Avg</span>

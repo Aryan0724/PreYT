@@ -76,6 +76,23 @@ export default function TopicIntelligencePage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<TopicPayload | null>(null)
+  const [quickTopics, setQuickTopics] = useState<string[]>(QUICK_TOPICS)
+
+  useEffect(() => {
+    let active = true
+    fetch("/api/cms/public", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { data?: { siteConfig?: { topicQuickTopics?: string[] } } } | null) => {
+        const list = json?.data?.siteConfig?.topicQuickTopics
+        if (active && Array.isArray(list) && list.length > 0) {
+          setQuickTopics(list)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const searchTopic = async (overrideTopic?: string, overrideRegion?: string) => {
     const q = (overrideTopic ?? keyword).trim()
@@ -181,7 +198,7 @@ export default function TopicIntelligencePage() {
         {/* Quick Topic Suggestions */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <span className="text-[11px] font-medium text-slate-400 mr-1">Try examples:</span>
-          {QUICK_TOPICS.map((t) => (
+          {quickTopics.map((t) => (
             <button
               key={t}
               type="button"

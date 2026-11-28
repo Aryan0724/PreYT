@@ -327,6 +327,19 @@ export function Sidebar({
         </Link>
 
         <Link
+          href="/dashboard/admin"
+          className={cn(
+            "flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors",
+            pathname.startsWith("/dashboard/admin")
+              ? "bg-slate-900 text-white"
+              : "text-slate-700 hover:text-slate-950 hover:bg-amber-50/70"
+          )}
+        >
+          <ShieldCheck className={cn("h-4 w-4 shrink-0", pathname.startsWith("/dashboard/admin") ? "text-amber-300" : "text-amber-600")} />
+          <span>Admin Console</span>
+        </Link>
+
+        <Link
           href="/help-center"
           className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
         >

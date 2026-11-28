@@ -13,6 +13,9 @@ export interface RegisteredUserRecord {
   ip_address?: string
   country?: string
   auth_provider?: string
+  plan_tier?: "free" | "pro" | "agency"
+  is_verified?: boolean
+  admin_notes?: string
   created_at: string
   last_login_at: string
   connected_channel?: {
@@ -29,9 +32,43 @@ export interface RegisteredUserRecord {
 const STORAGE_DIR = path.join(process.cwd(), "backend", "storage")
 const STORAGE_FILE = path.join(STORAGE_DIR, "registered_users.json")
 const TMP_STORAGE_FILE = path.join(os.tmpdir(), "preyt_registered_users.json")
+const DELETED_STORAGE_FILE = path.join(STORAGE_DIR, "deleted_users.json")
+const TMP_DELETED_STORAGE_FILE = path.join(os.tmpdir(), "preyt_deleted_users.json")
 
 // Multi-tier memory cache to survive serverless invocations
 let memoryUsers: RegisteredUserRecord[] | null = null
+
+function readDeletedEmails(): Set<string> {
+  const deleted = new Set<string>(["qa.studio.verifier@preyt.local"])
+  for (const filePath of [DELETED_STORAGE_FILE, TMP_DELETED_STORAGE_FILE]) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const parsed = JSON.parse(fs.readFileSync(filePath, "utf-8"))
+        if (Array.isArray(parsed)) {
+          for (const email of parsed) {
+            if (typeof email === "string" && email.trim()) {
+              deleted.add(email.toLowerCase().trim())
+            }
+          }
+        }
+      }
+    } catch {}
+  }
+  return deleted
+}
+
+function persistDeletedEmails(emails: Set<string>): void {
+  const list = Array.from(emails)
+  for (const filePath of [DELETED_STORAGE_FILE, TMP_DELETED_STORAGE_FILE]) {
+    try {
+      const dir = path.dirname(filePath)
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true })
+      }
+      fs.writeFileSync(filePath, JSON.stringify(list, null, 2), "utf-8")
+    } catch {}
+  }
+}
 
 function getWritableFilePath(): string {
   try {
@@ -235,9 +272,15 @@ export function getAllRegisteredUsers(): RegisteredUserRecord[] {
     // Non-fatal
   }
 
-  const merged = Array.from(userMap.values()).sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  )
+  const deletedEmails = readDeletedEmails()
+  const merged = Array.from(userMap.values())
+    .filter((u) => !deletedEmails.has(u.email.toLowerCase().trim()))
+    .map((u) => ({
+      ...u,
+      plan_tier: u.plan_tier || "free",
+      is_verified: Boolean(u.is_verified || u.auth_provider === "google"),
+    }))
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 
   memoryUsers = merged
   return merged
@@ -365,5 +408,49 @@ persistUsers(users)
     clearTimeout(timer)
   } catch {}
 
+  return true
+}
+
+export function updateRegisteredUser(
+  userEmailOrId: string,
+  patch: {
+    plan_tier?: "free" | "pro" | "agency"
+    is_verified?: boolean
+    admin_notes?: string
+    full_name?: string
+  }
+): RegisteredUserRecord | null {
+  const clean = userEmailOrId.toLowerCase().trim()
+  const users = getAllRegisteredUsers()
+  const idx = users.findIndex((u) => u.email.toLowerCase() === clean || u.id === clean)
+  if (idx === -1) return null
+
+  const updated: RegisteredUserRecord = {
+    ...users[idx],
+    ...(patch.plan_tier ? { plan_tier: patch.plan_tier } : {}),
+    ...(typeof patch.is_verified === "boolean" ? { is_verified: patch.is_verified } : {}),
+    ...(typeof patch.admin_notes === "string" ? { admin_notes: patch.admin_notes } : {}),
+    ...(typeof patch.full_name === "string" && patch.full_name.trim()
+      ? { full_name: patch.full_name.trim() }
+      : {}),
+  }
+
+  users[idx] = updated
+  persistUsers(users)
+  return updated
+}
+
+export function deleteRegisteredUser(userEmailOrId: string): boolean {
+  const clean = userEmailOrId.toLowerCase().trim()
+  const users = getAllRegisteredUsers()
+  const target = users.find((u) => u.email.toLowerCase() === clean || u.id === clean)
+  if (!target) return false
+
+  const deleted = readDeletedEmails()
+  deleted.add(target.email.toLowerCase().trim())
+  persistDeletedEmails(deleted)
+
+  const remaining = users.filter((u) => u.email.toLowerCase() !== target.email.toLowerCase())
+  persistUsers(remaining)
   return true
 }

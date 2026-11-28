@@ -8,15 +8,45 @@ import "./styles/final-polish.css";
 import { AuthModal, GoogleIcon, triggerDirectGoogleLogin } from "./AuthModal";
 import { BlackHole } from "./BlackHole";
 import { BlogsSection } from "./BlogsSection";
-import { CustomerReviews } from "./CustomerReviews";
+import { CustomerReviews, type PublicTestimonial } from "./CustomerReviews";
 import { FeaturesEducation } from "./FeaturesEducation";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { HowWeDoItPage } from "./HowWeDoItPage";
 import { ImprovementLeaderboard } from "./ImprovementLeaderboard";
 import { PreYTDashboard } from "./PreYTDashboard";
-import { PricingSection } from "./PricingSection";
+import { PricingSection, type PublicPricingTier } from "./PricingSection";
 import { ResourcesPage } from "./ResourcesPage";
+
+interface PublicSiteConfig {
+  heroBadge?: string;
+  heroEyebrow?: string;
+  heroHeadline?: string;
+  heroPrimaryCta?: string;
+  defaultOutlierNiche?: string;
+  featuredDemoHandle?: string;
+  reviewsHeading?: string;
+  reviewsSubheading?: string;
+  reviewsRating?: string;
+  reviewsRatingLabel?: string;
+  pricingHeading?: string;
+  pricingSubheading?: string;
+}
+
+interface PublicAnnouncement {
+  badge?: string;
+  message?: string;
+  linkUrl?: string;
+  variant?: "gradient-red" | "dark-slate" | "emerald-success" | "amber-warning";
+  isActive?: boolean;
+}
+
+interface PublicCmsData {
+  announcement?: PublicAnnouncement;
+  testimonials?: PublicTestimonial[];
+  pricing?: PublicPricingTier[];
+  siteConfig?: PublicSiteConfig;
+}
 
 type PageView = "home" | "how-we-do-it" | "resources";
 
@@ -40,12 +70,29 @@ export function PreytLandingClient() {
   const [authOpen, setAuthOpen] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
   const [view, setView] = useState<PageView>("home");
+  const [publicCms, setPublicCms] = useState<PublicCmsData | null>(null);
+  const [announcementDismissed, setAnnouncementDismissed] = useState(false);
 
   useEffect(() => {
     const syncHash = () => setView(getViewFromHash(window.location.hash));
     syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/cms/public", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { status?: string; data?: PublicCmsData } | null) => {
+        if (active && json?.status === "success" && json.data) {
+          setPublicCms(json.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -141,8 +188,88 @@ export function PreytLandingClient() {
     }
   }
 
+  const siteCfg = publicCms?.siteConfig;
+  const activeAnnouncement =
+    !announcementDismissed && publicCms?.announcement?.isActive && publicCms.announcement.message
+      ? publicCms.announcement
+      : null;
+
+  const announcementBg =
+    activeAnnouncement?.variant === "emerald-success"
+      ? "linear-gradient(90deg, #059669, #10b981)"
+      : activeAnnouncement?.variant === "amber-warning"
+        ? "linear-gradient(90deg, #d97706, #f59e0b)"
+        : activeAnnouncement?.variant === "dark-slate"
+          ? "linear-gradient(90deg, #0f172a, #1e293b)"
+          : "linear-gradient(90deg, #dc2626, #ea580c)";
+
   return (
     <div id="top" className="preyt-landing-root">
+      {activeAnnouncement && (
+        <div
+          role="region"
+          aria-label="Announcement"
+          style={{
+            background: announcementBg,
+            color: "#ffffff",
+            padding: "8px 16px",
+            fontSize: "13px",
+            fontWeight: 600,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "10px",
+            flexWrap: "wrap",
+            position: "relative",
+            zIndex: 60,
+          }}
+        >
+          {activeAnnouncement.badge && (
+            <span
+              style={{
+                background: "rgba(255,255,255,0.2)",
+                padding: "2px 8px",
+                borderRadius: "999px",
+                fontSize: "11px",
+                fontWeight: 800,
+                letterSpacing: "0.04em",
+              }}
+            >
+              {activeAnnouncement.badge}
+            </span>
+          )}
+          <span>{activeAnnouncement.message}</span>
+          {activeAnnouncement.linkUrl && (
+            <a
+              href={activeAnnouncement.linkUrl}
+              style={{
+                color: "#ffffff",
+                textDecoration: "underline",
+                fontWeight: 700,
+              }}
+            >
+              Explore →
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setAnnouncementDismissed(true)}
+            aria-label="Dismiss announcement"
+            style={{
+              background: "transparent",
+              border: "none",
+              color: "rgba(255,255,255,0.85)",
+              cursor: "pointer",
+              fontSize: "15px",
+              lineHeight: 1,
+              marginLeft: "6px",
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       {view === "home" ? (
         <>
           <section className="hero">
@@ -154,11 +281,13 @@ export function PreytLandingClient() {
 
             <div className="hero-copy">
               <div className="eyebrow">
-                <span>FREE</span>
-                Pre-upload YouTube packaging &amp; CTR Intelligence
+                <span>{siteCfg?.heroBadge || "FREE"}</span>
+                {siteCfg?.heroEyebrow || "Pre-upload YouTube packaging & CTR Intelligence"}
               </div>
 
-              <h1>PreYT fixes your title &amp; thumbnail before you hit upload</h1>
+              <h1>
+                {siteCfg?.heroHeadline || "PreYT fixes your title & thumbnail before you hit upload"}
+              </h1>
 
               <div className="hero-cta-row">
                 <button
@@ -166,7 +295,7 @@ export function PreytLandingClient() {
                   className="button button-dark hero-main-cta"
                   onClick={() => setAuthOpen(true)}
                 >
-                  Test My Video Free
+                  {siteCfg?.heroPrimaryCta || "Test My Video Free"}
                 </button>
                 <button
                   type="button"
@@ -183,7 +312,10 @@ export function PreytLandingClient() {
             <BlackHole />
 
             <div className="board-wrap" id="audit">
-              <PreYTDashboard titleInputRef={titleInputRef} />
+              <PreYTDashboard
+                titleInputRef={titleInputRef}
+                defaultOutlierNiche={siteCfg?.defaultOutlierNiche}
+              />
             </div>
           </section>
 
@@ -193,8 +325,20 @@ export function PreytLandingClient() {
               onOpenHowWeDoIt={() => handleNavigate("#how-we-do-it")}
             />
             <ImprovementLeaderboard />
-            <CustomerReviews onJumpToAudit={jumpToLiveAudit} />
-            <PricingSection onOpenAuth={() => setAuthOpen(true)} />
+            <CustomerReviews
+              onJumpToAudit={jumpToLiveAudit}
+              testimonials={publicCms?.testimonials}
+              heading={siteCfg?.reviewsHeading}
+              subheading={siteCfg?.reviewsSubheading}
+              rating={siteCfg?.reviewsRating}
+              ratingLabel={siteCfg?.reviewsRatingLabel}
+            />
+            <PricingSection
+              onOpenAuth={() => setAuthOpen(true)}
+              tiers={publicCms?.pricing}
+              heading={siteCfg?.pricingHeading}
+              subheading={siteCfg?.pricingSubheading}
+            />
           </div>
 
           <div className="solar-rise-transition" />

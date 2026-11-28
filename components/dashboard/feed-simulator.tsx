@@ -25,6 +25,7 @@ export interface FeedSimulatorProps {
   clashRisk?: boolean
   warnings?: string[]
   initialViewMode?: "desktop" | "mobile" | "sidebar"
+  niche?: string
 }
 
 interface CompetitorVideo {
@@ -39,63 +40,22 @@ interface CompetitorVideo {
   verified?: boolean
 }
 
-const BENCHMARK_VIDEOS: CompetitorVideo[] = [
-  {
-    id: "comp_1",
-    title: "Why Apple's M4 Chip Just Destroyed Intel (Real Benchmarks)",
-    channel: "Marques Brownlee",
-    channelInitial: "MB",
-    views: "2.4M views",
-    timeAgo: "1 day ago",
-    duration: "14:22",
-    thumbnail: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=80",
-    verified: true
-  },
-  {
-    id: "comp_2",
-    title: "10 AI Tools That Feel Like Cheating in 2026 (Free & Insane)",
-    channel: "Fireship",
-    channelInitial: "FS",
-    views: "1.1M views",
-    timeAgo: "4 hours ago",
-    duration: "8:05",
-    thumbnail: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80",
-    verified: true
-  },
-  {
-    id: "comp_3",
-    title: "The Math Problem That Baffled Nobel Prize Winners for 40 Years",
-    channel: "Veritasium",
-    channelInitial: "V",
-    views: "4.8M views",
-    timeAgo: "3 days ago",
-    duration: "18:41",
-    thumbnail: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&q=80",
-    verified: true
-  },
-  {
-    id: "comp_4",
-    title: "How I Built a $100k/Month Business Working 3 Hours a Day",
-    channel: "Ali Abdaal",
-    channelInitial: "AA",
-    views: "890K views",
-    timeAgo: "2 days ago",
-    duration: "21:15",
-    thumbnail: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80",
-    verified: true
-  },
-  {
-    id: "comp_5",
-    title: "I Survived 100 Hours in an Underwater Vault",
-    channel: "MrBeast",
-    channelInitial: "MB",
-    views: "48M views",
-    timeAgo: "5 days ago",
-    duration: "19:54",
-    thumbnail: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
-    verified: true
-  }
-]
+function formatCompactCount(num: number): string {
+  if (!num || num <= 0) return "Trending"
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M views`
+  if (num >= 1_000) return `${(num / 1_000).toFixed(0)}K views`
+  return `${num.toLocaleString()} views`
+}
+
+function formatRelativePublished(iso: string): string {
+  if (!iso) return "Recent"
+  const diffDays = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86400000))
+  if (diffDays <= 0) return "Today"
+  if (diffDays === 1) return "1 day ago"
+  if (diffDays < 30) return `${diffDays} days ago`
+  const months = Math.max(1, Math.round(diffDays / 30))
+  return months === 1 ? "1 month ago" : `${months} months ago`
+}
 
 const FEED_PILLS = ["All", "Podcasts", "Artificial Intelligence", "Gaming", "Computers", "Recently Uploaded", "Watched"]
 
@@ -105,16 +65,62 @@ export function FeedSimulator({
   channelName = "Your Channel",
   clashRisk = false,
   warnings = [],
-  initialViewMode = "desktop"
+  initialViewMode = "desktop",
+  niche = "tech"
 }: FeedSimulatorProps) {
   const [viewMode, setViewMode] = useState<"desktop" | "mobile" | "sidebar">(initialViewMode)
   const [themeMode, setThemeMode] = useState<"dark" | "light">("dark")
   const [showDangerZone, setShowDangerZone] = useState<boolean>(true)
   const [highlightMyVideo, setHighlightMyVideo] = useState<boolean>(true)
+  const [competitorVideos, setCompetitorVideos] = useState<CompetitorVideo[]>([])
 
   React.useEffect(() => {
     setViewMode(initialViewMode)
   }, [initialViewMode])
+
+  React.useEffect(() => {
+    let active = true
+    fetch(`/api/creator/outlier?niche=${encodeURIComponent(niche || "tech")}&limit=5`, {
+      cache: "no-store"
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { data?: { outliers?: Array<Record<string, any>> }; outliers?: Array<Record<string, any>> } | null) => {
+        const list = Array.isArray(json?.data?.outliers)
+          ? json.data.outliers
+          : Array.isArray(json?.outliers)
+            ? json.outliers
+            : []
+        if (!active || list.length === 0) return
+        const mapped: CompetitorVideo[] = list.slice(0, 5).map((item, idx) => {
+          const ch = String(item.channel_name || item.channel || "YouTube Creator")
+          const initials = ch
+            .split(" ")
+            .map((p) => p[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase() || "YT"
+          const videoId = String(item.video_id || item.id || `comp_${idx}`)
+          return {
+            id: videoId,
+            title: String(item.title || "Competing Niche Video"),
+            channel: ch,
+            channelInitial: initials,
+            views: formatCompactCount(Number(item.video_views ?? item.views ?? 0)),
+            timeAgo: formatRelativePublished(String(item.published_at || "")),
+            duration: idx % 2 === 0 ? "14:20" : "11:08",
+            thumbnail:
+              String(item.thumbnail_url || item.thumbnail || "") ||
+              `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+            verified: true,
+          }
+        })
+        setCompetitorVideos(mapped)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [niche])
 
   const isDark = themeMode === "dark"
   const mobileCutoff = 52
@@ -132,27 +138,40 @@ export function FeedSimulator({
     verified: false
   }
 
+  const slot = (idx: number): CompetitorVideo =>
+    competitorVideos[idx] || {
+      id: `loading_comp_${idx}`,
+      title: "Loading live competing YouTube video...",
+      channel: "YouTube Feed",
+      channelInitial: "YT",
+      views: "Live feed",
+      timeAgo: "Recent",
+      duration: "12:00",
+      thumbnail: thumbnailUrl,
+      verified: false,
+    }
+
   // Inject user video at position 2 (center spot in 3-column feed)
   const desktopFeed = [
-    BENCHMARK_VIDEOS[0],
+    slot(0),
     userVideo,
-    BENCHMARK_VIDEOS[1],
-    BENCHMARK_VIDEOS[2],
-    BENCHMARK_VIDEOS[3],
-    BENCHMARK_VIDEOS[4]
+    slot(1),
+    slot(2),
+    slot(3),
+    slot(4)
   ]
 
   const mobileFeed = [
-    BENCHMARK_VIDEOS[0],
+    slot(0),
     userVideo,
-    BENCHMARK_VIDEOS[1]
+    slot(1)
   ]
 
   const sidebarFeed = [
     userVideo,
-    BENCHMARK_VIDEOS[0],
-    BENCHMARK_VIDEOS[1],
-    BENCHMARK_VIDEOS[2]
+    slot(0),
+    slot(1),
+    slot(2)
   ]
 
   return (

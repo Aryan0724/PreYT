@@ -101,16 +101,53 @@ export default function AdminTelemetryPage() {
   const [autoRefresh, setAutoRefresh] = useState(true)
 
   // CMS State
-  const [cmsSubTab, setCmsSubTab] = useState<"articles" | "announcement" | "testimonials" | "playbooks">("articles")
+  const [cmsSubTab, setCmsSubTab] = useState<"articles" | "announcement" | "testimonials" | "playbooks" | "site">("articles")
   const [cmsData, setCmsData] = useState<any>({
     articles: [],
     categories: [],
     announcement: null,
     testimonials: [],
-    playbooks: []
+    playbooks: [],
+    pricing: [],
+    siteConfig: null
   })
   const [loadingCms, setLoadingCms] = useState(false)
   const [cmsMessage, setCmsMessage] = useState<string | null>(null)
+  const [siteConfigForm, setSiteConfigForm] = useState<any>({
+    heroBadge: "FREE",
+    heroEyebrow: "Pre-upload YouTube packaging & CTR Intelligence",
+    heroHeadline: "PreYT fixes your title & thumbnail before you hit upload",
+    heroPrimaryCta: "Test My Video Free",
+    defaultOutlierNiche: "tech",
+    featuredDemoHandle: "@AliAbdaal",
+    topicQuickTopicsText: "",
+    hooksQuickTopicsText: "",
+    reviewsHeading: "Why creators check every video in preYT first",
+    reviewsSubheading: "",
+    reviewsRating: "4.9",
+    reviewsRatingLabel: "",
+    pricingHeading: "Pricing",
+    pricingSubheading: "",
+    maintenanceMode: false
+  })
+  const [savingSiteConfig, setSavingSiteConfig] = useState(false)
+  const [pricingForm, setPricingForm] = useState<any[]>([])
+  const [savingPricing, setSavingPricing] = useState(false)
+
+  // CMS: Playbook Editor State
+  const [isEditingPlaybook, setIsEditingPlaybook] = useState(false)
+  const [playbookForm, setPlaybookForm] = useState<any>({
+    id: "",
+    niche: "tech",
+    formulaName: "",
+    multiplier: "5.0x",
+    exampleTitle: "",
+    powerWordsText: "",
+    visualRulesText: ""
+  })
+
+  // User management state
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
 
   // CMS: Article Search & Filter
   const [articleSearch, setArticleSearch] = useState("")
@@ -291,6 +328,17 @@ export default function AdminTelemetryPage() {
         setCmsData(json.data)
         if (json.data.announcement) {
           setAnnouncementForm(json.data.announcement)
+        }
+        if (json.data.siteConfig) {
+          const sc = json.data.siteConfig
+          setSiteConfigForm({
+            ...sc,
+            topicQuickTopicsText: Array.isArray(sc.topicQuickTopics) ? sc.topicQuickTopics.join(", ") : "",
+            hooksQuickTopicsText: Array.isArray(sc.hooksQuickTopics) ? sc.hooksQuickTopics.join(", ") : "",
+          })
+        }
+        if (Array.isArray(json.data.pricing)) {
+          setPricingForm(json.data.pricing)
         }
       }
     } catch (err) {
@@ -566,6 +614,155 @@ export default function AdminTelemetryPage() {
       })
       if (res.ok) fetchCmsData()
     } catch {}
+  }
+
+  // CMS Actions: Save Site Config
+  const handleSaveSiteConfig = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSavingSiteConfig(true)
+    setCmsMessage(null)
+    try {
+      const payload = {
+        ...siteConfigForm,
+        topicQuickTopics: String(siteConfigForm.topicQuickTopicsText || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        hooksQuickTopics: String(siteConfigForm.hooksQuickTopicsText || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      }
+      delete payload.topicQuickTopicsText
+      delete payload.hooksQuickTopicsText
+
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save_site_config", payload })
+      })
+      const json = await res.json()
+      if (res.ok) {
+        setCmsMessage("Homepage & workspace config saved live!")
+        fetchCmsData()
+      } else {
+        setCmsMessage(json.error || "Failed to save site settings")
+      }
+    } catch (err: any) {
+      setCmsMessage(err?.message || "Failed to save site settings")
+    } finally {
+      setSavingSiteConfig(false)
+    }
+  }
+
+  // CMS Actions: Save Pricing Tiers
+  const handleSavePricing = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSavingPricing(true)
+    setCmsMessage(null)
+    try {
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_pricing",
+          payload: { pricing: pricingForm }
+        })
+      })
+      const json = await res.json()
+      if (res.ok) {
+        setCmsMessage("Pricing tiers updated live on homepage!")
+        fetchCmsData()
+      } else {
+        setCmsMessage(json.error || "Failed to update pricing")
+      }
+    } catch (err: any) {
+      setCmsMessage(err?.message || "Failed to update pricing")
+    } finally {
+      setSavingPricing(false)
+    }
+  }
+
+  // CMS Actions: Save / Delete Playbook
+  const handleSavePlaybook = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const payload = {
+        id: playbookForm.id || undefined,
+        niche: playbookForm.niche,
+        formulaName: playbookForm.formulaName,
+        multiplier: playbookForm.multiplier,
+        exampleTitle: playbookForm.exampleTitle,
+        powerWords: String(playbookForm.powerWordsText || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        visualRules: String(playbookForm.visualRulesText || "")
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      }
+      const res = await fetch("/api/admin/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save_playbook", payload })
+      })
+      if (res.ok) {
+        setIsEditingPlaybook(false)
+        setCmsMessage("Packaging playbook saved!")
+        fetchCmsData()
+      }
+    } catch {}
+  }
+
+  const handleDeletePlaybook = async (id: string) => {
+    if (!confirm("Delete this packaging playbook?")) return
+    try {
+      const res = await fetch(`/api/admin/cms?type=playbook&id=${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      })
+      if (res.ok) {
+        setCmsMessage("Playbook deleted")
+        fetchCmsData()
+      }
+    } catch {}
+  }
+
+  // User Actions: Update Plan/Verify & Delete User
+  const handleUpdateUser = async (
+    emailOrId: string,
+    patch: { plan_tier?: string; is_verified?: boolean }
+  ) => {
+    setUpdatingUserId(emailOrId)
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: emailOrId, ...patch })
+      })
+      if (res.ok) {
+        fetchAllData()
+      }
+    } catch {}
+    finally {
+      setUpdatingUserId(null)
+    }
+  }
+
+  const handleDeleteUser = async (email: string) => {
+    if (!confirm(`Remove user ${email} from PreYT registry?`)) return
+    setUpdatingUserId(email)
+    try {
+      const res = await fetch(`/api/admin/users?email=${encodeURIComponent(email)}`, {
+        method: "DELETE"
+      })
+      if (res.ok) {
+        fetchAllData()
+      }
+    } catch {}
+    finally {
+      setUpdatingUserId(null)
+    }
   }
 
   // Channel Inspector Lookup
@@ -851,7 +1048,7 @@ export default function AdminTelemetryPage() {
             PreYT Command Center
           </h1>
           <p className="text-xs text-neutral-500 font-mono flex items-center gap-2 mt-0.5">
-            <span>Storage: Local PC SQLite (backend/storage/preyt.db)</span>
+            <span>Live Registry &amp; CMS Store (backend/storage)</span>
             <span>•</span>
             <span>Refreshed: {lastRefreshed.toLocaleTimeString()}</span>
           </p>
@@ -904,7 +1101,7 @@ export default function AdminTelemetryPage() {
             {telemetry.total_visits}
           </div>
           <div className="text-[11px] text-neutral-500 font-mono">
-            In Local SQLite `preyt.db`
+            Live Visitor Telemetry Store
           </div>
         </Card>
 
@@ -1113,6 +1310,18 @@ export default function AdminTelemetryPage() {
               >
                 <Sliders className="w-3.5 h-3.5" />
                 <span>Packaging Formulas ({cmsData.playbooks?.length || 0})</span>
+              </button>
+
+              <button
+                onClick={() => setCmsSubTab("site")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  cmsSubTab === "site"
+                    ? "bg-red-600 text-white"
+                    : "bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>Site Copy &amp; Pricing</span>
               </button>
             </div>
 
@@ -1768,7 +1977,13 @@ export default function AdminTelemetryPage() {
                   <Card key={t.id} className="p-4 bg-white border-neutral-200 shadow-2xs space-y-3 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
-                        <img src={t.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover border border-neutral-200" />
+                        {t.avatarUrl ? (
+                          <img src={t.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover border border-neutral-200" />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">
+                            {(t.creatorName || "C").slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
                         <div>
                           <h4 className="text-xs font-bold text-neutral-900">{t.creatorName}</h4>
                           <p className="text-[11px] font-mono text-neutral-400">{t.channelHandle} • {t.subscriberCount}</p>
@@ -1783,12 +1998,27 @@ export default function AdminTelemetryPage() {
                       <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
                         CTR: {t.beforeCtr} → {t.afterCtr}
                       </span>
-                      <button
-                        onClick={() => handleDeleteTestimonial(t.id)}
-                        className="text-neutral-400 hover:text-red-600 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTestimonialForm({ ...t })
+                            setIsAddingTestimonial(true)
+                          }}
+                          className="text-neutral-400 hover:text-neutral-900 cursor-pointer"
+                          title="Edit testimonial"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTestimonial(t.id)}
+                          className="text-neutral-400 hover:text-red-600 cursor-pointer"
+                          title="Delete testimonial"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </Card>
                 ))}
@@ -1804,52 +2034,418 @@ export default function AdminTelemetryPage() {
                   <h3 className="text-sm font-bold text-neutral-950">Niche Packaging Playbooks</h3>
                   <p className="text-xs text-neutral-500">Core intelligence engine rulebook and viral multiplier benchmarks</p>
                 </div>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setPlaybookForm({
+                      id: "",
+                      niche: "tech",
+                      formulaName: "",
+                      multiplier: "5.0x",
+                      exampleTitle: "",
+                      powerWordsText: "",
+                      visualRulesText: ""
+                    })
+                    setIsEditingPlaybook(!isEditingPlaybook)
+                  }}
+                  className="text-xs font-bold bg-red-600 hover:bg-red-700 text-white gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{isEditingPlaybook ? "Close Editor" : "Add Playbook"}</span>
+                </Button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {cmsData.playbooks?.map((pb: any) => (
-                  <Card key={pb.id} className="p-4 bg-white border-neutral-200 shadow-2xs space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono font-bold bg-neutral-100 text-neutral-800 px-2 py-0.5 rounded uppercase">
-                        {pb.niche}
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">
-                        {pb.multiplier} Multiplier
-                      </span>
-                    </div>
-
-                    <div>
-                      <h4 className="text-xs font-bold text-neutral-950">{pb.formulaName}</h4>
-                      <p className="text-[11px] font-mono text-neutral-500 italic mt-0.5">
-                        &quot;{pb.exampleTitle}&quot;
-                      </p>
-                    </div>
-
-                    <div className="space-y-1 pt-1">
-                      <span className="text-[10px] font-bold uppercase text-neutral-400">Power Words</span>
-                      <div className="flex items-center gap-1 flex-wrap">
-                        {pb.powerWords?.map((pw: string, i: number) => (
-                          <span key={i} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-50 border border-neutral-200 text-neutral-700">
-                            {pw}
-                          </span>
-                        ))}
+              {isEditingPlaybook && (
+                <Card className="p-5 bg-white border-neutral-200 shadow-sm space-y-4">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-900">
+                    {playbookForm.id ? "Edit Packaging Playbook" : "New Packaging Playbook"}
+                  </h4>
+                  <form onSubmit={handleSavePlaybook} className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Niche</label>
+                        <input
+                          type="text"
+                          required
+                          value={playbookForm.niche}
+                          onChange={(e) => setPlaybookForm({ ...playbookForm, niche: e.target.value })}
+                          placeholder="tech / finance / documentary"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Formula Name</label>
+                        <input
+                          type="text"
+                          required
+                          value={playbookForm.formulaName}
+                          onChange={(e) => setPlaybookForm({ ...playbookForm, formulaName: e.target.value })}
+                          placeholder="e.g. Extreme Comparison (A vs B)"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Multiplier</label>
+                        <input
+                          type="text"
+                          required
+                          value={playbookForm.multiplier}
+                          onChange={(e) => setPlaybookForm({ ...playbookForm, multiplier: e.target.value })}
+                          placeholder="7.8x"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono"
+                        />
                       </div>
                     </div>
 
-                    <div className="space-y-1 pt-1">
-                      <span className="text-[10px] font-bold uppercase text-neutral-400">Visual Clash Rules</span>
-                      <ul className="text-[11px] text-neutral-600 space-y-0.5">
-                        {pb.visualRules?.map((vr: string, i: number) => (
-                          <li key={i} className="flex items-start gap-1">
-                            <span className="text-red-500">•</span>
-                            <span>{vr}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    <div>
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Example Title</label>
+                      <input
+                        type="text"
+                        required
+                        value={playbookForm.exampleTitle}
+                        onChange={(e) => setPlaybookForm({ ...playbookForm, exampleTitle: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Power Words (comma-separated)</label>
+                        <input
+                          type="text"
+                          value={playbookForm.powerWordsText}
+                          onChange={(e) => setPlaybookForm({ ...playbookForm, powerWordsText: e.target.value })}
+                          placeholder="Tested, Real Truth, 30 Days"
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">Visual Rules (one per line)</label>
+                        <textarea
+                          rows={2}
+                          value={playbookForm.visualRulesText}
+                          onChange={(e) => setPlaybookForm({ ...playbookForm, visualRulesText: e.target.value })}
+                          placeholder="Split-screen duality..."
+                          className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => setIsEditingPlaybook(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit" size="sm" className="bg-neutral-950 text-white text-xs font-bold">
+                        Save Playbook
+                      </Button>
+                    </div>
+                  </form>
+                </Card>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {cmsData.playbooks?.map((pb: any) => (
+                  <Card key={pb.id} className="p-4 bg-white border-neutral-200 shadow-2xs space-y-3 flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono font-bold bg-neutral-100 text-neutral-800 px-2 py-0.5 rounded uppercase">
+                          {pb.niche}
+                        </span>
+                        <span className="text-[10px] font-mono font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">
+                          {pb.multiplier} Multiplier
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="text-xs font-bold text-neutral-950">{pb.formulaName}</h4>
+                        <p className="text-[11px] font-mono text-neutral-500 italic mt-0.5">
+                          &quot;{pb.exampleTitle}&quot;
+                        </p>
+                      </div>
+
+                      <div className="space-y-1 pt-1">
+                        <span className="text-[10px] font-bold uppercase text-neutral-400">Power Words</span>
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {pb.powerWords?.map((pw: string, i: number) => (
+                            <span key={i} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-50 border border-neutral-200 text-neutral-700">
+                              {pw}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1 pt-1">
+                        <span className="text-[10px] font-bold uppercase text-neutral-400">Visual Clash Rules</span>
+                        <ul className="text-[11px] text-neutral-600 space-y-0.5">
+                          {pb.visualRules?.map((vr: string, i: number) => (
+                            <li key={i} className="flex items-start gap-1">
+                              <span className="text-red-500">•</span>
+                              <span>{vr}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-neutral-100 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPlaybookForm({
+                            id: pb.id,
+                            niche: pb.niche || "tech",
+                            formulaName: pb.formulaName || "",
+                            multiplier: pb.multiplier || "5.0x",
+                            exampleTitle: pb.exampleTitle || "",
+                            powerWordsText: Array.isArray(pb.powerWords) ? pb.powerWords.join(", ") : "",
+                            visualRulesText: Array.isArray(pb.visualRules) ? pb.visualRules.join("\n") : "",
+                          })
+                          setIsEditingPlaybook(true)
+                        }}
+                        className="text-neutral-400 hover:text-neutral-900 cursor-pointer"
+                        title="Edit playbook"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePlaybook(pb.id)}
+                        className="text-neutral-400 hover:text-red-600 cursor-pointer"
+                        title="Delete playbook"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </Card>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* SUB-TAB: SITE COPY, DEFAULTS & PRICING */}
+          {cmsSubTab === "site" && (
+            <div className="space-y-6">
+              <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-4">
+                <div>
+                  <h3 className="text-sm font-bold text-neutral-950">Homepage Hero &amp; Workspace Defaults</h3>
+                  <p className="text-xs text-neutral-500">Every field here controls live public homepage copy and dashboard example pills immediately.</p>
+                </div>
+                <form onSubmit={handleSaveSiteConfig} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Hero Badge</label>
+                      <input
+                        type="text"
+                        value={siteConfigForm.heroBadge || ""}
+                        onChange={(e) => setSiteConfigForm({ ...siteConfigForm, heroBadge: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-bold"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Hero Eyebrow Line</label>
+                      <input
+                        type="text"
+                        value={siteConfigForm.heroEyebrow || ""}
+                        onChange={(e) => setSiteConfigForm({ ...siteConfigForm, heroEyebrow: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Hero H1 Headline</label>
+                      <input
+                        type="text"
+                        value={siteConfigForm.heroHeadline || ""}
+                        onChange={(e) => setSiteConfigForm({ ...siteConfigForm, heroHeadline: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Primary CTA Label</label>
+                      <input
+                        type="text"
+                        value={siteConfigForm.heroPrimaryCta || ""}
+                        onChange={(e) => setSiteConfigForm({ ...siteConfigForm, heroPrimaryCta: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Homepage Live Outliers Default Niche</label>
+                      <input
+                        type="text"
+                        value={siteConfigForm.defaultOutlierNiche || "tech"}
+                        onChange={(e) => setSiteConfigForm({ ...siteConfigForm, defaultOutlierNiche: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-neutral-700 mb-1">Reviews Section Rating (e.g. 4.9)</label>
+                      <input
+                        type="text"
+                        value={siteConfigForm.reviewsRating || "4.9"}
+                        onChange={(e) => setSiteConfigForm({ ...siteConfigForm, reviewsRating: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-neutral-700 mb-1">Topic Volume Explorer Example Pills (comma-separated)</label>
+                    <input
+                      type="text"
+                      value={siteConfigForm.topicQuickTopicsText || ""}
+                      onChange={(e) => setSiteConfigForm({ ...siteConfigForm, topicQuickTopicsText: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-neutral-700 mb-1">AI Hooks Generator Example Pills (comma-separated)</label>
+                    <input
+                      type="text"
+                      value={siteConfigForm.hooksQuickTopicsText || ""}
+                      onChange={(e) => setSiteConfigForm({ ...siteConfigForm, hooksQuickTopicsText: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"
+                    />
+                  </div>
+
+                  <div className="flex justify-end">
+                    <Button type="submit" disabled={savingSiteConfig} className="bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold cursor-pointer">
+                      {savingSiteConfig ? "Saving..." : "Save Homepage & Workspace Settings"}
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+
+              <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-neutral-950">Live Pricing Plans Editor</h3>
+                    <p className="text-xs text-neutral-500">Edit plan titles, monthly/yearly pricing, CTAs, and features rendered on the homepage.</p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleSavePricing} className="space-y-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    {pricingForm.map((tier: any, idx: number) => (
+                      <div key={tier.id || idx} className="p-4 rounded-xl border border-neutral-200 bg-neutral-50/50 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono font-bold uppercase text-neutral-500">Tier {idx + 1}</span>
+                          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(tier.popular)}
+                              onChange={(e) => {
+                                const next = [...pricingForm]
+                                next[idx] = { ...tier, popular: e.target.checked }
+                                setPricingForm(next)
+                              }}
+                            />
+                            <span>Recommended Badge</span>
+                          </label>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={tier.name || ""}
+                          onChange={(e) => {
+                            const next = [...pricingForm]
+                            next[idx] = { ...tier, name: e.target.value }
+                            setPricingForm(next)
+                          }}
+                          placeholder="Plan Name"
+                          className="w-full px-3 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-bold"
+                        />
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-bold text-neutral-500 mb-0.5">Monthly Price</label>
+                            <input
+                              type="text"
+                              value={tier.monthlyPrice || ""}
+                              onChange={(e) => {
+                                const next = [...pricingForm]
+                                next[idx] = { ...tier, monthlyPrice: e.target.value }
+                                setPricingForm(next)
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-mono"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold text-neutral-500 mb-0.5">Yearly Price</label>
+                            <input
+                              type="text"
+                              value={tier.yearlyPrice || ""}
+                              onChange={(e) => {
+                                const next = [...pricingForm]
+                                next[idx] = { ...tier, yearlyPrice: e.target.value }
+                                setPricingForm(next)
+                              }}
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-neutral-500 mb-0.5">Description</label>
+                          <textarea
+                            rows={2}
+                            value={tier.desc || ""}
+                            onChange={(e) => {
+                              const next = [...pricingForm]
+                              next[idx] = { ...tier, desc: e.target.value }
+                              setPricingForm(next)
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-neutral-500 mb-0.5">Button Label</label>
+                          <input
+                            type="text"
+                            value={tier.cta || ""}
+                            onChange={(e) => {
+                              const next = [...pricingForm]
+                              next[idx] = { ...tier, cta: e.target.value }
+                              setPricingForm(next)
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold text-neutral-500 mb-0.5">Features (one per line)</label>
+                          <textarea
+                            rows={4}
+                            value={Array.isArray(tier.features) ? tier.features.join("\n") : ""}
+                            onChange={(e) => {
+                              const next = [...pricingForm]
+                              next[idx] = {
+                                ...tier,
+                                features: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                              }
+                              setPricingForm(next)
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-[11px]"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex justify-end">
+                    <Button type="submit" disabled={savingPricing} className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">
+                      {savingPricing ? "Publishing..." : "Publish Live Pricing"}
+                    </Button>
+                  </div>
+                </form>
+              </Card>
             </div>
           )}
         </div>
@@ -2507,9 +3103,9 @@ export default function AdminTelemetryPage() {
                     <th className="py-3 px-4">Creator / Email</th>
                     <th className="py-3 px-4">Connected Channel</th>
                     <th className="py-3 px-4">Audience Size</th>
-                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Plan &amp; Status</th>
                     <th className="py-3 px-4">Joined Date</th>
-                    <th className="py-3 px-4 text-right">Direct Outreach</th>
+                    <th className="py-3 px-4 text-right">Actions &amp; Outreach</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -2555,9 +3151,31 @@ export default function AdminTelemetryPage() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Verified
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <select
+                              value={u.plan_tier || "free"}
+                              disabled={updatingUserId === u.email}
+                              onChange={(e) => handleUpdateUser(u.email, { plan_tier: e.target.value })}
+                              className="px-2 py-0.5 rounded border border-neutral-200 bg-white font-mono text-[10px] font-bold text-neutral-800 uppercase cursor-pointer"
+                            >
+                              <option value="free">FREE</option>
+                              <option value="pro">PRO</option>
+                              <option value="agency">AGENCY</option>
+                            </select>
+                            <button
+                              type="button"
+                              disabled={updatingUserId === u.email}
+                              onClick={() => handleUpdateUser(u.email, { is_verified: !u.is_verified })}
+                              className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold border cursor-pointer ${
+                                u.is_verified !== false
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-amber-50 text-amber-700 border-amber-200"
+                              }`}
+                              title="Toggle creator verification status"
+                            >
+                              {u.is_verified !== false ? "Verified" : "Unverified"}
+                            </button>
+                          </div>
                         </td>
                         <td className="py-3 px-4 font-mono text-neutral-400 text-[11px]">
                           {u.created_at ? new Date(u.created_at).toLocaleDateString() : "Recent"}
@@ -2592,8 +3210,17 @@ https://preyt.integralgroups.in`)}`}
                               className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold inline-flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
                             >
                               <Mail className="w-3 h-3" />
-                              <span>Email Creator</span>
+                              <span>Email</span>
                             </a>
+                            <button
+                              type="button"
+                              disabled={updatingUserId === u.email}
+                              onClick={() => handleDeleteUser(u.email)}
+                              className="p-1.5 rounded-lg border border-neutral-200 hover:bg-red-50 hover:border-red-200 text-neutral-400 hover:text-red-600 transition-colors cursor-pointer"
+                              title="Remove user from registry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -2812,53 +3439,80 @@ https://preyt.integralgroups.in`)}`}
           <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
             <div className="flex items-center gap-2">
               <Server className="w-4 h-4 text-emerald-600" />
-              <h3 className="text-sm font-bold text-neutral-950">Local PC Storage Engine</h3>
+              <h3 className="text-sm font-bold text-neutral-950">Live Persistent Storage</h3>
             </div>
             <div className="space-y-2 text-xs font-mono">
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">Database Type</span>
-                <span className="font-bold text-neutral-900">SQLite (Zero-Cost Local)</span>
+                <span className="text-neutral-500">CMS Store Status</span>
+                <span className="font-bold text-neutral-900">
+                  {health?.storage?.cms?.exists ? `Active (${health.storage.cms.sizeBytes}B)` : "Initialized"}
+                </span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">File Path</span>
-                <span className="font-bold text-neutral-900">backend/storage/preyt.db</span>
+                <span className="text-neutral-500">Registered Users Store</span>
+                <span className="font-bold text-neutral-900">{health?.storage?.users?.count ?? (users.total_registered || userList.length || 0)} accounts</span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">Total Visits Stored</span>
-                <span className="font-bold text-neutral-900">{telemetry.total_visits}</span>
+                <span className="text-neutral-500">Visitor Telemetry Log</span>
+                <span className="font-bold text-neutral-900">{health?.storage?.visitors?.count ?? telemetry.total_visits ?? 0} events</span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">Total Registered Users</span>
-                <span className="font-bold text-neutral-900">{users.total_registered || userList.length || 0}</span>
+                <span className="text-neutral-500">Creator Feedback &amp; Ideas</span>
+                <span className="font-bold text-neutral-900">
+                  {health?.storage?.feedback?.count ?? 0} feedback · {health?.storage?.suggestions?.count ?? 0} roadmap
+                </span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-neutral-500">Connected Channels</span>
-                <span className="font-bold text-neutral-900">{users.total_connected_channels}</span>
+                <span className="font-bold text-neutral-900">{users.total_connected_channels || 0}</span>
               </div>
             </div>
           </Card>
 
           <Card className="p-5 bg-white border-neutral-200 shadow-2xs space-y-3">
-            <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-bold text-neutral-950">Tunnel Bridge Diagnostics</h3>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Radio className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-neutral-950">Live API &amp; Service Integrations</h3>
+              </div>
+              <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                health?.runtime?.backendReachable
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  : "bg-blue-50 text-blue-700 border border-blue-200"
+              }`}>
+                {health?.runtime?.backendReachable ? "Full Stack Online" : "Next.js Engine Active"}
+              </span>
             </div>
             <div className="space-y-2 text-xs font-mono">
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">Public Domain</span>
-                <span className="font-bold text-blue-600">https://preyt-ml-engine.loca.lt</span>
+                <span className="text-neutral-500">Python Backend Target</span>
+                <span className="font-bold text-neutral-900 truncate max-w-[200px]" title={health?.runtime?.backendUrl || ""}>
+                  {health?.runtime?.backendUrl || "Not configured"}
+                </span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">Local Bridge Port</span>
-                <span className="font-bold text-neutral-900">127.0.0.1:8000 (FastAPI)</span>
+                <span className="text-neutral-500">Backend Probe</span>
+                <span className={`font-bold ${health?.runtime?.backendReachable ? "text-emerald-600" : "text-amber-600"}`}>
+                  {health?.runtime?.backendReachable
+                    ? `Online (${health.runtime.backendLatencyMs}ms)`
+                    : `${health?.runtime?.backendError || "Offline"} · Resilient Mode`}
+                </span>
               </div>
               <div className="flex justify-between py-1 border-b border-neutral-100">
-                <span className="text-neutral-500">CORS Protection</span>
-                <span className="font-bold text-emerald-600">Active (preyt.integralgroups.in)</span>
+                <span className="text-neutral-500">YouTube Data API v3 Key</span>
+                <span className={`font-bold ${health?.integrations?.youtubeApiKeyConfigured ? "text-emerald-600" : "text-amber-600"}`}>
+                  {health?.integrations?.youtubeApiKeyConfigured ? "Configured" : "Missing"}
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-neutral-100">
+                <span className="text-neutral-500">Google OAuth &amp; Gemini AI</span>
+                <span className="font-bold text-neutral-900">
+                  OAuth: {health?.integrations?.googleOAuthConfigured ? "ON" : "OFF"} · AI: {health?.integrations?.geminiApiKeyConfigured ? "ON" : "OFF"}
+                </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-neutral-500">Security Gate</span>
-                <span className="font-bold text-neutral-900">Role-Based (HMAC SHA-256 Vault)</span>
+                <span className="text-neutral-500">Process Uptime ({health?.integrations?.nodeEnv || "prod"})</span>
+                <span className="font-bold text-neutral-900">{health?.integrations?.uptimeSeconds ?? 0}s</span>
               </div>
             </div>
           </Card>

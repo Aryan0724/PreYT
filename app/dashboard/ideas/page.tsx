@@ -54,6 +54,23 @@ function IdeasContent() {
   const [generating, setGenerating] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [quickTopics, setQuickTopics] = useState<string[]>(SAMPLE_TOPICS)
+
+  useEffect(() => {
+    let active = true
+    fetch("/api/cms/public", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { data?: { siteConfig?: { hooksQuickTopics?: string[] } } } | null) => {
+        const list = json?.data?.siteConfig?.hooksQuickTopics
+        if (active && Array.isArray(list) && list.length > 0) {
+          setQuickTopics(list)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleGenerate = useCallback(async (overrideTopic?: string) => {
     const clean = (overrideTopic ?? inputTopic).trim()
@@ -147,7 +164,7 @@ function IdeasContent() {
 
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <span className="text-[11px] font-medium text-slate-400 mr-1">Try examples:</span>
-          {SAMPLE_TOPICS.map((t) => (
+          {quickTopics.map((t) => (
             <button
               key={t}
               type="button"
