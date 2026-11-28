@@ -29,8 +29,10 @@ import { OutlierFinderTool } from "@/components/tools/outlier-finder-tool"
 import { ChannelAuditTool } from "@/components/tools/channel-audit-tool"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 import { BlogToolCta, BlogSidebarCta } from "@/components/blog/blog-tool-cta"
+import { RelatedToolLinks } from "@/components/blog/related-tool-links"
 import { IntentOffer } from "@/components/conversion/intent-offer"
 import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
+import { addInternalLinks } from "@/lib/internal-links"
 
 /**
  * Interactive tools that a post can embed by writing a block like
@@ -491,7 +493,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   // Insert the inline CTA around the point where most readers have decided the
   // article is worth their time but have not reached the end. A sentinel block
   // keeps the markdown renderer untouched.
-  const contentBlocks = post.content.split("\n\n")
+  const contentBlocks = addInternalLinks(post.content, post.slug).split("\n\n")
   const inlineCtaIndex = Math.max(2, Math.floor(contentBlocks.length * 0.55))
   const blocksWithCta = [
     ...contentBlocks.slice(0, inlineCtaIndex),
@@ -854,6 +856,8 @@ export default async function BlogPostPage({ params }: PageProps) {
                 postSlug={post.slug}
                 tool={embeddedTool ?? cluster?.tool}
               />
+
+              <RelatedToolLinks postSlug={post.slug} />
 
               {/* Checklist lead magnet — the reader's problem is "I don't know what to check",
                   so give them the checklist and let the tools do the rest. */}
