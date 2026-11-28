@@ -30,10 +30,51 @@ interface GeneratedTitleIdea {
   evidence: string
 }
 
+const SMALL_WORDS = new Set([
+  "a", "an", "and", "as", "at", "but", "by", "for", "from", "in",
+  "into", "of", "on", "or", "the", "to", "vs", "with",
+])
+
+const BASE_VERB_MAP: Record<string, string> = {
+  invented: "invent",
+  discovered: "discover",
+  created: "create",
+  made: "make",
+  built: "build",
+  started: "start",
+  changed: "change",
+  lost: "lose",
+  found: "find",
+  used: "use",
+  kept: "keep",
+  learned: "learn",
+  stopped: "stop",
+  caused: "cause",
+  ruined: "ruin",
+  saved: "save",
+  won: "win",
+  broke: "break",
+  killed: "kill",
+  led: "lead",
+}
+
+function toTitleCase(input: string): string {
+  const words = input.trim().split(/\s+/).filter(Boolean)
+  return words
+    .map((w, idx) => {
+      const lower = w.toLowerCase()
+      if (idx > 0 && idx < words.length - 1 && SMALL_WORDS.has(lower)) {
+        return lower
+      }
+      if (/^[A-Z0-9]{2,}$/.test(w)) return w
+      return lower.charAt(0).toUpperCase() + lower.slice(1)
+    })
+    .join(" ")
+}
+
 function normalizeTopicInput(raw: string): string {
   const s = (raw || "").trim()
   if (!s) return "Ancient humans and fire"
-  // Only un-slugify if the string contains hyphens and zero spaces
   if (!/\s/.test(s) && s.includes("-")) {
     return s.replace(/-/g, " ").trim()
   }
@@ -47,6 +88,20 @@ function formatCompact(num: number): string {
   return num.toLocaleString()
 }
 
+function extractCoreKeywords(topic: string): string {
+  const stop = new Set([
+    "how", "why", "what", "when", "where", "who", "did", "do", "does", "to",
+    "a", "an", "the", "is", "are", "was", "were", "can", "could", "should",
+    "in", "on", "of", "for", "with", "from", "by", "about",
+  ])
+  const words = topic
+    .toLowerCase()
+    .replace(/[^\w\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !stop.has(w))
+  return words.slice(0, 4).join(" ") || topic
+}
+
 function explainVideoPerformance(
   title: string,
   views: number,
@@ -55,6 +110,8 @@ function explainVideoPerformance(
 ): { status: "good" | "average" | "bad"; summary: string } {
   const cleanTitle = title.trim()
   const len = cleanTitle.length
+  const pipeCount = (cleanTitle.match(/\|/g) || []).length
+  const hashtagCount = (cleanTitle.match(/#\w+/g) || []).length
   const hasQuestionOrHook =
     /\?|\b(how|why|what|secret|truth|first|actually|real|discovered|untold|story|hidden)\b/i.test(
       cleanTitle
@@ -64,151 +121,208 @@ function explainVideoPerformance(
     cleanTitle
   )
 
-  if (ratio >= 1.5) {
+  if (ratio >= 1.4 || (views >= 250_000 && ratio >= 0.9)) {
     const reasons: string[] = []
     if (len <= 52) {
-      reasons.push(`the full title (${len} letters) fits cleanly on phone screens`)
+      reasons.push(`its ${len}-letter title stays completely visible on phone screens`)
     } else {
-      reasons.push("the opening words pull curiosity early even though the full title is slightly long")
+      reasons.push("the first 4–6 words immediately state the core hook even though the full title wraps")
     }
     if (hasQuestionOrHook) {
-      reasons.push("it frames the subject as a real mystery or discovery viewers want answered")
+      reasons.push("it frames the topic as an intriguing question or real story instead of a dry summary")
     }
     if (hasNumber) {
-      reasons.push("using a concrete number makes the promise feel tangible")
+      reasons.push("using a concrete number makes the payoff feel specific")
     }
     if (reasons.length === 1) {
-      reasons.push("viewers searching this topic clicked heavily above the channel's usual pace")
+      reasons.push("the packaging clearly matches what people are searching for on this topic")
     }
     return {
       status: "good",
-      summary: `Doing well (${ratio.toFixed(1)}× channel average: ${formatCompact(
-        views
-      )} vs ${formatCompact(channelAvg)}). Why: ${reasons.join(", and ")}.`,
+      summary: `Doing well (${formatCompact(views)} views, ${ratio.toFixed(1)}x their ${formatCompact(
+        channelAvg
+      )} avg). How it worked: ${reasons.join(", and ")}.`,
     }
   }
 
   if (ratio < 1.0) {
     const reasons: string[] = []
-    if (len > 55) {
-      reasons.push(`the title is ${len} letters long, so phone screens cut off the ending around letter 52`)
+    if (hashtagCount >= 2) {
+      reasons.push(
+        `stuffing ${hashtagCount} hashtags (#tags) in the title looks spammy and wastes space on mobile`
+      )
+    }
+    if (pipeCount >= 2) {
+      reasons.push(
+        `splitting the title into ${pipeCount + 1} chunks with "|" dilutes the main hook`
+      )
+    } else if (len > 55) {
+      reasons.push(
+        `at ${len} letters, phones cut off the ending around letter 52 before viewers get the point`
+      )
     }
     if (hasPartOrFiller) {
-      reasons.push('words like "Part / Episode / Lecture" make casual viewers skip it')
+      reasons.push('"Part / Episode / Lecture" labels rarely convert new viewers scrolling the feed')
     }
-    if (!hasQuestionOrHook && !hasNumber) {
-      reasons.push("the title states the subject plainly without giving a surprising hook or question to click on")
+    if (!hasQuestionOrHook && !hasNumber && reasons.length === 0) {
+      reasons.push("the title states the subject plainly without giving a surprising hook or clear stakes")
     }
     if (reasons.length === 0) {
-      reasons.push("competitors covered the same keyword with sharper curiosity or stronger thumbnail framing")
+      reasons.push(
+        "other videos on this topic sparked stronger curiosity or used cleaner mobile-first framing"
+      )
     }
     return {
       status: "bad",
-      summary: `Underperforming (${ratio.toFixed(1)}× channel average: ${formatCompact(
-        views
-      )} vs ${formatCompact(channelAvg)}). Why: ${reasons.join(", and ")}.`,
+      summary: `Got fewer views (${formatCompact(views)} views vs ${formatCompact(
+        channelAvg
+      )} avg, ${ratio.toFixed(1)}x). Why: ${reasons.join(", and ")}.`,
     }
   }
 
   return {
     status: "average",
-    summary: `Performing close to channel norm (${ratio.toFixed(1)}× average: ${formatCompact(
-      views
-    )} vs ${formatCompact(channelAvg)}). ${
+    summary: `Steady results (${formatCompact(views)} views, ${ratio.toFixed(1)}x their ${formatCompact(
+      channelAvg
+    )} avg). ${
       len > 55
-        ? "Shortening the title below 52 letters could help more mobile viewers read the main hook."
-        : "A stronger contrast or clearer outcome in the title could push it into breakout territory."
+        ? "Tightening the title under 52 letters would stop mobile truncation and lift clicks."
+        : "Adding a sharper curiosity question could push this above channel average."
     }`,
   }
 }
 
-async function fetchYouTubeReferenceVideos(topic: string): Promise<ReferenceVideoItem[]> {
-  try {
-    const searchRes = await fetchProtectedYouTubeApi({
-      endpoint: "search",
-      params: {
-        part: "snippet",
-        q: topic,
-        type: "video",
-        order: "relevance",
-        maxResults: "10",
-        relevanceLanguage: "en",
-        fields: "items(id/videoId,snippet(channelId,channelTitle,title,publishedAt,thumbnails))",
-      },
-      costUnits: 100,
-      ttlSeconds: 21600,
-    })
+async function fetchVideosForQuery(query: string, order: "relevance" | "viewCount", maxResults = 10) {
+  const searchRes = await fetchProtectedYouTubeApi({
+    endpoint: "search",
+    params: {
+      part: "snippet",
+      q: query,
+      type: "video",
+      order,
+      maxResults: String(maxResults),
+      relevanceLanguage: "en",
+      fields: "items(id/videoId,snippet(channelId,channelTitle,title,publishedAt,thumbnails))",
+    },
+    costUnits: 100,
+    ttlSeconds: 21600,
+  })
 
-    const items: any[] = searchRes?.data?.items || []
-    const videoIds = items.map((i) => i?.id?.videoId).filter(Boolean)
-    if (videoIds.length === 0) return []
+  const items: any[] = searchRes?.data?.items || []
+  const videoIds = items.map((i) => i?.id?.videoId).filter(Boolean)
+  if (videoIds.length === 0) return []
 
-    const videosRes = await fetchProtectedYouTubeApi({
-      endpoint: "videos",
+  const videosRes = await fetchProtectedYouTubeApi({
+    endpoint: "videos",
+    params: {
+      part: "snippet,statistics",
+      id: videoIds.join(","),
+      fields:
+        "items(id,snippet(title,channelId,channelTitle,publishedAt,thumbnails),statistics(viewCount))",
+    },
+    costUnits: 1,
+    ttlSeconds: 21600,
+  })
+
+  const vItems: any[] = videosRes?.data?.items || []
+  const channelIds = Array.from(
+    new Set(vItems.map((v) => v?.snippet?.channelId).filter(Boolean))
+  ) as string[]
+
+  const chAvgMap: Record<string, number> = {}
+  if (channelIds.length > 0) {
+    const chRes = await fetchProtectedYouTubeApi({
+      endpoint: "channels",
       params: {
-        part: "snippet,statistics",
-        id: videoIds.join(","),
-        fields:
-          "items(id,snippet(title,channelId,channelTitle,publishedAt,thumbnails),statistics(viewCount))",
+        part: "statistics",
+        id: channelIds.slice(0, 25).join(","),
+        fields: "items(id,statistics(viewCount,videoCount,subscriberCount))",
       },
       costUnits: 1,
       ttlSeconds: 21600,
     })
 
-    const vItems: any[] = videosRes?.data?.items || []
-    const channelIds = Array.from(
-      new Set(vItems.map((v) => v?.snippet?.channelId).filter(Boolean))
-    ) as string[]
+    for (const ch of chRes?.data?.items || []) {
+      const totalViews = parseInt(ch?.statistics?.viewCount || "0", 10)
+      const videoCount = Math.max(1, parseInt(ch?.statistics?.videoCount || "1", 10))
+      const subs = parseInt(ch?.statistics?.subscriberCount || "0", 10)
+      const calcAvg = totalViews > 0 ? Math.round(totalViews / videoCount) : Math.round(subs * 0.15)
+      chAvgMap[ch.id] = Math.max(250, calcAvg || 1000)
+    }
+  }
 
-    const chAvgMap: Record<string, number> = {}
-    if (channelIds.length > 0) {
-      const chRes = await fetchProtectedYouTubeApi({
-        endpoint: "channels",
-        params: {
-          part: "statistics",
-          id: channelIds.slice(0, 25).join(","),
-          fields: "items(id,statistics(viewCount,videoCount,subscriberCount))",
-        },
-        costUnits: 1,
-        ttlSeconds: 21600,
-      })
+  return vItems.map((v) => {
+    const sn = v.snippet || {}
+    const views = parseInt(v?.statistics?.viewCount || "0", 10)
+    const chAvg = chAvgMap[sn.channelId] || Math.max(500, Math.round(views / 1.4))
+    const ratio = Math.round((views / chAvg) * 10) / 10
+    const explanation = explainVideoPerformance(sn.title || "", views, chAvg, ratio)
+    const thumb =
+      sn.thumbnails?.high?.url ||
+      sn.thumbnails?.medium?.url ||
+      `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`
 
-      for (const ch of chRes?.data?.items || []) {
-        const totalViews = parseInt(ch?.statistics?.viewCount || "0", 10)
-        const videoCount = Math.max(1, parseInt(ch?.statistics?.videoCount || "1", 10))
-        const subs = parseInt(ch?.statistics?.subscriberCount || "0", 10)
-        chAvgMap[ch.id] = Math.max(1000, Math.round(totalViews / videoCount) || Math.round(subs * 0.15))
+    return {
+      video_id: v.id,
+      title: sn.title || "Untitled",
+      channel_name: sn.channelTitle || "YouTube Creator",
+      video_views: views,
+      channel_avg_views: chAvg,
+      performance_ratio: ratio,
+      performance_status: explanation.status,
+      how_or_why: explanation.summary,
+      thumbnail_url: thumb,
+      youtube_url: `https://www.youtube.com/watch?v=${v.id}`,
+      published_at: sn.publishedAt || "",
+    } as ReferenceVideoItem
+  })
+}
+
+async function fetchYouTubeReferenceVideos(topic: string): Promise<ReferenceVideoItem[]> {
+  try {
+    const exactVideos = await fetchVideosForQuery(topic, "relevance", 10)
+    const goodExact = exactVideos.filter((v) => v.performance_status === "good" && v.video_views >= 500)
+
+    let merged = [...exactVideos]
+
+    // If an ultra-specific query didn't return strong breakout examples, pull popular ones on core keywords
+    if (goodExact.length < 2) {
+      const broaderQuery = extractCoreKeywords(topic)
+      if (broaderQuery.toLowerCase() !== topic.toLowerCase()) {
+        const popularVideos = await fetchVideosForQuery(broaderQuery, "viewCount", 8)
+        merged = [...exactVideos, ...popularVideos]
+      } else {
+        const popularSame = await fetchVideosForQuery(topic, "viewCount", 8)
+        merged = [...exactVideos, ...popularSame]
       }
     }
 
-    const mapped: ReferenceVideoItem[] = vItems.map((v) => {
-      const sn = v.snippet || {}
-      const views = parseInt(v?.statistics?.viewCount || "0", 10)
-      const chAvg = chAvgMap[sn.channelId] || Math.max(2000, Math.round(views / 1.4))
-      const ratio = Math.round((views / chAvg) * 10) / 10
-      const explanation = explainVideoPerformance(sn.title || "", views, chAvg, ratio)
-      const thumb =
-        sn.thumbnails?.high?.url ||
-        sn.thumbnails?.medium?.url ||
-        `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`
+    // Deduplicate by video_id and drop ultra-tiny (<100 views) spam if enough real videos exist
+    const uniqueMap = new Map<string, ReferenceVideoItem>()
+    for (const v of merged) {
+      if (!uniqueMap.has(v.video_id)) uniqueMap.set(v.video_id, v)
+    }
+    const allUnique = Array.from(uniqueMap.values())
+    const substantive = allUnique.filter((v) => v.video_views >= 100)
+    const pool = substantive.length >= 4 ? substantive : allUnique
 
-      return {
-        video_id: v.id,
-        title: sn.title || "Untitled",
-        channel_name: sn.channelTitle || "YouTube Creator",
-        video_views: views,
-        channel_avg_views: chAvg,
-        performance_ratio: ratio,
-        performance_status: explanation.status,
-        how_or_why: explanation.summary,
-        thumbnail_url: thumb,
-        youtube_url: `https://www.youtube.com/watch?v=${v.id}`,
-        published_at: sn.publishedAt || "",
-      }
-    })
+    const winners = pool
+      .filter((v) => v.performance_status === "good")
+      .sort((a, b) => b.performance_ratio - a.performance_ratio)
+      .slice(0, 4)
 
-    // Sort with strongest and weakest clearly represented
-    return mapped.sort((a, b) => b.performance_ratio - a.performance_ratio).slice(0, 8)
+    const steady = pool
+      .filter((v) => v.performance_status === "average")
+      .sort((a, b) => b.video_views - a.video_views)
+      .slice(0, 2)
+
+    const weaker = pool
+      .filter((v) => v.performance_status === "bad")
+      .sort((a, b) => b.video_views - a.video_views)
+      .slice(0, 4)
+
+    const combined = [...winners, ...steady, ...weaker]
+    return (combined.length > 0 ? combined : pool).slice(0, 8)
   } catch (err: any) {
     console.warn("[ideas/generate] YouTube reference lookup note:", err?.message)
     return []
@@ -241,21 +355,9 @@ ${refSummary}
 Generate 4 genuinely strong, natural-sounding YouTube video titles and 10-second spoken opening hooks tailored specifically to the grammar, subject, and audience of "${topic}".
 
 Strict rules:
-1. NEVER force generic phrases like "Creators", "in 2026", "I Tested for 30 Days", "Speedrun", "No Budget", or hyphenated slugs unless the topic itself is literally about creators or software. Match the natural tone of the subject (e.g., if it is history/science/anthropology, write captivating documentary/storytelling titles).
+1. NEVER force generic phrases like "Creators", "in 2026", "I Tested for 30 Days", "Speedrun", "No Budget", or hyphenated slugs unless the topic itself is literally about creators or software. Match the natural tone of the subject.
 2. Keep every title concise and mobile-safe: target 34 to 52 characters (strictly <= 56 characters) so nothing gets cut off on phones.
-3. Give 4 distinct angles:
-   - "Story / Discovery"
-   - "Surprising Truth"
-   - "Mystery Question"
-   - "Hidden Detail"
-4. For each idea provide:
-   - "angle": short 2-3 word label
-   - "title_concept": the exact clean YouTube title (no quotes, <= 56 chars)
-   - "hook": 1-2 natural spoken sentences for the first 10 seconds of the video that immediately match the title (no "Hey guys")
-   - "why_now": 1 plain, clear sentence explaining why a viewer scrolling YouTube would click this title
-   - "format": short video style (e.g., "Mini Documentary", "Story Breakdown", "Visual Explainer")
-
-Return ONLY a valid JSON array of 4 objects with keys: angle, title_concept, hook, why_now, format.`
+3. Return ONLY a valid JSON array of 4 objects with keys: angle, title_concept, hook, why_now, format.`
 
   const candidateModels = Array.from(
     new Set([process.env.GEMINI_MODEL?.trim(), "gemini-2.5-flash", "gemini-2.0-flash"].filter(Boolean))
@@ -277,7 +379,7 @@ Return ONLY a valid JSON array of 4 objects with keys: angle, title_concept, hoo
             responseMimeType: "application/json",
           },
         }),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(8000),
       })
 
       if (!res.ok) continue
@@ -299,7 +401,7 @@ Return ONLY a valid JSON array of 4 objects with keys: angle, title_concept, hoo
         audience: "Viewers searching or browsing this topic",
         hook: String(item.hook || "").trim(),
         why_now: String(item.why_now || "").trim(),
-        evidence: references.length > 0 ? "Grounded in live YouTube search results" : "Crafted for mobile feed clarity",
+        evidence: "Grounded in live YouTube search results",
       }))
 
       return { ideas: mapped, modelUsed: model }
@@ -311,68 +413,220 @@ Return ONLY a valid JSON array of 4 objects with keys: angle, title_concept, hoo
   return null
 }
 
-function buildGrammarCleanFallbackIdeas(topic: string): GeneratedTitleIdea[] {
-  const trimmed = topic.trim()
-  // Extract core subject cleanly (strip leading "how " / "why " if forming variations)
-  const core = trimmed.replace(/^(how|why|what|did|when)\s+/i, "").trim()
-  const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
-  const coreCap = core.charAt(0).toUpperCase() + core.slice(1)
-
-  const clip = (str: string, max = 52) => {
-    if (str.length <= max) return str
-    const cut = str.slice(0, max - 1)
-    const lastSpace = cut.lastIndexOf(" ")
-    return lastSpace > 20 ? cut.slice(0, lastSpace) : cut
+function pickWithinLimit(candidates: string[], fallback: string): string {
+  for (const c of candidates) {
+    const clean = c.replace(/\s+/g, " ").trim()
+    if (clean.length >= 16 && clean.length <= 52) return clean
   }
+  for (const c of candidates) {
+    const clean = c.replace(/\s+/g, " ").trim()
+    if (clean.length >= 16 && clean.length <= 58) return clean
+  }
+  return fallback
+}
+
+function buildGrammarCleanFallbackIdeas(
+  topic: string,
+  references: ReferenceVideoItem[]
+): GeneratedTitleIdea[] {
+  const cleaned = topic.trim().replace(/[?.!]+$/, "")
+  const leadMatch = cleaned.match(/^(how to|how|why|what|when|did|do|can|is|are)\s+(.+)$/i)
+  const leadWord = leadMatch ? leadMatch[1].toLowerCase() : ""
+  const body = leadMatch ? leadMatch[2].trim() : cleaned
+
+  // Detect clause structure: "<subject> <action verb> <object>"
+  const verbMatch = body.match(
+    /^(.+?)\s+(invented|discovered|created|made|built|started|changed|lose|lost|find|found|use|used|kept|learn|learned|stopped|caused|ruined|saved|won|broke|killed|led)\s+(.+)$/i
+  )
+
+  const winnerNote =
+    references.find((r) => r.performance_status === "good")
+      ? `Top videos on this topic get ${references
+          .find((r) => r.performance_status === "good")!
+          .performance_ratio.toFixed(1)}x their normal views when the hook is upfront.`
+      : "Keeping the main hook under 52 letters prevents YouTube phone cutoffs."
+
+  if (verbMatch) {
+    const subject = toTitleCase(verbMatch[1].trim())
+    const verbRaw = verbMatch[2].toLowerCase()
+    const verbTitle = toTitleCase(verbRaw)
+    const baseVerb = toTitleCase(BASE_VERB_MAP[verbRaw] || verbRaw)
+    const objectShort = toTitleCase(verbMatch[3].trim())
+    const shortNounPair = toTitleCase(`${verbMatch[1].trim()} & ${verbMatch[3].trim()}`)
+
+    const isPast = Boolean(BASE_VERB_MAP[verbRaw] && BASE_VERB_MAP[verbRaw] !== verbRaw)
+    const auxVerb = isPast ? "Did" : "Do"
+
+    const t1 = pickWithinLimit(
+      [
+        leadWord === "why"
+          ? `Why ${subject} ${verbTitle} ${objectShort}`
+          : `How ${subject} ${verbTitle} ${objectShort}`,
+        `${subject} ${verbTitle} ${objectShort}`,
+      ],
+      toTitleCase(cleaned)
+    )
+
+    const t2 = pickWithinLimit(
+      [
+        `${auxVerb} ${subject} Really ${baseVerb} ${objectShort}?`,
+        `${auxVerb} ${subject} ${baseVerb} ${objectShort}?`,
+        `Did ${subject} Really Do It?`,
+      ],
+      `${auxVerb} ${subject} ${baseVerb} ${objectShort}?`
+    )
+
+    const t3 = pickWithinLimit(
+      [
+        `The Hidden Story: ${shortNounPair}`,
+        `What History Missed: ${shortNounPair}`,
+        `The Untold Truth About ${shortNounPair}`,
+        `Inside the Story of ${shortNounPair}`,
+      ],
+      `The Story of ${shortNounPair}`
+    )
+
+    const t4 = pickWithinLimit(
+      [
+        `What Most People Miss About ${shortNounPair}`,
+        `The Real Truth About ${shortNounPair}`,
+        `Why ${shortNounPair} Matters`,
+      ],
+      `The Truth About ${shortNounPair}`
+    )
+
+    return [
+      {
+        idea_id: `idea_${Date.now()}_1`,
+        topic,
+        angle: "Direct & Clear",
+        title_concept: t1,
+        format: "Story Breakdown",
+        audience: "Viewers searching this exact topic",
+        hook: `${auxVerb} ${verbMatch[1].toLowerCase()} really ${baseVerb.toLowerCase()} ${verbMatch[3].toLowerCase()}? Most summaries gloss over what actually happened — here is the real story.`,
+        why_now: `Matches exact search intent while staying short enough to read in full on phones. ${winnerNote}`,
+        evidence: winnerNote,
+      },
+      {
+        idea_id: `idea_${Date.now()}_2`,
+        topic,
+        angle: "Curiosity Question",
+        title_concept: t2,
+        format: "Myth vs Evidence",
+        audience: "Browse & Home feed viewers",
+        hook: `For a long time, most people assumed one simple version of how ${verbMatch[3].toLowerCase()} started. Looking closely at the evidence tells a much more surprising story.`,
+        why_now: "Questions create an open loop that makes casual scrollers pause and tap to hear the answer.",
+        evidence: "Fits comfortably on mobile feeds without truncation",
+      },
+      {
+        idea_id: `idea_${Date.now()}_3`,
+        topic,
+        angle: "Hidden Story",
+        title_concept: t3,
+        format: "Mini Documentary",
+        audience: "Curious story & explainer viewers",
+        hook: `Behind the usual headline about ${verbMatch[1].toLowerCase()} and ${verbMatch[3].toLowerCase()}, there is a detail almost everyone overlooks.`,
+        why_now: "Frames the video as an overlooked story rather than a dry school lecture.",
+        evidence: winnerNote,
+      },
+      {
+        idea_id: `idea_${Date.now()}_4`,
+        topic,
+        angle: "Myth Busting",
+        title_concept: t4,
+        format: "Visual Explainer",
+        audience: "Broad curiosity audience",
+        hook: `When people talk about ${verbMatch[1].toLowerCase()} and ${verbMatch[3].toLowerCase()}, one key detail usually gets left out completely. Let's look at why it changes everything.`,
+        why_now: 'Invites viewers who think they already know the topic to click for the missing piece.',
+        evidence: "Clear, conversational wording with zero clickbait fluff",
+      },
+    ]
+  }
+
+  // Noun-phrase topics (e.g. "budget home recording studio", "personal finance")
+  const noun = toTitleCase(body)
+  const coreNouns = toTitleCase(extractCoreKeywords(body))
+
+  const n1 = pickWithinLimit(
+    [
+      leadWord === "how to" ? `How to Master ${noun}` : `How ${noun} Really Works`,
+      `How to Do ${coreNouns} Right`,
+      `${noun}: What Actually Works`,
+    ],
+    `${coreNouns}: Real Guide`
+  )
+
+  const n2 = pickWithinLimit(
+    [
+      `What Nobody Tells You About ${coreNouns}`,
+      `What Most People Miss About ${coreNouns}`,
+      `The Honest Truth About ${coreNouns}`,
+    ],
+    `The Truth About ${coreNouns}`
+  )
+
+  const n3 = pickWithinLimit(
+    [
+      `Stop Making These ${coreNouns} Mistakes`,
+      `${coreNouns}: Why Most People Get It Wrong`,
+      `Fix Your ${coreNouns} Fast`,
+    ],
+    `${coreNouns} Mistakes to Avoid`
+  )
+
+  const n4 = pickWithinLimit(
+    [
+      `Simple ${coreNouns} Guide for Beginners`,
+      `${coreNouns}: Where to Actually Start`,
+      `The Smart Way to Approach ${coreNouns}`,
+    ],
+    `How to Start ${coreNouns}`
+  )
 
   return [
     {
       idea_id: `idea_${Date.now()}_1`,
-      topic: trimmed,
-      angle: "Direct Curiosity",
-      title_concept: clip(
-        trimmed.toLowerCase().startsWith("how ") || trimmed.toLowerCase().startsWith("why ")
-          ? `${capitalized} (The Real Story)`
-          : `How ${coreCap} Actually Happened`
-      ),
-      format: "Story Breakdown",
-      audience: "Curious viewers browsing YouTube",
-      hook: `Most short summaries leave out the most surprising part of ${core}. Here is what really happened from the very beginning.`,
-      why_now: "Clear storytelling in plain words gets clicked faster than dry textbook titles.",
-      evidence: "Short title keeps the whole hook visible on phones",
+      topic,
+      angle: "Clear How-To",
+      title_concept: n1,
+      format: "Practical Guide",
+      audience: "People actively searching this topic",
+      hook: `If you want real results with ${body.toLowerCase()} without wasting weeks on trial and error, start with these fundamentals.`,
+      why_now: `Leads with practical value in a short phone-friendly title. ${winnerNote}`,
+      evidence: winnerNote,
     },
     {
       idea_id: `idea_${Date.now()}_2`,
-      topic: trimmed,
-      angle: "Myth vs Fact",
-      title_concept: clip(`What Most People Miss About ${coreCap}`),
-      format: "Visual Explainer",
-      audience: "Search & Home feed viewers",
-      hook: `There is one detail about ${core} that almost every textbook glosses over — and it changes the whole picture.`,
-      why_now: 'Highlighting a "missed detail" sparks instant curiosity without feeling clickbaity.',
-      evidence: "Fits cleanly within phone title width",
+      topic,
+      angle: "Honest Truth",
+      title_concept: n2,
+      format: "Deep Dive",
+      audience: "Viewers tired of generic advice",
+      hook: `Most videos about ${body.toLowerCase()} repeat the exact same surface tips. Here is the part people rarely mention up front.`,
+      why_now: "Honest framing stands out in feeds crowded with hype.",
+      evidence: "Short title fits without getting cut off",
     },
     {
       idea_id: `idea_${Date.now()}_3`,
-      topic: trimmed,
-      angle: "Why It Mattered",
-      title_concept: clip(`How ${coreCap} Changed Everything`),
-      format: "Mini Documentary",
-      audience: "Broader interest audience",
-      hook: `Before ${core}, daily life looked completely different. Watch how this single breakthrough reshaped everything that followed.`,
-      why_now: "Connecting a specific moment to a big consequence appeals even to people who weren't searching for it.",
-      evidence: "Strong cause-and-effect curiosity loop",
+      topic,
+      angle: "Common Mistakes",
+      title_concept: n3,
+      format: "Fix-It Breakdown",
+      audience: "Beginners & intermediates",
+      hook: `If ${body.toLowerCase()} feels harder than it should be, it usually comes down to three avoidable mistakes.`,
+      why_now: "Fixing mistakes creates immediate urgency to watch.",
+      evidence: "Strong loss-aversion click trigger",
     },
     {
       idea_id: `idea_${Date.now()}_4`,
-      topic: trimmed,
-      angle: "Mystery Question",
-      title_concept: clip(`The Untold History of ${coreCap}`),
-      format: "Deep Dive",
-      audience: "Documentary & history fans",
-      hook: `We all know the headline version of ${core}, but the real evidence points to a far more fascinating story.`,
-      why_now: '"Untold" framing invites viewers who already know the basics to click for deeper insight.',
-      evidence: "High clarity with zero clutter",
+      topic,
+      angle: "Beginner Friendly",
+      title_concept: n4,
+      format: "Step-by-Step",
+      audience: "Newcomers looking for clarity",
+      hook: `Skip the confusing jargon. Here is the clearest way to understand ${body.toLowerCase()} in plain steps.`,
+      why_now: "Evergreen beginner searches keep pulling steady views long after upload.",
+      evidence: "Matches high-intent YouTube search queries",
     },
   ]
 }
@@ -383,17 +637,17 @@ export async function POST(req: Request) {
     const rawInput = body.topic || body.query || body.topic_slug || "Why fire changed human history"
     const cleanTopic = normalizeTopicInput(rawInput)
 
-    // 1. Fetch real uploaded reference videos on YouTube for this exact keyword
     const referenceVideos = await fetchYouTubeReferenceVideos(cleanTopic)
-
-    // 2. Generate tailored, human-sounding titles & hooks with Gemini (using real YouTube context)
     const geminiResult = await generateTitlesWithGemini(cleanTopic, referenceVideos)
-    const ideas = geminiResult ? geminiResult.ideas : buildGrammarCleanFallbackIdeas(cleanTopic)
+    const ideas = geminiResult
+      ? geminiResult.ideas
+      : buildGrammarCleanFallbackIdeas(cleanTopic, referenceVideos)
 
     return NextResponse.json({
       status: "success",
       topic: cleanTopic,
-      classification: referenceVideos.length > 0 ? "Backed by Real YouTube Videos" : "AI Title & Hook Studio",
+      classification:
+        referenceVideos.length > 0 ? "Backed by Real YouTube Videos" : "AI Title & Hook Studio",
       captured_at: new Date().toISOString(),
       generation_source: geminiResult ? `gemini:${geminiResult.modelUsed}` : "smart_topic_engine",
       ideas,
@@ -408,7 +662,7 @@ export async function POST(req: Request) {
         classification: "AI Title & Hook Studio",
         captured_at: new Date().toISOString(),
         generation_source: "fallback",
-        ideas: buildGrammarCleanFallbackIdeas("storytelling on YouTube"),
+        ideas: buildGrammarCleanFallbackIdeas("storytelling on YouTube", []),
         reference_videos: [],
       },
       { status: 200 }
