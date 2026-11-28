@@ -224,3 +224,19 @@ Quota exhausted before these 7: `should-you-rewrite-old-youtube-titles`, `youtub
 | Sitemap | `isPending: true`, 0 errors, 0 warnings, lastSubmitted 2026-11-27T19:52:48Z |
 
 **Honest limit.** On-page entity signals cannot force Google to stop correcting `preyt` to `prey`. That needs independent citations and brand search volume. The two legitimate levers left are owner actions: a real YouTube channel/video or Product Hunt launch that links to the site, and time.
+
+## 2026-11-28 (08:10-08:35 UTC) - Remaining 5 indexing requests completed
+
+All 5 URLs that hit "Quota exceeded" earlier were submitted successfully from the owner's Chrome after the Pacific midnight reset. The limit behaved like a short cooldown, not a hard daily cap: the first URL succeeded, the next returned "Quota exceeded", then succeeded again after ~2 minutes. Each subsequent request was spaced ~2 minutes and confirmed "Indexing requested".
+
+| URL | UI confirmation | API verdict after |
+|---|---|---|
+| /blog/does-your-thumbnail-have-too-many-focal-points | Indexing requested | PASS - Submitted and indexed |
+| /blog/does-your-thumbnail-say-what-the-video-is-about | Indexing requested | NEUTRAL - URL is unknown to Google |
+| /blog/should-the-title-give-away-the-ending | Indexing requested | PASS - Submitted and indexed |
+| /blog/should-your-logo-be-on-every-youtube-thumbnail | Indexing requested | NEUTRAL - Crawled, currently not indexed |
+| /blog/should-youtube-title-match-search-query | Indexing requested | NEUTRAL - URL is unknown to Google |
+
+The two submitted earlier the same day are now indexed: `should-you-rewrite-old-youtube-titles` and `youtube-title-all-caps` both return PASS - Submitted and indexed.
+
+Net for the original 7: 4 indexed, 1 crawled but not indexed, 2 still unknown. All 7 have had an indexing request accepted.
