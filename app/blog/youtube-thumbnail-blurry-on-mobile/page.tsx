@@ -4,6 +4,8 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
+import { IntentOffer } from "@/components/conversion/intent-offer"
+import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight, Image as ImageIcon } from "lucide-react"
 
@@ -247,6 +249,10 @@ export default function BlurryOnMobilePage() {
           </div>
         </div>
 
+        <div className="mt-12">
+          <NewsletterSignup source={`blog:youtube-thumbnail-blurry-on-mobile`} />
+        </div>
+
         <RelatedGuides
           slugs={[
             "youtube-thumbnail-size-and-safe-zones",
@@ -258,6 +264,12 @@ export default function BlurryOnMobilePage() {
           heading="Related Guides"
         />
       </main>
+
+      <IntentOffer
+        toolId="thumbnail-analyzer"
+        postSlug="youtube-thumbnail-blurry-on-mobile"
+        intent="Why does my thumbnail look blurry on mobile?"
+      />
 
       <Footer />
     </>

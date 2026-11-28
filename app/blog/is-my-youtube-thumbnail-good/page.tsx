@@ -4,6 +4,8 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
+import { IntentOffer } from "@/components/conversion/intent-offer"
+import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight, Mail } from "lucide-react"
 
@@ -265,6 +267,10 @@ export default function IsMyThumbnailGoodPage() {
           </div>
         </div>
 
+        <div className="mt-12">
+          <NewsletterSignup source={`blog:is-my-youtube-thumbnail-good`} />
+        </div>
+
         <RelatedGuides
           slugs={[
             "youtube-thumbnail-size-and-safe-zones",
@@ -278,6 +284,12 @@ export default function IsMyThumbnailGoodPage() {
           heading="Related Guides"
         />
       </main>
+
+      <IntentOffer
+        toolId="thumbnail-analyzer"
+        postSlug="is-my-youtube-thumbnail-good"
+        intent="Is my YouTube thumbnail good enough to publish?"
+      />
 
       <Footer />
     </>

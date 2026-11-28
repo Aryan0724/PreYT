@@ -4,7 +4,7 @@ import { PreytLandingClient } from "@/components/landing/preyt-home/PreytLanding
 export const metadata: Metadata = {
   title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
   description:
-    "Free pre-upload diagnostics for YouTube creators: check title truncation, thumbnail contrast and feed legibility, content gaps, and outlier packaging — before you publish. No YouTube login required.",
+    "PreYT gives YouTube creators free pre-upload diagnostics: check title truncation, thumbnail contrast and feed legibility, content gaps, and outlier packaging — before you publish. No YouTube login required.",
   alternates: {
     canonical: "https://preyt.integralgroups.in",
   },
@@ -32,12 +32,14 @@ export default function LandingPage() {
         "@type": "Organization",
         "@id": "https://preyt.integralgroups.in/#organization",
         "name": "PreYT",
+        "alternateName": ["PreYT AI", "PreYT Studio"],
         "url": "https://preyt.integralgroups.in",
         "logo": {
           "@type": "ImageObject",
           "url": "https://preyt.integralgroups.in/preyt-logo-light.png"
         },
         "description": "YouTube packaging intelligence and algorithmic pre-upload diagnostics platform.",
+        "slogan": "Test YouTube titles and thumbnails before you upload.",
         "sameAs": ["https://twitter.com/preYTAI"]
       },
       {
@@ -45,6 +47,7 @@ export default function LandingPage() {
         "@id": "https://preyt.integralgroups.in/#website",
         "url": "https://preyt.integralgroups.in",
         "name": "PreYT",
+        "alternateName": ["PreYT AI", "PreYT Studio"],
         "description": "YouTube Packaging Intelligence & Algorithmic Diagnostics",
         "publisher": {
           "@id": "https://preyt.integralgroups.in/#organization"

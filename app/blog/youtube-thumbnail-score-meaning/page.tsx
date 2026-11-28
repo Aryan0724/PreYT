@@ -4,6 +4,8 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
+import { IntentOffer } from "@/components/conversion/intent-offer"
+import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight } from "lucide-react"
 
@@ -333,6 +335,10 @@ export default function ThumbnailScoreMeaningPage() {
           </div>
         </div>
 
+        <div className="mt-12">
+          <NewsletterSignup source={`blog:youtube-thumbnail-score-meaning`} />
+        </div>
+
         <RelatedGuides
           slugs={[
             "is-my-youtube-thumbnail-good",
@@ -345,6 +351,12 @@ export default function ThumbnailScoreMeaningPage() {
           heading="Related Guides"
         />
       </main>
+
+      <IntentOffer
+        toolId="thumbnail-analyzer"
+        postSlug="youtube-thumbnail-score-meaning"
+        intent="What does my thumbnail score actually mean?"
+      />
 
       <Footer />
     </>

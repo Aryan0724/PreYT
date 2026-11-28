@@ -36,7 +36,7 @@ export default function AboutPage() {
                   About PreYT: Our Approach to <br /><span className="text-[#FF0000]">YouTube Intelligence</span>
                 </h1>
                 <p className="text-xs font-mono text-zinc-500 leading-relaxed max-w-2xl">
-                    PreYT was born out of a simple observation: creators are working harder than ever, but publishing with less certainty. We provide statistical clarity before you hit upload.
+                    PreYT is a YouTube packaging intelligence tool that shows creators how a title and thumbnail will render before upload. It was born out of a simple observation: creators are working harder than ever, but publishing with less certainty. We provide pre-upload checks before you publish.
                 </p>
             </div>
 

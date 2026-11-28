@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sendEmail, getEmailTemplate } from "@/lib/mailer"
+import { addNewsletterSubscriber } from "@/lib/server/newsletter-store"
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "aryantiwari@integralgroups.in"
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -9,15 +10,16 @@ const SITE = "https://preyt.integralgroups.in"
 /**
  * Lead capture for the free tools and the blog.
  *
- * Three kinds, because the reader arrived with three different problems:
- *   thumbnail — they ran the analyzer and want the report
- *   title     — they ran the title analyzer and want the report
- *   checklist — they read a post and want the pre-upload checklist
+ * Four kinds, because the reader arrived with four different problems:
+ *   thumbnail  — they ran the analyzer and want the report
+ *   title      — they ran the title analyzer and want the report
+ *   checklist  — they read a post and want the pre-upload checklist
+ *   newsletter — they joined the list from a blog page
  *
  * The tool report is the product here; the admin copy is a side effect that
  * must never block delivery of the user's email.
  */
-type Kind = "thumbnail" | "title" | "checklist"
+type Kind = "thumbnail" | "title" | "checklist" | "newsletter"
 
 function escapeHtml(s: string): string {
   return s
@@ -248,6 +250,40 @@ function buildChecklistReport(source: string) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Newsletter welcome                                                  */
+/* ------------------------------------------------------------------ */
+
+function buildNewsletterWelcome(source: string) {
+  const rows = [
+    { label: "List", value: "PreYT packaging guides" },
+    { label: "Signed up from", value: escapeHtml(source) },
+  ]
+
+  const html = getEmailTemplate(`
+    <div class="badge">YOU'RE ON THE LIST</div>
+    <div class="h1">The checklist, as promised</div>
+    <p class="paragraph">
+      Thanks for joining from
+      <a href="${SITE}/blog" style="color:#3b82f6;">the PreYT resource hub</a>. Here is the 12-point pre-upload checklist now. After this, you will only hear from us when a new packaging guide ships &mdash; no daily drip, no upsell sequence.
+    </p>
+    ${metaRows(rows)}
+    ${bulletList(CHECKLIST, "Before you hit publish:")}
+    <p class="paragraph">
+      Each point maps to a free tool. The thumbnail analyzer checks contrast, luminance and the duration-badge safe zone at real feed size. The title analyzer shows exactly where a phone cuts your title. Both run in the browser, free during early access, no card.
+    </p>
+    <a href="${SITE}/youtube-thumbnail-analyzer" class="btn">Check my thumbnail &rarr;</a>
+    <p class="paragraph" style="margin-top:20px;">
+      <a href="${SITE}/youtube-title-analyzer" style="color:#3b82f6;">Check my title &rarr;</a>
+    </p>
+    <p class="paragraph" style="margin-top:20px; color:#a1a1aa; font-size:13px;">
+      Want off the list? Reply to this email with &ldquo;unsubscribe&rdquo; and you are removed. No form, no retention sequence.
+    </p>
+  `)
+
+  return { headline: "Your checklist and a place on the list", html }
+}
+
+/* ------------------------------------------------------------------ */
 
 export async function POST(req: NextRequest) {
   try {
@@ -261,7 +297,9 @@ export async function POST(req: NextRequest) {
       body.results && typeof body.results === "object" ? body.results : {}
 
     const kind: Kind =
-      body.kind === "title" || body.kind === "checklist" ? body.kind : "thumbnail"
+      body.kind === "title" || body.kind === "checklist" || body.kind === "newsletter"
+        ? body.kind
+        : "thumbnail"
 
     if (!email || !EMAIL_RE.test(email)) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 })
@@ -272,12 +310,16 @@ export async function POST(req: NextRequest) {
         ? buildTitleReport(results)
         : kind === "checklist"
           ? buildChecklistReport(source)
-          : buildThumbnailReport(results, imageTitle, imageUrl)
+          : kind === "newsletter"
+            ? buildNewsletterWelcome(source)
+            : buildThumbnailReport(results, imageTitle, imageUrl)
 
     const subject =
       kind === "checklist"
         ? "Your 12-point YouTube packaging checklist — PreYT"
-        : `${report.headline} — PreYT`
+        : kind === "newsletter"
+          ? "Your checklist + PreYT packaging guides"
+          : `${report.headline} — PreYT`
 
     // The user's report is the product of this endpoint.
     const userResult = await sendEmail({ to: email, subject, html: report.html })
@@ -290,30 +332,47 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // A newsletter signup is a list membership, not a one-off lead. Store it so
+    // the list is exportable, and keep the admin email as the durable record.
+    const listResult =
+      kind === "newsletter"
+        ? addNewsletterSubscriber(email, source)
+        : { added: false, total: 0 }
+
     // Admin lead copy, non-blocking.
     const adminHtml = getEmailTemplate(`
-      <div class="badge">NEW EMAIL LEAD</div>
+      <div class="badge">${kind === "newsletter" ? "NEW NEWSLETTER SUBSCRIBER" : "NEW EMAIL LEAD"}</div>
       <div class="h1">${escapeHtml(kind)} capture from ${escapeHtml(source)}</div>
       ${metaRows([
         { label: "Email", value: escapeHtml(email) },
         { label: "Kind", value: escapeHtml(kind) },
         { label: "Source", value: escapeHtml(source) },
+        ...(kind === "newsletter"
+          ? [
+              { label: "List status", value: listResult.added ? "New subscriber" : "Already on the list" },
+              { label: "List size", value: String(listResult.total) },
+            ]
+          : []),
         ...(imageTitle ? [{ label: "Thumbnail", value: escapeHtml(imageTitle) }] : []),
         ...(str(results.title, 120)
           ? [{ label: "Title draft", value: escapeHtml(str(results.title, 120)) }]
           : []),
       ])}
-      <p class="paragraph">The lead received their report. Reply to follow up or segment them for onboarding.</p>
-      <a href="mailto:${escapeHtml(email)}" class="btn">Reply to Lead</a>
+      <p class="paragraph">${
+        kind === "newsletter"
+          ? "They received the checklist and were added to the exportable list. Reply to this email to send the next guide to the whole list."
+          : "The lead received their report. Reply to follow up or segment them for onboarding."
+      }</p>
+      <a href="mailto:${escapeHtml(email)}" class="btn">Reply to ${kind === "newsletter" ? "Subscriber" : "Lead"}</a>
     `)
 
     sendEmail({
       to: ADMIN_EMAIL,
-      subject: `[PreYT Lead] ${kind} capture — ${email}`,
+      subject: `[PreYT ${kind === "newsletter" ? "Newsletter" : "Lead"}] ${kind} capture — ${email}`,
       html: adminHtml,
     }).catch((err) => console.error("[/api/capture-email] Admin lead copy failed:", err))
 
-    return NextResponse.json({ success: true, delivered: true, kind })
+    return NextResponse.json({ success: true, delivered: true, kind, subscribed: listResult.added })
   } catch (err) {
     console.error("[/api/capture-email] Unexpected error:", err)
     return NextResponse.json(

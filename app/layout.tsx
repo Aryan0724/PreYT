@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     default: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
     template: "%s | PreYT"
   },
-  description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",
+  description: "PreYT is a YouTube content intelligence platform: research topics, evaluate video packaging, and make more informed content decisions with creator intelligence tools.",
   openGraph: {
     title: "PreYT - YouTube Content Intelligence & Video Analysis",
     description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",

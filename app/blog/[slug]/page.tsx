@@ -24,6 +24,8 @@ import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
 import { ContentGapFinder } from "@/components/tools/content-gap-finder"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 import { BlogToolCta, BlogSidebarCta } from "@/components/blog/blog-tool-cta"
+import { IntentOffer } from "@/components/conversion/intent-offer"
+import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
 
 /**
  * Interactive tools that a post can embed by writing a block like
@@ -51,6 +53,9 @@ const TOOL_NAMES: Record<string, string> = {
   "public-feed-previewer": "YouTube Feed Preview",
   "content-gap-finder": "YouTube Content Gap Finder",
 }
+
+/** Marker block that renders the mid-article CTA without touching the markdown. */
+const INLINE_CTA_SENTINEL = "__preyt_inline_cta__"
 
 /**
  * Problem-first CTA per tool. The article is written for one problem, so the
@@ -405,6 +410,35 @@ export default async function BlogPostPage({ params }: PageProps) {
     button: primaryToolCta?.button ?? "Explore features",
   }
 
+  // Which tool the 3-second offer should name. The embedded tool is the most
+  // precise signal; the cluster is next; the category is the fallback so a post
+  // with neither still gets a relevant tool instead of a generic product pitch.
+  const offerToolId =
+    embeddedTool ??
+    cluster?.tool ??
+    (post.categorySlug === "competitor-research"
+      ? "content-gap-finder"
+      : post.categorySlug === "video-strategy"
+        ? "idea-generator"
+        : post.categorySlug === "youtube-seo"
+          ? "title-analyzer"
+          : "thumbnail-analyzer")
+
+  // The reader's own words, reused by the popup, so the offer is about this
+  // article rather than a rotating promotion.
+  const intent = clusterCta?.headline ?? cta.headline
+
+  // Insert the inline CTA around the point where most readers have decided the
+  // article is worth their time but have not reached the end. A sentinel block
+  // keeps the markdown renderer untouched.
+  const contentBlocks = post.content.split("\n\n")
+  const inlineCtaIndex = Math.max(2, Math.floor(contentBlocks.length * 0.55))
+  const blocksWithCta = [
+    ...contentBlocks.slice(0, inlineCtaIndex),
+    INLINE_CTA_SENTINEL,
+    ...contentBlocks.slice(inlineCtaIndex),
+  ]
+
   // Structured data: the topic is the cluster when the post came through the
   // queue, otherwise its category. The tool is named separately so a crawler
   // can associate the article with the thing that answers it. Every post that
@@ -586,8 +620,24 @@ export default async function BlogPostPage({ params }: PageProps) {
               
               {/* Render Structured Content */}
               <div className="space-y-6 text-neutral-800 leading-relaxed font-normal text-base sm:text-[17px]">
-                {post.content.split("\n\n").map((block, idx) => {
+                {blocksWithCta.map((block, idx) => {
                   const trimmed = block.trim()
+
+                  if (trimmed === INLINE_CTA_SENTINEL) {
+                    return (
+                      <BlogToolCta
+                        key={idx}
+                        href={cta.href}
+                        eyebrow={cta.eyebrow}
+                        headline={cta.headline}
+                        body={cta.body}
+                        button={cta.button}
+                        postSlug={post.slug}
+                        tool={offerToolId}
+                        variant="inline"
+                      />
+                    )
+                  }
 
                   // Embedded tool: [[tool:thumbnail-analyzer]] or [[tool:key|Caption]]
                   const toolMatch = trimmed.match(/^\[\[tool:([a-z0-9-]+)(?:\|([^\]]+))?\]\]$/)
@@ -840,8 +890,25 @@ export default async function BlogPostPage({ params }: PageProps) {
 
             </aside>
           </div>
+
+          {/* Newsletter: the reader who is not ready for a tool still gets a
+              reason to leave an address, and the popup's "email me" link lands here. */}
+          <div className="mt-12">
+            <NewsletterSignup source={`blog:${post.slug}`} />
+          </div>
         </main>
       </div>
+
+      <IntentOffer
+        toolId={offerToolId}
+        postSlug={post.slug}
+        intent={intent}
+        eyebrow={cta.eyebrow}
+        headline={cta.headline}
+        body={cta.body}
+        button={cta.button}
+        href={cta.href}
+      />
 
       <Footer />
     </div>

@@ -4,6 +4,8 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
+import { IntentOffer } from "@/components/conversion/intent-offer"
+import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
 import { TitleAnalyzer } from "@/components/tools/title-analyzer"
 import { ArrowRight } from "lucide-react"
 
@@ -235,6 +237,10 @@ export default function TitleCutOffPage() {
           </div>
         </div>
 
+        <div className="mt-12">
+          <NewsletterSignup source={`blog:youtube-title-cut-off`} />
+        </div>
+
         <RelatedGuides
           slugs={[
             "what-is-the-best-youtube-title-length",
@@ -247,6 +253,12 @@ export default function TitleCutOffPage() {
           heading="Related Guides"
         />
       </main>
+
+      <IntentOffer
+        toolId="title-analyzer"
+        postSlug="youtube-title-cut-off"
+        intent="Will my YouTube title get cut off on mobile?"
+      />
 
       <Footer />
     </>

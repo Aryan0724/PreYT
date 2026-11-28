@@ -158,11 +158,11 @@ export function PreytLandingClient() {
                 Pre-upload YouTube packaging &amp; CTR Intelligence
               </div>
 
-              <h1>Fix your title &amp; thumbnail before you hit upload</h1>
+              <h1>PreYT fixes your title &amp; thumbnail before you hit upload</h1>
 
               <p>
-                See mobile cutoffs, 14:20 badge collisions, dark-mode contrast, and opening hook
-                match in one live studio before publishing.
+                PreYT shows you mobile cutoffs, 14:20 badge collisions, dark-mode contrast, and
+                opening hook match in one live studio before publishing.
               </p>
 
               <div className="hero-cta-row">

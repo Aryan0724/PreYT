@@ -12,6 +12,8 @@ type BlogCtaProps = {
   button: string
   postSlug: string
   tool?: string
+  /** `inline` is the mid-article band; `card` is the full article-end callout. */
+  variant?: "card" | "inline"
 }
 
 /**
@@ -30,7 +32,39 @@ export function BlogToolCta({
   button,
   postSlug,
   tool,
+  variant = "card",
 }: BlogCtaProps) {
+  if (variant === "inline") {
+    return (
+      <div className="my-8 rounded-2xl border border-red-200 bg-red-50/60 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-red-600">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{eyebrow}</span>
+            </div>
+            <h4 className="text-base font-bold leading-snug text-neutral-950">{headline}</h4>
+            <p className="max-w-xl text-xs leading-relaxed text-neutral-600">{body}</p>
+          </div>
+          <Link
+            href={href}
+            onClick={() =>
+              trackFunnelEvent("blog_inline_cta_clicked", {
+                post: postSlug,
+                tool: tool ?? "unknown",
+                location: "inline",
+                href,
+              })
+            }
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-red-500"
+          >
+            {button} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="my-8 p-6 sm:p-8 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-4">
       <div className="flex items-center gap-2 text-xs font-mono font-bold text-red-600 uppercase tracking-wider">

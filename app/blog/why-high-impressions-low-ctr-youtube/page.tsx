@@ -4,6 +4,8 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
+import { IntentOffer } from "@/components/conversion/intent-offer"
+import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 
 export const metadata: Metadata = {
@@ -175,6 +177,10 @@ export default function HighImpressionsLowCTRPage() {
 
         </div>
 
+        <div className="mt-12">
+          <NewsletterSignup source={`blog:why-high-impressions-low-ctr-youtube`} />
+        </div>
+
         <footer className="mt-12 pt-8 border-t border-neutral-200">
 
           <p className="text-neutral-600 text-sm">
@@ -190,6 +196,12 @@ export default function HighImpressionsLowCTRPage() {
           </p>
 
         </footer>
+
+      <IntentOffer
+        toolId="thumbnail-analyzer"
+        postSlug="why-high-impressions-low-ctr-youtube"
+        intent="High impressions but low CTR: which card element is costing the click?"
+      />
 
       </main>
 

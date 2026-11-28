@@ -4,6 +4,8 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
+import { IntentOffer } from "@/components/conversion/intent-offer"
+import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight } from "lucide-react"
 
@@ -272,6 +274,10 @@ export default function ThumbnailTesterSafetyPage() {
           </div>
         </div>
 
+        <div className="mt-12">
+          <NewsletterSignup source={`blog:is-thumbnail-tester-safe`} />
+        </div>
+
         <RelatedGuides
           slugs={[
             "is-my-youtube-thumbnail-good",
@@ -284,6 +290,12 @@ export default function ThumbnailTesterSafetyPage() {
           heading="Related Guides"
         />
       </main>
+
+      <IntentOffer
+        toolId="thumbnail-tester"
+        postSlug="is-thumbnail-tester-safe"
+        intent="Is a thumbnail tester safe to use before publishing?"
+      />
 
       <Footer />
     </>
