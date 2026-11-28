@@ -7,6 +7,7 @@ import { RelatedGuides } from "@/components/landing/related-guides"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { IntentOffer } from "@/components/conversion/intent-offer"
 import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
+import { RelatedToolLinks } from "@/components/blog/related-tool-links"
 
 export const metadata: Metadata = {
   title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
@@ -125,6 +126,7 @@ export default function WhyDidWeLoseOurNamePage() {
           intent="Why did we lose our name as a keyword? Check and fix it"
         />
 
+        <RelatedToolLinks postSlug="why-did-we-lose-our-name" />
         <Footer />
       </main>
     </ >

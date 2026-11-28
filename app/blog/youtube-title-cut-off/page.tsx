@@ -6,6 +6,7 @@ import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { IntentOffer } from "@/components/conversion/intent-offer"
 import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
+import { RelatedToolLinks } from "@/components/blog/related-tool-links"
 import { TitleAnalyzer } from "@/components/tools/title-analyzer"
 import { ArrowRight } from "lucide-react"
 
@@ -260,6 +261,7 @@ export default function TitleCutOffPage() {
         intent="Will my YouTube title get cut off on mobile?"
       />
 
+      <RelatedToolLinks postSlug="youtube-title-cut-off" />
       <Footer />
     </>
   )

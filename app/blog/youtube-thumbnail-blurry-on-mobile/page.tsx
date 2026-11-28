@@ -6,6 +6,7 @@ import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { IntentOffer } from "@/components/conversion/intent-offer"
 import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
+import { RelatedToolLinks } from "@/components/blog/related-tool-links"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight, Image as ImageIcon } from "lucide-react"
 
@@ -271,6 +272,7 @@ export default function BlurryOnMobilePage() {
         intent="Why does my thumbnail look blurry on mobile?"
       />
 
+      <RelatedToolLinks postSlug="youtube-thumbnail-blurry-on-mobile" />
       <Footer />
     </>
   )

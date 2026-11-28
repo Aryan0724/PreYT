@@ -6,6 +6,7 @@ import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { IntentOffer } from "@/components/conversion/intent-offer"
 import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
+import { RelatedToolLinks } from "@/components/blog/related-tool-links"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight } from "lucide-react"
 
@@ -325,6 +326,7 @@ export default function ThumbnailContrastPage() {
         intent="Does my thumbnail have enough contrast to read in the feed?"
       />
 
+      <RelatedToolLinks postSlug="youtube-thumbnail-contrast" />
       <Footer />
     </>
   )

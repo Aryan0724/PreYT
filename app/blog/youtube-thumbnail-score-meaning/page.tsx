@@ -6,6 +6,7 @@ import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { IntentOffer } from "@/components/conversion/intent-offer"
 import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
+import { RelatedToolLinks } from "@/components/blog/related-tool-links"
 import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
 import { ArrowRight } from "lucide-react"
 
@@ -358,6 +359,7 @@ export default function ThumbnailScoreMeaningPage() {
         intent="What does my thumbnail score actually mean?"
       />
 
+      <RelatedToolLinks postSlug="youtube-thumbnail-score-meaning" />
       <Footer />
     </>
   )
