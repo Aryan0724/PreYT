@@ -29,19 +29,24 @@ function checkStorageFile(filePath: string) {
 }
 
 async function probePythonBackend() {
-  const configuredUrl = (process.env.BACKEND_INTERNAL_URL || process.env.PYTHON_BACKEND_URL || "").trim()
+  const rawConfigured = (process.env.BACKEND_INTERNAL_URL || process.env.PYTHON_BACKEND_URL || "").trim()
+  const configuredUrl = rawConfigured.includes("62.72.13.149") ? "" : rawConfigured
+  const isVercel = Boolean(process.env.VERCEL || process.env.NEXT_PUBLIC_VERCEL_ENV)
   const fallbackBase = getBackendBaseUrl()
   const candidates = Array.from(
     new Set(
-      [
-        configuredUrl,
-        "http://preyt_backend:8000",
-        "http://127.0.0.1:8005",
-        "http://127.0.0.1:8000",
-        fallbackBase !== "https://preyt-ml-engine.loca.lt" ? fallbackBase : "",
-      ]
+      (isVercel
+        ? [configuredUrl]
+        : [
+            configuredUrl,
+            "http://preyt_backend:8000",
+            "http://127.0.0.1:8005",
+            "http://127.0.0.1:8000",
+            fallbackBase !== "https://preyt-ml-engine.loca.lt" ? fallbackBase : "",
+          ]
+      )
         .map((u) => u.replace(/\/$/, ""))
-        .filter(Boolean)
+        .filter((u) => u && !u.includes("62.72.13.149"))
     )
   )
 
