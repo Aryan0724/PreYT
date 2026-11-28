@@ -214,9 +214,6 @@ export function Footer({
               }}
             >
               <Link href="/blog">Creator Blog</Link>
-              <Link href="/tools/youtube-feed-preview">Feed Preview Tool</Link>
-              <Link href="/youtube-thumbnail-analyzer">Thumbnail Analyzer</Link>
-              <Link href="/youtube-title-analyzer">Title Analyzer</Link>
               <Link href="/comparisons/preyt-vs-vidiq-tubebuddy">PreYT vs vidIQ &amp; TubeBuddy</Link>
               <Link href="/vs/1of10">PreYT vs 1of10</Link>
               <Link href="/roadmap">Roadmap</Link>

@@ -12,8 +12,13 @@ import {
   SlidersHorizontal,
   Layers,
   Eye,
-  Film
+  Film,
+  Loader2,
+  Search
 } from "lucide-react"
+import { generateIdeas, type IdeaOutput, type ReferenceVideoItem } from "@/lib/api/ideas"
+import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 
 interface IdeaRecord {
   title: string
@@ -147,13 +152,49 @@ const DATABASE: Record<string, IdeaRecord[]> = {
 }
 
 export function IdeaGenerator() {
+  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("idea-generator", 3)
   const [selectedNiche, setSelectedNiche] = useState<string>("tech")
+  const [customTopic, setCustomTopic] = useState<string>("")
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
   const [refreshKey, setRefreshKey] = useState<number>(0)
+  const [loadingLive, setLoadingLive] = useState<boolean>(false)
+  const [liveIdeas, setLiveIdeas] = useState<IdeaOutput[] | null>(null)
+  const [liveRefs, setLiveRefs] = useState<ReferenceVideoItem[]>([])
 
   const ideas = useMemo(() => {
+    if (liveIdeas && liveIdeas.length > 0) {
+      return liveIdeas.map((item) => ({
+        title: item.title_concept,
+        thumbnailConcept: item.hook || "Lead visually with strong focal contrast and a 2–3 word curiosity anchor.",
+        curiosityHook: item.why_now || item.evidence,
+        targetCtr: item.format || "Pre-Upload Verified",
+        archetype: item.angle || "Suggested Title",
+      }))
+    }
     return DATABASE[selectedNiche] || DATABASE.tech
-  }, [selectedNiche, refreshKey])
+  }, [liveIdeas, selectedNiche, refreshKey])
+
+  const handleGenerateForTopic = async (topicOverride?: string, nicheOverride?: string) => {
+    if (!consumeUse()) return
+    const topicText = (topicOverride ?? customTopic).trim()
+    if (nicheOverride) {
+      setSelectedNiche(nicheOverride)
+      setLiveIdeas(null)
+      setLiveRefs([])
+    }
+    const query = topicText || (nicheOverride || selectedNiche)
+    setLoadingLive(true)
+    try {
+      const res = await generateIdeas(query, "US")
+      if (Array.isArray(res.ideas) && res.ideas.length > 0) {
+        setLiveIdeas(res.ideas)
+        setLiveRefs(res.reference_videos || [])
+      }
+    } catch {}
+    finally {
+      setLoadingLive(false)
+    }
+  }
 
   const copyBrief = (idea: IdeaRecord, idx: number) => {
     const text = `TITLE: ${idea.title}\nTHUMBNAIL: ${idea.thumbnailConcept}\nWHY IT CLICKS: ${idea.curiosityHook}`
@@ -166,6 +207,38 @@ export function IdeaGenerator() {
     <div className="space-y-8">
       {/* Selector Rail */}
       <div className="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <ToolTrialBanner
+          toolName="Video Idea & AI Hook Generator"
+          usedCount={usedCount}
+          maxUses={maxUses}
+          isSignedIn={isSignedIn}
+          isLocked={isLocked}
+        />
+
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              disabled={isLocked}
+              value={customTopic}
+              onChange={(e) => setCustomTopic(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleGenerateForTopic()}
+              placeholder="Enter any video topic (e.g. How ancient humans made fire, OLED monitor buyers guide)..."
+              className="w-full pl-10 pr-4 py-3 rounded-xl border border-neutral-300 bg-white text-sm text-neutral-900 focus:outline-none focus:border-red-500 disabled:opacity-50"
+            />
+          </div>
+          <button
+            type="button"
+            disabled={isLocked || loadingLive}
+            onClick={() => handleGenerateForTopic()}
+            className="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          >
+            {loadingLive ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+            <span>Generate Title Ideas</span>
+          </button>
+        </div>
+
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-6 border-b border-neutral-100">
           <div className="space-y-1">
             <span className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-widest">
@@ -181,8 +254,9 @@ export function IdeaGenerator() {
                 <button
                   key={n.id}
                   type="button"
-                  onClick={() => setSelectedNiche(n.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  disabled={isLocked}
+                  onClick={() => handleGenerateForTopic("", n.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-45 cursor-pointer ${
                     selectedNiche === n.id
                       ? "bg-red-600 text-white shadow-xs"
                       : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900"
@@ -196,14 +270,22 @@ export function IdeaGenerator() {
 
           <button
             type="button"
-            onClick={() => setRefreshKey((prev) => prev + 1)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-200 bg-neutral-50 text-xs font-bold text-neutral-700 hover:bg-neutral-100 transition-colors shrink-0"
+            disabled={isLocked || loadingLive}
+            onClick={() => {
+              if (!consumeUse()) return
+              setRefreshKey((prev) => prev + 1)
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-200 bg-neutral-50 text-xs font-bold text-neutral-700 hover:bg-neutral-100 transition-colors shrink-0 disabled:opacity-45 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5 text-neutral-500" />
             <span>Shuffle Hooks</span>
           </button>
         </div>
 
+        {isLocked ? (
+          <ToolSignInWall toolName="Video Idea & AI Hook Generator" maxUses={maxUses} />
+        ) : (
+        <div className="space-y-6">
         {/* Ideas Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {ideas.map((idea, idx) => (
@@ -271,6 +353,36 @@ export function IdeaGenerator() {
             </div>
           ))}
         </div>
+
+        {liveRefs.length > 0 && (
+          <div className="pt-6 border-t border-neutral-200 space-y-3">
+            <div className="text-xs font-bold text-neutral-900">
+              Real Videos Uploaded on YouTube for This Topic
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {liveRefs.slice(0, 4).map((ref) => (
+                <div key={ref.video_id} className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                      ref.performance_status === "good"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}>
+                      {ref.performance_status === "good" ? "Doing Well" : "Underperforming"}
+                    </span>
+                    <span className="text-[11px] font-mono text-neutral-500">
+                      {Number(ref.video_views || 0).toLocaleString()} views
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-neutral-900 line-clamp-2">{ref.title}</div>
+                  <div className="text-[11px] text-neutral-600">{ref.how_or_why}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        </div>
+        )}
       </div>
     </div>
   )

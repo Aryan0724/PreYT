@@ -20,6 +20,8 @@ import {
   SlidersHorizontal,
   Flame
 } from "lucide-react"
+import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 
 const DEFAULT_VARIANTS = [
   {
@@ -44,6 +46,7 @@ const DEFAULT_VARIANTS = [
 
 export function ThumbnailTester() {
   const router = useRouter()
+  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("thumbnail-tester", 3)
   const [variantA, setVariantA] = useState(DEFAULT_VARIANTS[0])
   const [variantB, setVariantB] = useState(DEFAULT_VARIANTS[1])
   const [titleA, setTitleA] = useState("Why Apple's M4 Chip Terrifies Intel & AMD")
@@ -61,6 +64,7 @@ export function ThumbnailTester() {
   const handleUploadA = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
+      if (!consumeUse()) return
       setVariantA({
         ...variantA,
         url: URL.createObjectURL(file),
@@ -72,6 +76,7 @@ export function ThumbnailTester() {
   const handleUploadB = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
+      if (!consumeUse()) return
       setVariantB({
         ...variantB,
         url: URL.createObjectURL(file),
@@ -86,6 +91,7 @@ export function ThumbnailTester() {
   const winningTitle = isAWinner ? titleA : titleB
 
   const handleAuditWinner = () => {
+    if (!consumeUse()) return
     const params = new URLSearchParams()
     params.set("title", winningTitle)
     router.push(`/dashboard/analyze?${params.toString()}`)
@@ -95,6 +101,18 @@ export function ThumbnailTester() {
     <div className="space-y-8">
       {/* Tool Container */}
       <div className="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <ToolTrialBanner
+          toolName="A/B Thumbnail Tester"
+          usedCount={usedCount}
+          maxUses={maxUses}
+          isSignedIn={isSignedIn}
+          isLocked={isLocked}
+        />
+
+        {isLocked ? (
+          <ToolSignInWall toolName="A/B Thumbnail Tester" maxUses={maxUses} />
+        ) : (
+        <div className="space-y-6">
         {/* Controls Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-6 border-b border-neutral-100">
           <div className="flex items-center gap-2">
@@ -386,6 +404,8 @@ export function ThumbnailTester() {
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
+        </div>
+        )}
       </div>
     </div>
   )

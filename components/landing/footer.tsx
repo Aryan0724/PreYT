@@ -26,40 +26,40 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Free Public Creator Tools (Col 5-6) */}
-        <nav aria-label="Free Tools" className="md:col-span-2 space-y-3.5">
+        {/* Resources & Benchmarks (Col 5-6) */}
+        <nav aria-label="Resources" className="md:col-span-2 space-y-3.5">
           <h2 className="text-xs font-semibold text-neutral-400 tracking-wider uppercase font-mono">
-            Free Creator Tools
+            Resources
           </h2>
           <ul className="space-y-2.5 text-xs font-medium text-[#161512]">
             <li>
-              <Link href="/youtube-thumbnail-analyzer" className="hover:text-[#EE1122] transition-colors font-semibold text-red-600">
-                Thumbnail Analyzer
+              <Link href="/blog" className="hover:text-[#EE1122] transition-colors font-semibold text-red-600">
+                Creator Blog
               </Link>
             </li>
             <li>
-              <Link href="/youtube-title-analyzer" className="hover:text-[#EE1122] transition-colors">
-                Title Analyzer
+              <Link href="/guides" className="hover:text-[#EE1122] transition-colors">
+                Packaging Guides
               </Link>
             </li>
             <li>
-              <Link href="/youtube-video-idea-generator" className="hover:text-[#EE1122] transition-colors">
-                Video Idea Generator
+              <Link href="/benchmark/yt-thumbnail-ctr-report" className="hover:text-[#EE1122] transition-colors">
+                2026 CTR Report
               </Link>
             </li>
             <li>
-              <Link href="/youtube-content-gap-finder" className="hover:text-[#EE1122] transition-colors">
-                Content Gap Finder
+              <Link href="/comparisons/preyt-vs-vidiq-tubebuddy" className="hover:text-[#EE1122] transition-colors">
+                PreYT vs vidIQ
               </Link>
             </li>
             <li>
-              <Link href="/youtube-thumbnail-tester" className="hover:text-[#EE1122] transition-colors">
-                Thumbnail Tester
+              <Link href="/vs/1of10" className="hover:text-[#EE1122] transition-colors">
+                PreYT vs 1of10
               </Link>
             </li>
             <li>
-              <Link href="/tools/youtube-feed-preview" className="hover:text-[#EE1122] transition-colors">
-                Mobile Feed Previewer
+              <Link href="/help-center" className="hover:text-[#EE1122] transition-colors">
+                Help &amp; Docs
               </Link>
             </li>
           </ul>

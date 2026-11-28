@@ -16,6 +16,8 @@ import {
   Sliders
 } from "lucide-react"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
+import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 
 const SAMPLE_TITLES = [
   "Why Most Programmers Are Getting Replaced in 2026",
@@ -31,8 +33,18 @@ const POWER_WORDS = [
 ]
 
 export function TitleAnalyzer() {
+  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("title-analyzer", 3)
+  const [draftTitle, setDraftTitle] = useState<string>(SAMPLE_TITLES[0])
   const [title, setTitle] = useState<string>(SAMPLE_TITLES[0])
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
+
+  const handleAnalyzeTitle = (overrideTitle?: string) => {
+    const candidate = (overrideTitle ?? draftTitle).trim()
+    if (!candidate) return
+    if (!consumeUse()) return
+    if (overrideTitle !== undefined) setDraftTitle(overrideTitle)
+    setTitle(candidate)
+  }
 
   const charLimit = 54
   const length = title.length
@@ -124,6 +136,14 @@ export function TitleAnalyzer() {
     <div className="space-y-8">
       {/* Interactive Tool Container */}
       <div className="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <ToolTrialBanner
+          toolName="Title Analyzer"
+          usedCount={usedCount}
+          maxUses={maxUses}
+          isSignedIn={isSignedIn}
+          isLocked={isLocked}
+        />
+
         {/* Sample Title Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2">
           <span className="text-xs text-neutral-500 font-mono shrink-0">Try Examples:</span>
@@ -131,8 +151,9 @@ export function TitleAnalyzer() {
             <button
               key={idx}
               type="button"
-              onClick={() => setTitle(t)}
-              className="text-[11px] font-semibold px-3 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-all shrink-0 max-w-xs truncate"
+              disabled={isLocked}
+              onClick={() => handleAnalyzeTitle(t)}
+              className="text-[11px] font-semibold px-3 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-all shrink-0 max-w-xs truncate disabled:opacity-45 cursor-pointer"
             >
               {t}
             </button>
@@ -143,21 +164,41 @@ export function TitleAnalyzer() {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-neutral-700">
             <label htmlFor="title-input">Enter Your Draft YouTube Video Title</label>
-            <span className={`font-mono text-[11px] ${isTruncated ? "text-amber-600 font-bold" : "text-neutral-500"}`}>
-              {length} / 100 characters · {wordCount} words
+            <span className={`font-mono text-[11px] ${draftTitle.length > charLimit ? "text-amber-600 font-bold" : "text-neutral-500"}`}>
+              {draftTitle.length} / 100 characters
             </span>
           </div>
-          <div className="relative">
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <input
               id="title-input"
               type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              disabled={isLocked}
+              value={draftTitle}
+              onChange={(e) => setDraftTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  handleAnalyzeTitle()
+                }
+              }}
               placeholder="e.g. Why Most Programmers Are Getting Replaced in 2026..."
-              className="w-full px-4 py-3.5 rounded-xl border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all shadow-2xs"
+              className="flex-1 px-4 py-3.5 rounded-xl border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all shadow-2xs disabled:opacity-50"
             />
+            <button
+              type="button"
+              disabled={isLocked || !draftTitle.trim()}
+              onClick={() => handleAnalyzeTitle()}
+              className="px-5 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs sm:text-sm font-bold shrink-0 cursor-pointer transition-colors"
+            >
+              Check Title Score
+            </button>
           </div>
         </div>
+
+        {isLocked ? (
+          <ToolSignInWall toolName="Title Analyzer" maxUses={maxUses} />
+        ) : (
+        <div className="space-y-6">
 
         {/* Mobile Cutoff Visualization */}
         <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
@@ -312,6 +353,8 @@ export function TitleAnalyzer() {
             ))}
           </div>
         </div>
+        </div>
+        )}
       </div>
 
       {/* Email capture — emails the live title report (Resend via /api/capture-email) */}

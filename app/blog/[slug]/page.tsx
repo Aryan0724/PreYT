@@ -22,6 +22,11 @@ import { TitleAnalyzer } from "@/components/tools/title-analyzer"
 import { IdeaGenerator } from "@/components/tools/idea-generator"
 import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
 import { ContentGapFinder } from "@/components/tools/content-gap-finder"
+import { PackagingAuditTool } from "@/components/tools/packaging-audit-tool"
+import { HookCheckerTool } from "@/components/tools/hook-checker-tool"
+import { TopicVolumeTool } from "@/components/tools/topic-volume-tool"
+import { OutlierFinderTool } from "@/components/tools/outlier-finder-tool"
+import { ChannelAuditTool } from "@/components/tools/channel-audit-tool"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 import { BlogToolCta, BlogSidebarCta } from "@/components/blog/blog-tool-cta"
 import { IntentOffer } from "@/components/conversion/intent-offer"
@@ -39,6 +44,11 @@ const TOOL_EMBEDS: Record<string, { label: string; Component: ComponentType }> =
   "idea-generator": { label: "Live Video Idea Generator", Component: IdeaGenerator },
   "public-feed-previewer": { label: "Live Feed Preview", Component: PublicFeedPreviewer },
   "content-gap-finder": { label: "Live Content Gap Finder", Component: ContentGapFinder },
+  "packaging-audit": { label: "Live Packaging Audit Studio", Component: PackagingAuditTool },
+  "hook-checker": { label: "Live First 30s Hook Check", Component: HookCheckerTool },
+  "topic-volume": { label: "Live Topic Search Volume", Component: TopicVolumeTool },
+  "outlier-finder": { label: "Live Outlier Breakout Finder", Component: OutlierFinderTool },
+  "channel-audit": { label: "Live Channel Packaging Audit", Component: ChannelAuditTool },
 }
 
 /**
@@ -52,6 +62,11 @@ const TOOL_NAMES: Record<string, string> = {
   "idea-generator": "YouTube Video Idea Generator",
   "public-feed-previewer": "YouTube Feed Preview",
   "content-gap-finder": "YouTube Content Gap Finder",
+  "packaging-audit": "Pre-Upload Packaging Audit Studio",
+  "hook-checker": "First 30s Hook & Retention Checker",
+  "topic-volume": "YouTube Topic Search Volume Explorer",
+  "outlier-finder": "YouTube Outlier Breakout Finder",
+  "channel-audit": "YouTube Channel Packaging Audit",
 }
 
 /** Marker block that renders the mid-article CTA without touching the markdown. */
@@ -107,6 +122,41 @@ const TOOL_CTAS: Record<
     body: "Compare what the niche publishes against what viewers keep asking for, then pick the gap worth filming.",
     href: "/youtube-content-gap-finder",
     button: "Find my gap",
+  },
+  "packaging-audit": {
+    eyebrow: "PUBLISHING SOON?",
+    headline: "Run a complete title & thumbnail audit before upload",
+    body: "Test title cutoff, corner timestamp collision, and click readiness in one quick pre-upload check.",
+    href: "/tools/packaging-audit",
+    button: "Audit my packaging",
+  },
+  "hook-checker": {
+    eyebrow: "WORRIED ABOUT EARLY DROP-OFF?",
+    headline: "Check if your first 30 seconds match your title",
+    body: "Paste your title and opening spoken script to spot early fluff and promise mismatches before filming.",
+    href: "/tools/hook-checker",
+    button: "Check my 30s hook",
+  },
+  "topic-volume": {
+    eyebrow: "WONDERING IF VIEWERS SEARCH FOR THIS?",
+    headline: "Check real YouTube search demand for your topic",
+    body: "See estimated monthly search volume and exact autocomplete phrases viewers type on YouTube.",
+    href: "/tools/topic-volume",
+    button: "Check topic volume",
+  },
+  "outlier-finder": {
+    eyebrow: "LOOKING FOR PROVEN BREAKOUTS?",
+    headline: "Spot 5x–30x outlier videos in your niche right now",
+    body: "Inspect real uploads outperforming their channel baseline so you can model winning titles and hooks.",
+    href: "/tools/outlier-finder",
+    button: "Find niche outliers",
+  },
+  "channel-audit": {
+    eyebrow: "AUDITING A CHANNEL?",
+    headline: "Inspect any channel's packaging performance live",
+    body: "Enter any YouTube @handle to inspect subscriber benchmarks, average views per upload, and packaging metrics.",
+    href: "/tools/channel-audit",
+    button: "Audit a channel",
   },
 }
 
@@ -394,35 +444,45 @@ export default async function BlogPostPage({ params }: PageProps) {
       ? (clusterData.clusters as Record<string, { label: string; tool: string }>)[problemKey]
       : undefined
   const clusterToolCta = cluster?.tool ? TOOL_CTAS[cluster.tool] : undefined
-  const primaryToolCta = toolCta ?? clusterToolCta
+  const topicSignal = `${post.slug} ${post.title} ${post.categorySlug}`.toLowerCase()
+  const inferredToolKey =
+    /hook|intro|retention|30s/.test(topicSignal)
+      ? "hook-checker"
+      : /outlier|breakout|multiplier|viral/.test(topicSignal)
+        ? "outlier-finder"
+        : /keyword|search-volume|topic|demand/.test(topicSignal)
+          ? "topic-volume"
+          : /channel|competitor/.test(topicSignal)
+            ? "channel-audit"
+            : /feed|mobile|badge|duration/.test(topicSignal)
+              ? "public-feed-previewer"
+              : /split|compare|test/.test(topicSignal)
+                ? "thumbnail-tester"
+                : post.categorySlug === "youtube-seo"
+                  ? "title-analyzer"
+                  : post.categorySlug === "video-strategy"
+                    ? "idea-generator"
+                    : "packaging-audit"
+
+  const primaryToolCta = toolCta ?? clusterToolCta ?? TOOL_CTAS[inferredToolKey]
   const hasSpecificCta = Boolean(primaryToolCta || clusterCta)
   const cta = {
-    eyebrow: primaryToolCta?.eyebrow ?? "PREYT RESOURCES",
+    eyebrow: primaryToolCta?.eyebrow ?? "PREYT TOOL",
     headline:
       clusterCta?.headline ??
       primaryToolCta?.headline ??
-      "More packaging checks and guides",
+      "Test your video packaging before upload",
     body:
       clusterCta?.body ??
       primaryToolCta?.body ??
-      "Browse the free tools and guides for title, thumbnail and feed checks. Use the one that matches the problem you are actually solving.",
-    href: primaryToolCta?.href ?? "/features",
-    button: primaryToolCta?.button ?? "Explore features",
+      "Try this PreYT diagnostic tool free right away before signing in.",
+    href: primaryToolCta?.href ?? "/tools/packaging-audit",
+    button: primaryToolCta?.button ?? "Try tool free",
   }
 
   // Which tool the 3-second offer should name. The embedded tool is the most
-  // precise signal; the cluster is next; the category is the fallback so a post
-  // with neither still gets a relevant tool instead of a generic product pitch.
-  const offerToolId =
-    embeddedTool ??
-    cluster?.tool ??
-    (post.categorySlug === "competitor-research"
-      ? "content-gap-finder"
-      : post.categorySlug === "video-strategy"
-        ? "idea-generator"
-        : post.categorySlug === "youtube-seo"
-          ? "title-analyzer"
-          : "thumbnail-analyzer")
+  // precise signal; the cluster is next; the inferred post tool is fallback.
+  const offerToolId = embeddedTool ?? cluster?.tool ?? inferredToolKey
 
   // The reader's own words, reused by the popup, so the offer is about this
   // article rather than a rotating promotion.

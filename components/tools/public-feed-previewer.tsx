@@ -17,13 +17,17 @@ import {
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 
 const DEFAULT_SAMPLE_THUMBNAIL = "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1280&q=80"
 const DEFAULT_TITLE = "I Built a $10M Company With 0 Employees (The Full Breakdown)"
 const DEFAULT_CHANNEL = "Creator Case Studies"
 
 export function PublicFeedPreviewer() {
+  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("feed-previewer", 3)
   const [thumbnailUrl, setThumbnailUrl] = useState<string>(DEFAULT_SAMPLE_THUMBNAIL)
+  const [draftTitle, setDraftTitle] = useState<string>(DEFAULT_TITLE)
   const [title, setTitle] = useState<string>(DEFAULT_TITLE)
   const [channelName, setChannelName] = useState<string>(DEFAULT_CHANNEL)
   const [deviceMode, setDeviceMode] = useState<"mobile" | "desktop">("mobile")
@@ -39,9 +43,15 @@ export function PublicFeedPreviewer() {
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
+      if (!consumeUse()) return
       const url = URL.createObjectURL(file)
       setThumbnailUrl(url)
     }
+  }
+
+  const handleRunFeedCheck = () => {
+    if (!consumeUse()) return
+    setTitle(draftTitle.trim() || DEFAULT_TITLE)
   }
 
   // Ctrl+V paste listener
@@ -53,6 +63,7 @@ export function PublicFeedPreviewer() {
         if (items[i].type.startsWith("image/")) {
           const file = items[i].getAsFile()
           if (file) {
+            if (!consumeUse()) return
             const url = URL.createObjectURL(file)
             setThumbnailUrl(url)
             break
@@ -62,10 +73,18 @@ export function PublicFeedPreviewer() {
     }
     window.addEventListener("paste", handlePaste)
     return () => window.removeEventListener("paste", handlePaste)
-  }, [])
+  }, [consumeUse])
 
   return (
     <div className="space-y-8">
+      <ToolTrialBanner
+        toolName="Mobile Feed Simulator"
+        usedCount={usedCount}
+        maxUses={maxUses}
+        isSignedIn={isSignedIn}
+        isLocked={isLocked}
+      />
+
       {/* Controls Bar */}
       <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-6 shadow-xs space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -73,18 +92,30 @@ export function PublicFeedPreviewer() {
           <div className="md:col-span-2 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-neutral-700">
               <label htmlFor="title-input">Draft Video Title</label>
-              <span className={`font-mono text-[11px] ${isTruncated ? "text-amber-600 font-bold" : "text-neutral-500"}`}>
-                {title.length} / 100 characters {isTruncated && "(Truncates on mobile)"}
+              <span className={`font-mono text-[11px] ${draftTitle.length > charLimit ? "text-amber-600 font-bold" : "text-neutral-500"}`}>
+                {draftTitle.length} / 100 characters {draftTitle.length > charLimit && "(Truncates on mobile)"}
               </span>
             </div>
-            <input
-              id="title-input"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter working video title..."
-              className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-colors"
-            />
+            <div className="flex gap-2">
+              <input
+                id="title-input"
+                type="text"
+                disabled={isLocked}
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleRunFeedCheck()}
+                placeholder="Enter working video title..."
+                className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-colors disabled:opacity-50"
+              />
+              <Button
+                type="button"
+                disabled={isLocked}
+                onClick={handleRunFeedCheck}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 shrink-0 cursor-pointer"
+              >
+                Preview Feed
+              </Button>
+            </div>
           </div>
 
           {/* Channel Name */}
@@ -177,6 +208,9 @@ export function PublicFeedPreviewer() {
       </div>
 
       {/* Simulator Display Canvas */}
+      {isLocked ? (
+        <ToolSignInWall toolName="Mobile Feed Simulator" maxUses={maxUses} />
+      ) : (
       <div className="flex justify-center">
         <div
           className={`transition-all duration-300 rounded-3xl p-6 shadow-2xl border ${
@@ -257,6 +291,7 @@ export function PublicFeedPreviewer() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Conversion Banner: Upgrade to PreYT Machine Learning Analysis */}
       <Card className="bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950 text-white p-8 rounded-3xl border border-neutral-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">

@@ -63,13 +63,6 @@ export function Navbar({ variant = "light" }: NavbarProps) {
                 Intelligence Engine
               </Link>
               <Link
-                href="/tools/youtube-feed-preview"
-                className="px-3.5 py-2 rounded-lg text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors flex items-center gap-1 font-bold"
-              >
-                <Sparkles className="w-3 h-3 text-red-500" />
-                <span>Thumbnail Lab</span>
-              </Link>
-              <Link
                 href="/blog"
                 className="px-3.5 py-2 rounded-lg hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
               >
@@ -102,12 +95,6 @@ export function Navbar({ variant = "light" }: NavbarProps) {
                 className="action-button action-button--hero-ghost text-sm font-medium"
               >
                 Intelligence
-              </Link>
-              <Link
-                href="/tools/youtube-feed-preview"
-                className="action-button action-button--hero-ghost text-sm font-medium text-red-300"
-              >
-                Thumbnail Lab
               </Link>
               <Link
                 href="/blog"
@@ -192,15 +179,6 @@ export function Navbar({ variant = "light" }: NavbarProps) {
             }`}
           >
             Intelligence Engine
-          </Link>
-          <Link
-            href="/tools/youtube-feed-preview"
-            onClick={() => setMobileOpen(false)}
-            className={`block px-3 py-2 text-sm font-bold rounded-lg text-red-600 ${
-              isLight ? "hover:bg-red-50" : "hover:bg-white/10"
-            }`}
-          >
-            Thumbnail Feed Simulator (Free)
           </Link>
           <Link
             href="/blog"

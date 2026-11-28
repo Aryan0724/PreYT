@@ -12,8 +12,11 @@ import {
   HelpCircle,
   Copy,
   Check,
-  Compass
+  Compass,
+  Loader2
 } from "lucide-react"
+import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 
 interface GapResult {
   topic: string
@@ -81,8 +84,38 @@ const PRESET_TOPICS: Record<string, GapResult> = {
 }
 
 export function ContentGapFinder() {
+  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("content-gap-finder", 3)
+  const [draftTerm, setDraftTerm] = useState<string>("ai coding")
   const [searchTerm, setSearchTerm] = useState<string>("ai coding")
+  const [liveQuestions, setLiveQuestions] = useState<string[] | null>(null)
+  const [searching, setSearching] = useState(false)
   const [copied, setCopied] = useState<boolean>(false)
+
+  const runGapSearch = async (overrideTerm?: string) => {
+    const query = (overrideTerm ?? draftTerm).trim()
+    if (!query) return
+    if (!consumeUse()) return
+    if (overrideTerm !== undefined) setDraftTerm(overrideTerm)
+    setSearchTerm(query)
+    setSearching(true)
+    setLiveQuestions(null)
+
+    try {
+      const res = await fetch(`/api/creator/topic?q=${encodeURIComponent(query)}&region=US`)
+      if (res.ok) {
+        const json = await res.json()
+        const related: string[] = Array.isArray(json?.data?.related_queries)
+          ? json.data.related_queries.slice(0, 4).map((q: any) => String(q.query || q))
+          : []
+        if (related.length > 0) {
+          setLiveQuestions(related)
+        }
+      }
+    } catch {}
+    finally {
+      setSearching(false)
+    }
+  }
 
   const activeResult: GapResult = useMemo(() => {
     const key = Object.keys(PRESET_TOPICS).find((k) =>
@@ -119,6 +152,14 @@ export function ContentGapFinder() {
     <div className="space-y-8">
       {/* Tool Container */}
       <div className="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <ToolTrialBanner
+          toolName="Content Gap Finder"
+          usedCount={usedCount}
+          maxUses={maxUses}
+          isSignedIn={isSignedIn}
+          isLocked={isLocked}
+        />
+
         {/* Search & Topic Bar */}
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-neutral-700">
@@ -126,16 +167,29 @@ export function ContentGapFinder() {
             <span className="font-mono text-neutral-400 text-[11px]">Real-time whitespace mapping</span>
           </div>
 
-          <div className="relative">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2" />
-            <input
-              id="topic-input"
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="e.g. AI Coding, Personal Finance, Fitness, Video Essays..."
-              className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all shadow-2xs"
-            />
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <input
+                id="topic-input"
+                type="text"
+                disabled={isLocked}
+                value={draftTerm}
+                onChange={(e) => setDraftTerm(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && runGapSearch()}
+                placeholder="e.g. AI Coding, Personal Finance, Fitness, Video Essays..."
+                className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all shadow-2xs disabled:opacity-50"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={isLocked || searching || !draftTerm.trim()}
+              onClick={() => runGapSearch()}
+              className="px-5 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            >
+              {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+              <span>Find Content Gaps</span>
+            </button>
           </div>
 
           {/* Preset Buttons */}
@@ -145,8 +199,9 @@ export function ContentGapFinder() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setSearchTerm(key)}
-                className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-all shrink-0 ${
+                disabled={isLocked}
+                onClick={() => runGapSearch(key)}
+                className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-all shrink-0 disabled:opacity-45 cursor-pointer ${
                   searchTerm === key
                     ? "bg-red-50 text-red-600 border-red-200"
                     : "bg-neutral-50 text-neutral-600 border-neutral-200 hover:bg-neutral-100"
@@ -159,6 +214,9 @@ export function ContentGapFinder() {
         </div>
 
         {/* Content Gap Results Diagnostic Card */}
+        {isLocked ? (
+          <ToolSignInWall toolName="Content Gap Finder" maxUses={maxUses} />
+        ) : (
         <div className="p-6 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-6">
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-200">
@@ -183,7 +241,7 @@ export function ContentGapFinder() {
               Questions frequently asked in YouTube comment sections that existing top-ranking videos fail to resolve:
             </p>
             <div className="space-y-2">
-              {activeResult.underservedQuestions.map((q, idx) => (
+              {(liveQuestions || activeResult.underservedQuestions).map((q, idx) => (
                 <div
                   key={idx}
                   className="p-3.5 rounded-xl bg-white border border-neutral-200 text-xs font-medium text-neutral-800 flex items-start gap-2.5 shadow-2xs"
@@ -242,6 +300,7 @@ export function ContentGapFinder() {
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   )

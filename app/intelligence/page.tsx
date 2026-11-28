@@ -126,16 +126,16 @@ export default function IntelligencePage() {
 
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
-              href="/youtube-thumbnail-analyzer"
+              href="/signup"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-colors"
             >
-              Test a thumbnail <ArrowRight className="w-4 h-4" />
+              Open Studio Free <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/youtube-title-analyzer"
+              href="/blog"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-neutral-300 hover:border-neutral-900 bg-white text-neutral-900 font-bold text-xs uppercase tracking-wider transition-colors"
             >
-              Test a title
+              Read Packaging Research
             </Link>
           </div>
         </header>
@@ -233,16 +233,10 @@ export default function IntelligencePage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/tools/youtube-feed-preview"
+              href="/signup"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0"
             >
-              Open Feed Preview <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0"
-            >
-              Sign Up Free
+              Open PreYT Studio Free <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </section>

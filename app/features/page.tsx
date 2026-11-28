@@ -422,10 +422,10 @@ export default function FeaturesPage() {
 
                   <div className="pt-2">
                     <Link
-                      href="/tools/youtube-feed-preview"
+                      href="/signup"
                       className="inline-flex items-center gap-2 text-sm font-bold text-[#EE1122] hover:text-red-400 transition-colors"
                     >
-                      <span>Launch Feed Simulator tool</span>
+                      <span>Start free in Studio Dashboard</span>
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>

@@ -28,7 +28,9 @@ type AuthStep = "initial" | "otp" | "password"
 function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectDestination = searchParams.get("redirect") || "/dashboard"
+  const rawRedirect = searchParams.get("redirect") || ""
+  const hasExplicitRedirect = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+  const redirectDestination = hasExplicitRedirect ? rawRedirect : "/dashboard"
 
   const [step, setStep] = useState<AuthStep>("initial")
   const [email, setEmail] = useState("")
@@ -51,13 +53,15 @@ function LoginContent() {
 
     const session = getStoredSession()
     if (session?.access_token) {
-      if (session.user.country && session.user.niche) {
+      if (hasExplicitRedirect) {
+        router.push(redirectDestination)
+      } else if (session.user.country && session.user.niche) {
         router.push("/dashboard")
       } else {
         router.push(redirectDestination)
       }
     }
-  }, [router, redirectDestination, searchParams])
+  }, [router, redirectDestination, hasExplicitRedirect, searchParams])
 
   // Cooldown countdown timer
   useEffect(() => {
@@ -145,7 +149,9 @@ function LoginContent() {
 
     try {
       const session = await loginUser(email, password)
-      if (session.user.youtube_channel) {
+      if (hasExplicitRedirect) {
+        router.push(redirectDestination)
+      } else if (session.user.youtube_channel) {
         router.push("/dashboard")
       } else {
         router.push(redirectDestination)

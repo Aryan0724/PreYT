@@ -18,6 +18,8 @@ import {
   RefreshCw
 } from "lucide-react"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
+import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 
 const SAMPLE_THUMBNAILS = [
   {
@@ -38,6 +40,7 @@ const SAMPLE_THUMBNAILS = [
 ]
 
 export function ThumbnailAnalyzer() {
+  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("thumbnail-analyzer", 3)
   const [imageUrl, setImageUrl] = useState<string>(SAMPLE_THUMBNAILS[0].url)
   const [imageTitle, setImageTitle] = useState<string>(SAMPLE_THUMBNAILS[0].title)
   const [analyzing, setAnalyzing] = useState<boolean>(false)
@@ -175,6 +178,7 @@ export function ThumbnailAnalyzer() {
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
+      if (!consumeUse()) return
       const url = URL.createObjectURL(file)
       setImageUrl(url)
     }
@@ -184,13 +188,25 @@ export function ThumbnailAnalyzer() {
     <div className="space-y-8">
       {/* Interactive Tool Container */}
       <div className="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <ToolTrialBanner
+          toolName="Thumbnail Analyzer"
+          usedCount={usedCount}
+          maxUses={maxUses}
+          isSignedIn={isSignedIn}
+          isLocked={isLocked}
+        />
+
         {/* Upload & Sample Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-6 border-b border-neutral-100">
           <div className="flex items-center gap-3">
-            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800 transition-all shadow-xs">
+            <label
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold transition-all shadow-xs ${
+                isLocked ? "opacity-45 pointer-events-none" : "cursor-pointer hover:bg-neutral-800"
+              }`}
+            >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Custom Thumbnail</span>
-              <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+              <input type="file" accept="image/*" disabled={isLocked} onChange={handleFileUpload} className="hidden" />
             </label>
             <span className="text-xs text-neutral-400 font-mono">PNG, JPG, WebP</span>
           </div>
@@ -201,11 +217,13 @@ export function ThumbnailAnalyzer() {
               <button
                 key={i}
                 type="button"
+                disabled={isLocked}
                 onClick={() => {
+                  if (!consumeUse()) return
                   setImageUrl(sample.url)
                   setImageTitle(sample.title)
                 }}
-                className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-all shrink-0 ${
+                className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-all shrink-0 disabled:opacity-45 ${
                   imageUrl === sample.url
                     ? "bg-red-50 text-red-600 border-red-200"
                     : "bg-neutral-50 text-neutral-600 border-neutral-200 hover:bg-neutral-100"
@@ -216,6 +234,13 @@ export function ThumbnailAnalyzer() {
             ))}
           </div>
         </div>
+
+        {isLocked ? (
+          <div className="pt-6">
+            <ToolSignInWall toolName="Thumbnail Analyzer" maxUses={maxUses} />
+          </div>
+        ) : (
+        <div className="contents">
 
         {/* Workspace Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
@@ -434,6 +459,8 @@ export function ThumbnailAnalyzer() {
             imageTitle={imageTitle}
           />
         </div>
+        </div>
+        )}
       </div>
     </div>
   )
