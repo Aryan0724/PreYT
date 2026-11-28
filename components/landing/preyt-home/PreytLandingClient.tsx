@@ -187,7 +187,7 @@ export function PreytLandingClient() {
 
             <BlackHole />
 
-            <div className="board-wrap">
+            <div className="board-wrap" id="audit">
               <PreYTDashboard titleInputRef={titleInputRef} />
             </div>
           </section>

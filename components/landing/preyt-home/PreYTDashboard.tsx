@@ -499,22 +499,23 @@ export function PreYTDashboard({
   );
 
   return (
-    <div
-      className={`product-board product-board-light ${sidebarCollapsed ? "board-collapsed" : ""} ${
-        isDragging ? "board-dragging" : ""
-      }`}
-      id="audit"
-      onPointerDown={pauseTourForUser}
-      onWheel={pauseTourForUser}
-      onKeyDownCapture={pauseTourForUser}
-      onFocusCapture={pauseTourForUser}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={handleDrop}
-    >
+    <>
+      <div className="preyt-desktop-board-wrap">
+        <div
+          className={`product-board product-board-light ${sidebarCollapsed ? "board-collapsed" : ""} ${
+            isDragging ? "board-dragging" : ""
+          }`}
+          onPointerDown={pauseTourForUser}
+          onWheel={pauseTourForUser}
+          onKeyDownCapture={pauseTourForUser}
+          onFocusCapture={pauseTourForUser}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+        >
       {tourActive && (
         <div className="tour-cursor-layer" aria-hidden="true">
           <div
@@ -1367,6 +1368,277 @@ export function PreYTDashboard({
           </div>
         </footer>
       </main>
-    </div>
+        </div>
+      </div>
+
+      {/* Purpose-built compact Mobile Studio Preview shown on phones (<= 768px) */}
+      <div className="preyt-mobile-board-wrap" aria-label="PreYT Mobile Studio preview">
+        <div className="pm-topbar">
+          <div className="pm-top-left">
+            <BrandLogo size="sm" variant="light" />
+            <span className="pm-studio-pill">Studio</span>
+          </div>
+          <div className="pm-top-right">
+            <span className="pm-sub-pill">{archetype.avatarInitials} · {archetype.subs}</span>
+            <button
+              type="button"
+              className="pm-audit-btn"
+              onClick={() => switchTab("audit")}
+            >
+              + Audit
+            </button>
+          </div>
+        </div>
+
+        <div className="pm-tabs" role="tablist" aria-label="Mobile dashboard sections">
+          {(
+            [
+              { id: "channel", label: "Overview" },
+              { id: "audit", label: "Audit" },
+              { id: "mobile", label: "Phone View" },
+              { id: "compare", label: "A/B Lab" },
+              { id: "retention", label: "30s Hook" },
+              { id: "outliers", label: "Outliers" },
+              { id: "ai", label: "AI Hooks" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
+              className={activeTab === t.id ? "is-active" : ""}
+              onClick={() => switchTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="pm-body">
+          {activeTab === "channel" && (
+            <div className="pm-section">
+              <div className="pm-welcome">
+                <div className="pm-welcome-head">
+                  <strong>{archetype.channelName}</strong>
+                  <span>{archetype.name}</span>
+                </div>
+                <p>Top packaging signals before you hit publish.</p>
+              </div>
+
+              <div className="pm-kpi-grid">
+                {channelKpis.slice(0, 4).map((kpi) => (
+                  <button
+                    key={kpi.id}
+                    type="button"
+                    className={`pm-kpi pm-kpi-${kpi.tone}`}
+                    onClick={() => switchTab(kpi.targetTab)}
+                  >
+                    <small>{kpi.label}</small>
+                    <b className="tabular-nums">{kpi.value}</b>
+                  </button>
+                ))}
+              </div>
+
+              <div className="pm-latest-card">
+                <div className="pm-latest-top">
+                  <span className="pm-badge-good">{overallScore}/100 Ready</span>
+                  <span className="pm-muted-sm">{charCount}/{MOBILE_SAFE_LIMIT}ch phone fit</span>
+                </div>
+                <p className="pm-latest-title">{customTitle || sample.defaultTitle}</p>
+                <button
+                  type="button"
+                  className="pm-link-btn"
+                  onClick={() => switchTab("audit")}
+                >
+                  Open Live Thumbnail &amp; Title Check →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "audit" && (
+            <div className="pm-section">
+              <div className="pm-thumb-box">
+                <ThumbnailArtwork
+                  sample={sample}
+                  uploadedUrl={uploadedThumb}
+                  showBadge={true}
+                  showSafeZone={true}
+                />
+              </div>
+              <div className="pm-input-block">
+                <div className="pm-input-head">
+                  <span>Test Title</span>
+                  <small className={isTitleSafe ? "pm-safe" : "pm-warn"}>
+                    {charCount}/{MOBILE_SAFE_LIMIT}ch {isTitleSafe ? "· Fits phone" : "· Cut off"}
+                  </small>
+                </div>
+                <input
+                  type="text"
+                  value={customTitle}
+                  onChange={(e) => setCustomTitle(e.target.value)}
+                  className="pm-title-input"
+                  aria-label="Test mobile video title"
+                />
+              </div>
+              <div className="pm-score-strip">
+                <div>
+                  <small>Score</small>
+                  <b>{overallScore}/100</b>
+                </div>
+                <div>
+                  <small>Est. CTR</small>
+                  <b>{predictedCtr}</b>
+                </div>
+                <div>
+                  <small>Grade</small>
+                  <b>{tierLabel}</b>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "mobile" && (
+            <div className="pm-section">
+              <div className="pm-mode-bar">
+                <span>Phone Feed Preview</span>
+                <button
+                  type="button"
+                  className="pm-theme-toggle"
+                  onClick={() => setFeedTheme(feedTheme === "dark" ? "light" : "dark")}
+                >
+                  {feedTheme === "dark" ? "Dark Mode" : "Light Mode"}
+                </button>
+              </div>
+              <div className={`pm-yt-card ${feedTheme === "dark" ? "is-dark" : "is-light"}`}>
+                <div className="pm-yt-thumb">
+                  <ThumbnailArtwork
+                    sample={sample}
+                    uploadedUrl={uploadedThumb}
+                    showBadge={true}
+                    showSafeZone={false}
+                  />
+                </div>
+                <div className="pm-yt-meta">
+                  <div className="pm-yt-av">{archetype.avatarInitials}</div>
+                  <div className="pm-yt-txt">
+                    <strong>{truncatedTitle}</strong>
+                    <span>{archetype.channelName} · {sample.viewsPreview}</span>
+                  </div>
+                </div>
+              </div>
+              <p className="pm-hint">
+                {isTitleSafe
+                  ? `Clean fit: all ${charCount} characters stay visible without "..." cutoff.`
+                  : `Truncated at ${MOBILE_SAFE_LIMIT} chars — shorten to keep your hook visible.`}
+              </p>
+            </div>
+          )}
+
+          {activeTab === "compare" && (
+            <div className="pm-section">
+              <div className="pm-ab-grid">
+                <div className="pm-ab-card">
+                  <span className="pm-ab-tag">Option A</span>
+                  <div className="pm-ab-thumb">
+                    <ThumbnailArtwork sample={auditSamples[2]} uploadedUrl={null} showBadge={true} showSafeZone={false} />
+                  </div>
+                  <strong>Score: 68/100</strong>
+                  <small>Corner badge overlap</small>
+                </div>
+                <div className="pm-ab-card is-winner">
+                  <span className="pm-ab-tag is-win">Option B · Winner</span>
+                  <div className="pm-ab-thumb">
+                    <ThumbnailArtwork sample={sample} uploadedUrl={uploadedThumb} showBadge={true} showSafeZone={false} />
+                  </div>
+                  <strong>Score: {overallScore}/100</strong>
+                  <small>Clear subject &amp; 50ch title</small>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "retention" && (
+            <div className="pm-section">
+              <div className="pm-welcome">
+                <div className="pm-welcome-head">
+                  <strong>First 30s Intro Check</strong>
+                  <span>{sample.hookAlignment}/100 Match</span>
+                </div>
+                <p>Confirms your title promise in {sample.introDelivery} ({sample.bounceRisk} early bounce risk).</p>
+              </div>
+              <div className="pm-list">
+                <div className="pm-list-item">
+                  <span className="pm-dot-ok" />
+                  <span>Title promise keywords spoken in opening 15 seconds.</span>
+                </div>
+                <div className="pm-list-item">
+                  <span className="pm-dot-ok" />
+                  <span>Zero &ldquo;Hey guys / subscribe&rdquo; filler before core hook.</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "outliers" && (
+            <div className="pm-section">
+              <div className="pm-list">
+                {outlierBenchmarks.slice(0, 2).map((o) => (
+                  <div key={o.title} className="pm-outlier-row">
+                    <div className="pm-outlier-top">
+                      <span className="pm-badge-good">{o.ratio} Avg</span>
+                      <small>{o.views} views</small>
+                    </div>
+                    <strong>{o.title}</strong>
+                    <button
+                      type="button"
+                      className="pm-link-btn"
+                      onClick={() => {
+                        setCustomTitle(o.title);
+                        switchTab("audit");
+                      }}
+                    >
+                      Test this title →
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "ai" && (
+            <div className="pm-section">
+              <div className="pm-list">
+                {sample.aiTitles.slice(0, 2).map((t) => (
+                  <div key={t.title} className="pm-outlier-row">
+                    <div className="pm-outlier-top">
+                      <span className="pm-badge-good">{t.angle}</span>
+                      <small>{t.chars}ch · Mobile safe</small>
+                    </div>
+                    <strong>{t.title}</strong>
+                    <button
+                      type="button"
+                      className="pm-link-btn"
+                      onClick={() => {
+                        setCustomTitle(t.title);
+                        switchTab("mobile");
+                      }}
+                    >
+                      Preview on Phone →
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="pm-footer">
+          <span>PreYT Mobile Studio · {charCount}/{MOBILE_SAFE_LIMIT}ch</span>
+          <strong>{overallScore}/100 ({tierLabel})</strong>
+        </div>
+      </div>
+    </>
   );
 }
