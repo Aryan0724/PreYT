@@ -157,7 +157,7 @@ export function QueryIntentPanel({ postSlug, toolId, delayMs }: Props) {
       role="dialog"
       aria-modal="false"
       aria-labelledby="preyt-query-panel-title"
-      className={`fixed z-40 inset-x-3 bottom-3 sm:inset-x-auto sm:right-5 sm:top-5 sm:bottom-5 sm:w-[440px] transition-all duration-200 ${
+      className={`fixed z-[60] inset-x-3 bottom-3 sm:inset-x-auto sm:right-5 sm:top-5 sm:bottom-5 sm:w-[440px] transition-all duration-200 ${
         closing ? "opacity-0 translate-y-2 sm:translate-x-2 sm:translate-y-0" : "opacity-100 translate-y-0"
       }`}
     >
