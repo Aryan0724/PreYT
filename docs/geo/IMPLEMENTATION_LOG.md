@@ -256,3 +256,15 @@ The corner intent card was replaced at the owner's request. New design agreed wi
 - `OrganizationSchema` default description no longer says "performance forecasting platform".
 - `/youtube-thumbnail-tester` meta description no longer says "predicted CTR".
 - Two tool components with active owner WIP (`thumbnail-analyzer.tsx`, `public-feed-previewer.tsx`) still contain old predictive copy; edits there were reverted so the owner's uncommitted work was not bundled. Owner should update those strings.
+
+## 2026-11-28 (10:30-11:00 UTC) - Offer resonance fix for the viewer-privacy post
+
+Owner flagged that the screenshot for `/blog/can-you-see-who-viewed-your-youtube-video` had an article H1 and query about viewer privacy but a popup saying "Turn your niche into a shortlist of ideas". Confirmed mismatch.
+
+Cause: the generic fallback in the blog template mapped every uncategorised "Video Strategy" post to `idea-generator`.
+
+Fix (commits 25ef9ec, 398dc90):
+- `PAGE_OFFER_OVERRIDES` in `lib/conversion/offer-tools.ts` pins resonant copy for this post: "CAN'T SEE WHO WATCHED?" / "See what your audience asks in public" -> `/youtube-content-gap-finder`.
+- `components/blog/blog-tool-cta.tsx` applies the override to the inline band, article-end callout and sidebar, so all three match the article.
+- New `components/conversion/query-intent-panel.tsx` restores the five-second panel as a separate component at z-[60] (above the sticky navbar), leaving the owner's `IntentOffer` stub and theme edits untouched.
+- Verified in the owner's Chrome: panel shows the new eyebrow, headline, three real checks, "FIND MY GAP" and the email field; the navbar no longer covers the top of the panel.
