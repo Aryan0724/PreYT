@@ -679,7 +679,7 @@ Leading YouTube production studios conduct packaging diagnostics **before hittin
 1. **Design 2 to 3 Radically Different Variants:** Avoid testing minor font changes; test different emotional angles.
 2. **Run the 120px Mobile Squint Test:** Inspect how each variant looks when scaled down to smartphone feed dimensions.
 3. **Verify Safe Zone Overlays:** Confirm that YouTube's bottom-right video duration overlay doesn't obscure faces or key punchline words.
-4. **Benchmark Luminance Separation in Dark Mode:** Over 68% of mobile watch time is on Dark Theme. Ensure the edges don't vanish into the black UI.
+4. **Benchmark Luminance Separation in Dark Mode:** Many viewers watch in dark mode, where a dark thumbnail edge can merge into the black feed UI. Check both themes.
 
 ---
 
@@ -1862,7 +1862,7 @@ Three measurement facts that stop misreads later:
 When a video's impressions are low and flat rather than missing entirely, it is almost always one of these six causes — and the first two are fixable before you upload, which makes the rest rarer than creators assume:
 
 1. **The earliest test audiences didn't click.** YouTube starts small: it shows the card first to a slice of subscribers and likely matches. If that first group's click and retention signals look weak compared with your channel's past videos, the system widens less. Impressions are *earned wider*, not granted.
-2. **The packaging underperforms your own median.** Even once impressions exist, weak CTR tells the recommendation layer not to bother expanding the audience. [Our CTR guide](/blog/what-is-a-good-youtube-ctr) covers this; the honest minimum is: compare heart-to-heart with your last several videos.
+2. **The packaging underperforms your own median.** Even once impressions exist, weak CTR tells the recommendation layer not to bother expanding the audience. [Our CTR guide](/blog/what-is-a-good-youtube-ctr) covers this; the honest minimum is: compare heart-to-heart with your last several videos. If you are choosing between two drafts, compare them in the [YouTube thumbnail tester](/youtube-thumbnail-tester) before you upload.
 3. **The video matched nobody cleanly.** Packaging works on the edge of a real demand: an idea with a defined audience. A vague video ("AI content," "motivation," "my life") gives the system no audience to match it against. Specific beats broad for impressions — [our flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers the idea layer in depth.
 4. **The channel's own distribution state is cold.** After weeks without uploads, recommendation systems typically start a new video on a smaller test than usual. Channels that publish regularly tend to get initial test batches that grow faster than dormant ones. This is a channel-level pattern, not a per-video punishment. [Our best-time-to-upload guide](/blog/when-is-the-best-time-to-upload-on-youtube) covers the scheduling side of that rhythm.
 5. **The topic is too old or too seasonal.** A video about last year's announcement, or a specific holiday done on the wrong side of it, has no current demand for the feed to spend impressions on. Timing failures at topic level, not packaging.

@@ -41,7 +41,7 @@ const THUMBNAIL_TESTER_FAQS = [
   },
   {
     question: "How much does a good thumbnail increase YouTube views?",
-    answer: "Improving your thumbnail click-through rate from 4% to 8% doubles your impressions and view volume in the initial distribution tier, frequently leading to 3× to 10× greater overall lifetime views as the algorithm broadens recommendation pools."
+    answer: "There is no honest multiplier. A clearer thumbnail can earn more clicks when impressions exist, but the size of that change depends on your niche, your audience and the video itself. Use a tester to remove obvious problems before upload, then judge the result against your own channel baseline."
   }
 ]
 
@@ -66,6 +66,10 @@ export default function YouTubeThumbnailTesterPage() {
         ]}
       />
       <FaqSchema items={THUMBNAIL_TESTER_FAQS} />
+
+      <p className="mb-8 max-w-2xl text-sm leading-relaxed text-neutral-600">
+        A YouTube thumbnail tester shows how two drafts look at the size viewers actually see them — in mobile and desktop feeds, in light and dark mode — so you can fix a weak card before you upload. It checks contrast, legibility and the timestamp safe zone. It does not predict views or clicks.
+      </p>
 
       {/* Interactive Thumbnail Tester Tool */}
       <ThumbnailTester />
