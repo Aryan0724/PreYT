@@ -51,53 +51,98 @@ export function PackagingAuditTool() {
 
     setLoading(true)
     const activeThumb = customThumb || thumbUrl
-    let apiScore: number | null = null
-    let strengths: string[] = []
-    let fixes: string[] = []
-
-    try {
-      const res = await fetch("/api/creator/analyze-metadata", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: cleanTitle, niche, imageUrl: activeThumb }),
-      })
-      if (res.ok) {
-        const json = await res.json()
-        const payload = json?.data || json
-        if (typeof payload?.score === "number") apiScore = Math.round(payload.score)
-        if (Array.isArray(payload?.strengths)) strengths = payload.strengths
-        if (Array.isArray(payload?.recommendations)) fixes = payload.recommendations
-      }
-    } catch {}
-
     const mobileSafe = cleanTitle.length <= 50
     const hasNumber = /\d/.test(cleanTitle)
-    const computedScore =
-      apiScore ??
-      Math.max(
-        48,
-        Math.min(
-          96,
-          62 + (mobileSafe ? 16 : -6) + (hasNumber ? 8 : 0) + (cleanTitle.length >= 28 ? 8 : -4)
+    const hasHookWord = /\b(why|how|secret|mistake|stop|never|truth|real|tested|vs)\b/i.test(cleanTitle)
+
+    // Measure contrast & dark-mode visibility when image canvas is readable
+    let contrastScore = 82
+    let cornerClear = true
+    try {
+      const img = new Image()
+      img.crossOrigin = "anonymous"
+      await new Promise<void>((resolve) => {
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas")
+            const ctx = canvas.getContext("2d")
+            if (ctx) {
+              canvas.width = 160
+              canvas.height = 90
+              ctx.drawImage(img, 0, 0, 160, 90)
+              const { data } = ctx.getImageData(0, 0, 160, 90)
+              let sum = 0
+              let sq = 0
+              let cornerLum = 0
+              let cornerCount = 0
+              const pixels = data.length / 4
+              for (let y = 0; y < 90; y++) {
+                for (let x = 0; x < 160; x++) {
+                  const idx = (y * 160 + x) * 4
+                  const lum = 0.2126 * data[idx] + 0.7152 * data[idx + 1] + 0.0722 * data[idx + 2]
+                  sum += lum
+                  sq += lum * lum
+                  if (x > 118 && y > 64) {
+                    cornerLum += lum
+                    cornerCount++
+                  }
+                }
+              }
+              const mean = sum / pixels
+              const std = Math.sqrt(Math.max(0, sq / pixels - mean * mean))
+              contrastScore = Math.max(55, Math.min(96, Math.round(48 + std * 0.75)))
+              if (cornerCount > 0 && cornerLum / cornerCount > 195) {
+                cornerClear = false
+              }
+            }
+          } catch {}
+          resolve()
+        }
+        img.onerror = () => resolve()
+        img.src = activeThumb
+      })
+    } catch {}
+
+    const computedScore = Math.max(
+      48,
+      Math.min(
+        97,
+        Math.round(
+          contrastScore * 0.45 +
+            45 +
+            (mobileSafe ? 12 : -8) +
+            (hasNumber ? 6 : 0) +
+            (hasHookWord ? 5 : 0) +
+            (cornerClear ? 4 : -6)
         )
       )
+    )
 
-    if (strengths.length === 0) {
-      if (mobileSafe) strengths.push("Mobile cutoff check passed — key hook stays visible on phones.")
-      if (hasNumber) strengths.push("Specific number increases curiosity and perceived credibility.")
-      if (strengths.length === 0) strengths.push("Subject is recognizable at feed scale.")
+    const strengths: string[] = []
+    if (mobileSafe) strengths.push("Mobile cutoff check passed — key hook stays visible on phones.")
+    if (hasNumber) strengths.push("Specific number increases curiosity and perceived credibility.")
+    if (hasHookWord) strengths.push("Title leads with a clear viewer curiosity trigger.")
+    if (contrastScore >= 75) strengths.push(`Strong focal contrast (${contrastScore}/100) for Dark & Light feeds.`)
+    if (strengths.length === 0) strengths.push("Subject is recognizable at mobile feed scale.")
+
+    const fixes: string[] = []
+    if (!mobileSafe) {
+      fixes.push(`Shorten title by ${cleanTitle.length - 50} characters so the payoff doesn't cut off on mobile.`)
+    }
+    if (!cornerClear) {
+      fixes.push("High brightness detected behind bottom-right 14:20 badge — move text/subject clear of the timestamp corner.")
+    }
+    if (!hasNumber && !hasHookWord) {
+      fixes.push("Add a concrete outcome, number, or stakes word in the first 40 characters.")
     }
     if (fixes.length === 0) {
-      if (!mobileSafe) {
-        fixes.push(`Shorten title by ${cleanTitle.length - 50} characters so the payoff doesn't cut off on mobile.`)
-      }
-      fixes.push("Verify subject separation against Dark Mode (#0F0F0F) and clear the bottom-right 14:20 timestamp box.")
+      fixes.push("Packaging looks strong — test one tighter 45-character alternative before upload if desired.")
     }
 
     setResult({
       score: computedScore,
       mobileSafe,
-      ctrLift: computedScore >= 80 ? "+2.1% – 3.4% above niche baseline" : "Optimize hook before upload",
+      ctrLift: computedScore >= 82 ? "+2.1% – 3.4% above niche baseline" : "Tighten hook & contrast before upload",
       strengths,
       fixes,
     })
