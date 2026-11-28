@@ -194,3 +194,33 @@ Quota exhausted before these 7: `should-you-rewrite-old-youtube-titles`, `youtub
 **Bing.** `SubmitUrlBatch` returned 200 for all 19; `IndexNow` returned 200 for all 19; Bing reports 59 pages in index and 63 x 2xx crawls.
 
 **Honest limit.** None of this makes Google index the pages today. It removes the technical reason it could not, and puts 12 URLs into the priority crawl queue. The 40-post burst over six days is also a quality signal Google can price in on its own; that is not fixable by pinging.
+
+## 2026-11-28 (05:45-06:45 UTC) - Brand query reality check + funnel/brand entity pass
+
+**What the live SERP actually shows.** In the owner's Chrome (India, non-personalised), the bare query `preyt` returns `preyt.integralgroups.in` as the first organic web result with sitelinks. Search Console agrees: `preyt` = 295 impressions, 27 clicks, average position 3.0 over 90 days. The premise "preyt does not surface the site" is no longer accurate for the bare query.
+
+**The real gap.** Google rewrites `preyt youtube` to `prey youtube` ("Including results for prey youtube") and the page disappears. The AI Overview for `preyt` is owned by Hotel Preyt, a Tamil film, a surname and a dictionary entry. GSC shows only two external linking domains: `saashub.com` (15 links) and `pinterest.com` (2). That is too thin for Google to treat PreYT as a separate entity from "prey".
+
+**Fixes shipped (commits 765c272, 5c3048f, live)**
+
+| Change | Evidence |
+|---|---|
+| Brand name added to homepage H1 and hero paragraph | Live HTML contains `<h1>PreYT fixes your title & thumbnail...` |
+| Organization/WebSite schema gained `alternateName` and `slogan` | Live JSON-LD contains `PreYT AI`, `PreYT Studio` |
+| About page now opens with a one-sentence entity definition | `PreYT is a YouTube packaging intelligence tool...` |
+| Homepage + layout meta descriptions front-load PreYT | Live meta tags |
+| OG/Twitter image routes send `X-Robots-Tag: noindex` | `HEAD /opengraph-image` returns `noindex`; keeps social previews fetchable |
+| `why-did-we-lose-our-name` registered in BLOG_POSTS | `/blog` lists it; sitemap grew 110 -> 111 URLs |
+| Conversion funnel wired across 55 template posts + 7 legacy pages | `/blog/<slug>` HTML contains `id="newsletter"` and the inline CTA band |
+
+**Indexing state after today's GSC UI session**
+
+| Item | Result |
+|---|---|
+| Indexed pages | 117 |
+| Not indexed | 44; the 22 "crawled - currently not indexed" are OG/Twitter images, fonts, favicon, sitemap.xml - **not blog posts** |
+| Requested today | `should-you-rewrite-old-youtube-titles`, `youtube-title-all-caps` (both confirmed "Indexing requested") |
+| Blocked today | Remaining 5 hit "Quota exceeded"; retry automation scheduled 2026-11-28 13:40 IST (after midnight Pacific) |
+| Sitemap | `isPending: true`, 0 errors, 0 warnings, lastSubmitted 2026-11-27T19:52:48Z |
+
+**Honest limit.** On-page entity signals cannot force Google to stop correcting `preyt` to `prey`. That needs independent citations and brand search volume. The two legitimate levers left are owner actions: a real YouTube channel/video or Product Hunt launch that links to the site, and time.
