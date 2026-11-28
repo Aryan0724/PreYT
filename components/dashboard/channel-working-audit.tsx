@@ -167,10 +167,10 @@ export function ChannelWorkingAudit({
           </p>
           <Link
             href="/dashboard/discover"
-            className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1 whitespace-nowrap shrink-0"
           >
             <span>See all outliers</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </div>
 

@@ -156,7 +156,7 @@ export function FeedSimulator({
   ]
 
   return (
-    <Card className="p-6 md:p-8 border bg-card text-card-foreground space-y-6">
+    <Card className="p-4 sm:p-6 md:p-8 border bg-card text-card-foreground space-y-6">
       {/* Header & Controls */}
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b pb-5">
         <div>
@@ -441,17 +441,27 @@ export function FeedSimulator({
                             {v.channelInitial}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-sm font-bold leading-snug line-clamp-2">
+                            <h4
+                              className={`text-sm font-bold leading-snug line-clamp-2 ${
+                                isUser
+                                  ? isDark
+                                    ? "text-white font-extrabold"
+                                    : "text-red-600 font-extrabold"
+                                  : isDark
+                                  ? "text-white"
+                                  : "text-neutral-900"
+                              }`}
+                            >
                               {isUser && isTitleTruncated ? (
                                 <>
                                   <span>{v.title.slice(0, mobileCutoff)}</span>
-                                  <span className="text-red-500 font-black">... [CUTOFF]</span>
+                                  <span className="text-red-400 font-black">... [CUTOFF]</span>
                                 </>
                               ) : (
                                 v.title
                               )}
                             </h4>
-                            <div className="text-[11px] text-neutral-400 mt-0.5">
+                            <div className={`text-[11px] mt-0.5 ${isDark ? "text-neutral-400" : "text-neutral-600"}`}>
                               <span>{v.channel}</span> • <span>{v.views}</span> • <span>{v.timeAgo}</span>
                             </div>
                           </div>
@@ -491,10 +501,20 @@ export function FeedSimulator({
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className={`text-xs font-bold leading-snug line-clamp-2 ${isUser ? "text-red-500 font-extrabold" : ""}`}>
+                      <h4
+                        className={`text-xs font-bold leading-snug line-clamp-2 ${
+                          isUser
+                            ? isDark
+                              ? "text-white font-extrabold"
+                              : "text-red-600 font-extrabold"
+                            : isDark
+                            ? "text-white"
+                            : "text-neutral-900"
+                        }`}
+                      >
                         {v.title}
                       </h4>
-                      <p className="text-[11px] text-neutral-400 mt-1 truncate">{v.channel}</p>
+                      <p className={`text-[11px] mt-1 truncate ${isDark ? "text-neutral-400" : "text-neutral-600"}`}>{v.channel}</p>
                       <p className="text-[10px] text-neutral-500">{v.views} • {v.timeAgo}</p>
                     </div>
                   </div>

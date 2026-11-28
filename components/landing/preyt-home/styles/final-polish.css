@@ -4455,4 +4455,101 @@ body {
   .product-board-light .board-scroll-body {
     overflow-x: hidden;
   }
+
+  .mobile-nav-cta {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  /* Compact single-row horizontal tab bar on phones instead of tall stacked sidebar */
+  .product-board-light aside {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .product-board-light aside::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-board-light .board-brand-row,
+  .product-board-light .aside-group-label,
+  .product-board-light .aside-samples {
+    display: none;
+  }
+
+  .product-board-light .aside-nav {
+    display: contents;
+  }
+
+  .product-board-light .aside-nav button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    padding: 7px 11px;
+    font-size: 12px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+
+  .product-board-light .aside-nav button.selected-primary {
+    border-color: transparent;
+  }
+
+  .product-board-light .aside-nav button .aside-count {
+    margin-left: 6px;
+  }
+
+  .product-board-light .tour-layer,
+  .product-board-light .tour-toggle-btn {
+    display: none !important;
+  }
+
+  .product-board-light .mini-btn,
+  .product-board-light .board-top-icons > button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .product-board-light .board-top-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .light-resources-banner {
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .dark-page .section,
+  .leaderboard-section,
+  .blogs-section,
+  .essentials,
+  .workflow,
+  .integrations,
+  .testimonials,
+  .pricing,
+  .faq,
+  .cta {
+    padding-top: 72px;
+  }
+}
+
+@media (min-width: 641px) {
+  .mobile-nav-cta {
+    display: none;
+  }
 }

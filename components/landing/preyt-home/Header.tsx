@@ -86,6 +86,16 @@ export function Header({
               {item.label}
             </a>
           ))}
+          <button
+            type="button"
+            className="button button-red mobile-nav-cta"
+            onClick={() => {
+              setOpen(false);
+              onOpenAuth();
+            }}
+          >
+            Start Free Check
+          </button>
         </nav>
         <button
           type="button"

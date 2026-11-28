@@ -68,8 +68,8 @@ export function BlogsSection({
           <div className="light-resources-banner">
             <div>
               <strong>Explore full Resources Hub:</strong> Side-by-side{" "}
-              <em>preYT vs. VidIQ / Unlisted Drafts / Canva</em> comparisons, Before &amp; After
-              packaging case logs, and CTR rules.
+              <em>preYT vs. VidIQ / Unlisted Drafts / Canva</em>{" "}
+              comparisons, Before &amp; After packaging case logs, and CTR rules.
             </div>
             <div className="light-resources-actions">
               <button type="button" onClick={() => onOpenResources("#comparisons")}>

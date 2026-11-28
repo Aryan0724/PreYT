@@ -226,51 +226,51 @@ function AnalyzeContent() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-muted/50 rounded-xl border border-border w-fit">
+        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 bg-muted/50 rounded-xl border border-border w-full sm:w-fit">
           <button
             onClick={() => {
               setActiveTab("analyze")
               setCompareResult(null)
             }}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "analyze"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5" />
-            Packaging Audit
+            <BarChart3 className="w-3.5 h-3.5 shrink-0" />
+            <span>Packaging Audit</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("mobile")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "mobile"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Smartphone className="w-3.5 h-3.5" />
-            Phone Feed View
+            <Smartphone className="w-3.5 h-3.5 shrink-0" />
+            <span>Phone Feed View</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("compare")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "compare"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <GitCompare className="w-3.5 h-3.5" />
-            A/B Split Lab (2)
+            <GitCompare className="w-3.5 h-3.5 shrink-0" />
+            <span>A/B Split Lab (2)</span>
           </button>
           <Link
             href="/dashboard/history"
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground transition-all"
+            className="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap text-muted-foreground hover:text-foreground transition-all"
           >
-            <History className="w-3.5 h-3.5" />
-            Audit Archive
+            <History className="w-3.5 h-3.5 shrink-0" />
+            <span>Audit Archive</span>
           </Link>
         </div>
       </div>

@@ -244,27 +244,27 @@ function DashboardOverviewContent() {
           />
           <div className="min-w-0 space-y-1">
             <div className="flex items-center flex-wrap gap-2">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">
+              <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 leading-snug">
                 Welcome back, {channel?.title || session?.user?.full_name || "Creator"}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-white border border-blue-200/80 text-[11px] font-semibold text-blue-700">
+              <span className="px-2.5 py-0.5 rounded-full bg-white border border-blue-200/80 text-[11px] font-semibold text-blue-700 shrink-0">
                 {channel ? `${formatCompact(channel.subscriberCount)} subs` : `${nicheName} Workspace`}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               {channel
-                ? `Tracking packaging velocity, Channel DNA leaks, and ${nicheName.toLowerCase()} outliers before you publish.`
+                ? `Tracking packaging clicks, opening hooks, and ${nicheName.toLowerCase()} breakouts before you publish.`
                 : "Test your next title and thumbnail for mobile cutoffs, safe zones, and contrast—or sync your channel in 2 seconds."}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
           {!channel && (
             <button
               type="button"
               onClick={openChannelConnect}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <Youtube className="w-3.5 h-3.5 text-red-600 fill-red-600" />
               <span>Connect Channel</span>
@@ -272,11 +272,11 @@ function DashboardOverviewContent() {
           )}
           <Link
             href="/dashboard/analyze"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold shadow-xs transition-all"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold shadow-xs transition-all whitespace-nowrap"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Audit Next Video</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </div>
       </section>
@@ -359,10 +359,10 @@ function DashboardOverviewContent() {
             </div>
             <Link
               href={recentAudits.length > 0 ? "/dashboard/history" : "/dashboard/analyze"}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <span>{recentAudits.length > 0 ? "All History" : "New Audit"}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
           </div>
 
@@ -629,10 +629,10 @@ function DashboardOverviewContent() {
             </div>
             <Link
               href="/dashboard/discover"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <span>All Outliers</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
           </div>
 

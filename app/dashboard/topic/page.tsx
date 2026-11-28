@@ -271,7 +271,59 @@ export default function TopicIntelligencePage() {
               </span>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards (Zero Horizontal Overflow / Clipping) */}
+            <div className="sm:hidden divide-y divide-[#EAEFF4]">
+              {result.related_queries.map((row) => (
+                <div key={row.query} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <span className="font-mono text-[11px] text-slate-400 shrink-0">#{row.rank}</span>
+                      <span className="font-semibold text-sm text-slate-900 leading-snug break-words">
+                        {row.query}
+                      </span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-medium whitespace-nowrap shrink-0">
+                      {row.intent}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-0.5">
+                    {row.monthly_search_volume !== null ? (
+                      <span className="font-mono text-xs font-bold text-emerald-700">
+                        {row.monthly_search_volume.toLocaleString()} / mo
+                      </span>
+                    ) : (
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-16 h-2 rounded-full bg-slate-100 overflow-hidden shrink-0">
+                          <div
+                            className="h-full bg-blue-600 rounded-full"
+                            style={{ width: `${row.yt_interest_score}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+                          {row.yt_interest_score >= 85
+                            ? "Very High"
+                            : row.yt_interest_score >= 65
+                            ? "Strong"
+                            : "Steady"}{" "}
+                          ({row.yt_interest_score}/100)
+                        </span>
+                      </div>
+                    )}
+
+                    <Link
+                      href={`/dashboard/analyze?title=${encodeURIComponent(row.query)}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0"
+                    >
+                      <span>Use Idea</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-[#EAEFF4] text-[11px] font-bold uppercase tracking-wider text-slate-500">

@@ -190,11 +190,11 @@ function HookCheckContent() {
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              2. Your Opening Script (First 30 Seconds / ~60-80 Words)
+              2. Your Opening Script (First 30s)
             </label>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-slate-400 font-mono whitespace-nowrap shrink-0">
               {introScript.trim() ? `${introScript.trim().split(/\s+/).length} words` : "0 words"}
             </span>
           </div>
@@ -348,19 +348,19 @@ function HookCheckContent() {
 
           {/* Alternative Spoken Openers */}
           <Card className="p-5 sm:p-6 border-[#EAEFF4] bg-white rounded-2xl space-y-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-blue-600" />
+                <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
                 <h2 className="text-sm font-bold text-slate-900">
                   Punchier Opening Lines You Can Use
                 </h2>
               </div>
               <Link
                 href={`/dashboard/analyze?title=${encodeURIComponent(title)}`}
-                className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 <span>Check Thumbnail + Title Together</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
             </div>
 
