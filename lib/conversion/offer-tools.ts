@@ -109,6 +109,25 @@ export function getOfferTool(id?: string | null): OfferTool {
   return OFFER_TOOLS[id] ?? DEFAULT_OFFER_TOOL
 }
 
+/**
+ * Posts where the generic tool inference does not answer the actual question.
+ * The popup checks this before any inherited props so the panel copy always
+ * matches the article's H1 and the query that ranks for it.
+ */
+export const PAGE_OFFER_OVERRIDES: Record<
+  string,
+  { toolId: string; eyebrow: string; headline: string; body: string; button: string; href: string }
+> = {
+  "can-you-see-who-viewed-your-youtube-video": {
+    toolId: "content-gap-finder",
+    eyebrow: "CAN'T SEE WHO WATCHED?",
+    headline: "See what your audience asks in public",
+    body: "Viewer identities stay private. Comments and questions don't — find the gap your niche leaves open.",
+    button: "Find my gap",
+    href: "/youtube-content-gap-finder",
+  },
+}
+
 /** Which tool answers a given search query. Longer/more specific terms win. */
 const QUERY_MATCHES: Array<{ toolId: string; terms: string[] }> = [
   {
