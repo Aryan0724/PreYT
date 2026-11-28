@@ -240,3 +240,19 @@ All 5 URLs that hit "Quota exceeded" earlier were submitted successfully from th
 The two submitted earlier the same day are now indexed: `should-you-rewrite-old-youtube-titles` and `youtube-title-all-caps` both return PASS - Submitted and indexed.
 
 Net for the original 7: 4 indexed, 1 crawled but not indexed, 2 still unknown. All 7 have had an indexing request accepted.
+
+## 2026-11-28 (09:00-10:00 UTC) - Conversion panel v2 + claim cleanup
+
+The corner intent card was replaced at the owner's request. New design agreed with the owner: five-second dwell, large non-blocking panel, query-aware offer, feature-page CTA plus email capture.
+
+- `components/conversion/intent-offer.tsx`: 440px desktop side panel / 62vh mobile bottom sheet; no dimming, no full-screen interstitial; Escape, X and "Not now — keep reading" all close it; one per session.
+- `lib/conversion/offer-tools.ts`: referrer query parsing (Bing, DuckDuckGo, Yahoo, Brave, etc.), query-to-tool term map, and path-to-tool map. Google strips the referrer query, so page intent remains the dependable fallback.
+- Email field posts to `/api/capture-email` with `kind=newsletter`, so signups land in the real exportable list.
+- Live check in the owner's Chrome: after ~5s on `/blog/is-my-youtube-thumbnail-good`, the dialog appeared with the matched headline, three proof points, "Check my thumbnail", an email field and "Not now — keep reading".
+
+**Claims cleanup (committed separately, files with owner WIP left untouched)**
+- `/vs/vidiq` and `/vs/1of10`: removed the invented "<2% algorithmic weighting" and "2-4 week saturation penalty" statistics and "archetype-calibrated CTR forecasting".
+- `/youtube-video-idea-generator`: removed the claim that YouTube allocates impressions solely from packaging click velocity.
+- `OrganizationSchema` default description no longer says "performance forecasting platform".
+- `/youtube-thumbnail-tester` meta description no longer says "predicted CTR".
+- Two tool components with active owner WIP (`thumbnail-analyzer.tsx`, `public-feed-previewer.tsx`) still contain old predictive copy; edits there were reverted so the owner's uncommitted work was not bundled. Owner should update those strings.
