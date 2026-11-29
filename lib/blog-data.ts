@@ -9449,8 +9449,305 @@ Not exactly. Natural phrasing that contains the phrase tends to work better than
 
 No. Stories and experiments are usually found through browse, and a search-style title undersells them.
 `
+  },
+  {
+    slug: "ai-youtube-marketing-2027",
+    title: "AI YouTube Marketing in 2027: What Actually Works",
+    description: "Generative AI is now part of the creator toolkit. Here is what it can honestly do for titles, thumbnails and research in 2027, and where it still cannot replace judgment.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "AI assisted YouTube packaging checks in PreYT"
+    },
+    tags: ["AI", "YouTube Strategy", "AI Tools", "2027"],
+    relatedSlugs: [
+      "what-is-preyt",
+      "youtube-channel-packaging-audit",
+      "youtube-topic-search-volume"
+    ],
+    problem: "idea-generation",
+    keywords: ["ai youtube marketing", "ai youtube tool", "ai youtube strategy 2027", "artificial intelligence youtube"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-ai-can-do-for-youtube-packaging", title: "What AI Can Do for YouTube Packaging", level: 2 },
+      { id: "where-ai-helps-most-in-2027", title: "Where AI Helps Most in 2027", level: 2 },
+      { id: "where-ai-still-falls-short", title: "Where AI Still Falls Short", level: 2 },
+      { id: "how-to-use-ai-without-losing-your-voice", title: "How to Use AI Without Losing Your Voice", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What AI Can Do for YouTube Packaging
+
+Generative AI in 2027 is not a magic thumbnail button. It is a first draft machine. Given a topic and a tone, a text model can produce ten title candidates and an image model can produce several thumbnail directions in minutes.
+
+The useful version of that workflow is not asking AI for the video. It is asking AI for the packaging, then judging the output with the same checks you would apply to anything else.
+
+PreYT runs those checks. A generated thumbnail is just an image until you test it. The contrast, safe zone, feed preview and title cutoff tests turn raw AI output into a decision you can defend.
+
+## Where AI Helps Most in 2027
+
+**Ideation.** AI is strongest at producing candidate angles from a niche or a keyword. It will happily produce the thousandth listicle. The differentiator is whether the output is anchored to a real audience problem rather than a generic curiosity hook.
+
+**Title drafting.** AI can produce ten promise framed titles from a topic. The discipline is front loading the specific viewer and the concrete outcome, because generic AI titles tend toward generic promises.
+
+**Thumbnail briefs.** AI image models can produce concept directions. The winning thumbnails still follow the older rules. One subject, high contrast, readable at phone size, nothing in the safe zone.
+
+## Where AI Still Falls Short
+
+AI does not know your audience. It does not know whether your viewers are binge watchers or lurkers. It cannot judge whether the idea itself is good, only how to phrase it.
+
+A tool that promises an AI scored click through rate is making a claim PreYT refuses to make. AI can draft. You must judge. Judgment is yours.
+
+## How to Use AI Without Losing Your Voice
+
+Run AI drafts through the same pipeline you would use for a human collaborator. Generate, then check with the title analyzer and thumbnail analyzer, then preview in the feed previewer.
+
+Treat AI as a junior researcher. It surfaces angles, writes first drafts and generates variants. It does not decide. You decide.
+
+[[tool:idea-generator|Generate AI assisted ideas]]
+
+## Frequently Asked Questions
+
+### Does AI actually help YouTube growth in 2027?
+
+It helps with the parts that are repeatable. Packaging drafts, research summaries, title variants. It does not replace audience understanding, retention strategy or the decision to make the video at all.
+
+### Can AI write better YouTube titles than a human?
+
+It can produce more candidates. A human still has to know the audience, the promise and the delivery. The best results come from human judgement over AI volume.
+
+### Will AI generated thumbnails rank?
+
+A well tested AI generated thumbnail can rank. Testing is the difference between luck and a checkable result. Contrast and safe zone problems survive AI generation and are exactly what the analyzer catches.
+
+### Is AI YouTube marketing a fad?
+
+The underlying capability keeps improving. The workflow of generate then judge is stable. What changes is the quality of the first drafts, not the need for a human decision maker.
+`
+  },
+  {
+    slug: "youtube-algorithm-changes-2027",
+    title: "YouTube Algorithm Changes in 2027: What Creators Need to Know",
+    description: "What actually changed in YouTube ranking, and how creators are adjusting titles, thumbnails and topics in response.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    readTime: "8 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube algorithm change research in PreYT"
+    },
+    tags: ["YouTube SEO", "Algorithm", "2027"],
+    relatedSlugs: ["youtube-title-keyword-stuffing", "youtube-topic-search-volume", "what-is-preyt"],
+    problem: "outlier-finder",
+    keywords: ["youtube algorithm changes 2027", "youtube algorithm update 2027", "youtube ranking changes", "how does youtube algorithm work"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-changed", title: "What Changed in the YouTube Algorithm in 2027", level: 2 },
+      { id: "what-it-means-for-titles", title: "What It Means for Titles and Keywords", level: 2 },
+      { id: "what-it-means-for-thumbnails", title: "What It Means for Thumbnails and CTR", level: 2 },
+      { id: "how-creators-are-adjusting", title: "How Creators Are Adjusting", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Changed in the YouTube Algorithm in 2027
+
+YouTube does not publish a single changelog for creators. The changes arrive as a series of ranking adjustments, and 2027 has been no different.
+
+The pattern that matters is less about any one change and more about what the changes are rewarding. Earlier in the decade, discovery leaned heavily on broad topic authority. More recently, the platform has shifted toward clearer intent signals, stronger first frame quality and tighter feedback loops between click and retention.
+
+For a packaging tool, the practical consequence is simple. If the system rewards clearer signals, then packaging has to communicate faster and more honestly.
+
+## What It Means for Titles and Keywords
+
+Titles that state the topic early survive whatever ranking weighting is applied, because the first words carry the most signal weight.
+
+When ranking guidance shifts, the creators who adjust fastest are the ones who already front load their promises. Those who relied on long curiosity led titles may see their click through profiles change.
+
+The fix is rarely a new topic. It is usually a more specific promise.
+
+## What It Means for Thumbnails and CTR
+
+Thumbnail quality is the click input. When YouTube changes how it weighs early engagement signals, the click becomes more important, not less.
+
+Creators adjusting to 2027 algorithm changes are rechecking contrast, subject clarity and safe zones before re uploading. The packaging mistakes that lower CTR are not bugs that time fixes. They are inputs that keep the ranking signal weak.
+
+[[tool:thumbnail-analyzer|Run the thumbnail analyzer]]
+
+## How Creators Are Adjusting
+
+The observed response has been procedural rather than dramatic. Creators are re running audits on recent uploads, rewriting titles that have drifted from their promise, and re testing thumbnails before new uploads.
+
+The most common adjustment is not a brand strategy change. It is a packaging hygiene change. Titles and thumbnails that were written before a ranking shift tend to keep their old shape, and shape matters more than intent when the system changes.
+
+## Frequently Asked Questions
+
+### Is the YouTube algorithm different in 2027?
+
+The broad principles hold. Personalisation, retention and satisfaction still drive distribution. What has shifted is how explicitly the platform rewards signals that indicate clear intent and strong first frame quality.
+
+### How do I future proof my videos against algorithm changes?
+
+Keep packaging honest and specific. A title that clearly states the promise and a thumbnail that clearly shows the subject are signals that stay valid when weighting changes.
+
+### Do algorithm changes mean I need new thumbnails?
+
+Not automatically. Only if the existing packaging is ambiguous, low contrast or sitting in a bad safe zone. A clear thumbnail does not become weak because the algorithm moved.
+`
+  },
+  {
+    slug: "youtube-shorts-strategy-2027",
+    title: "YouTube Shorts Strategy for 2027: What Actually Works",
+    description: "Shorts are still the fastest way to put a viewer in front of a topic. Here is how to strategy them in 2027 without turning them into filler.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube Shorts packaging strategy in PreYT"
+    },
+    tags: ["Shorts", "YouTube Strategy", "2027"],
+    relatedSlugs: ["youtube-title-character-counter", "youtube-thumbnail-feed-preview", "what-is-preyt"],
+    problem: "public-feed-previewer",
+    keywords: ["youtube shorts strategy 2027", "youtube shorts growth", "shorts content strategy", "youtube shorts for beginners"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-shorts-still-matters-in-2027", title: "Why Shorts Still Matter in 2027", level: 2 },
+      { id: "how-a-short-is-packaged", title: "How a Short Is Packaged", level: 2 },
+      { id: "what-to-post", title: "What to Post", level: 2 },
+      { id: "how-to-promote-shorts", title: "How to Promote Shorts", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Shorts Still Matter in 2027
+
+Shorts remain the fastest way to put a viewer in front of a topic. For a packaging tool, the relevant shift in 2027 is that the first frame now carries as much responsibility as the title does for long form.
+
+The swipe feed does not have a search result to fall back on. The first frame is the hook, the title is the caption, and the two have to agree.
+
+## How a Short Is Packaged
+
+A short is packaging at vertical scale. The hook has to land in the first second and the frame has to carry the promise visually.
+
+That means the same checks apply. Subject clarity, contrast against the interface, safe zone at vertical dimensions, and whether the title adds anything the frame cannot.
+
+## What to Post
+
+Strategy beats format. The channels seeing the best Shorts results in 2027 are not posting more shorts. They are posting shorts that answer a specific question or deliver a specific payoff quickly.
+
+Use the idea generator or the topic volume tool to find the repeatable questions before you film.
+
+[[tool:topic-volume|Check topic search volume]]
+
+## How to Promote Shorts
+
+Do not treat Shorts as a separate channel strategy. Use the same packaging discipline and repurpose long form cuts, or publish natively. The tool that matters is the feed previewer, because it shows the short the way a viewer sees it.
+
+## Frequently Asked Questions
+
+### Do Shorts need a different title format?
+
+Shorter. The title carries less of the promise because the frame does more of it.
+
+### Should I cross post long form to Shorts?
+
+Cross posting works if the packaging is re cut. The same video repurposed without re cutting still needs the first frame to earn the click.
+
+### How long should a Short be?
+
+Long enough to deliver a complete thought. Incomplete thoughts get skipped, and skipping is a retention signal.
+`
+  },
+  {
+    slug: "youtube-thumbnail-design-trends-2027",
+    title: "YouTube Thumbnail Design Trends for 2027: What the Feed Rewards Now",
+    description: "Thumbnail design in 2027 is less about style and more about signal. What the feed rewards now, and how to check your own thumbnails.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube thumbnail design trends in PreYT"
+    },
+    tags: ["YouTube Thumbnails", "Design", "2027"],
+    relatedSlugs: ["youtube-thumbnail-contrast", "youtube-thumbnail-blurry-on-mobile", "youtube-thumbnail-feed-preview"],
+    problem: "thumbnail-analyzer",
+    keywords: ["youtube thumbnail design trends 2027", "youtube thumbnail best practices 2027", "click through rate thumbnails"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-changed-in-thumbnail-design", title: "What Changed in Thumbnail Design", level: 2 },
+      { id: "the-trends-that-stuck", title: "The Trends That Stuck", level: 2 },
+      { id: "what-to-ignore", title: "What to Ignore", level: 2 },
+      { id: "how-to-check-your-thumbnails", title: "How to Check Your Thumbnails", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Changed in Thumbnail Design
+
+Thumbnail design in 2027 has not become a different job. It has become more explicit. The platforms reward thumbnails that communicate quickly and honestly.
+
+The trend is not new graphic styles. It is a tighter feedback loop between the first frame, the click and the retention curve.
+
+## The Trends That Stuck
+
+**One subject.** Single focal point with a clear expression or object. Ambiguity reads as noise in 2027 feeds.
+
+**High contrast.** Dark thumbnails need bright edges and readable text. Low contrast is a ranking negative because it weakens the click signal.
+
+**Readable at phone size.** Anything that needs a laptop to read is a thumbnail that will underperform.
+
+**Safe zones respected.** Nothing in the bottom right where the duration badge sits.
+
+## What to Ignore
+
+Trend chasing is a distraction. The specific styles change. The principles do not. High contrast, one subject, readable promise, safe zone.
+
+## How to Check Your Thumbnails
+
+Run the draft through the analyzer, compare variants in the tester, preview in the feed previewer. That is the whole workflow.
+
+## Frequently Asked Questions
+
+### Are bold graphic styles still working in 2027?
+
+Sometimes. Bold styles work when the contrast is real and the subject is clear. Style without clarity is decoration.
+
+### How often should I update old thumbnails?
+
+When the packaging no longer matches the promise, or when contrast or legibility has drifted. A scheduled refresh is cheaper than a rebuild.
+
+### Does thumbnail design affect retention?
+
+Indirectly. A thumbnail that earns the click but promises something the video does not deliver hurts retention. Packaging must keep the promise.
+`
   }
 ]
+
 
 // Utility Helpers
 
