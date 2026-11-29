@@ -21,6 +21,7 @@ import Link from "next/link"
 
 import { getStoredSession, getConnectedYouTubeChannel, AuthSession } from "@/lib/api/auth"
 import { analyzePackage } from "@/lib/api/analysis"
+import { optimizeThumbnailForUpload } from "@/lib/utils/compress-thumbnail"
 import { AnalysisResult, AnalysisStatus } from "@/lib/types/analysis"
 import { getSamplePackage, SAMPLE_PACKAGES } from "@/lib/sample-analyses"
 import { PackageInput } from "@/components/dashboard/package-input"
@@ -187,9 +188,19 @@ function AnalyzeContent() {
 
     setCompareLoading(true)
     try {
+      const optimizedFiles = await Promise.all(
+        validVariants.map((v) =>
+          optimizeThumbnailForUpload(v.file!, {
+            maxBytes: 550_000,
+            maxWidth: 1280,
+            maxHeight: 720,
+          })
+        )
+      )
+
       const formData = new FormData()
       validVariants.forEach((v, i) => {
-        formData.append(`thumbnail_${i}`, v.file!)
+        formData.append(`thumbnail_${i}`, optimizedFiles[i])
         formData.append(`title_${i}`, v.title.trim())
       })
       formData.append("variant_count", String(validVariants.length))
@@ -198,7 +209,9 @@ function AnalyzeContent() {
         method: "POST",
         body: formData
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({
+        error: `Server responded with status ${res.status}`,
+      }))
 
       if (!res.ok) {
         throw new Error(data.detail || data.error || "Comparison failed.")

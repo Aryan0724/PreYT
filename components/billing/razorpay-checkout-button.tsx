@@ -157,7 +157,7 @@ export function RazorpayCheckoutButton({
       }
 
       const publicKey =
-        process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() || orderData.key_id
+        orderData.key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim()
 
       if (!publicKey) {
         throw new Error("NEXT_PUBLIC_RAZORPAY_KEY_ID is not configured.")
