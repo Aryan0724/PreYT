@@ -220,6 +220,7 @@ export function Footer({
               <Link href="/help-center">Help Center</Link>
               <Link href="/legal/privacy">Privacy</Link>
               <Link href="/legal/terms">Terms</Link>
+              <Link href="/legal/refund">Refund Policy</Link>
               <Link href="/legal/youtube-api-compliance">API Compliance</Link>
               <Link href="/contact">Contact</Link>
             </div>

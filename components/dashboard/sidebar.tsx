@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  CreditCard,
   GitCompareArrows,
   HelpCircle,
   Home,
@@ -312,6 +313,24 @@ export function Sidebar({
             <span>Share Feedback</span>
           </button>
         )}
+
+        <Link
+          href="/dashboard/billing"
+          className={cn(
+            "flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors",
+            pathname.startsWith("/dashboard/billing")
+              ? "bg-[#EFF4FF] text-[#2557E5] font-semibold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+          )}
+        >
+          <CreditCard
+            className={cn(
+              "h-4 w-4 shrink-0",
+              pathname.startsWith("/dashboard/billing") ? "text-[#2557E5]" : "text-slate-400"
+            )}
+          />
+          <span>Billing &amp; Credits</span>
+        </Link>
 
         <Link
           href="/dashboard/settings"
