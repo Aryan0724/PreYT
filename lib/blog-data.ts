@@ -65,6 +65,502 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "what-is-preyt",
+    title: "What Is PreYT? A Free YouTube Packaging Checker",
+    description: "PreYT is a free browser tool that shows how a YouTube title and thumbnail will look before upload. See the checks it runs, what it cannot predict, and how to use it.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readTime: "5 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "PreYT free YouTube packaging checker"
+    },
+    tags: ["PreYT", "YouTube Tools", "Pre-Upload Checks", "Packaging"],
+    relatedSlugs: [
+      "how-to-audit-youtube-video-packaging-before-filming",
+      "how-to-test-thumbnails-before-publishing",
+      "youtube-thumbnail-feed-preview"
+    ],
+    problem: "packaging-audit",
+    keywords: ["what is preyt", "preyt", "preyt youtube tool", "youtube packaging checker", "free youtube title thumbnail checker"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-preyt-does", title: "What PreYT Does", level: 2 },
+      { id: "the-checks-it-runs", title: "The Checks It Runs", level: 2 },
+      { id: "what-it-cannot-tell-you", title: "What It Cannot Tell You", level: 2 },
+      { id: "how-to-use-preyt", title: "How to Use PreYT", level: 2 },
+      { id: "who-it-is-for", title: "Who It Is For", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What PreYT Does
+
+PreYT is a set of free browser tools for creators who want to check their video packaging before publishing. It answers a narrow question: does this title and thumbnail still make sense at the size people actually see them in a YouTube feed?
+
+It does not connect to your channel, does not read private viewer data, and does not promise a click-through number. Everything it checks is something you could inspect yourself — it just does it consistently and at feed scale.
+
+## The Checks It Runs
+
+**Title truncation.** YouTube cuts titles differently on a phone than on a desktop. The title analyzer shows where the likely cut lands and whether your promise survives it. Character counts are a working range, not a universal rule.
+
+**Thumbnail contrast and legibility.** The thumbnail analyzer measures how well the subject separates from its own background and how the draft reads at roughly phone width. A face that looks clear on a laptop can vanish in a dark feed.
+
+**Safe zones.** The bottom-right corner is covered by the duration badge. The safe-zone check flags a subject or word placed where the overlay will sit.
+
+**Side-by-side variants.** The thumbnail tester puts two drafts next to each other in simulated mobile and desktop feeds, in light and dark themes, so you choose between real differences rather than a tiny colour tweak.
+
+**Feed preview.** The feed previewer places the title and thumbnail together in a mock feed, including the badge and interface, which is where the two can stop making sense together.
+
+**Public-signal research.** The content-gap tool surfaces recurring questions from public metadata and existing uploads. It is a research aid, not a guarantee that any topic will perform.
+
+## What It Cannot Tell You
+
+This part matters more than the feature list.
+
+PreYT cannot tell you how many views a video will get. There is no honest model for that from a title and a thumbnail alone. It cannot know your audience, your niche's norms, or what a viewer was in the mood for when they scrolled past.
+
+It also cannot see private analytics. YouTube does not expose who watched a video to creators, and no legitimate tool can. Claims to the contrary are a credential risk.
+
+What it can do is remove mechanical failures before publish: a promise hidden after an ellipsis, a subject lost against a dark background, a word covered by the timestamp. Those are checkable. Everything after upload you measure in your own YouTube Analytics.
+
+## How to Use PreYT
+
+Start with the idea and who it is for. Then:
+
+1. Write the title and put the promise in the first part of it.
+2. Run the title through the [title analyzer](/youtube-title-analyzer) and check the mobile cut.
+3. Make two genuinely different thumbnail drafts, not two font colours.
+4. Compare them in the [thumbnail tester](/youtube-thumbnail-tester).
+5. Check the winning one for contrast and safe-zone overlap in the [thumbnail analyzer](/youtube-thumbnail-analyzer).
+6. Preview the pair together in the [feed previewer](/tools/youtube-feed-preview).
+
+Judge any change against your own channel's recent uploads, not against a bigger channel's outliers. One video is noise; a run of five to ten is a pattern.
+
+## Who It Is For
+
+PreYT is built for creators who publish regularly and want a consistent pre-flight check. If you upload once a month and spend a full day on each thumbnail, you can probably inspect everything by eye. If you publish several times a week, the same three failures keep returning — a promise cut off on a phone, a subject that disappears into the feed, a word hidden under the timestamp — and a tool that catches them in seconds is worth more.
+
+It is also useful for small channels that cannot afford to waste an upload on a packaging mistake. A smaller channel has fewer impressions to spend, so the ones it gets matter more. Checking a draft before publish is cheap; rebuilding a video's thumbnail after a weak first day is not.
+
+It is less useful if you are looking for a score that tells you whether an idea is good. No tool can do that from the title and the image. The idea, the audience and what happens in the first fifteen seconds are outside the frame. PreYT is deliberately limited to what can be checked before upload, and it says plainly where that boundary sits.
+
+That honesty is the point. A tool that reports a confidence interval or a predicted click rate is telling you something it cannot know. A check that says "your promise falls after the mobile cut" is telling you something you can see and fix.
+
+## Frequently Asked Questions
+
+### Is PreYT free?
+The browser checks are free during early access. There is no card required for the basic tools.
+
+### Does PreYT need my YouTube login?
+No. The public checks work on a title or an image you supply. Nothing needs channel credentials.
+
+### Can PreYT predict CTR or views?
+No. It checks structural risk — truncation, contrast, safe zones, legibility. It does not predict performance, and any tool that promises a number is making a claim it cannot support.
+
+### Does PreYT replace YouTube Analytics?
+No. PreYT works before upload. YouTube Analytics tells you what happened after. Use both.
+`,
+  },
+  {
+    slug: "youtube-title-character-counter",
+    title: "YouTube Title Character Counter: How Many Characters Before Mobile Cuts It?",
+    description: "Count YouTube title characters and check where mobile truncation hides your promise. A practical working range, not a magic number.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube title character counter and mobile truncation check"
+    },
+    tags: ["YouTube Titles", "Character Count", "Mobile Truncation", "CTR"],
+    relatedSlugs: [
+      "what-is-the-best-youtube-title-length",
+      "youtube-title-cut-off",
+      "youtube-title-first-word"
+    ],
+    problem: "title-truncation",
+    keywords: ["youtube title character counter", "youtube title length checker", "youtube title character limit", "how many characters youtube title"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-character-count-matters", title: "Why Character Count Matters", level: 2 },
+      { id: "how-mobile-truncation-works", title: "How Mobile Truncation Works", level: 2 },
+      { id: "how-to-check-your-title", title: "How to Check Your Title", level: 2 },
+      { id: "working-ranges-not-rules", title: "Working Ranges, Not Rules", level: 2 },
+      { id: "common-mistakes", title: "Common Mistakes", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Character Count Matters
+
+A title on YouTube is doing two jobs at once. It has to describe the video clearly enough to earn a search click, and it has to survive the two-line cut on a phone. Those jobs pull in opposite directions: more words help the first, fewer words help the second.
+
+Counting characters is a proxy for the thing you actually care about — how much of your promise survives when the feed shrinks the card. It is not a score and there is no perfect number.
+
+## How Mobile Truncation Works
+
+On a phone, YouTube shows a title across roughly two lines before adding an ellipsis. Where the cut lands depends on the device width, font, capital letters, numbers and the characters themselves. Wide letters such as m and w take more room than narrow ones such as i and l.
+
+That is why a 52-character title made of wide characters can cut earlier than a 60-character title made of narrow ones. A character counter gives you a starting point. A feed-sized preview is what settles it.
+
+The practical consequence: put the promise early. If the reason to click sits after the cut, the viewer never sees it.
+
+## How to Check Your Title
+
+1. Write the title as if the viewer reads only the first half.
+2. Check the length. Roughly 40–52 characters is a workable range for keeping a promise visible, but treat it as a range, not a rule.
+3. Pause on any punctuation or clarifier that eats characters without adding meaning.
+4. Paste it into the [title analyzer](/youtube-title-analyzer) to see the likely mobile cut and which words are doing the work.
+5. Preview it with the thumbnail in the [feed previewer](/tools/youtube-feed-preview), because the two compete for the same glance.
+
+If the cut hides the payoff, rewrite the title rather than hoping the viewer expands it.
+
+## Working Ranges, Not Rules
+
+You will see confident numbers online — 60 characters, 70 characters, "always under 50". None of them is universal. YouTube does not publish a single cut point, and the rendering changes with context.
+
+What is stable is the behaviour: the front of the title survives, the tail is at risk. So front-load the specific thing the video delivers. A shorter title with a clear promise beats a longer title that saves its point for the end.
+
+Use the counter to catch the obvious failures, then use a visual preview to confirm. That is the whole workflow.
+
+## Common Mistakes
+
+**Saving the interesting part for the end.** A title like "I Tried Everything and Here Is What Happened" spends its first characters on setup. If the cut lands before "here is what happened", the viewer sees a vague promise. Move the result forward.
+
+**Counting without previewing.** A counter treats every character as equal width. Real rendering does not. A title full of wide letters will cut earlier than the count suggests, so always confirm visually.
+
+**Adding a clarifier that costs more than it gives.** Parentheses, brackets and extra adjectives can push the payoff past the cut. If the clarifier is not adding information the viewer needs in the first glance, remove it.
+
+**Stuffing the phrase twice.** Repeating the keyword to "help SEO" makes the title longer and less natural. One clear phrase is enough. See [does keyword stuffing hurt YouTube titles](/blog/youtube-title-keyword-stuffing) for the reasoning.
+
+**Matching the thumbnail too closely.** If the title says exactly what the thumbnail shows, the pair wastes a glance. Let the title and thumbnail say different things that complete each other — that is the test in the [feed previewer](/tools/youtube-feed-preview).
+
+## Frequently Asked Questions
+
+### What is the ideal YouTube title length?
+There is no single ideal. A practical working range is about 40–52 characters when the promise must survive a mobile cut. Test your own titles at phone size; your niche and audience matter more than a round number.
+
+### Does YouTube count spaces in the title limit?
+Yes, spaces count as characters. That is why a counter is useful — it removes the guesswork about what fits.
+
+### Do capital letters take more space?
+They can render wider than lowercase on some screens, which shifts where the cut lands. Check visually, not only by count.
+
+### Should I use a character counter or a feed preview?
+Both. The counter tells you the length; the preview tells you whether the meaning survives. The [title analyzer](/youtube-title-analyzer) does both checks in one place.
+`,
+  },
+  {
+    slug: "youtube-channel-packaging-audit",
+    title: "How to Audit a YouTube Channel's Packaging (Without Guessing)",
+    description: "A repeatable channel packaging audit: review titles, thumbnails and safe zones across recent uploads, compare with your own baseline, and fix what repeats.",
+    category: "Competitor Research",
+    categorySlug: "competitor-research",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube channel packaging audit"
+    },
+    tags: ["Channel Audit", "Packaging", "Competitor Research", "Thumbnails"],
+    relatedSlugs: [
+      "how-to-audit-youtube-video-packaging-before-filming",
+      "reverse-engineering-competitor-comment-demand-gaps",
+      "youtube-thumbnail-same-template-every-video"
+    ],
+    problem: "packaging-audit",
+    keywords: ["youtube channel audit", "youtube channel packaging audit", "audit a youtube channel", "channel thumbnail review"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-a-packaging-audit-is", title: "What a Packaging Audit Is", level: 2 },
+      { id: "the-repeatable-pass", title: "The Repeatable Pass", level: 2 },
+      { id: "compare-to-your-own-baseline", title: "Compare to Your Own Baseline", level: 2 },
+      { id: "what-to-fix-first", title: "What to Fix First", level: 2 },
+      { id: "a-weekly-rhythm", title: "A Weekly Rhythm", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What a Packaging Audit Is
+
+A channel audit is not a list of random opinions about thumbnails. It is a repeatable pass over recent uploads looking for patterns that repeat. One weak video is noise. The same failure across five uploads is a problem worth fixing.
+
+The audit covers three things: how titles render, how thumbnails read at feed size, and whether the two work together. It uses only public information — the videos and metadata anyone can see.
+
+## The Repeatable Pass
+
+Pick your last ten to fifteen uploads. For each one, record:
+
+1. **The title as it appears on a phone.** Is the promise in the visible part?
+2. **The thumbnail at feed size.** Does the subject separate from the background? Is it one idea?
+3. **The safe zone.** Is anything important in the bottom-right corner under the duration badge?
+4. **The pair.** Do the title and thumbnail say different things that complete each other, or the same thing twice?
+5. **The outcome you actually have.** Views and retention from your own Analytics, not a guess.
+
+For a competitor's channel, you will not have their analytics. That is fine. You are looking for their recurring packaging choices, not their private numbers.
+
+The [channel audit tool](/tools/channel-audit) collects public packaging signals for a handle so you can do this without opening each video by hand.
+
+## Compare to Your Own Baseline
+
+This is the part most audits skip. Do not compare your cards to a channel with a much larger audience. A small channel's thumbnail can be excellent and still get fewer views because fewer people see it.
+
+Compare against your own recent median. Which of your last ten titles kept the promise visible? Which thumbnails read cleanly at phone size? The ones above your own median are your template. The ones below it are the fix list.
+
+If you are auditing a competitor, ask a narrower question: which of their packaging choices are repeatable, and which depended on their existing audience? Copying a large channel's loud thumbnail rarely works for a smaller one.
+
+## What to Fix First
+
+Fix what repeats and is cheap to change:
+
+- Titles that hide the payoff after the mobile cut.
+- Thumbnails whose subject disappears into a dark background.
+- Important words or faces under the timestamp badge.
+- Cards that try to summarise the video instead of stopping the scroll.
+- A template so identical that neighbouring videos look like duplicates.
+
+Run a single draft through the [thumbnail analyzer](/youtube-thumbnail-analyzer) and the [title analyzer](/youtube-title-analyzer) before you commit to a new direction. Then judge the change over the next five to ten uploads, not one video.
+
+## A Weekly Rhythm
+
+An audit is only useful if you repeat it. Set aside a short, fixed slot each week — twenty minutes is enough — and run the same pass on the last few uploads.
+
+**Once a week:** check the newest titles for mobile truncation and the newest thumbnails for contrast and safe-zone overlap. Record only the failures, not everything that looks fine. A short list of recurring problems is more useful than a long list of opinions.
+
+**Once a month:** compare the month's uploads against the previous month's median. Did the same failure disappear? Did a new one appear? If a problem keeps coming back, change the workflow rather than the single video — for example, add the feed preview step to your publishing checklist.
+
+**When a video underperforms:** check the packaging first, then the idea, then retention. Packaging is the cheapest thing to inspect and the easiest to fix for the next upload. Do not conclude anything from one video; look at whether the same pattern appears in the three before it.
+
+Keep the notes somewhere simple. A text file with columns for date, slug, title cut, contrast, safe zone and outcome is enough. Over time it becomes your own benchmark, which is worth more than any generic rule because it is built from your audience.
+
+## Frequently Asked Questions
+
+### Can I audit a channel without logging in?
+You can review public titles, thumbnails and metadata without any credentials. Your own Analytics still needs your account; no outside tool can read it.
+
+### How many videos should I review?
+Ten to fifteen is enough to spot a pattern. Fewer than five usually shows you one-off decisions rather than a habit.
+
+### Should I copy a competitor's thumbnail style?
+Copy the principle, not the exact frame. Repeated formulas become hard to tell apart in a crowded feed, and what worked for a large channel may not carry over to yours.
+
+### Does a packaging audit predict views?
+No. It finds mechanical problems you can fix before upload. Performance still depends on the idea, the audience and the video itself.
+`,
+  },
+  {
+    slug: "youtube-topic-search-volume",
+    title: "YouTube Topic Search Volume: How to Check Demand Before You Film",
+    description: "Use public YouTube signals and autocomplete to judge topic demand before filming, and understand what search volume can and cannot tell you.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube topic search volume research"
+    },
+    tags: ["Search Volume", "Topic Research", "YouTube SEO", "Ideas"],
+    relatedSlugs: [
+      "how-to-generate-youtube-video-ideas",
+      "how-to-find-youtube-content-gaps",
+      "youtube-video-ideas-small-channel"
+    ],
+    problem: "topic-demand",
+    keywords: ["youtube search volume", "youtube topic volume", "youtube keyword volume", "check youtube search demand"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-volume-is-not-enough", title: "Why Volume Alone Is Not Enough", level: 2 },
+      { id: "public-signals-you-can-use", title: "Public Signals You Can Use", level: 2 },
+      { id: "turning-demand-into-an-angle", title: "Turning Demand Into an Angle", level: 2 },
+      { id: "how-to-check-a-topic", title: "How to Check a Topic", level: 2 },
+      { id: "when-not-to-trust-the-signal", title: "When Not to Trust the Signal", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Volume Alone Is Not Enough
+
+A high search number tells you people type a phrase. It does not tell you whether they will click your video, whether the topic fits your channel, or whether the existing results already answer it better.
+
+Treat volume as one input. The useful question is not "how many searches" but "is there a recurring question I can answer more clearly than what is already there?"
+
+## Public Signals You Can Use
+
+You do not need a paid keyword tool to judge demand.
+
+**Autocomplete.** Start typing your topic in YouTube search and record what it suggests. Suggestions are ordered by what people actually type, which makes them a decent demand signal.
+
+**Related searches and "People also ask" style questions.** These show the adjacent questions viewers have. Each one is a potential video or a section inside one.
+
+**Existing upload counts and dates.** If dozens of videos cover the phrase and the newest ones are recent, demand is current. If the last relevant upload is two years old, interest may have moved on.
+
+**Comment sections.** Repeated questions under popular videos are the strongest free signal you have. They tell you what viewers still want explained.
+
+The [topic volume tool](/tools/topic-volume) collects public autocomplete-style signals so you can compare several topics in one place.
+
+## Turning Demand Into an Angle
+
+Demand becomes a video when you give it a specific point of view.
+
+A broad phrase such as "YouTube growth" is too large to answer in one video. A recurring question such as "why do my views stop at 300?" is narrow enough to answer and specific enough to match an audience.
+
+Good angles usually have three things: a defined viewer, a concrete problem, and a promise that can be delivered in one video. If you cannot say all three in a sentence, the topic is not ready to film.
+
+Check the gap too. The [content gap finder](/youtube-content-gap-finder) compares what a niche already publishes against what viewers keep asking, which is a better guide than volume alone.
+
+## How to Check a Topic
+
+1. Write the topic as a question a viewer would ask.
+2. Record autocomplete suggestions and repeated questions.
+3. Look at the newest results — are they recent and numerous?
+4. Check whether the existing answers are thin, outdated or vague.
+5. Write a title that carries the question's wording and a clear promise.
+6. Check the title in the [title analyzer](/youtube-title-analyzer) before you film.
+
+If the topic passes those steps, film it. If it fails, do not force it just because the search number looks attractive.
+
+## When Not to Trust the Signal
+
+Autocomplete is a strong hint about wording but a weak measure of volume. A suggestion can appear because a phrase is short, ambiguous or trending for a week, not because a durable audience exists. Treat it as phrasing research first and demand research second.
+
+Upload counts can mislead in the other direction. A niche with hundreds of videos on a phrase may be saturated, or it may be healthy — the count alone does not say. Look at when the newest videos were published and whether they are getting comments. Recent activity with conversation is a better sign than a large archive.
+
+Seasonal topics are the clearest trap. A question that spikes every December will look dead for ten months of the year. If your signal comes from a seasonal window, plan around the next one instead of treating the quiet months as failure.
+
+Finally, watch for mismatch with your channel. A topic can have clear demand and still be wrong for you if you cannot answer it with authority or interest. Viewers notice when a video is made only to catch a query. A narrower topic you genuinely understand will hold attention better than a broad one you found in a tool.
+
+## Frequently Asked Questions
+
+### Is YouTube search volume exact?
+No. Public signals are approximate. Treat autocomplete and related questions as direction, not precise counts.
+
+### Do I need a paid tool to research topics?
+No. Autocomplete, related questions, upload dates and comments cover most of what a small channel needs.
+
+### Should I chase high-volume topics outside my niche?
+Usually no. A narrow topic with a defined audience converts better than a broad one you cannot serve well.
+
+### Can a topic tool tell me a video will perform?
+No. It can show recurring demand and visible whitespace. The result still depends on your packaging and the video itself.
+`,
+  },
+  {
+    slug: "youtube-title-keyword-stuffing",
+    title: "Does Keyword Stuffing Hurt YouTube Titles in 2026?",
+    description: "What YouTube actually says about tags and keywords, why a title written for humans still works better, and how to check yours before upload.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readTime: "5 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube title keyword stuffing check"
+    },
+    tags: ["YouTube SEO", "Keywords", "Titles", "Tags"],
+    relatedSlugs: [
+      "youtube-seo-vs-suggested-browse-algorithm",
+      "how-specific-should-a-youtube-title-be",
+      "should-youtube-title-match-search-query"
+    ],
+    problem: "title-specificity",
+    keywords: ["youtube keyword stuffing", "youtube title seo", "does keyword stuffing work youtube", "youtube tags importance"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-youtube-actually-says", title: "What YouTube Actually Says", level: 2 },
+      { id: "why-stuffing-backfires", title: "Why Stuffing Backfires", level: 2 },
+      { id: "write-for-the-viewer", title: "Write for the Viewer", level: 2 },
+      { id: "how-to-check-your-title", title: "How to Check Your Title", level: 2 },
+      { id: "where-search-wording-still-helps", title: "Where Search Wording Still Helps", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What YouTube Actually Says
+
+YouTube's own documentation describes tags as a minor signal, mostly useful when viewers misspell a word. It does not describe tags or repeated keywords as a lever that pushes a video into more feeds.
+
+That is a narrower claim than theSEO advice you will find online. A title built by stacking the same phrase three times is not following a documented rule — it is following a guess.
+
+## Why Stuffing Backfires
+
+A title is the first half of the packaging promise. The second half is the thumbnail. A viewer decides in a glance whether the two are worth a click.
+
+A stuffed title fails that glance. It reads like a list of terms rather than a reason to watch. It also pushes the actual promise further down, where the mobile cut can hide it.
+
+There is a second cost: every repeated word is a character you could have spent on something specific. If your title says "YouTube growth tips for YouTube growth" twice, it has not told the viewer what the video actually shows.
+
+## Write for the Viewer
+
+A good title usually has three things: a specific viewer, a concrete problem, and a promise the video delivers.
+
+"Why your views stop at 300" is specific. "YouTube growth tips tricks strategies 2026" is not. The first one tells a viewer with that problem that you understand it. The second one could describe any video on the platform.
+
+Search wording still matters. Use the phrase a viewer would type — but once, in a sentence a person would actually say. The [topic volume tool](/tools/topic-volume) shows how people phrase recurring questions, which is more useful than a keyword list.
+
+For the wider question of where reach comes from, see [YouTube SEO vs Suggested Browse](/blog/youtube-seo-vs-suggested-browse-algorithm).
+
+## How to Check Your Title
+
+1. Read it out loud. If it sounds like a search query rather than a sentence, rewrite it.
+2. Count how many times the main phrase appears. Once is usually enough.
+3. Move the promise to the front, before the mobile cut.
+4. Check the length and visible portion in the [title analyzer](/youtube-title-analyzer).
+5. Preview it next to the thumbnail in the [feed previewer](/tools/youtube-feed-preview).
+
+If the title still reads naturally after those checks, it is probably fine. If it only makes sense as a list of terms, it is not ready.
+
+## Where Search Wording Still Helps
+
+None of this means keywords are irrelevant. The words viewers type are the clearest statement of what they want. If your title never uses those words, it may fail to match the question even when the video answers it well.
+
+The trick is to use them as the language of a sentence, not as a list. A viewer searching for "why are my YouTube views stuck" is asking a question. A title that echoes that question in natural wording — and then promises the diagnosis — matches both the search and the human.
+
+This also explains why tags still have a small role. YouTube describes them as mainly helpful for misspellings. They are worth filling in accurately, but they cannot rescue a title that reads like spam.
+
+The same principle applies to the thumbnail. A thumbnail covered in text is often an attempt to hit more keywords. At feed size it becomes clutter. Let the title carry the words and let the image carry the feeling — that division of labour is what the [feed previewer](/tools/youtube-feed-preview) is for.
+
+If you want to see how phrases are actually worded before you write, the [topic volume tool](/tools/topic-volume) shows public autocomplete suggestions for a topic. Use them to borrow the viewer's language, then write like a person.
+
+## Frequently Asked Questions
+
+### Do YouTube tags matter at all?
+YouTube describes them as a minor signal, mainly for misspellings. They are worth filling in accurately, not worth stuffing.
+
+### Should I repeat my keyword in the title?
+Once, where it reads naturally. Repetition wastes characters and rarely makes the promise clearer.
+
+### What matters more than keywords?
+Whether the title and thumbnail make a clear, honest promise that the video delivers. That drives clicks and retention, which are the signals you can influence.
+
+### Can a tool tell me if my title is stuffed?
+It can flag repetition, length and where the mobile cut lands. Judgement about whether the promise is clear is still yours.
+`,
+  },
+  {
     slug: "why-did-we-lose-our-name",
     title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
     description:
