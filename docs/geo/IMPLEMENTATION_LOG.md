@@ -279,3 +279,25 @@ Owner asked for more internal links from the indexed pages while starting extern
 - Targets: the five tool pages, the two newer /tools pages and the two guides that need ranking help.
 - Verified live: strip present on template posts and legacy posts; in-body injection present where phrases occur naturally.
 - Commits f1e74e7, 0453c84.
+
+## 2026-11-29 - Five new posts published and indexed
+
+Wrote five new posts (all 730-880 words) in lib/blog-data.ts:
+- what-is-preyt (brand entity)
+- youtube-title-character-counter
+- youtube-channel-packaging-audit
+- youtube-topic-search-volume
+- youtube-title-keyword-stuffing
+
+All are in the sitemap (111 -> 116 URLs), carry the full funnel template, and have the internal-link strip.
+
+**Deployment note.** The public release history (origin/main) was missing content/queue/clusters.json and legacy-clusters.json, which the blog template imports. Vercel build failed with "Module not found". Added both files (commit 1d780bf) and the deploy succeeded. Also updated the remote URL to https://github.com/Aryan0724/PreYT.git after GitHub reported the repo moved.
+
+**Indexing**
+- Sitemap resubmitted: 204, lastSubmitted 2026-11-29T10:22:47Z, 0 errors/warnings.
+- Bing SubmitUrlBatch: 200 for all five. IndexNow: 200 for all five.
+- GSC UI "Request indexing": confirmed "Indexing requested" for all five (spaced ~2 minutes apart; the quota behaves like a cooldown).
+
+**API verdict after**
+- PASS / Submitted and indexed: what-is-preyt, youtube-channel-packaging-audit, youtube-topic-search-volume, youtube-title-keyword-stuffing.
+- NEUTRAL / Crawled - currently not indexed: youtube-title-character-counter, last crawled 2026-11-29T10:29:43Z (Google has fetched it and is deciding).
