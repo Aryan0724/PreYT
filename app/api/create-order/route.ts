@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
         amount: order.amount,
         currency: order.currency,
         receipt: order.receipt,
-        key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() || creds.keyId,
+        key_id: creds.keyId,
       },
       { status: 200 }
     )

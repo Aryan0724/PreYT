@@ -6,6 +6,7 @@
 
 import { AnalysisResult, TopicIntelligence } from "@/lib/types/analysis"
 import { getAuthHeaders } from "@/lib/api/auth"
+import { optimizeThumbnailForUpload } from "@/lib/utils/compress-thumbnail"
 
 export interface AnalyzePackageParams {
   thumbnail: File
@@ -18,8 +19,14 @@ export interface AnalyzePackageParams {
 }
 
 export async function analyzePackage(params: AnalyzePackageParams): Promise<AnalysisResult> {
+  const optimizedThumbnail = await optimizeThumbnailForUpload(params.thumbnail, {
+    maxBytes: 850_000,
+    maxWidth: 1280,
+    maxHeight: 720,
+  })
+
   const formData = new FormData()
-  formData.append("thumbnail", params.thumbnail)
+  formData.append("thumbnail", optimizedThumbnail)
   formData.append("title", params.title.trim())
   formData.append("niche", params.category || "General")
   formData.append("region", params.region || "IN")
