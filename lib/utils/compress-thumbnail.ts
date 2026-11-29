@@ -83,7 +83,21 @@ export async function optimizeThumbnailForUpload(
       }
     }
 
-    if (!bestBlob || bestBlob.size >= file.size) {
+    if (!bestBlob) {
+      if (file.size > 4_000_000) {
+        throw new Error(
+          `Image is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB) and could not be processed. Please upload an image under 4 MB.`
+        )
+      }
+      return file
+    }
+
+    if (bestBlob.size >= file.size) {
+      if (file.size > 4_000_000) {
+        throw new Error(
+          `Image is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Please upload an image under 4 MB.`
+        )
+      }
       return file
     }
 
@@ -92,7 +106,15 @@ export async function optimizeThumbnailForUpload(
       type: "image/jpeg",
       lastModified: Date.now(),
     })
-  } catch {
+  } catch (err: any) {
+    if (err?.message && err.message.includes("too large")) {
+      throw err
+    }
+    if (file.size > 4_000_000) {
+      throw new Error(
+        `Image is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Please select an image under 4 MB.`
+      )
+    }
     return file
   } finally {
     cleanup?.()

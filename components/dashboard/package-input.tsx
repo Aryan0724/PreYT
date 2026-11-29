@@ -116,6 +116,10 @@ export function PackageInput({
       setError("Please upload a valid image file (PNG, JPG, or WebP).")
       return
     }
+    if (file.size > 25 * 1024 * 1024) {
+      setError("Image file exceeds 25 MB. Please select a smaller thumbnail.")
+      return
+    }
     setError(null)
     setThumbnailFile(file)
     const reader = new FileReader()
