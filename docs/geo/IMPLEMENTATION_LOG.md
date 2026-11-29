@@ -301,3 +301,26 @@ All are in the sitemap (111 -> 116 URLs), carry the full funnel template, and ha
 **API verdict after**
 - PASS / Submitted and indexed: what-is-preyt, youtube-channel-packaging-audit, youtube-topic-search-volume, youtube-title-keyword-stuffing.
 - NEUTRAL / Crawled - currently not indexed: youtube-title-character-counter, last crawled 2026-11-29T10:29:43Z (Google has fetched it and is deciding).
+
+## 2026-11-30 - Four new 2027 content posts published and submitted
+
+Added four new posts to `lib/blog-data.ts` (all over 700 words, full funnel template, internal links, sitemap):
+
+- `ai-youtube-marketing-2027` - "AI YouTube Marketing in 2027: What Actually Works"
+- `youtube-algorithm-changes-2027` - "YouTube Algorithm Changes in 2027: What Creators Need to Know"
+- `youtube-shorts-strategy-2027` - "YouTube Shorts Strategy for 2027: What Actually Works"
+- `youtube-thumbnail-design-trends-2027` - "YouTube Thumbnail Design Trends for 2027: What the Feed Rewards Now"
+
+All four carry honest limits, FAQ sections, and tool CTAs.
+
+**Deployment.** Build clean. Vercel deploy succeeded. All four URLs return 200 live.
+
+**Submission results.**
+- Sitemap resubmitted: HTTP 204 (now 120 URLs).
+- Bing SubmitUrlBatch: HTTP 200 for all four.
+- IndexNow: script no longer exists in the repo (only the key file remains) - could not re-run; earlier pings for the first batch were 200.
+
+**GSC "Request indexing" (via the owner's Chrome).**
+- indexing_requested: ai-youtube-marketing-2027, youtube-algorithm-changes-2027, youtube-shorts-strategy-2027, youtube-thumbnail-design-trends-2027.
+
+**Pending.** None hard-blocked. First post of this batch is queued for Google's decision window.
