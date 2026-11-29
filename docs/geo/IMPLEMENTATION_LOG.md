@@ -324,3 +324,16 @@ All four carry honest limits, FAQ sections, and tool CTAs.
 - indexing_requested: ai-youtube-marketing-2027, youtube-algorithm-changes-2027, youtube-shorts-strategy-2027, youtube-thumbnail-design-trends-2027.
 
 **Pending.** None hard-blocked. First post of this batch is queued for Google's decision window.
+
+## 2026-11-30 - Two missing YouTube tool keyword posts published and submitted
+
+Diagnosed why the YouTube tool pages were not ranking: tool pages are indexed (PASS) but rank deep (thumbnail-analyzer pos 33, thumbnail-tester pos 32.7, idea-generator pos 54.8). Tool-intent blog posts that do target those keywords also rank deep (outlier 16.5, content-gap 14.6, good-CTR 21.8).
+
+Wrote two new posts to close the gap:
+
+- `what-does-the-youtube-thumbnail-analyzer-check` - "What Does the YouTube Thumbnail Analyzer Check?"
+- `what-does-the-youtube-title-analyzer-check` - "What Does the YouTube Title Analyzer Check?"
+
+All four were over 700 words, wired into the funnel template, submitted to Bing (HTTP 200), sitemap resubmitted (HTTP 204, now 122 URLs), and GSC "Request indexing" confirmed for both.
+
+**Pending.** Google indexing decision for these two is still pending.
