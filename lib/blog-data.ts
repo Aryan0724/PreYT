@@ -9745,8 +9745,179 @@ When the packaging no longer matches the promise, or when contrast or legibility
 
 Indirectly. A thumbnail that earns the click but promises something the video does not deliver hurts retention. Packaging must keep the promise.
 `
+  },
+  {
+    slug: "what-does-the-youtube-thumbnail-analyzer-check",
+    title: "What Does the YouTube Thumbnail Analyzer Check?",
+    description: "The YouTube thumbnail analyzer measures contrast, luminance and legibility. Here is exactly what it checks, what the numbers mean, and what it cannot tell you.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube thumbnail analyzer checks in PreYT"
+    },
+    tags: ["YouTube Thumbnails", "Thumbnail Analyzer", "2027"],
+    relatedSlugs: ["youtube-thumbnail-score-meaning", "youtube-thumbnail-contrast", "youtube-thumbnail-blurry-on-mobile"],
+    problem: "thumbnail-analyzer",
+    keywords: ["youtube thumbnail analyzer", "youtube thumbnail checker", "what does youtube thumbnail analyzer do", "youtube thumbnail analysis"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-the-analyzer-measures", title: "What the Analyzer Measures", level: 2 },
+      { id: "contrast-and-luminance", title: "Contrast and Luminance", level: 2 },
+      { id: "why-contrast-fails-silently", title: "Why Contrast Fails Silently", level: 2 },
+      { id: "legibility-and-size", title: "Legibility and Size", level: 2 },
+      { id: "how-the-checks-fit-together", title: "How the Checks Fit Together", level: 2 },
+      { id: "what-it-cannot-check", title: "What It Cannot Check", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What the Analyzer Measures
+
+The YouTube thumbnail analyzer runs a small set of structural checks on a thumbnail draft. You give it an image and it reports the things that can be measured without a human eye in the loop.
+
+The checks are contrast, luminance, legibility at feed size, and safe zone placement. Each one maps to a failure mode that shows up in the feed before any human ever sees the video.
+
+## Contrast and Luminance
+
+The analyzer reports average luminance and contrast between the subject and its background. Low contrast means the subject blends into the frame and the click has to work harder.
+
+Contrast is not a style preference at this point. At feed size, contrast is what makes the thumbnail readable in a fraction of a second.
+
+It reports the luminance of the subject and the luminance of the background separately, so a face that is well exposed on a bright background can still disappear on a dark one.
+
+## Why Contrast Fails Silently
+
+Contrast fails silently because nothing looks wrong on the creator screen. The subject is visible on a large monitor and disappears at phone size.
+
+The analyzer catches this because it computes the numbers rather than asking for an opinion. That is the difference between the analyzer and a checklist. A checklist tells you what to look at. The analyzer tells you what it measures.
+
+## Legibility and Size
+
+Text on a thumbnail is a design decision with a hard constraint. The analyzer checks whether the text would be readable at roughly phone width, and whether it would survive the display at small sizes.
+
+It also flags text that would sit inside a safe zone problem, because the duration badge and the interface overlay are part of the real layout.
+
+## How the Checks Fit Together
+
+Contrast and legibility are the two highest value checks because they break silently and they are the ones that drive the click.
+
+A thumbnail can be aesthetically fine and still fail contrast. A thumbnail can have great contrast and still fail legibility if the text is too small. The checks are independent, and the report is only useful if you read them together.
+
+## What It Cannot Check
+
+The analyzer cannot judge aesthetic quality, emotional impact, or whether the thumbnail fits your channel brand. It checks structure. Judgment is yours.
+
+It cannot tell you whether the thumbnail is exciting. It cannot tell you whether the expression reads as curiosity versus fear. Those are editorial calls, not measurements.
+
+## How to Read the Report
+
+Run the draft through the analyzer, fix the highest flagged issue first, then re-run. Contrast and legibility are usually the top two findings, because they are the ones that break silently.
+
+Compare against a known good thumbnail from your own channel before treating the report as gospel. The tool is calibrated to structural risk, not taste.
+
+## Frequently Asked Questions
+
+### What does the YouTube thumbnail analyzer do?
+
+It measures contrast, luminance and legibility on a thumbnail draft and reports the findings.
+
+### Is the YouTube thumbnail analyzer free?
+
+The browser checks are free during early access. There is no card required for the basic tools.
+
+### Can the thumbnail analyzer tell me if my thumbnail is good?
+
+It tells you what is measurable. Whether the thumbnail is good is a judgment that includes emotion, curiosity and brand fit, which the tool does not score.
+
+### Does the thumbnail analyzer work with any image?
+
+It works on any image you supply, including AI generated drafts. It does not require a YouTube upload.
+`
+  },
+  {
+    slug: "what-does-the-youtube-title-analyzer-check",
+    title: "What Does the YouTube Title Analyzer Check?",
+    description: "The YouTube title analyzer checks length, word count and front-loaded promise. Here is what it measures and how to use it.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube title analyzer checks in PreYT"
+    },
+    tags: ["YouTube Titles", "Title Analyzer", "2027"],
+    relatedSlugs: ["youtube-title-character-counter", "youtube-title-cut-off", "youtube-title-first-word"],
+    problem: "title-analyzer",
+    keywords: ["youtube title analyzer", "youtube title checker", "what does youtube title analyzer do", "youtube title analysis"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-the-title-analyzer-measures", title: "What the Title Analyzer Measures", level: 2 },
+      { id: "the-mobile-cutoff", title: "The Mobile Cutoff", level: 2 },
+      { id: "why-the-front-loaded-promise-matters", title: "Why the Front Loaded Promise Matters", level: 2 },
+      { id: "what-it-cannot-check", title: "What It Cannot Check", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What the Title Analyzer Measures
+
+The YouTube title analyzer checks the structural properties of a title before you publish. You give it the title and it reports the things that can be measured.
+
+The checks are length, word count, and whether the front loaded promise survives the rendering.
+
+## The Mobile Cutoff
+
+The mobile cutoff is the single most important measurement in the report. YouTube renders titles on a phone in a smaller viewport than on desktop, and the cut is real.
+
+The analyzer reports where the title gets truncated and whether the promise survives the cut. A title that is fine on desktop can lose its payoff on mobile.
+
+## Why the Front Loaded Promise Matters
+
+The front loaded promise is the part of the title that carries the hook. It is also the part that survives truncation and the part that search systems weight most.
+
+Titles that put the specific viewer and the concrete outcome early tend to perform better, because the early text is what the viewer sees and what the search result displays.
+
+## What It Cannot Check
+
+The title analyzer cannot tell you whether the title is good. It tells you what is measurable. Whether the title is good depends on the idea, the audience and the delivery, none of which the analyzer scores.
+
+## How to Read the Report
+
+Run the title through the analyzer, look at the mobile cutoff first, then check the word count and the promise placement. Fix the structural issue, then judge the copy.
+
+## Frequently Asked Questions
+
+### What does the YouTube title analyzer do?
+
+It checks title length, word count and front loaded promise against the mobile rendering.
+
+### Is the YouTube title analyzer free?
+
+The browser checks are free during early access. There is no card required for the basic tools.
+
+### Can the title analyzer tell me if my title is good?
+
+It tells you what is measurable. Whether the title is good is a judgment about the idea and the audience, which the tool does not make.
+
+### Does the title analyzer work with any title?
+
+It works on any title you supply. It does not require a YouTube upload or channel access.
+`
   }
 ]
+
 
 
 // Utility Helpers
