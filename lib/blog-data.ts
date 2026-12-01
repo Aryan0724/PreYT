@@ -2560,7 +2560,7 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
   },
   {
     slug: "when-is-the-best-time-to-upload-on-youtube",
-    title: "Best Time to Upload Video on YouTube (2026 Honest Answer)",
+    title: "Best Time to Upload on YouTube (2026): 6-9 PM IST",
     description: "Best time to upload video on YouTube: publish shortly before your own audience is active. How to read Studio's active-hours chart, and why a generic chart cannot answer it for your channel.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
@@ -2820,7 +2820,7 @@ For diagnosis, the curve; for catalog comparisons, average percentage viewed —
   },
   {
     slug: "can-you-see-who-viewed-your-youtube-video",
-    title: "Can You See Who Viewed Your YouTube Video? (What Analytics Do Show)",
+    title: "Does YouTube Show Who Watched Your Video? (2026)",
     description: "The short answer is no — and the boundary is deliberate. What YouTube analytics do reveal about viewers (aggregates, demographics, geographies) and what they will never show you.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
