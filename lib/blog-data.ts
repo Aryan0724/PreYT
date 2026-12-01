@@ -1220,7 +1220,7 @@ Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare two versions, o
   },
   {
     slug: "how-to-audit-youtube-video-packaging-before-filming",
-    title: "How to Audit YouTube Video Packaging Before Filming",
+    title: "How to Audit a YouTube Video Packaging Before Filming",
     description: "Why 80% of video success is decided in packaging. Learn to benchmark title tension, mobile cutoff limits, and thumbnail contrast before you film.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
