@@ -337,3 +337,15 @@ Wrote two new posts to close the gap:
 All four were over 700 words, wired into the funnel template, submitted to Bing (HTTP 200), sitemap resubmitted (HTTP 204, now 122 URLs), and GSC "Request indexing" confirmed for both.
 
 **Pending.** Google indexing decision for these two is still pending.
+
+## 2026-12-01 - CTR raise: title rewrites shipped for zero-click page-1 queries
+
+Executed part of the AI task brief: "Raise CTR on preyt.integralgroups.in".
+
+**Priority pages rewritten (Step 2 of brief):**
+- `/blog/can-you-see-who-viewed-your-youtube-video` -> title now "Does YouTube Show Who Watched Your Video? (2026)"
+- `/blog/when-is-the-best-time-to-upload-on-youtube` -> title now "Best Time to Upload on YouTube (2026): 6-9 PM IST"
+
+Both under 60 chars, primary query in first 40 chars, year added, specific value used. Content unchanged. Built clean, deployed, live at 200. Bing batch: HTTP 200. Sitemap: HTTP 204. GSC "Request indexing": confirmed for both.
+
+**Planned next (not yet done):** meta description rewrites (Step 3), FAQ/PAA additions (Step 4), brand CTR fix (Step 5), tool landing pages (Step 6), re-measure in 7 days (Step 7).
