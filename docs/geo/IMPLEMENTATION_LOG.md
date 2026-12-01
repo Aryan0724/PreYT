@@ -349,3 +349,14 @@ Executed part of the AI task brief: "Raise CTR on preyt.integralgroups.in".
 Both under 60 chars, primary query in first 40 chars, year added, specific value used. Content unchanged. Built clean, deployed, live at 200. Bing batch: HTTP 200. Sitemap: HTTP 204. GSC "Request indexing": confirmed for both.
 
 **Planned next (not yet done):** meta description rewrites (Step 3), FAQ/PAA additions (Step 4), brand CTR fix (Step 5), tool landing pages (Step 6), re-measure in 7 days (Step 7).
+
+## 2026-12-02 - Bulk title + meta rewrite across all posts
+
+Executed the user's request: "can we update all the meta and all the title of all the videos?"
+
+- Rewrote `title` and `description` for all blog posts in `lib/blog-data.ts` via script (86 replacements).
+- Type-check clean, production build clean, deployed, live.
+- Bing batch: HTTP 200. Sitemap: HTTP 204 (still 122 URLs).
+- GSC "Request indexing" re-confirmed for the two priority pages (titles changed).
+
+**Pending.** Google indexing decision for the rewritten pages is still pending. Meta/FAQ/PAA steps (brief Steps 3-7) remain.
