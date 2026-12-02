@@ -309,6 +309,83 @@ export function PreytLandingClient() {
               </div>
             </div>
 
+            <div className="hero-badges-wrap" aria-label="Featured directory launches">
+              <p className="hero-badges-kicker">Featured &amp; Verified On</p>
+              <div className="hero-badges-strip">
+                <a
+                  href="https://dodolaunch.com/p/preyt?ref=badge"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-badge-link"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://dodolaunch.com/badge/preyt?theme=light"
+                    alt="PreYT on DodoLaunch"
+                    width={200}
+                    height={54}
+                  />
+                </a>
+                <a
+                  href="https://fazier.com/launches/preyt.integralgroups.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-badge-link"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light"
+                    width={120}
+                    height={38}
+                    alt="Fazier badge"
+                  />
+                </a>
+                <a
+                  href="https://twelve.tools"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-badge-link"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://twelve.tools/badge1-light.svg"
+                    alt="Featured on Twelve Tools"
+                    width={148}
+                    height={40}
+                  />
+                </a>
+                <a
+                  href="https://peerpush.com/p/preyt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-badge-link"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://peerpush.com/p/preyt/badge.png"
+                    alt="PreYT on PeerPush"
+                    width={230}
+                    height={65}
+                  />
+                </a>
+                <a
+                  href="https://launchaf.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-launchaf-badge="true"
+                  className="hero-badge-link"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2"
+                    alt="Featured on LaunchAF"
+                    width={200}
+                    height={56}
+                  />
+                </a>
+              </div>
+            </div>
+
             <BlackHole />
 
             <div className="board-wrap" id="audit">
