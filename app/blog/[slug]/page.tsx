@@ -1,57 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
 import { getPostBySlug, getAllPosts } from "@/lib/blog-data"
 import clusterData from "@/content/queue/clusters.json"
 import legacyClusterData from "@/content/queue/legacy-clusters.json"
-import {
-  Clock,
-  Calendar,
-  User,
-  ChevronRight,
-  Sparkles,
-  Tag,
-  BookOpen
-} from "lucide-react"
-import type { ComponentType, ReactNode } from "react"
-import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
-import { ThumbnailTester } from "@/components/tools/thumbnail-tester"
-import { TitleAnalyzer } from "@/components/tools/title-analyzer"
-import { IdeaGenerator } from "@/components/tools/idea-generator"
-import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
-import { ContentGapFinder } from "@/components/tools/content-gap-finder"
-import { PackagingAuditTool } from "@/components/tools/packaging-audit-tool"
-import { HookCheckerTool } from "@/components/tools/hook-checker-tool"
-import { TopicVolumeTool } from "@/components/tools/topic-volume-tool"
-import { OutlierFinderTool } from "@/components/tools/outlier-finder-tool"
-import { ChannelAuditTool } from "@/components/tools/channel-audit-tool"
-import { EmailCaptureForm } from "@/components/ui/email-capture-form"
-import { BlogToolCta, BlogSidebarCta } from "@/components/blog/blog-tool-cta"
-import { RelatedToolLinks } from "@/components/blog/related-tool-links"
-import { IntentOffer } from "@/components/conversion/intent-offer"
-import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
+import type { ReactNode } from "react"
+import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogArticleShell } from "@/components/blog/blog-article-shell"
+import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { addInternalLinks } from "@/lib/internal-links"
-
-/**
- * Interactive tools that a post can embed by writing a block like
- * `[[tool:thumbnail-analyzer]]` on its own line. The marker is replaced with
- * the live component so the article and the tool stay on one URL.
- */
-const TOOL_EMBEDS: Record<string, { label: string; Component: ComponentType }> = {
-  "thumbnail-analyzer": { label: "Live Thumbnail Analyzer", Component: ThumbnailAnalyzer },
-  "thumbnail-tester": { label: "Live Thumbnail Comparison", Component: ThumbnailTester },
-  "title-analyzer": { label: "Live Title Analyzer", Component: TitleAnalyzer },
-  "idea-generator": { label: "Live Video Idea Generator", Component: IdeaGenerator },
-  "public-feed-previewer": { label: "Live Feed Preview", Component: PublicFeedPreviewer },
-  "content-gap-finder": { label: "Live Content Gap Finder", Component: ContentGapFinder },
-  "packaging-audit": { label: "Live Packaging Audit Studio", Component: PackagingAuditTool },
-  "hook-checker": { label: "Live First 30s Hook Check", Component: HookCheckerTool },
-  "topic-volume": { label: "Live Topic Search Volume", Component: TopicVolumeTool },
-  "outlier-finder": { label: "Live Outlier Breakout Finder", Component: OutlierFinderTool },
-  "channel-audit": { label: "Live Channel Packaging Audit", Component: ChannelAuditTool },
-}
 
 /**
  * Product names for structured data. Kept separate from the CTA copy, which is
@@ -71,8 +28,10 @@ const TOOL_NAMES: Record<string, string> = {
   "channel-audit": "YouTube Channel Packaging Audit",
 }
 
-/** Marker block that renders the mid-article CTA without touching the markdown. */
+/** Marker blocks for staged conversion beats and FAQ accordions without touching markdown. */
+const EARLY_CTA_SENTINEL = "__preyt_early_cta__"
 const INLINE_CTA_SENTINEL = "__preyt_inline_cta__"
+const FAQ_ACCORDION_SENTINEL = "__preyt_faq_accordion__"
 
 /**
  * Problem-first CTA per tool. The article is written for one problem, so the
@@ -276,7 +235,7 @@ const CLUSTER_CTA_COPY: Record<string, { headline: string; body: string }> = {
  * list items, and table cells. (The block-level renderer below handles
  * headings, lists, tables, images, and horizontal rules.)
  */
-const INLINE_MD_TOKEN = /(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g
+const INLINE_MD_TOKEN = /(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g
 
 function renderInlineMarkdown(text: string): ReactNode[] {
   return text.split(INLINE_MD_TOKEN).map((part, i) => {
@@ -305,13 +264,21 @@ function renderInlineMarkdown(text: string): ReactNode[] {
     if (boldMatch) {
       return (
         <strong key={i} className="font-semibold text-neutral-950">
-          {boldMatch[1]}
+          {renderInlineMarkdown(boldMatch[1])}
         </strong>
       )
     }
     const italicMatch = part.match(/^\*([^*]+)\*$/)
     if (italicMatch) {
-      return <em key={i}>{italicMatch[1]}</em>
+      return <em key={i}>{renderInlineMarkdown(italicMatch[1])}</em>
+    }
+    const codeMatch = part.match(/^`([^`]+)`$/)
+    if (codeMatch) {
+      return (
+        <code key={i} className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[0.88em] text-neutral-900">
+          {codeMatch[1]}
+        </code>
+      )
     }
     return part
   })
@@ -324,8 +291,19 @@ function renderInlineMarkdown(text: string): ReactNode[] {
  */
 const FAQ_HEADING_TEXT = "Frequently Asked Questions"
 
+function stripMarkdownToPlainText(text: string): string {
+  return text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
 function extractPostFaqs(content: string): { question: string; answer: string }[] {
-  const blocks = content.split("\n\n")
+  const blocks = content.replace(/\r\n/g, "\n").split("\n\n")
   const faqStartIdx = blocks.findIndex(
     (b) => b.trim().startsWith("## ") && b.trim().slice(3).trim().toLowerCase() === FAQ_HEADING_TEXT.toLowerCase()
   )
@@ -345,22 +323,20 @@ function extractPostFaqs(content: string): { question: string; answer: string }[
       if (current) {
         faqs.push(current)
       }
-      current = { question: t.slice(4).trim(), answer: "" }
+      const newlineIdx = t.indexOf("\n")
+      if (newlineIdx !== -1) {
+        const question = t.slice(4, newlineIdx).trim()
+        const inlineAnswer = stripMarkdownToPlainText(t.slice(newlineIdx + 1))
+        current = { question, answer: inlineAnswer }
+      } else {
+        current = { question: t.slice(4).trim(), answer: "" }
+      }
       continue
     }
     if (!current) {
       continue
     }
-    current.answer =
-      (current.answer +
-        " " +
-        t
-          .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-          .replace(/\*\*([^*]+)\*\*/g, "$1")
-          .replace(/\*([^*]+)\*/g, "$1")
-          .replace(/\s+/g, " ")
-          .trim()).trim()
+    current.answer = (current.answer + " " + stripMarkdownToPlainText(t)).trim()
   }
   if (current) {
     faqs.push(current)
@@ -426,11 +402,11 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound()
   }
 
-  // Related articles
+  // Related articles (up to 4 for stronger topic recirculation)
   const allPosts = getAllPosts()
   const relatedPosts = allPosts
     .filter((p) => p.slug !== post.slug && (post.relatedSlugs.includes(p.slug) || p.categorySlug === post.categorySlug))
-    .slice(0, 2)
+    .slice(0, 4)
 
   const articleUrl = `https://preyt.integralgroups.in/blog/${post.slug}`
   const postFaqs = extractPostFaqs(post.content)
@@ -490,16 +466,69 @@ export default async function BlogPostPage({ params }: PageProps) {
   // article rather than a rotating promotion.
   const intent = clusterCta?.headline ?? cta.headline
 
-  // Insert the inline CTA around the point where most readers have decided the
-  // article is worth their time but have not reached the end. A sentinel block
-  // keeps the markdown renderer untouched.
-  const contentBlocks = addInternalLinks(post.content, post.slug).split("\n\n")
-  const inlineCtaIndex = Math.max(2, Math.floor(contentBlocks.length * 0.55))
-  const blocksWithCta = [
-    ...contentBlocks.slice(0, inlineCtaIndex),
-    INLINE_CTA_SENTINEL,
-    ...contentBlocks.slice(inlineCtaIndex),
+  // Build structured blocks with:
+  // 1) FAQ section swapped for collapsible <BlogFaqAccordion />
+  // 2) Beat 1 (early CTA) right after the opening section (~2 blocks after first H2)
+  // 3) Beat 2 (mid-article CTA) at ~55% when the post is long enough not to crowd
+  const rawBlocks = addInternalLinks(post.content, post.slug)
+    .split("\n\n")
+    .filter((b) => b.trim().length > 0)
+
+  const blocksNoRawFaq: string[] = []
+  if (postFaqs.length > 0) {
+    let skippingFaq = false
+    for (const block of rawBlocks) {
+      const t = block.trim()
+      if (t.startsWith("## ") && t.slice(3).trim().toLowerCase() === FAQ_HEADING_TEXT.toLowerCase()) {
+        skippingFaq = true
+        blocksNoRawFaq.push(FAQ_ACCORDION_SENTINEL)
+        continue
+      }
+      if (skippingFaq && t.startsWith("## ")) {
+        skippingFaq = false
+      }
+      if (!skippingFaq) {
+        blocksNoRawFaq.push(block)
+      }
+    }
+  } else {
+    blocksNoRawFaq.push(...rawBlocks)
+  }
+
+  // Insert Beat 1 right before the second ## heading (or after 3 blocks)
+  const h2Indices = blocksNoRawFaq
+    .map((b, i) => (b.trim().startsWith("## ") ? i : -1))
+    .filter((i) => i !== -1)
+  const earlyCtaIndex =
+    h2Indices.length >= 2
+      ? h2Indices[1]
+      : Math.min(blocksNoRawFaq.length, Math.max(2, Math.floor(blocksNoRawFaq.length * 0.22)))
+
+  const withEarlyCta = [
+    ...blocksNoRawFaq.slice(0, earlyCtaIndex),
+    EARLY_CTA_SENTINEL,
+    ...blocksNoRawFaq.slice(earlyCtaIndex),
   ]
+
+  const midIndex = Math.floor(withEarlyCta.length * 0.58)
+  const shouldInsertMidCta =
+    withEarlyCta.length >= 9 &&
+    midIndex > earlyCtaIndex + 2 &&
+    !withEarlyCta[midIndex]?.trim().startsWith("[[tool:") &&
+    !withEarlyCta[midIndex - 1]?.trim().startsWith("[[tool:")
+
+  const blocksWithCta = shouldInsertMidCta
+    ? [
+        ...withEarlyCta.slice(0, midIndex),
+        INLINE_CTA_SENTINEL,
+        ...withEarlyCta.slice(midIndex),
+      ]
+    : withEarlyCta
+
+  const tldrBlock = rawBlocks.find((b) => /^(?:\*\*)?(?:tl;?dr|short answer|quick answer)/i.test(b.trim()))
+  const tldrText = tldrBlock
+    ? tldrBlock.replace(/^(?:\*\*)?(?:tl;?dr|short answer|quick answer):?\*?\*?\s*/i, "").replace(/\*\*([^*]+)\*\*/g, "$1").trim()
+    : post.description
 
   // Structured data: the topic is the cluster when the post came through the
   // queue, otherwise its category. The tool is named separately so a crawler
@@ -607,376 +636,234 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FB] text-[#111827] selection:bg-red-100 selection:text-red-900 flex flex-col justify-between">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      <div>
-        <div className="bg-[#f8f6f1] border-b border-[#EAEFF4] pb-3">
-          <Navbar variant="light" />
-        </div>
-
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24">
-          {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-neutral-500 overflow-x-auto whitespace-nowrap">
-            <Link href="/" className="hover:text-neutral-950 transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="w-3 h-3 text-neutral-400 shrink-0" />
-            <Link href="/blog" className="hover:text-neutral-950 transition-colors">
-              Resources
-            </Link>
-            <ChevronRight className="w-3 h-3 text-neutral-400 shrink-0" />
-            <Link href={`/blog/category/${post.categorySlug}`} className="hover:text-neutral-950 transition-colors">
-              {post.category}
-            </Link>
-          </nav>
-
-          {/* Article Header */}
-          <header className="mb-12 max-w-4xl space-y-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={`/blog/category/${post.categorySlug}`}
-                className="px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono font-bold uppercase tracking-wider hover:bg-red-100 transition-all"
-              >
-                {post.category}
-              </Link>
-              <div className="flex items-center gap-1.5 text-xs text-neutral-500 font-mono">
-                <Clock className="w-3.5 h-3.5 text-neutral-400" />
-                <span>{post.readTime}</span>
-              </div>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 tracking-tight leading-[1.12]">
-              {post.title}
-            </h1>
-
-            <p className="text-base sm:text-xl text-neutral-600 leading-relaxed font-normal">
-              {post.description}
-            </p>
-
-            {/* Author & Date Bar - 100% High Contrast */}
-            <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 text-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-red-600 flex items-center justify-center text-white font-bold text-xs shadow-xs">
-                  <User className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                  <div className="font-bold text-neutral-950">{post.author.name}</div>
-                  <div className="text-[11px] text-neutral-500">{post.author.role}</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 font-mono text-[11px] text-neutral-500">
-                <Calendar className="w-3.5 h-3.5 text-neutral-400" />
-                <span>Published {post.publishedAt}</span>
-              </div>
-            </div>
-          </header>
-
-          {/* Article Grid Layout: Content (8 cols) + Sidebar TOC (4 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            
-            {/* Main Content Body */}
-            <article className="lg:col-span-8 bg-white border border-neutral-200 rounded-3xl p-6 sm:p-10 md:p-12 shadow-xs space-y-8 prose-neutral max-w-none">
-              
-              {/* Render Structured Content */}
-              <div className="space-y-6 text-neutral-800 leading-relaxed font-normal text-base sm:text-[17px]">
-                {blocksWithCta.map((block, idx) => {
-                  const trimmed = block.trim()
-
-                  if (trimmed === INLINE_CTA_SENTINEL) {
-                    return (
-                      <BlogToolCta
-                        key={idx}
-                        href={cta.href}
-                        eyebrow={cta.eyebrow}
-                        headline={cta.headline}
-                        body={cta.body}
-                        button={cta.button}
-                        postSlug={post.slug}
-                        tool={offerToolId}
-                        variant="inline"
-                      />
-                    )
-                  }
-
-                  // Embedded tool: [[tool:thumbnail-analyzer]] or [[tool:key|Caption]]
-                  const toolMatch = trimmed.match(/^\[\[tool:([a-z0-9-]+)(?:\|([^\]]+))?\]\]$/)
-                  if (toolMatch) {
-                    const embed = TOOL_EMBEDS[toolMatch[1]]
-                    if (!embed) {
-                      return null
-                    }
-                    const { label, Component } = embed
-                    return (
-                      <div key={idx} id={toolMatch[1]} className="my-8 scroll-mt-24">
-                        <div className="mb-3 flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-red-600">
-                          <Sparkles className="h-4 w-4" />
-                          <span>{toolMatch[2] || label}</span>
-                        </div>
-                        <Component />
-                      </div>
-                    )
-                  }
-
-                  // Inline image: ![alt text](/path/to/image)
-                  const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/)
-                  if (imageMatch) {
-                    return (
-                      <figure key={idx} className="my-8">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={imageMatch[2]}
-                          alt={imageMatch[1]}
-                          className="w-full rounded-xl border border-neutral-200 shadow-xs"
-                          loading="lazy"
-                        />
-                        <figcaption className="mt-2 text-center text-xs font-mono text-neutral-400">
-                          {imageMatch[1]}
-                        </figcaption>
-                      </figure>
-                    )
-                  }
-
-                  if (trimmed.startsWith("## ")) {
-                    const headingText = trimmed.replace("## ", "")
-                    const headingId = headingText
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-")
-                      .replace(/^-|-$/g, "")
-                    return (
-                      <h2
-                        key={idx}
-                        id={headingId}
-                        className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pt-6 pb-2 border-b border-neutral-100 scroll-mt-24"
-                      >
-                        {headingText}
-                      </h2>
-                    )
-                  }
-
-                  if (trimmed.startsWith("### ")) {
-                    const headingText = trimmed.replace("### ", "")
-                    const headingId = headingText
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-")
-                      .replace(/^-|-$/g, "")
-                    return (
-                      <h3
-                        key={idx}
-                        id={headingId}
-                        className="text-xl sm:text-2xl font-bold text-neutral-950 tracking-tight pt-4 pb-1 scroll-mt-24"
-                      >
-                        {headingText}
-                      </h3>
-                    )
-                  }
-
-                  if (trimmed.startsWith("* ") || trimmed.startsWith("- ")) {
-                    const items = trimmed.split("\n").map((line) => line.replace(/^[\*\-]\s+/, ""))
-                    return (
-                      <ul key={idx} className="space-y-2 my-4 list-disc pl-5 text-neutral-700">
-                        {items.map((item, itemIdx) => (
-                          <li key={itemIdx} className="leading-relaxed">
-                            {renderInlineMarkdown(item)}
-                          </li>
-                        ))}
-                      </ul>
-                    )
-                  }
-
-                  if (trimmed.startsWith("1. ")) {
-                    const items = trimmed.split("\n").map((line) => line.replace(/^\d+\.\s+/, ""))
-                    return (
-                      <ol key={idx} className="space-y-2 my-4 list-decimal pl-5 text-neutral-700">
-                        {items.map((item, itemIdx) => (
-                          <li key={itemIdx} className="leading-relaxed">
-                            {renderInlineMarkdown(item)}
-                          </li>
-                        ))}
-                      </ol>
-                    )
-                  }
-
-                  if (trimmed.startsWith("|")) {
-                    const rows = trimmed.split("\n").filter((r) => !r.includes(":---") && !r.includes("---"))
-                    if (rows.length === 0) return null
-                    const headerCells = rows[0].split("|").filter(Boolean).map((c) => c.trim())
-                    const dataRows = rows.slice(1).map((r) => r.split("|").filter(Boolean).map((c) => c.trim()))
-                    return (
-                      <div key={idx} className="my-6 overflow-x-auto rounded-xl border border-neutral-200">
-                        <table className="w-full text-sm text-left border-collapse">
-                          <thead className="bg-neutral-50 border-b border-neutral-200 font-bold text-neutral-900">
-                            <tr>
-                              {headerCells.map((h, hIdx) => (
-                                <th key={hIdx} className="p-3 font-semibold text-neutral-900">
-                                  {h}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {dataRows.map((row, rIdx) => (
-                              <tr key={rIdx} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50/50">
-                                {row.map((cell, cIdx) => (
-                                  <td key={cIdx} className="p-3 text-neutral-700 font-mono text-xs">
-                                    {renderInlineMarkdown(cell)}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )
-                  }
-
-                  if (trimmed === "---") {
-                    return <hr key={idx} className="my-8 border-neutral-200" />
-                  }
-
-                  return (
-                    <p key={idx} className="text-neutral-700 leading-relaxed">
-                      {renderInlineMarkdown(trimmed)}
-                    </p>
-                  )
-                })}
-              </div>
-
-              {/* In-Article Feature Callout Box — matched to the post's problem cluster */}
-              <BlogToolCta
-                href={cta.href}
-                eyebrow={cta.eyebrow}
-                headline={cta.headline}
-                body={cta.body}
-                button={cta.button}
-                postSlug={post.slug}
-                tool={embeddedTool ?? cluster?.tool}
-              />
-
-              <RelatedToolLinks postSlug={post.slug} />
-
-              {/* Checklist lead magnet — the reader's problem is "I don't know what to check",
-                  so give them the checklist and let the tools do the rest. */}
-              <div className="my-8 p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200">
-                <EmailCaptureForm
-                  source={`blog:${post.slug}`}
-                  kind="checklist"
-                  heading="Take the checklist with you"
-                  description="12 checks, each mapped to the free tool that tests it. No account, no card."
-                  nextHref={cta.href}
-                  nextLabel={cta.button}
-                />
-              </div>
-
-              {/* Tags */}
-              <div className="pt-8 border-t border-neutral-200 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono text-neutral-400 mr-2 flex items-center gap-1">
-                  <Tag className="w-3 h-3" /> Tags:
-                </span>
-                {post.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 text-xs rounded-md bg-neutral-100 text-neutral-700 border border-neutral-200/60 font-medium"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </article>
-
-            {/* Sidebar (4 cols) */}
-            <aside className="lg:col-span-4 space-y-8 sticky top-24">
-              
-              {/* Table of Contents Box */}
-              {post.tableOfContents.length > 0 && (
-                <div className="p-6 bg-white border border-neutral-200 rounded-2xl shadow-xs space-y-3">
-                  <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">
-                    Table of Contents
-                  </h3>
-                  <nav aria-label="Table of Contents">
-                    <ul className="space-y-2 text-xs sm:text-sm">
-                      {post.tableOfContents.map((item) => (
-                        <li
-                          key={item.id}
-                          className={item.level === 3 ? "pl-4 text-neutral-500" : "font-medium text-neutral-800"}
-                        >
-                          <a
-                            href={`#${item.id}`}
-                            className="hover:text-red-600 transition-colors block py-0.5 line-clamp-1"
-                          >
-                            {item.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                </div>
-              )}
-
-              {/* Related Articles Card */}
-              {relatedPosts.length > 0 && (
-                <div className="p-6 bg-white border border-neutral-200 rounded-2xl shadow-xs space-y-4">
-                  <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">
-                    Related Research
-                  </h3>
-                  <div className="space-y-4">
-                    {relatedPosts.map((related) => (
-                      <div key={related.slug} className="space-y-1.5 group">
-                        <span className="text-[10px] font-mono font-semibold text-neutral-400 uppercase">
-                          {related.category}
-                        </span>
-                        <h4 className="text-sm font-bold text-neutral-950 group-hover:text-red-600 transition-colors leading-snug">
-                          <Link href={`/blog/${related.slug}`}>
-                            {related.title}
-                          </Link>
-                        </h4>
-                        <p className="text-xs text-neutral-500 line-clamp-2 leading-relaxed">
-                          {related.description}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Sidebar CTA — same problem as the article, visible for the whole read */}
-              <BlogSidebarCta
-                href={cta.href}
-                eyebrow="FREE CREATOR DIAGNOSTICS"
-                headline={cta.headline}
-                body={cta.body}
-                button={cta.button}
-                postSlug={post.slug}
-                tool={embeddedTool ?? cluster?.tool}
-              />
-
-            </aside>
-          </div>
-
-          {/* Newsletter: the reader who is not ready for a tool still gets a
-              reason to leave an address, and the popup's "email me" link lands here. */}
-          <div className="mt-12">
-            <NewsletterSignup source={`blog:${post.slug}`} />
-          </div>
-        </main>
-      </div>
-
-      <IntentOffer
-        toolId={offerToolId}
-        postSlug={post.slug}
+      <BlogArticleShell
+        slug={post.slug}
+        title={post.title}
+        description={post.description}
+        tldr={tldrText}
+        category={post.category}
+        categorySlug={post.categorySlug}
+        readTime={post.readTime}
+        publishedAt={post.publishedAt}
+        updatedAt={post.updatedAt}
+        author={{ name: post.author.name, role: post.author.role }}
+        tableOfContents={post.tableOfContents}
+        cta={{
+          ...cta,
+          tool: embeddedTool ?? cluster?.tool,
+        }}
         intent={intent}
-        eyebrow={cta.eyebrow}
-        headline={cta.headline}
-        body={cta.body}
-        button={cta.button}
-        href={cta.href}
-      />
+        offerToolId={offerToolId}
+        relatedPosts={relatedPosts.map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          description: p.description,
+          category: p.category,
+          readTime: p.readTime,
+          publishedAt: p.publishedAt,
+          updatedAt: p.updatedAt,
+        }))}
+        tags={post.tags}
+      >
+        <div className="space-y-6 text-neutral-800 leading-relaxed font-normal text-base sm:text-[17px]">
+          {blocksWithCta.map((block, idx) => {
+            const trimmed = block.trim()
 
-      <Footer />
-    </div>
+            if (trimmed === EARLY_CTA_SENTINEL) {
+              return (
+                <BlogToolCta
+                  key={idx}
+                  href={cta.href}
+                  eyebrow={cta.eyebrow}
+                  headline={cta.headline}
+                  body={cta.body}
+                  button={cta.button}
+                  postSlug={post.slug}
+                  tool={offerToolId}
+                  variant="early"
+                />
+              )
+            }
+
+            if (trimmed === INLINE_CTA_SENTINEL) {
+              return (
+                <BlogToolCta
+                  key={idx}
+                  href={cta.href}
+                  eyebrow={cta.eyebrow}
+                  headline={cta.headline}
+                  body={cta.body}
+                  button={cta.button}
+                  postSlug={post.slug}
+                  tool={offerToolId}
+                  variant="inline"
+                />
+              )
+            }
+
+            if (trimmed === FAQ_ACCORDION_SENTINEL) {
+              return <BlogFaqAccordion key={idx} items={postFaqs} />
+            }
+
+            // Embedded tool marker: render a compact launch card rather than a full-screen dashboard
+            const toolMatch = trimmed.match(/^\[\[tool:([a-z0-9-]+)(?:\|([^\]]+))?\]\]$/)
+            if (toolMatch) {
+              const toolNameForBlock = TOOL_NAMES[toolMatch[1]]
+              if (!toolNameForBlock) {
+                return null
+              }
+              return (
+                <div key={idx} id={toolMatch[1]} className="scroll-mt-24">
+                  <BlogCompactToolCard
+                    toolId={toolMatch[1]}
+                    postSlug={post.slug}
+                    caption={toolMatch[2] || toolNameForBlock}
+                  />
+                </div>
+              )
+            }
+
+            // Inline image: ![alt text](/path/to/image)
+            const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/)
+            if (imageMatch) {
+              return (
+                <figure key={idx} className="my-8">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imageMatch[2]}
+                    alt={imageMatch[1]}
+                    className="w-full rounded-xl border border-neutral-200 shadow-xs"
+                    loading="lazy"
+                  />
+                  <figcaption className="mt-2 text-center text-xs font-mono text-neutral-400">
+                    {imageMatch[1]}
+                  </figcaption>
+                </figure>
+              )
+            }
+
+            if (trimmed.startsWith("## ")) {
+              const headingText = trimmed.replace("## ", "")
+              const headingId = headingText
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "")
+              return (
+                <h2
+                  key={idx}
+                  id={headingId}
+                  className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pt-6 pb-2 border-b border-neutral-100 scroll-mt-24"
+                >
+                  {headingText}
+                </h2>
+              )
+            }
+
+            if (trimmed.startsWith("### ")) {
+              const newlineIdx = trimmed.indexOf("\n")
+              const headingText =
+                newlineIdx !== -1
+                  ? trimmed.slice(4, newlineIdx).trim()
+                  : trimmed.replace("### ", "").trim()
+              const inlineBody =
+                newlineIdx !== -1 ? trimmed.slice(newlineIdx + 1).trim() : ""
+              const headingId = headingText
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "")
+              return (
+                <div key={idx} className="space-y-3">
+                  <h3
+                    id={headingId}
+                    className="text-xl sm:text-2xl font-bold text-neutral-950 tracking-tight pt-4 pb-1 scroll-mt-24"
+                  >
+                    {headingText}
+                  </h3>
+                  {inlineBody && (
+                    <p className="text-neutral-700 leading-relaxed">
+                      {renderInlineMarkdown(inlineBody)}
+                    </p>
+                  )}
+                </div>
+              )
+            }
+
+            if (trimmed.startsWith("* ") || trimmed.startsWith("- ")) {
+              const items = trimmed.split("\n").map((line) => line.replace(/^[\*\-]\s+/, ""))
+              return (
+                <ul key={idx} className="space-y-2 my-4 list-disc pl-5 text-neutral-700">
+                  {items.map((item, itemIdx) => (
+                    <li key={itemIdx} className="leading-relaxed">
+                      {renderInlineMarkdown(item)}
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+
+            if (trimmed.startsWith("1. ")) {
+              const items = trimmed.split("\n").map((line) => line.replace(/^\d+\.\s+/, ""))
+              return (
+                <ol key={idx} className="space-y-2 my-4 list-decimal pl-5 text-neutral-700">
+                  {items.map((item, itemIdx) => (
+                    <li key={itemIdx} className="leading-relaxed">
+                      {renderInlineMarkdown(item)}
+                    </li>
+                  ))}
+                </ol>
+              )
+            }
+
+            if (trimmed.startsWith("|")) {
+              const rows = trimmed.split("\n").filter((r) => !r.includes(":---") && !r.includes("---"))
+              if (rows.length === 0) return null
+              const headerCells = rows[0].split("|").filter(Boolean).map((c) => c.trim())
+              const dataRows = rows.slice(1).map((r) => r.split("|").filter(Boolean).map((c) => c.trim()))
+              return (
+                <div key={idx} className="my-6 overflow-x-auto rounded-xl border border-neutral-200">
+                  <table className="w-full text-sm text-left border-collapse">
+                    <thead className="bg-neutral-50 border-b border-neutral-200 font-bold text-neutral-900">
+                      <tr>
+                        {headerCells.map((h, hIdx) => (
+                          <th key={hIdx} className="p-3 font-semibold text-neutral-900">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dataRows.map((row, rIdx) => (
+                        <tr key={rIdx} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50/50">
+                          {row.map((cell, cIdx) => (
+                            <td key={cIdx} className="p-3 text-neutral-700 font-mono text-xs">
+                              {renderInlineMarkdown(cell)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            }
+
+            if (trimmed === "---") {
+              return <hr key={idx} className="my-8 border-neutral-200" />
+            }
+
+            return (
+              <p key={idx} className="text-neutral-700 leading-relaxed">
+                {renderInlineMarkdown(trimmed)}
+              </p>
+            )
+          })}
+        </div>
+      </BlogArticleShell>
+    </>
   )
 }

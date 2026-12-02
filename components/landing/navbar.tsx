@@ -36,7 +36,16 @@ export function Navbar({ variant: _variant = "light" }: { variant?: "dark" | "li
   }
 
   function handleOpenAuth() {
-    router.push(`/login?redirect=${encodeURIComponent(pathname)}`)
+    const isContentPage =
+      pathname === "/" ||
+      pathname.startsWith("/blog") ||
+      pathname.startsWith("/guides") ||
+      pathname.startsWith("/vs") ||
+      pathname.startsWith("/comparisons") ||
+      pathname.startsWith("/about") ||
+      pathname.startsWith("/pricing")
+    const target = isContentPage ? "/onboarding" : pathname
+    router.push(`/login?redirect=${encodeURIComponent(target)}`)
   }
 
   return (

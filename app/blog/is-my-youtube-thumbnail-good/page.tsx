@@ -1,27 +1,26 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
-import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
+import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
-import { IntentOffer } from "@/components/conversion/intent-offer"
-import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
-import { RelatedToolLinks } from "@/components/blog/related-tool-links"
-import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
-import { ArrowRight, Mail } from "lucide-react"
+import { BlogArticleShell } from "@/components/blog/blog-article-shell"
+import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
+import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { getStaticBlogMeta } from "@/lib/blog-helpers"
+
+const SLUG = "is-my-youtube-thumbnail-good"
 
 export const metadata: Metadata = {
   title: "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
   description:
     "An honest, practical way to judge a YouTube thumbnail before uploading: feed-size legibility, focal contrast, dark-mode separation, and the timestamp safe zone. Test yours free, right here.",
   alternates: {
-    canonical: "https://preyt.integralgroups.in/blog/is-my-youtube-thumbnail-good",
+    canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
     title: "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
     description:
       "Run the five checks that actually predict thumbnail legibility — contrast at feed size, dark-mode separation, and the timestamp danger zone. Free, no signup.",
-    url: "https://preyt.integralgroups.in/blog/is-my-youtube-thumbnail-good",
+    url: `https://preyt.integralgroups.in/blog/${SLUG}`,
     siteName: "PreYT",
     type: "article",
   },
@@ -61,71 +60,108 @@ const FAQS = [
   },
 ]
 
+const TOC = [
+  { id: "live-thumbnail-analyzer", title: "Run the 30-Second Thumbnail Check", level: 2 },
+  { id: "what-good-actually-means", title: "What \"Good\" Actually Means for a Thumbnail", level: 2 },
+  { id: "five-checks-in-order", title: "The 30-Second Test: Five Checks, In Order", level: 2 },
+  { id: "what-to-fix-first", title: "What to Fix First, Based on Your Score", level: 2 },
+  { id: "three-things-check-cannot-tell", title: "Three Things a Thumbnail Check Cannot Tell You", level: 2 },
+  { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+]
+
 export default function IsMyThumbnailGoodPage() {
+  const { post, relatedPosts } = getStaticBlogMeta(SLUG)
+  const publishedAt = post?.publishedAt ?? "2026-11-12"
+  const updatedAt = post?.updatedAt ?? publishedAt
+
+  const cta = {
+    eyebrow: "THUMBNAIL PROBLEM?",
+    headline: "Fix the card before you film or upload",
+    body: "Run your thumbnail through the analyzer for contrast, dark-mode separation, and bottom-right timestamp safety — 3 free guest runs, or unlock 150 free monthly credits.",
+    href: "/youtube-thumbnail-analyzer",
+    button: "Open Full Analyzer",
+    tool: "thumbnail-analyzer",
+  }
+
   return (
     <>
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Blog", url: "/blog" },
-          { name: "Is My YouTube Thumbnail Good?", url: "/blog/is-my-youtube-thumbnail-good" },
+          { name: "Resources", url: "/blog" },
+          { name: "Is My YouTube Thumbnail Good?", url: `/blog/${SLUG}` },
         ]}
       />
+      <ArticleSchema
+        headline="Is My YouTube Thumbnail Good? How to Tell in 30 Seconds"
+        description={metadata.description as string}
+        url={`https://preyt.integralgroups.in/blog/${SLUG}`}
+        datePublished={publishedAt}
+        dateModified={updatedAt}
+      />
       <FaqSchema items={FAQS} />
-      <Navbar />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <header className="mb-8 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ GUIDE + INSTANT TOOL ]</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-neutral-950 leading-tight">
-            Is My YouTube Thumbnail Good? How to Tell in 30 Seconds
-          </h1>
-          <p className="text-neutral-600 text-lg leading-relaxed">
-            Not with opinions. With the five checks that decide whether a card works at the
-            size viewers actually see it — and a free analyzer embedded below that runs the
-            mechanical checks for you.
-          </p>
-        </header>
+      <BlogArticleShell
+        slug={SLUG}
+        title="Is My YouTube Thumbnail Good? How to Tell in 30 Seconds"
+        description="Not with opinions. With the five checks that decide whether a card works at the size viewers actually see it — plus a free 30-second analyzer for the mechanical checks."
+        tldr="A thumbnail is good when three things hold: the subject reads at roughly 120px feed width, the edges separate on both light and dark themes, and the bottom-right corner stays clear of YouTube's duration badge."
+        category={post?.category ?? "Titles & Thumbnails"}
+        categorySlug={post?.categorySlug ?? "titles-thumbnails"}
+        readTime={post?.readTime ?? "6 min read"}
+        publishedAt={publishedAt}
+        updatedAt={updatedAt}
+        tableOfContents={TOC}
+        cta={cta}
+        intent="Is my YouTube thumbnail good enough to publish?"
+        offerToolId="thumbnail-analyzer"
+        relatedPosts={relatedPosts}
+        tags={post?.tags ?? ["Thumbnail Check", "Feed Legibility", "Contrast", "Safe Zones"]}
+      >
+        <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
+          <section id="live-thumbnail-analyzer" aria-label="YouTube thumbnail analyzer" className="scroll-mt-24">
+            <BlogCompactToolCard
+              toolId="thumbnail-analyzer"
+              postSlug={SLUG}
+              caption="Test Your Thumbnail Now · Free"
+            />
+          </section>
 
-        <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-200 text-sm text-neutral-700 leading-relaxed mb-10">
-          <strong className="text-neutral-950">The honest short answer:</strong> a thumbnail is
-          &ldquo;good&rdquo; when three things are true — the subject reads at roughly 120 pixels
-          wide, the composition survives both light and dark feeds, and the bottom-right corner
-          stays clear of YouTube&rsquo;s duration badge. Everything else is taste and context.
-          Test those three in the analyzer below; it runs locally, with no signup.
-        </div>
-
-        {/* The tool IS the guide — conversion happens here, not in a sidebar link. */}
-        <section aria-label="YouTube thumbnail analyzer" className="mb-14">
-          <ThumbnailAnalyzer />
-        </section>
-
-        <article className="space-y-12">
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <section id="what-good-actually-means" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What &ldquo;Good&rdquo; Actually Means for a Thumbnail
             </h2>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               A thumbnail has one job: convert an impression into a click without misleading
               the viewer. That makes &ldquo;good&rdquo; contextual — the same card can be strong on
               one channel and invisible on another, because it competes with the shelves it
               appears on, not in isolation.
             </p>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               What <em>is</em> mechanical is legibility. Before a viewer can be persuaded, the
               image has to be readable at feed size, on both themes, with YouTube&rsquo;s overlay
-              furniture in place. Those are measurable properties, and they are what the
-              analyzer below checks.
+              furniture in place. Those are measurable properties, and you can check them in seconds
+              with the analyzer above.
             </p>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          {/* Beat 2: Mid-article callout */}
+          <BlogToolCta
+            href="/youtube-thumbnail-tester"
+            eyebrow="TWO THUMBNAILS?"
+            headline="Compare two thumbnails side by side"
+            body="See which draft wins at phone size in light and dark feeds before you publish."
+            button="Compare thumbnails"
+            postSlug={SLUG}
+            tool="thumbnail-tester"
+            variant="inline"
+          />
+
+          <section id="five-checks-in-order" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               The 30-Second Test: Five Checks, In Order
             </h2>
-            <ol className="list-decimal list-inside space-y-3 text-neutral-600 leading-relaxed">
+            <ol className="list-decimal pl-5 space-y-3 text-neutral-700 leading-relaxed">
               <li>
                 <strong className="text-neutral-950">Feed-size legibility.</strong> Shrink the
                 image to smartphone-feed width or squint at it. If you cannot name the subject
@@ -163,34 +199,34 @@ export default function IsMyThumbnailGoodPage() {
             </ol>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <section id="what-to-fix-first" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What to Fix First, Based on Your Score
             </h2>
             <div className="grid sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-2">
+              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-2">
                 <div className="font-mono text-xs font-bold text-red-600 uppercase tracking-wider">45–64</div>
-                <p className="text-sm text-neutral-600 leading-relaxed">
+                <p className="text-sm text-neutral-700 leading-relaxed">
                   Rebuild the composition before uploading. Pick one subject, one background,
                   one readable gap. Cosmetic tweaks will not move a card in this band.
                 </p>
               </div>
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-2">
+              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-2">
                 <div className="font-mono text-xs font-bold text-amber-600 uppercase tracking-wider">65–79</div>
-                <p className="text-sm text-neutral-600 leading-relaxed">
+                <p className="text-sm text-neutral-700 leading-relaxed">
                   Fix the flagged item only — usually contrast or the timestamp corner. One
                   targeted change beats a redesign you cannot verify.
                 </p>
               </div>
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-white space-y-2">
+              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-2">
                 <div className="font-mono text-xs font-bold text-emerald-600 uppercase tracking-wider">80+</div>
-                <p className="text-sm text-neutral-600 leading-relaxed">
+                <p className="text-sm text-neutral-700 leading-relaxed">
                   Legibility passes. From here, differentiation is about the idea and the
                   shelf — compare against the neighbors you will actually appear beside.
                 </p>
               </div>
             </div>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               These bands are this tool&rsquo;s heuristics, not YouTube thresholds. Their value is
               relative: same image, better score, then watch your own click-through rate over
               a handful of uploads — the{" "}
@@ -201,14 +237,14 @@ export default function IsMyThumbnailGoodPage() {
             </p>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <section id="three-things-check-cannot-tell" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Three Things a Thumbnail Check Cannot Tell You
             </h2>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               Being honest about the limits is the difference between a tool and a horoscope:
             </p>
-            <ul className="list-disc list-inside space-y-2 text-neutral-600 leading-relaxed">
+            <ul className="list-disc pl-5 space-y-2 text-neutral-700 leading-relaxed">
               <li>
                 <strong className="text-neutral-950">Whether the idea deserves the click.</strong>{" "}
                 No composition fixes a video the audience did not want.
@@ -228,72 +264,22 @@ export default function IsMyThumbnailGoodPage() {
             </ul>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">Frequently Asked Questions</h2>
-            <div className="space-y-6">
-              {FAQS.map((faq) => (
-                <div key={faq.question} className="space-y-2">
-                  <h3 className="font-bold text-neutral-950">{faq.question}</h3>
-                  <p className="text-neutral-600 leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </article>
+          <BlogFaqAccordion items={FAQS} />
 
-        {/* Closing conversion block: email capture lives inside the tool above;
-            this block routes readers who scrolled past it back into the loop. */}
-        <div className="mt-16 p-8 rounded-3xl bg-neutral-950 text-white space-y-4">
-          <div className="text-[10px] font-mono font-bold text-red-500 uppercase tracking-widest">
-            [ KEEP THE LOOP ]
-          </div>
-          <h2 className="text-xl font-bold">Fix the card before you film.</h2>
-          <p className="text-sm text-neutral-400 leading-relaxed max-w-xl">
-            Run the analyzer on every thumbnail before upload, email yourself the score, and
-            re-check after fixes. The six-step pre-upload audit puts this into a full workflow.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/youtube-thumbnail-analyzer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors"
-            >
-              Open the Full Analyzer <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/blog/how-to-audit-youtube-video-packaging-before-filming"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-700 hover:border-neutral-400 text-white text-xs font-bold uppercase tracking-wider transition-colors"
-            >
-              The Pre-Upload Audit <Mail className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          <RelatedGuides
+            slugs={[
+              "youtube-thumbnail-size-and-safe-zones",
+              "how-to-improve-youtube-thumbnail-ctr",
+              "how-to-test-thumbnails-before-publishing",
+              "title-vs-thumbnail-youtube",
+              "what-is-a-good-youtube-ctr",
+              "youtube-thumbnail-score-meaning",
+            ]}
+            kicker="FROM THE PREYT RESEARCH HUB"
+            heading="Related Guides"
+          />
         </div>
-
-        <div className="mt-12">
-          <NewsletterSignup source={`blog:is-my-youtube-thumbnail-good`} />
-        </div>
-
-        <RelatedGuides
-          slugs={[
-            "youtube-thumbnail-size-and-safe-zones",
-            "how-to-improve-youtube-thumbnail-ctr",
-            "how-to-test-thumbnails-before-publishing",
-            "title-vs-thumbnail-youtube",
-            "what-is-a-good-youtube-ctr",
-            "youtube-thumbnail-score-meaning",
-          ]}
-          kicker="FROM THE PREYT RESEARCH HUB"
-          heading="Related Guides"
-        />
-      </main>
-
-      <IntentOffer
-        toolId="thumbnail-analyzer"
-        postSlug="is-my-youtube-thumbnail-good"
-        intent="Is my YouTube thumbnail good enough to publish?"
-      />
-
-      <RelatedToolLinks postSlug="is-my-youtube-thumbnail-good" />
-      <Footer />
+      </BlogArticleShell>
     </>
   )
 }

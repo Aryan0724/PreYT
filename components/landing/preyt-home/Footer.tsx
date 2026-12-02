@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Youtube, Instagram } from "lucide-react";
 import { BrandLogo, BrandMark } from "./BlackHole";
 import { navItems } from "./Header";
 import { Icon } from "./Icons";
@@ -82,6 +83,68 @@ export function Footer({
             The pre-upload YouTube packaging studio for creators, thumbnail designers, and
             channel teams.
           </p>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "12px" }}>
+            <a
+              href="https://www.youtube.com/channel/UCbVJJmTga7lv-ZdjDDXf4Zg"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="PreYT on YouTube"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "6px 12px",
+                borderRadius: "999px",
+                border: "1px solid rgba(25,25,25,0.16)",
+                background: "rgba(255,255,255,0.7)",
+                fontSize: "12px",
+                fontWeight: 600,
+                textDecoration: "none",
+                color: "inherit",
+              }}
+            >
+              <Youtube size={14} />
+              <span>YouTube</span>
+            </a>
+            <a
+              href="https://www.instagram.com/pre_youtube/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="PreYT on Instagram"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "6px 12px",
+                borderRadius: "999px",
+                border: "1px solid rgba(25,25,25,0.16)",
+                background: "rgba(255,255,255,0.7)",
+                fontSize: "12px",
+                fontWeight: 600,
+                textDecoration: "none",
+                color: "inherit",
+              }}
+            >
+              <Instagram size={14} />
+              <span>Instagram</span>
+            </a>
+          </div>
+          <div style={{ marginTop: "14px" }}>
+            <a
+              href="https://dodolaunch.com/p/preyt?ref=badge"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-block" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://dodolaunch.com/badge/preyt?theme=light"
+                alt="PreYT on DodoLaunch"
+                width={200}
+                height={54}
+              />
+            </a>
+          </div>
         </div>
         <div>
           <b>Navigation</b>

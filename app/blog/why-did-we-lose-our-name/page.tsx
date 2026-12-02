@@ -1,26 +1,26 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
-import { BreadcrumbSchema } from "@/components/seo/json-ld"
+import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
-import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
-import { IntentOffer } from "@/components/conversion/intent-offer"
-import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
-import { RelatedToolLinks } from "@/components/blog/related-tool-links"
+import { BlogArticleShell } from "@/components/blog/blog-article-shell"
+import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
+import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { getStaticBlogMeta } from "@/lib/blog-helpers"
+
+const SLUG = "why-did-we-lose-our-name"
 
 export const metadata: Metadata = {
   title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
   description:
     "When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. This post walks through the checks so your name stays findable.",
   alternates: {
-    canonical: "https://preyt.integralgroups.in/blog/why-did-we-lose-our-name",
+    canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
     title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
     description:
       "When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. This post walks through the checks so your name stays findable.",
-    url: "https://preyt.integralgroups.in/blog/why-did-we-lose-our-name",
+    url: `https://preyt.integralgroups.in/blog/${SLUG}`,
     siteName: "PreYT",
     type: "article",
   },
@@ -36,99 +36,164 @@ const FAQS = [
   {
     question: "Why did my channel name stop appearing in YouTube search?",
     answer:
-      "If your channel name or handle stopped showing up in search results, it is usually because YouTube changed how it matches brand names to search queries. The most common causes are: an outdated or missing channel handle, a recent rebrand that Google has not re-indexed, or your name being buried under keywords in your description and tags rather than front‑loaded in your metadata.",
+      "If your channel name or handle stopped showing up in search results, it is usually because YouTube changed how it matches brand names to search queries. The most common causes are: an outdated or missing channel handle, a recent rebrand that Google has not re-indexed, or your name being buried under keywords in your description and tags rather than front-loaded in your metadata.",
   },
   {
     question: "Do I need a logo on every thumbnail for brand recognition?",
     answer:
-      "Not necessarily. The search intent data shows that creators want their channel to be recognisable without a logo covering the whole frame. The fix is consistency: use a small, consistent watermark, a signature color palette, and the same placement (e.g., bottom‑right corner) across uploads so the viewer's brain learns to associate the visual style with your channel.",
+      "Not necessarily. Viewers recognize a channel faster from consistent framing, a signature color palette, and clean subject separation than from a heavy logo stamped in the corner. If you use a small mark, keep it out of the bottom-right duration badge zone.",
   },
   {
     question: "How do I fix my name so it shows up in YouTube search?",
     answer:
-      "1. Claim a custom handle @YourChannelName in YouTube settings. 2. Front‑load your channel name in the first 60 characters of your About section. 3. Add your name to the video title front, not just the end. 4. Use the same name spelling everywhere — handle, description, tags, and thumbnail watermark. 5. Re‑submit your channel for indexing in Google Search Console after making changes.",
+      "1. Claim a custom handle @YourChannelName in YouTube settings. 2. Front-load your channel name in the first 60 characters of your About section. 3. Keep the exact same spelling across handle, channel keywords, descriptions, and external links. 4. Avoid mixing unrelated niche terms into your channel name.",
   },
 ]
 
+const TOC = [
+  { id: "why-brand-names-disappear", title: "Why Brand Names Drop Out of Search", level: 2 },
+  { id: "five-metadata-checks", title: "Five Metadata & Consistency Checks", level: 2 },
+  { id: "visual-recognition-analyzer", title: "Check Visual Consistency in the Feed", level: 2 },
+  { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+]
+
 export default function WhyDidWeLoseOurNamePage() {
+  const { post, relatedPosts } = getStaticBlogMeta(SLUG)
+  const publishedAt = post?.publishedAt ?? "2026-11-28"
+  const updatedAt = post?.updatedAt ?? publishedAt
+
+  const cta = {
+    eyebrow: "MAKE YOUR CHANNEL RECOGNISABLE",
+    headline: "Check how your thumbnail reads in the feed",
+    body: "Run your thumbnail through the analyzer for contrast, luminance, and feed-size legibility — 3 free guest runs, or unlock 150 free monthly credits.",
+    href: "/youtube-thumbnail-analyzer",
+    button: "Analyze my thumbnail",
+    tool: "thumbnail-analyzer",
+  }
+
   return (
-    < >
+    <>
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Blog", url: "/blog" },
-          { name: "Why Did We Lose Our Name as a Keyword? Check and Fix It", url: "/blog/why-did-we-lose-our-name" },
+          { name: "Resources", url: "/blog" },
+          { name: "Why Did We Lose Our Name as a Keyword? Check and Fix It", url: `/blog/${SLUG}` },
         ]}
       />
-      <Navbar />
+      <ArticleSchema
+        headline="Why Did We Lose Our Name as a Keyword? Check and Fix It"
+        description={metadata.description as string}
+        url={`https://preyt.integralgroups.in/blog/${SLUG}`}
+        datePublished={publishedAt}
+        dateModified={updatedAt}
+      />
+      <FaqSchema items={FAQS} />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-black text-neutral-950 leading-tight">
-            Why Did We Lose Our Name as a Keyword? Check and Fix It
-          </h1>
-          <p className="text-neutral-600 text-lg leading-relaxed">
-            When a channel or brand name stops appearing in YouTube search, it is usually a
-            branding or metadata issue. Walk through the checks below so your name stays
-            findable.
-          </p>
-        </div>
-
-        <ThumbnailAnalyzer />
-
-        <article className="space-y-12">
-          <section className="space-y-4">
-            {FAQS.map((faq) => (
-              <div key={faq.question} className="space-y-2">
-                <h3 className="font-bold text-neutral-950">{faq.question}</h3>
-                <p className="text-neutral-600 leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
+      <BlogArticleShell
+        slug={SLUG}
+        title="Why Did We Lose Our Name as a Keyword? Check and Fix It"
+        description="When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. Walk through the checks below so your name stays findable."
+        tldr="Brand names usually lose search visibility when a custom @handle is inconsistent, your name is buried below generic keywords in About/descriptions, or search engines treat an uncommon spelling as a typo without external citations."
+        category={post?.category ?? "YouTube SEO"}
+        categorySlug={post?.categorySlug ?? "youtube-seo"}
+        readTime={post?.readTime ?? "5 min read"}
+        publishedAt={publishedAt}
+        updatedAt={updatedAt}
+        tableOfContents={TOC}
+        cta={cta}
+        intent="Why did we lose our name as a keyword? Check and fix it"
+        offerToolId="thumbnail-analyzer"
+        relatedPosts={relatedPosts}
+        tags={post?.tags ?? ["Brand Search", "YouTube SEO", "Channel Handle", "Metadata"]}
+      >
+        <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
+          <section id="why-brand-names-disappear" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
+              Why Brand Names Drop Out of Search
+            </h2>
+            <p className="text-neutral-700 leading-relaxed">
+              When viewers type your channel name and get unrelated results—or an autocorrected
+              common word—search systems do not yet have strong enough entity confidence connecting
+              that exact spelling to your channel. This happens most often after a rebrand, when
+              handles and channel titles diverge, or when generic niche keywords crowd out your
+              brand name in descriptions.
+            </p>
           </section>
 
-          <div className="my-10 p-6 sm:p-8 rounded-2xl bg-neutral-50 border border-neutral-200">
-            <div className="text-xs font-mono font-bold text-red-600 uppercase tracking-wider mb-2">
-              FREE TOOL
-            </div>
-            <h2 className="text-xl font-bold text-neutral-950 mb-2">
-              Make your channel recognisable in the feed
+          <BlogToolCta
+            href="/tools/channel-audit"
+            eyebrow="CHANNEL PACKAGING AUDIT"
+            headline="Inspect how your channel's packaging shows up live"
+            body="Check upload averages, subscriber benchmarks, and title patterns across your recent videos without connecting OAuth."
+            button="Audit a channel"
+            postSlug={SLUG}
+            tool="channel-audit"
+            variant="early"
+          />
+
+          <section id="five-metadata-checks" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
+              Five Metadata &amp; Consistency Checks
             </h2>
-            <p className="text-sm text-neutral-600 leading-relaxed mb-6">
-              Run your thumbnail through the analyzer. It reports contrast, luminance and a
-              feed-size score, then tells you which of those is costing you the click. Pair
-              it with a consistent watermark and placement so viewers recognise your channel
-              at a glance.
+            <ol className="list-decimal pl-5 space-y-3 text-neutral-700 leading-relaxed">
+              <li>
+                <strong className="text-neutral-950">Lock in an exact custom @handle.</strong>{" "}
+                Make sure your YouTube handle matches your channel name without extra numbers or underscores.
+              </li>
+              <li>
+                <strong className="text-neutral-950">Front-load your name in your About section.</strong>{" "}
+                Put a clear one-sentence channel definition starting with your exact brand name in the first 60 characters.
+              </li>
+              <li>
+                <strong className="text-neutral-950">Unify spelling across external profiles.</strong>{" "}
+                Consistent linking from your website, social profiles, and video descriptions strengthens brand entity signals.
+              </li>
+              <li>
+                <strong className="text-neutral-950">Avoid stuffing unrelated modifiers into your channel name.</strong>{" "}
+                Keep the channel name clean so search queries match the brand cleanly.
+              </li>
+              <li>
+                <strong className="text-neutral-950">Build visual recognition in the feed.</strong>{" "}
+                Consistent typography, framing, and subject contrast let returning viewers spot your uploads even before reading the channel line.
+              </li>
+            </ol>
+          </section>
+
+          <section id="visual-recognition-analyzer" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
+              Check Visual Consistency in the Feed
+            </h2>
+            <p className="text-neutral-700 leading-relaxed">
+              Run your thumbnail through the analyzer below to verify contrast, luminance, and
+              bottom-right safe-zone clearance before publishing. For more on logo placement, see{" "}
+              <Link href="/blog/should-your-logo-be-on-every-youtube-thumbnail" className="text-red-600 underline underline-offset-2">
+                whether your logo belongs on every thumbnail
+              </Link>
+              .
             </p>
-            <ThumbnailAnalyzer />
-          </div>
+            <BlogCompactToolCard
+              toolId="thumbnail-analyzer"
+              postSlug={SLUG}
+              caption="Test Your Thumbnail Now · Free"
+            />
+          </section>
+
+          <BlogFaqAccordion items={FAQS} />
 
           <RelatedGuides
             slugs={[
-              "title-truncation",
-              "title-curiosity",
-              "title-specificity",
-              "thumbnail-branding",
-              "thumbnail-contrast",
-              "thumbnail-safe-zones",
+              "what-is-preyt",
+              "youtube-title-keyword-stuffing",
+              "youtube-channel-packaging-audit",
+              "youtube-title-cut-off",
+              "youtube-thumbnail-contrast",
+              "youtube-thumbnail-size-and-safe-zones",
             ]}
             kicker="FROM THE PREYT RESEARCH HUB"
             heading="Related Guides"
           />
-        </article>
-
-        {/* Newsletter signup at the bottom of the post */}
-        <NewsletterSignup source={`blog:why-did-we-lose-our-name`} />
-
-        {/* Intent offer: problem-matched tool for this article's topic */}
-        <IntentOffer
-          toolId="thumbnail-analyzer"
-          postSlug="why-did-we-lose-our-name"
-          intent="Why did we lose our name as a keyword? Check and fix it"
-        />
-
-        <RelatedToolLinks postSlug="why-did-we-lose-our-name" />
-        <Footer />
-      </main>
-    </ >
+        </div>
+      </BlogArticleShell>
+    </>
   )
 }

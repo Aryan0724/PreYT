@@ -53,7 +53,7 @@ export function IntentOffer({
   const shown = useRef(false)
 
   const offer = {
-    eyebrow: eyebrow ?? "3 free guest runs",
+    eyebrow: eyebrow ?? "3 free checks · 150 free credits/mo",
     headline: headline ?? tool.headline,
     body: body ?? tool.body,
     button: button ?? tool.button,
@@ -94,8 +94,20 @@ export function IntentOffer({
 
   useEffect(() => {
     if (typeof window === "undefined") return
-    const timer = window.setTimeout(() => show("dwell_5s"), delayMs ?? 5000)
-    return () => window.clearTimeout(timer)
+    const timer = window.setTimeout(() => show("dwell_18s"), delayMs ?? 18000)
+    const onScroll = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      if (docHeight <= 0) return
+      const ratio = window.scrollY / docHeight
+      if (ratio >= 0.38) {
+        show("scroll_38pct")
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("scroll", onScroll)
+    }
   }, [delayMs, show])
 
   const close = useCallback(

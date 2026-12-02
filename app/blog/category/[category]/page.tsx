@@ -3,8 +3,9 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
+import { BlogTopAnnouncement } from "@/components/blog/blog-top-announcement"
 import { getPostsByCategory, getCategoryBySlug, getAllCategories } from "@/lib/blog-data"
-import { BookOpen, Clock, Calendar, ArrowRight, ChevronRight, Sparkles } from "lucide-react"
+import { Clock, Calendar, ArrowRight, ChevronRight, Sparkles } from "lucide-react"
 
 interface PageProps {
   params: Promise<{
@@ -114,6 +115,7 @@ export default async function CategoryPage({ params }: PageProps) {
       />
 
       <div>
+        <BlogTopAnnouncement source={`blog:category:${category.slug}`} />
         <div className="bg-[#f8f6f1] border-b border-[#EAEFF4]">
           <Navbar variant="light" />
 
@@ -183,18 +185,22 @@ export default async function CategoryPage({ params }: PageProps) {
                   key={post.slug}
                   className="rounded-2xl border border-[#EAEFF4] bg-white hover:border-slate-300 hover:shadow-sm transition-all group flex flex-col justify-between overflow-hidden"
                 >
-                  <div className="p-6 space-y-3.5 flex-1">
-                    {/* Meta Badge Bar */}
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#F6F8FB] font-semibold text-slate-700 border border-[#EAEFF4] text-[11px]">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="block bg-gradient-to-br from-[#141414] via-[#261a1a] to-[#4a1c17] px-5 py-4 text-white border-b border-black/10"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-white/15 font-semibold text-white">
                         {post.category}
                       </span>
-                      <div className="flex items-center gap-1.5 text-slate-400 text-[11px]">
+                      <span className="inline-flex items-center gap-1 text-white/80 font-mono">
                         <Clock className="w-3 h-3" />
-                        <span>{post.readTime}</span>
-                      </div>
+                        {post.readTime}
+                      </span>
                     </div>
+                  </Link>
 
+                  <div className="p-6 space-y-3 flex-1">
                     {/* Title */}
                     <h2 className="text-lg font-bold text-slate-950 leading-snug tracking-tight group-hover:text-[#e5381b] transition-colors line-clamp-2">
                       <Link href={`/blog/${post.slug}`} className="focus:outline-hidden">
@@ -212,7 +218,7 @@ export default async function CategoryPage({ params }: PageProps) {
                   <div className="px-6 py-3.5 border-t border-[#EAEFF4] bg-[#F8FAFC] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
                       <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{post.publishedAt}</span>
+                      <span>Updated {post.updatedAt || post.publishedAt}</span>
                     </div>
                     <Link
                       href={`/blog/${post.slug}`}

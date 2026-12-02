@@ -71,21 +71,29 @@ export function Header({
           <BrandLogo />
         </a>
         <nav className={open ? "nav-open" : ""} aria-label="Primary">
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className={activeHref === item.href ? "nav-active" : ""}
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveHref(item.href);
-                setOpen(false);
-                onNavigate(item.href);
-              }}
-            >
-              {item.label}
-            </a>
-          ))}
+          {navItems.map((item) => {
+            const resolvedHref =
+              activeView === "home"
+                ? item.href
+                : item.href === "#resources"
+                  ? "/blog"
+                  : `/${item.href}`;
+            return (
+              <a
+                key={item.label}
+                href={resolvedHref}
+                className={activeHref === item.href ? "nav-active" : ""}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveHref(item.href);
+                  setOpen(false);
+                  onNavigate(item.href);
+                }}
+              >
+                {item.label}
+              </a>
+            );
+          })}
           <button
             type="button"
             className="button button-red mobile-nav-cta"

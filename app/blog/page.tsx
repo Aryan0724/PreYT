@@ -3,8 +3,10 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { getAllPosts, getAllCategories } from "@/lib/blog-data"
+import { BlogTopAnnouncement } from "@/components/blog/blog-top-announcement"
+import { BlogIndexClient } from "@/components/blog/blog-index-client"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
-import { BookOpen, Clock, Calendar, ArrowRight, Sparkles, TrendingUp, ShieldCheck } from "lucide-react"
+import { ArrowRight, Sparkles } from "lucide-react"
 
 export const metadata: Metadata = {
   title: "Creator Research & YouTube Strategy Hub",
@@ -74,6 +76,7 @@ export default function BlogIndexPage() {
       />
 
       <div>
+        <BlogTopAnnouncement source="blog:index" />
         <div className="bg-[#f8f6f1] border-b border-[#EAEFF4]">
           <Navbar variant="light" />
 
@@ -83,7 +86,7 @@ export default function BlogIndexPage() {
               <span className="px-2 py-0.5 rounded-full bg-[#e5381b] text-white text-[10px] font-bold uppercase tracking-wider">
                 RESOURCES
               </span>
-              <span>Packaging Benchmarks &amp; Creator Research</span>
+              <span>Packaging Benchmarks &amp; Creator Research · {posts.length} Guides</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black text-[#141414] tracking-tight leading-tight">
@@ -98,103 +101,40 @@ export default function BlogIndexPage() {
         </div>
 
         <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
-          {/* Category Filter Pills */}
-          <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
-            <Link
-              href="/blog"
-              className="px-4 py-2 text-xs font-bold rounded-full bg-[#141414] text-white transition-all shadow-2xs"
-            >
-              All Articles ({posts.length})
-            </Link>
-            {categories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/blog/category/${cat.slug}`}
-                className="px-4 py-2 text-xs font-semibold rounded-full bg-white border border-[#EAEFF4] text-slate-700 hover:border-slate-300 hover:text-slate-950 transition-all shadow-2xs"
-              >
-                {cat.name}
-              </Link>
-            ))}
-          </div>
-
-          {/* Posts Grid */}
-          {posts.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {posts.map((post) => (
-                <article
-                  key={post.slug}
-                  className="rounded-2xl border border-[#EAEFF4] bg-white hover:border-slate-300 hover:shadow-sm transition-all group flex flex-col justify-between overflow-hidden"
-                >
-                  <div className="p-6 space-y-3.5 flex-1">
-                    {/* Meta Badge Bar */}
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#F6F8FB] font-semibold text-slate-700 border border-[#EAEFF4] text-[11px]">
-                        {post.category}
-                      </span>
-                      <div className="flex items-center gap-1.5 text-slate-400 text-[11px]">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{post.readTime}</span>
-                      </div>
-                    </div>
-
-                    {/* Title */}
-                    <h2 className="text-lg font-bold text-slate-950 leading-snug tracking-tight group-hover:text-[#e5381b] transition-colors line-clamp-2">
-                      <Link href={`/blog/${post.slug}`} className="focus:outline-hidden">
-                        {post.title}
-                      </Link>
-                    </h2>
-
-                    {/* Description */}
-                    <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed line-clamp-3">
-                      {post.description}
-                    </p>
-                  </div>
-
-                  {/* Card Bottom Bar */}
-                  <div className="px-6 py-3.5 border-t border-[#EAEFF4] bg-[#F8FAFC] flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{post.publishedAt}</span>
-                    </div>
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="font-bold text-slate-900 group-hover:text-[#e5381b] flex items-center gap-1 transition-colors"
-                      aria-label={`Read guide: ${post.title}`}
-                    >
-                      <span>Read guide</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="p-16 text-center border border-[#EAEFF4] rounded-2xl bg-white shadow-2xs">
-              <BookOpen className="w-10 h-10 text-slate-400 mx-auto mb-3" />
-              <h3 className="text-lg font-bold text-slate-900">No articles published yet</h3>
-              <p className="text-slate-500 text-sm mt-1">Check back soon for new research reports from the PreYT team.</p>
-            </div>
-          )}
+          <BlogIndexClient
+            posts={posts.map((p) => ({
+              slug: p.slug,
+              title: p.title,
+              description: p.description,
+              category: p.category,
+              categorySlug: p.categorySlug,
+              publishedAt: p.publishedAt,
+              updatedAt: p.updatedAt,
+              readTime: p.readTime,
+              tags: p.tags,
+            }))}
+            categories={categories.map((c) => ({ name: c.name, slug: c.slug }))}
+          />
 
           {/* Bottom Conversion Prompt */}
           <div className="mt-14 p-8 sm:p-10 rounded-3xl bg-[#141414] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
             <div className="space-y-2 max-w-xl text-center md:text-left">
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#ff734a] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Pre-Upload Packaging Studio</span>
+                <span>Pre-Upload Packaging Studio · 150 Free Credits/mo</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Test your draft before hitting upload
               </h3>
               <p className="text-xs sm:text-sm text-neutral-400">
-                Try any PreYT diagnostic tool straight from our guides — get 3 free checks before signing in.
+                Try any PreYT diagnostic tool straight from our guides — get 3 free guest checks or sign in free for 150 monthly credits.
               </p>
             </div>
             <Link
-              href="/signup"
+              href="/login?redirect=/onboarding"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e5381b] hover:bg-[#cf2f15] text-white font-bold text-xs tracking-wide transition-colors shrink-0"
             >
-              Start Free in Studio <ArrowRight className="w-4 h-4" />
+              Start Free (150 Credits/mo) <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 

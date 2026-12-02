@@ -1,27 +1,26 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
-import { BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
+import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
-import { IntentOffer } from "@/components/conversion/intent-offer"
-import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
-import { RelatedToolLinks } from "@/components/blog/related-tool-links"
-import { ThumbnailAnalyzer } from "@/components/tools/thumbnail-analyzer"
-import { ArrowRight } from "lucide-react"
+import { BlogArticleShell } from "@/components/blog/blog-article-shell"
+import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
+import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { getStaticBlogMeta } from "@/lib/blog-helpers"
+
+const SLUG = "youtube-thumbnail-contrast"
 
 export const metadata: Metadata = {
   title: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
   description:
     "Contrast is the cheapest click lever you control. What a usable subject-to-background ratio looks like, why dark mode changes the answer, and how to measure yours free in the browser.",
   alternates: {
-    canonical: "https://preyt.integralgroups.in/blog/youtube-thumbnail-contrast",
+    canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
     title: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
     description:
       "A practical contrast target for thumbnails, why dark mode breaks otherwise-fine cards, and a free in-browser measurement.",
-    url: "https://preyt.integralgroups.in/blog/youtube-thumbnail-contrast",
+    url: `https://preyt.integralgroups.in/blog/${SLUG}`,
     siteName: "PreYT",
     type: "article",
   },
@@ -61,63 +60,89 @@ const FAQS = [
   },
 ]
 
+const TOC = [
+  { id: "contrast-analyzer", title: "Measure Thumbnail Contrast Live", level: 2 },
+  { id: "what-contrast-does", title: "What Contrast Actually Does in a Feed", level: 2 },
+  { id: "working-target", title: "The 4.5:1 Working Target, and Its Honest Limits", level: 2 },
+  { id: "why-dark-mode-breaks", title: "Why Dark Mode Breaks Cards That Pass on a Light Page", level: 2 },
+  { id: "three-ways-to-raise", title: "Three Ways to Raise Contrast Without Redesigning", level: 2 },
+  { id: "what-contrast-cannot-fix", title: "What Contrast Cannot Fix", level: 2 },
+  { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+]
+
 export default function ThumbnailContrastPage() {
+  const { post, relatedPosts } = getStaticBlogMeta(SLUG)
+  const publishedAt = post?.publishedAt ?? "2026-11-12"
+  const updatedAt = post?.updatedAt ?? publishedAt
+
+  const cta = {
+    eyebrow: "MEASURE, THEN DECIDE",
+    headline: "Stop guessing about contrast — measure it",
+    body: "Check subject-to-background ratio, average luminance, and dark-mode edge separation in 30 seconds. 3 free guest runs, or 150 free credits/mo.",
+    href: "/youtube-thumbnail-analyzer",
+    button: "Open Contrast Analyzer",
+    tool: "thumbnail-analyzer",
+  }
+
   return (
     <>
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "Blog", url: "/blog" },
+          { name: "Resources", url: "/blog" },
           {
             name: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
-            url: "/blog/youtube-thumbnail-contrast",
+            url: `/blog/${SLUG}`,
           },
         ]}
       />
+      <ArticleSchema
+        headline="What Is a Good Contrast Ratio for a YouTube Thumbnail?"
+        description={metadata.description as string}
+        url={`https://preyt.integralgroups.in/blog/${SLUG}`}
+        datePublished={publishedAt}
+        dateModified={updatedAt}
+      />
       <FaqSchema items={FAQS} />
-      <Navbar />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <header className="mb-8 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono uppercase tracking-wider">
-            <span>[ GUIDE + INSTANT MEASUREMENT ]</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-neutral-950 leading-tight">
-            What Is a Good Contrast Ratio for a YouTube Thumbnail?
-          </h1>
-          <p className="text-neutral-600 text-lg leading-relaxed">
-            Contrast is the one packaging property you can measure instead of argue about. Here
-            is the working target, why dark mode changes it, and a free way to check your own
-            image in about 30 seconds.
-          </p>
-        </header>
+      <BlogArticleShell
+        slug={SLUG}
+        title="What Is a Good Contrast Ratio for a YouTube Thumbnail?"
+        description="Contrast is the one packaging property you can measure instead of argue about. Here is the working target, why dark mode changes it, and a free way to check your own image in about 30 seconds."
+        tldr="Aim for roughly a 4.5:1 luminance contrast ratio between your focal subject and its immediate background, then verify the outer edges in dark mode at feed size."
+        category={post?.category ?? "Titles & Thumbnails"}
+        categorySlug={post?.categorySlug ?? "titles-thumbnails"}
+        readTime={post?.readTime ?? "6 min read"}
+        publishedAt={publishedAt}
+        updatedAt={updatedAt}
+        tableOfContents={TOC}
+        cta={cta}
+        intent="Does my thumbnail have enough contrast to read in the feed?"
+        offerToolId="thumbnail-analyzer"
+        relatedPosts={relatedPosts}
+        tags={post?.tags ?? ["Thumbnail Contrast", "Dark Mode", "Luminance", "CTR"]}
+      >
+        <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
+          <section id="contrast-analyzer" aria-label="YouTube thumbnail contrast analyzer" className="scroll-mt-24">
+            <BlogCompactToolCard
+              toolId="thumbnail-analyzer"
+              postSlug={SLUG}
+              caption="Test Thumbnail Contrast Now · Free"
+            />
+          </section>
 
-        <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-200 text-sm text-neutral-700 leading-relaxed mb-10">
-          <strong className="text-neutral-950">The honest short answer:</strong> aim for roughly
-          4.5:1 between your focal subject and its immediate background, then verify it at feed
-          size in both light and dark themes. That figure is a borrowed legibility guideline, not
-          a YouTube rule — YouTube publishes no contrast threshold, and a readable thumbnail can
-          still fail for reasons contrast cannot fix.
-        </div>
-
-        {/* Measurement happens in the article, not behind a link. */}
-        <section aria-label="YouTube thumbnail contrast analyzer" className="mb-14">
-          <ThumbnailAnalyzer />
-        </section>
-
-        <article className="space-y-12">
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <section id="what-contrast-does" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What Contrast Actually Does in a Feed
             </h2>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               In a scrolling feed, a viewer is not reading your thumbnail — they are detecting it.
               Detection runs on edges and luminance differences. When the subject and background
               share a similar brightness, the boundary between them is weak, and the card reads as
               a single flat rectangle. When the difference is large, the subject pops before the
               viewer has decided to look.
             </p>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               That is why contrast fixes often feel disproportionate: the composition has not
               changed, but the card suddenly becomes visible in motion. It is also why contrast
               problems are easy to miss in an editor — at full size, you are looking at detail the
@@ -125,46 +150,57 @@ export default function ThumbnailContrastPage() {
             </p>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <BlogToolCta
+            href="/tools/youtube-feed-preview"
+            eyebrow="DARK MODE FEED TEST"
+            headline="See if your edges disappear in YouTube Dark Mode"
+            body="Preview your thumbnail inside a realistic mobile feed in both light and dark themes before you upload."
+            button="Preview in Dark Mode"
+            postSlug={SLUG}
+            tool="public-feed-previewer"
+            variant="early"
+          />
+
+          <section id="working-target" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               The 4.5:1 Working Target, and Its Honest Limits
             </h2>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               The 4.5:1 figure comes from accessibility guidance for text legibility, where it
               describes a contrast level most people can read comfortably. It transfers to
               thumbnails as a rough floor: below it, subject-to-background separation is fragile
               once the image is scaled down.
             </p>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               Two caveats matter. First, the measurement depends entirely on <em>which two regions</em>{" "}
               you compare — a bright sky behind a dark subject can score well while the actual
               focal point sits on a mid-tone background. Second, contrast is directional: a light
               subject on a dark ground and a dark subject on a light ground both work, while a
               mid-tone subject on a mid-tone ground fails regardless of how bold the design is.
             </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border border-neutral-200 rounded-xl overflow-hidden">
-                <thead className="bg-neutral-50 text-neutral-950">
+            <div className="overflow-x-auto rounded-xl border border-neutral-200">
+              <table className="w-full text-sm text-left border-collapse">
+                <thead className="bg-neutral-50 text-neutral-950 border-b border-neutral-200">
                   <tr>
                     <th className="text-left px-4 py-3 font-bold">Ratio</th>
                     <th className="text-left px-4 py-3 font-bold">What it tends to look like at feed size</th>
                   </tr>
                 </thead>
-                <tbody className="text-neutral-600">
+                <tbody className="text-neutral-700">
                   <tr className="border-t border-neutral-200">
-                    <td className="px-4 py-3 font-mono">Below 3:1</td>
+                    <td className="px-4 py-3 font-mono text-xs">Below 3:1</td>
                     <td className="px-4 py-3">Subject and ground merge; the card reads as one shape.</td>
                   </tr>
                   <tr className="border-t border-neutral-200">
-                    <td className="px-4 py-3 font-mono">3:1 – 4.4:1</td>
+                    <td className="px-4 py-3 font-mono text-xs">3:1 – 4.4:1</td>
                     <td className="px-4 py-3">Visible up close, soft in a moving feed.</td>
                   </tr>
                   <tr className="border-t border-neutral-200">
-                    <td className="px-4 py-3 font-mono">4.5:1 – 7:1</td>
+                    <td className="px-4 py-3 font-mono text-xs">4.5:1 – 7:1</td>
                     <td className="px-4 py-3">Reliable separation at thumbnail scale.</td>
                   </tr>
                   <tr className="border-t border-neutral-200">
-                    <td className="px-4 py-3 font-mono">Above 7:1</td>
+                    <td className="px-4 py-3 font-mono text-xs">Above 7:1</td>
                     <td className="px-4 py-3">Very hard edge; can look cut out if unmanaged.</td>
                   </tr>
                 </tbody>
@@ -177,17 +213,17 @@ export default function ThumbnailContrastPage() {
             </p>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <section id="why-dark-mode-breaks" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Why Dark Mode Breaks Cards That Pass on a Light Page
             </h2>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               A meaningful share of feed viewing happens against a dark app surface, and that
               surface becomes part of your thumbnail&rsquo;s effective background. A card with a
               dark vignette, a black border, or a night-time scene has low contrast against the
               surrounding UI — the edge disappears and the card looks smaller than its neighbors.
             </p>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               The usual fixes are cheap: brighten the outer edge, add a subtle light rim, or shift
               the background panel brighter than the subject&rsquo;s immediate surroundings. The
               point is not decoration — it is preserving the rectangle so the card occupies the
@@ -195,11 +231,11 @@ export default function ThumbnailContrastPage() {
             </p>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <section id="three-ways-to-raise" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Three Ways to Raise Contrast Without Redesigning
             </h2>
-            <ol className="list-decimal list-inside space-y-3 text-neutral-600 leading-relaxed">
+            <ol className="list-decimal pl-5 space-y-3 text-neutral-700 leading-relaxed">
               <li>
                 <strong className="text-neutral-950">Separate by brightness, not color.</strong>{" "}
                 A hue shift alone often collapses to the same grey in a downscaled feed. Light
@@ -217,7 +253,7 @@ export default function ThumbnailContrastPage() {
                 does.
               </li>
             </ol>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               The broader set of visual heuristics — salience, scroll velocity, colour temperature
               — is covered in the{" "}
               <Link href="/blog/how-to-improve-youtube-thumbnail-ctr" className="text-red-600 underline underline-offset-2">
@@ -227,11 +263,11 @@ export default function ThumbnailContrastPage() {
             </p>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">
+          <section id="what-contrast-cannot-fix" className="space-y-4 scroll-mt-24">
+            <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What Contrast Cannot Fix
             </h2>
-            <ul className="list-disc list-inside space-y-2 text-neutral-600 leading-relaxed">
+            <ul className="list-disc pl-5 space-y-2 text-neutral-700 leading-relaxed">
               <li>
                 <strong className="text-neutral-950">A weak idea.</strong> Maximum contrast on a
                 video nobody wants still loses.
@@ -253,7 +289,7 @@ export default function ThumbnailContrastPage() {
                 covers that trade.
               </li>
             </ul>
-            <p className="text-neutral-600 leading-relaxed">
+            <p className="text-neutral-700 leading-relaxed">
               If you want the full quality bar rather than the single property, the{" "}
               <Link href="/blog/is-my-youtube-thumbnail-good" className="text-red-600 underline underline-offset-2">
                 five-check thumbnail test
@@ -263,71 +299,22 @@ export default function ThumbnailContrastPage() {
             </p>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-neutral-950">Frequently Asked Questions</h2>
-            <div className="space-y-6">
-              {FAQS.map((faq) => (
-                <div key={faq.question} className="space-y-2">
-                  <h3 className="font-bold text-neutral-950">{faq.question}</h3>
-                  <p className="text-neutral-600 leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </article>
+          <BlogFaqAccordion items={FAQS} />
 
-        <div className="mt-16 p-8 rounded-3xl bg-neutral-950 text-white space-y-4">
-          <div className="text-[10px] font-mono font-bold text-red-500 uppercase tracking-widest">
-            [ MEASURE, THEN DECIDE ]
-          </div>
-          <h2 className="text-xl font-bold">Stop arguing about contrast. Measure it.</h2>
-          <p className="text-sm text-neutral-400 leading-relaxed max-w-xl">
-            The analyzer reports your subject-to-background ratio, luminance, and timestamp-zone
-            risk, previews the card at feed size, and can email you the numbers so you can compare
-            a revision against the original.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/youtube-thumbnail-analyzer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors"
-            >
-              Open the Analyzer <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/tools/youtube-feed-preview"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-700 hover:border-neutral-400 text-white text-xs font-bold uppercase tracking-wider transition-colors"
-            >
-              See It in a Real Feed <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+          <RelatedGuides
+            slugs={[
+              "is-my-youtube-thumbnail-good",
+              "how-to-improve-youtube-thumbnail-ctr",
+              "youtube-thumbnail-size-and-safe-zones",
+              "youtube-thumbnail-blurry-on-mobile",
+              "title-vs-thumbnail-youtube",
+              "youtube-thumbnail-score-meaning",
+            ]}
+            kicker="FROM THE PREYT RESEARCH HUB"
+            heading="Related Guides"
+          />
         </div>
-
-        <div className="mt-12">
-          <NewsletterSignup source={`blog:youtube-thumbnail-contrast`} />
-        </div>
-
-        <RelatedGuides
-          slugs={[
-            "is-my-youtube-thumbnail-good",
-            "how-to-improve-youtube-thumbnail-ctr",
-            "youtube-thumbnail-size-and-safe-zones",
-            "youtube-thumbnail-blurry-on-mobile",
-            "title-vs-thumbnail-youtube",
-            "youtube-thumbnail-score-meaning",
-          ]}
-          kicker="FROM THE PREYT RESEARCH HUB"
-          heading="Related Guides"
-        />
-      </main>
-
-      <IntentOffer
-        toolId="thumbnail-analyzer"
-        postSlug="youtube-thumbnail-contrast"
-        intent="Does my thumbnail have enough contrast to read in the feed?"
-      />
-
-      <RelatedToolLinks postSlug="youtube-thumbnail-contrast" />
-      <Footer />
+      </BlogArticleShell>
     </>
   )
 }

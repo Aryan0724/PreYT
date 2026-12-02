@@ -67,6 +67,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: {
+      "velzio-site-verification": "9a41f545f72b8759180f9ce34042fb65",
+    },
   },
   robots: {
     index: true,

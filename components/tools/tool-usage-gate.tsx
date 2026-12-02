@@ -83,7 +83,7 @@ export function ToolTrialBanner({
         href={loginHref}
         className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-[11px] font-bold text-white transition-colors"
       >
-        <span>Sign In for Unlimited Access</span>
+        <span>Unlock 150 Free Monthly Credits</span>
         <ArrowRight className="w-3 h-3" />
       </Link>
     </div>
@@ -108,13 +108,13 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
 
       <div className="space-y-2 max-w-lg mx-auto">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-0.5 rounded-full">
-          {maxUses} of {maxUses} free runs completed
+          {maxUses} of {maxUses} free runs completed · 150 free credits/mo on sign-in
         </span>
         <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
-          Sign in to keep using {toolName}
+          Sign in free to keep using {toolName}
         </h3>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          You&apos;ve completed your {maxUses} free guest checks. Sign in free in 10 seconds to run unlimited audits, compare thumbnails, and save your channel history.
+          You&apos;ve completed your {maxUses} free guest checks. Sign in free in 10 seconds to unlock 150 monthly PreYT Credits, unlimited basic checks, and saved audit history.
         </p>
       </div>
 

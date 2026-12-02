@@ -1,3 +1,5 @@
+import posthog from "posthog-js"
+
 /**
  * lib/analytics/events.ts
  * 
@@ -36,7 +38,13 @@ export type FunnelEvent =
   | "dashboard_activated"
   | "blog_tool_cta_clicked"
   | "blog_sidebar_cta_clicked"
+  | "blog_sidebar_signup_clicked"
+  | "blog_sidebar_audit_clicked"
   | "blog_inline_cta_clicked"
+  | "blog_early_cta_clicked"
+  | "blog_early_signup_clicked"
+  | "blog_end_signup_clicked"
+  | "blog_top_banner_clicked"
   | "intent_offer_shown"
   | "intent_offer_clicked"
   | "intent_offer_dismissed"
@@ -64,7 +72,9 @@ export function trackFunnelEvent(
   // 1. PostHog Telemetry
   try {
     const w = window as any
-    if (w.posthog && typeof w.posthog.capture === "function") {
+    if (posthog && posthog.__loaded) {
+      posthog.capture(event, payload)
+    } else if (w.posthog && typeof w.posthog.capture === "function") {
       w.posthog.capture(event, payload)
     }
   } catch (e) {
