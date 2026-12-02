@@ -9915,6 +9915,526 @@ It tells you what is measurable. Whether the title is good is a judgment about t
 
 It works on any title you supply. It does not require a YouTube upload or channel access.
 `
+  },
+  {
+    slug: "how-to-validate-youtube-video-ideas",
+    title: "How to Validate YouTube Video Ideas Before You Film",
+    description: "Four checks that tell you whether an idea is worth filming: search demand, competing supply, a packaging test, and a 60-second pre-publish pass.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-02",
+    updatedAt: "2026-12-02",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Validating a YouTube video idea before filming"
+    },
+    tags: ["Idea Validation", "Video Strategy", "Pre-Upload", "Content Planning"],
+    relatedSlugs: ["how-to-generate-youtube-video-ideas", "youtube-video-ideas-small-channel", "how-to-find-youtube-content-gaps", "when-is-the-best-time-to-upload-on-youtube"],
+    problem: "idea-generation",
+    keywords: ["validate youtube video idea", "how to validate video ideas", "youtube idea validation", "is my youtube video idea good"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-most-ideas-fail-before-you-film", title: "Why Most Ideas Fail Before You Film", level: 2 },
+      { id: "check-1-is-anyone-actually-looking-for-this", title: "Check 1: Is Anyone Looking For This?", level: 2 },
+      { id: "check-2-what-has-already-been-made", title: "Check 2: What Has Already Been Made?", level: 2 },
+      { id: "check-3-can-you-package-it-before-you-film-it", title: "Check 3: Can You Package It First?", level: 2 },
+      { id: "check-4-the-60-second-pre-publish-pass", title: "Check 4: The 60-Second Pre-Publish Pass", level: 2 },
+      { id: "what-validation-cannot-tell-you", title: "What Validation Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Most Ideas Fail Before You Film
+
+An idea that feels exciting in your head is not evidence. It is a hypothesis, and the cheapest moment to test it is before you have spent a day scripting, filming and editing it.
+
+Most videos that underperform were not ruined in the edit. They were doomed at the idea stage: nobody was looking for the topic, the niche already had five better versions, or the packaging could not carry the promise. None of those failures are visible from inside the idea. All of them are visible from outside it, in about ten minutes of checking.
+
+Validation is the habit of doing those checks first. It is not a score that predicts whether the video will work â€” nothing does that â€” it is a filter that removes the ideas that were never going to work, and fixes the wording on the ones that might.
+
+## Check 1: Is Anyone Actually Looking For This?
+
+Start with demand. If nobody has ever searched for the topic, the video can still be recommended, but it gets no help from search, and you are betting entirely on the recommendation system choosing you unprompted.
+
+Two free checks cover most of it:
+
+* **YouTube search suggestions.** Type the core phrase into the YouTube search box and read what completes. Autocomplete completes to phrases people actually search. If your idea produces no completions, or only completions that mean something else, the demand is thin or your wording is wrong.
+* **Search volume for the topic.** [Our topic volume check](/tools/topic-volume) looks at what viewers actually search for on YouTube, so you are matching a real query rather than guessing at one.
+
+If the wording people use differs from the wording you had in your head, that is already a finding: use their wording in the title.
+
+## Check 2: What Has Already Been Made?
+
+Demand is only half the equation. The other half is supply: how many videos already answer this, and how well are they packaged?
+
+Pull up the query and look at the first ten results honestly. You are looking for three things:
+
+* **Age.** If the top results are all two or three years old, there is an opening. If they were uploaded last month, you are competing with fresh momentum.
+* **Packaging quality.** If every result has a vague title and a muddy thumbnail, you do not need a better video â€” you need a clearer card. If the packaging across the board is strong, the bar is higher than a good idea.
+* **Format.** Notice whether the winners are listicles, tutorials, essays or reactions. The format is part of what the audience expects for this query.
+
+This is also where [content gaps](/youtube-content-gap-finder) show up: angles the query demands that nobody has covered properly.
+
+[[tool:idea-generator]]
+
+## Check 3: Can You Package It Before You Film It?
+
+The single most useful pre-film test: write the title and sketch the thumbnail for the idea before you make it. If you cannot, the idea is not ready.
+
+A title you cannot write usually means one of three things â€” the idea is too broad to promise anything, you do not know who it is for, or the payoff is not concrete. None of those get better with a camera. They get worse, because filming hides them behind effort.
+
+The reverse is also true. If the title falls out of your head in one line and you can already picture the thumbnail, the idea has a shape. That does not guarantee performance, but it means the packaging â€” the part that decides whether anyone clicks â€” already exists.
+
+Run the draft title through [the title analyzer](/youtube-title-analyzer) while you are here: it reports where the title gets cut off on mobile, which is the version most viewers will actually read.
+
+## Check 4: The 60-Second Pre-Publish Pass
+
+When the first three checks pass, do the last one quickly, in order:
+
+1. **Who is this for?** Answer in one sentence. "Everyone" is not an answer.
+2. **What is the payoff?** State what the viewer gets by the end.
+3. **Does the title promise that payoff in the first few words?** Mobile truncates; the front of the title has to carry it.
+4. **Does the thumbnail show it?** Title and thumbnail should carry two different halves of the same promise, not the same half twice.
+
+If any answer takes more than a few seconds, the idea needs another pass, not another take.
+
+## What Validation Cannot Tell You
+
+Validation removes weak ideas. It does not create strong ones, and it never predicts performance. Two videos that pass every check can perform completely differently, because delivery, timing and luck remain in the system.
+
+The honest framing: validation tells you which ideas are not worth your time, and it tells you how to phrase the ones that are. The rest is making the video and reading what happens afterwards.
+
+## Frequently Asked Questions
+
+### How do I validate a YouTube video idea for free?
+
+Three free checks: read YouTube's search suggestions to confirm demand, open the top ten results to judge supply and packaging quality, then write the title and sketch the thumbnail before filming. If you cannot write the title, the idea is not ready.
+
+### How long should validation take?
+
+Ten to twenty minutes for most ideas. If it takes longer than that, you are probably researching the video instead of testing the idea, which is a different task with a different deadline.
+
+### Can a validated idea still flop?
+
+Yes. Validation removes ideas that were never going to work; it does not guarantee that the ones you keep will. Delivery, timing and packaging quality still decide the outcome.
+
+### Should I validate every video?
+
+Validate the videos that cost a lot to make. For a short screen recording the cost of being wrong is small enough that you can publish and learn instead.
+`
+  },
+  {
+    slug: "how-to-write-a-youtube-video-hook",
+    title: "How to Write a Hook for a YouTube Video",
+    description: "A YouTube hook states the payoff in the first line and matches the first 30 seconds. How to write one, where it goes, and how to test it.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-02",
+    updatedAt: "2026-12-02",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Writing a hook for a YouTube video"
+    },
+    tags: ["Hooks", "Retention", "Video Strategy", "Opening"],
+    relatedSlugs: ["what-is-a-good-audience-retention-rate-on-youtube", "how-to-audit-youtube-video-packaging-before-filming", "why-is-my-youtube-video-flopping", "title-vs-thumbnail-youtube"],
+    keywords: ["how to write a hook for a youtube video", "youtube video hook", "what is a hook in a youtube video", "how to make a youtube video hook"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-a-hook-actually-is", title: "What a Hook Actually Is", level: 2 },
+      { id: "where-the-hook-lives", title: "Where the Hook Lives", level: 2 },
+      { id: "the-four-parts-of-a-working-hook", title: "The Four Parts of a Working Hook", level: 2 },
+      { id: "how-to-write-one", title: "How to Write One", level: 2 },
+      { id: "how-to-test-it-before-upload", title: "How to Test It Before Upload", level: 2 },
+      { id: "what-a-hook-cannot-fix", title: "What a Hook Cannot Fix", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What a Hook Actually Is
+
+A hook is the part of the video that tells the viewer immediately why this one is worth their attention. It is not a gimmick, a catchphrase or an opening joke. It is the answer to a question the viewer is already asking: is this for me, and does it deliver?
+
+Everything before the hook is debt. The viewer decides within seconds whether to keep watching, and the hook is the moment you earn that decision.
+
+## Where the Hook Lives
+
+The hook appears in two places, and they have to agree.
+
+* **In the title and thumbnail**, the hook is the promise. It is what makes someone stop scrolling.
+* **In the first seconds of the video**, the hook is the confirmation. It is the moment the viewer learns the video will actually keep the promise the card made.
+
+When those two disagree â€” a title promising one thing and an opening that rambles into another â€” the viewer leaves, and the retention curve records it as an early drop.
+
+## The Four Parts of a Working Hook
+
+1. **The payoff, stated early.** What the viewer gets, in the first sentence rather than the third minute.
+2. **The specific, not the general.** "How I got my first 100 subscribers" beats "how to grow on YouTube", because it names a stake.
+3. **Tension or a gap.** Something the viewer does not know yet and now wants to.
+4. **A match for the first 30 seconds.** The opening has to start delivering immediately, not tease for two minutes.
+
+## How to Write One
+
+Write the hook before you film, not after. Four steps:
+
+1. **Write the promise as one sentence.** Not the topic â€” the payoff. "By the end of this you will know which of your two thumbnails to upload."
+2. **Cut it until it fits the first spoken line.** If it takes thirty seconds to say, it is a paragraph, not a hook.
+3. **Put the specific at the front.** Both short attention and mobile display punish buried specifics.
+4. **Say it out loud.** Hooks written for the page and hooks written for the mouth are different, and the mouth version is the one that ships.
+
+## How to Test It Before Upload
+
+Two tests, both free:
+
+* **The first-30-seconds check.** Play your opening cold and ask one question: at what second does the viewer know what they are getting? If the answer is "later", tighten it.
+* **The packaging agreement check.** Put your title and thumbnail next to the first line of the video. Do they promise the same thing? If the card promises a result and the video opens with an introduction, fix one of them.
+
+[[tool:hook-checker]]
+
+## What a Hook Cannot Fix
+
+A hook cannot rescue a video that does not deliver, and it cannot rescue a bad idea. It is the front of the packaging, not the product.
+
+It also cannot substitute for retention. If viewers are leaving at the forty-second mark, the problem is the middle of the video, not the opening. Read the [audience retention curve](/blog/what-is-a-good-audience-retention-rate-on-youtube) before you rewrite a hook that is already doing its job.
+
+## Frequently Asked Questions
+
+### What is a hook in a YouTube video?
+
+The opening moment â€” usually the first line and the first seconds â€” that states what the viewer will get and gives them a reason to stay. It is the video half of the promise that the title and thumbnail make.
+
+### How long should a YouTube hook be?
+
+Long enough to state the payoff, short enough to say in one breath. For most videos that is one or two sentences at the very start, not a two-minute introduction.
+
+### Does the title count as the hook?
+
+The title is the promise; the opening is the hook that has to keep it. Both need to be about the same thing, or the viewer feels misled and leaves.
+
+### Can you add a hook after editing?
+
+Yes, and often you should. The best opening is frequently a line from the middle of the video moved to the front. If the first minute is an introduction, try cutting it and starting at the first sentence that states the payoff.
+`
+  },
+  {
+    slug: "how-to-find-youtube-trending-topics",
+    title: "How to Find YouTube Trending Topics (2026)",
+    description: "YouTube removed its Trending page in July 2025. Where trends live now, what the charts measure, and how to find rising topics in your own niche.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-02",
+    updatedAt: "2026-12-02",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Finding YouTube trending topics"
+    },
+    tags: ["Trending", "Topic Research", "YouTube SEO", "Demand"],
+    relatedSlugs: ["youtube-topic-search-volume", "how-to-generate-youtube-video-ideas", "how-to-find-youtube-content-gaps", "how-to-find-outlier-youtube-videos"],
+    keywords: ["how to find youtube trending topics", "what is trending on youtube", "youtube trending list", "trending topics on youtube"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-happened-to-the-trending-page", title: "What Happened to the Trending Page", level: 2 },
+      { id: "where-trending-lives-now", title: "Where Trending Lives Now", level: 2 },
+      { id: "what-the-charts-actually-measure", title: "What the Charts Actually Measure", level: 2 },
+      { id: "how-to-find-trending-topics-in-your-niche", title: "How to Find Trending Topics in Your Niche", level: 2 },
+      { id: "why-trending-rarely-helps-a-small-channel", title: "Why Trending Rarely Helps a Small Channel", level: 2 },
+      { id: "how-to-turn-a-trend-into-a-video-you-can-make", title: "How to Turn a Trend Into a Video", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Happened to the Trending Page
+
+In July 2025 YouTube announced it was removing the Trending page and the Trending Now list, replacing the single all-encompassing list with category-specific charts. The reasoning YouTube gave was that trends no longer live in one place: viewers find them through recommendations, search suggestions, Shorts, comments and Communities, and visits to the Trending page had fallen sharply over the previous five years.
+
+So the question "what is trending on YouTube today" no longer has one answer. It has several smaller ones, and each is useful for a different kind of channel.
+
+## Where Trending Lives Now
+
+* **YouTube Charts.** Daily lists for specific categories â€” music videos, movie trailers, podcast shows â€” refreshed roughly every thirty minutes. They are not personalised: everyone in a country sees the same list, regardless of language or interests.
+* **The Gaming Explore page.** The home for trending gaming videos after the charts rollout.
+* **The Explore menu.** Non-personalised browsing across Gaming, News, Music, Movies, Learning, Sports, Podcasts and Shopping. Which categories appear varies by location and device.
+* **Recommendations and search suggestions.** Personalised by design, which makes them the most accurate signal for your audience and the least useful as a general list.
+* **Shorts.** Trends move through Shorts first in many categories, and they move fast.
+
+## What the Charts Actually Measure
+
+YouTube's published signals for chart placement are: view count, how fast the view count is growing, where views come from including traffic from outside YouTube, the topic of the video, the video's age, and how it performs compared with other recent uploads from the same channel. Ad views are excluded.
+
+Two consequences matter for creators. The video with the most views on a given day is not necessarily number one, and a chart position is a measure of velocity rather than quality. Nothing about a chart tells you whether your audience wants the topic.
+
+## How to Find Trending Topics in Your Niche
+
+This is the part that actually helps a small channel. A mass-market chart is not a content plan; a niche trend is.
+
+1. **Search suggestions in your topic.** Type your core topic into the YouTube search box and read what completes. Specific completions are demand that already exists. [Our topic volume check](/tools/topic-volume) does the same thing with numbers attached.
+2. **Google Trends with the YouTube search filter.** Filter web search down to YouTube search and compare candidate topics over the last 30 or 90 days. You are looking for a rising line, not a peak you have already missed.
+3. **Your niche's top channels, last 30 days.** Sort a handful of relevant channels by newest uploads and look for what is outperforming their own baseline. [The outlier finder](/tools/outlier-finder) automates that comparison: it flags videos performing far above a channel's normal range, which is what a trend looks like at channel level.
+4. **Shorts in your category.** If the same format keeps appearing in Shorts across several unrelated channels, that format is travelling.
+
+## Why Trending Rarely Helps a Small Channel
+
+A chart position requires scale. If a topic only breaks out once it has millions of views, a small channel publishing into it arrives after the wave, competes with established channels for the same click, and feeds content to an audience the system has not matched to you yet.
+
+The niche version of a trend is the opposite: smaller absolute demand, far less competition, and an audience that is specifically yours. For a channel without a subscriber base, that trade is almost always the right one.
+
+## How to Turn a Trend Into a Video You Can Make
+
+A trend is only useful if you can serve it honestly:
+
+1. **Confirm the demand in your own words.** If you cannot write a title a viewer would search for, you do not have the topic yet.
+2. **Check the supply.** Look at what already exists and ask whether you have a genuinely different angle, not just a different face.
+3. **Package it before you film.** Write the title, sketch the thumbnail. If the packaging does not exist, neither does the video.
+4. **Move fast, but not sloppily.** Trends decay. A good video published while the topic is rising beats a perfect one published after it.
+
+## Frequently Asked Questions
+
+### Is the YouTube Trending page gone?
+
+Yes. YouTube announced the removal of the Trending page and the Trending Now list in July 2025 and replaced them with category-specific charts. The old single list is not available.
+
+### Where can I see what is trending on YouTube now?
+
+YouTube Charts for music, movie trailers and podcasts; the Gaming Explore page for games; the Explore menu for other categories; plus recommendations, search suggestions and Shorts, which are personalised to each viewer.
+
+### How often do YouTube trends update?
+
+The published charts refresh roughly every thirty minutes. Personalised surfaces update continuously, which is why they are a better signal for your specific audience than a national list.
+
+### How do I find trending topics in my niche?
+
+Use search suggestions in your topic, Google Trends filtered to YouTube search, and the recent uploads of the top channels in your niche compared against their own normal performance. Mass-market charts are usually too broad to be a content plan.
+`
+  },
+  {
+    slug: "how-to-do-youtube-competitor-analysis",
+    title: "How to Do YouTube Competitor Analysis",
+    description: "A useful competitor analysis compares packaging, not view counts: who to watch, what to collect, what to ignore, and what to change next upload.",
+    category: "Competitor Research",
+    categorySlug: "competitor-research",
+    publishedAt: "2026-12-02",
+    updatedAt: "2026-12-02",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube competitor analysis workflow"
+    },
+    tags: ["Competitor Analysis", "Channel Research", "Packaging", "Strategy"],
+    relatedSlugs: ["reverse-engineering-competitor-comment-demand-gaps", "how-to-find-youtube-content-gaps", "how-to-find-outlier-youtube-videos", "how-to-audit-youtube-video-packaging-before-filming"],
+    keywords: ["how to do youtube competitor analysis", "how to find youtube competitors", "youtube competitor research", "analyze competitor youtube channel"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-competitor-analysis-is-for", title: "What Competitor Analysis Is For", level: 2 },
+      { id: "step-1-pick-the-right-competitors", title: "Step 1: Pick the Right Competitors", level: 2 },
+      { id: "step-2-collect-the-right-numbers", title: "Step 2: Collect the Right Numbers", level: 2 },
+      { id: "step-3-read-the-packaging-not-the-view-count", title: "Step 3: Read the Packaging", level: 2 },
+      { id: "step-4-find-the-gap", title: "Step 4: Find the Gap", level: 2 },
+      { id: "what-to-ignore", title: "What to Ignore", level: 2 },
+      { id: "from-analysis-to-your-next-upload", title: "From Analysis to Your Next Upload", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Competitor Analysis Is For
+
+Competitor analysis has one job: to replace guesswork about what your niche responds to with evidence. Not to copy anyone, and not to track view counts you cannot influence.
+
+The useful question is never why does that channel get more views than me. It is what is working for the audience I want, and what is nobody doing yet.
+
+## Step 1: Pick the Right Competitors
+
+Size matters less than relevance. The right comparison set is five to ten channels that:
+
+* publish to the audience you want,
+* are close enough to your size that the comparison is actionable â€” a channel with four million subscribers is not your benchmark, and
+* upload at a pace you can realistically watch.
+
+Include one channel slightly ahead of you and one slightly behind. The one ahead shows you where the ceiling sits; the one behind shows you what you are already doing right.
+
+## Step 2: Collect the Right Numbers
+
+For each channel, gather a small, repeatable set:
+
+* **Recent uploads** â€” title, thumbnail, view count, days since publish.
+* **Packaging pattern** â€” do they use numbers, questions, faces or brackets? What does the first word of the title usually do?
+* **Upload cadence** â€” how often, and on which days.
+* **Which videos outperform their own baseline** â€” not which got the most views overall, but which did unusually well for that channel.
+
+That last item is the one people skip, and it is the only one that reveals a trend rather than a popularity contest. [The outlier finder](/tools/outlier-finder) exists for exactly this: it compares a video against the channel's own normal range instead of against the internet.
+
+[[tool:channel-audit]]
+
+## Step 3: Read the Packaging, Not the View Count
+
+View counts tell you a channel has an audience. They do not tell you why a specific video worked.
+
+Read the packaging instead:
+
+* **Does the title state a payoff or just a topic?** "How I fixed my retention" versus "Retention tips".
+* **Do the thumbnail and title split the promise?** The strongest pairs say two different halves of one idea rather than repeating the same words twice.
+* **Is the format consistent?** A channel that publishes the same shape of video trains its audience on what to expect, which is itself a performance factor.
+* **How old are the top results?** If everything ranking for your topic is years old, the niche is underserved.
+
+This is where [the channel audit](/tools/channel-audit) saves hours: it inspects a channel's packaging performance live instead of you opening forty thumbnails by hand.
+
+## Step 4: Find the Gap
+
+A gap is a demand that exists and a supply that does not. Three reliable sources:
+
+1. **Comment demand.** Questions your audience asks repeatedly under competitor videos are unanswered content. [Comment demand gaps](/blog/reverse-engineering-competitor-comment-demand-gaps) are the highest-signal version of this.
+2. **Format gaps.** Everyone in the niche runs the same format. A different shape for the same demand stands out immediately.
+3. **Packaging gaps.** The topic is covered, but every title and thumbnail in the results is weak. You do not need a better video â€” you need a clearer card.
+
+## What to Ignore
+
+Equally important, skip:
+
+* **Raw view counts across channels of different sizes.** Meaningless without normalising for audience size.
+* **Copying titles verbatim.** It trains nobody and reads as imitation.
+* **Chasing every viral upload.** One outlier is noise; a pattern across three is signal.
+* **Anything you cannot act on before your next upload.** Analysis that does not change what you film this week was entertainment.
+
+## From Analysis to Your Next Upload
+
+Close the session with one output: a single, specific change to your next video. Not a strategy â€” a change.
+
+Outputs that are actually usable: our titles state topics rather than payoffs, so the next video leads with the result; or the niche covers tutorials but nobody packages for mobile, so we will; or we are publishing on days when our audience is not active.
+
+Then publish, and read the same numbers again in two weeks. Competitor analysis becomes a habit only when it has a feedback loop.
+
+## Frequently Asked Questions
+
+### How do I find YouTube competitors?
+
+Search the topics you want to own and note which channels appear repeatedly in the results, then check which of those are close to your size. Five to ten channels is enough; more becomes bookkeeping.
+
+### How often should I do a competitor analysis?
+
+Once a month for the full pass, and any time you are planning a new format. Weekly checks usually produce noise rather than insight.
+
+### Should I copy what competitors are doing?
+
+Copy the structure â€” how they frame a payoff, how they split the promise between title and thumbnail â€” not the content. Repeating someone else's video gives your audience no reason to choose you.
+
+### What is the fastest way to analyse a channel?
+
+Run it through [the channel audit](/tools/channel-audit), which reads a channel's packaging performance directly, then read that channel's best uploads by hand to see what the numbers cannot show.
+`
+  },
+  {
+    slug: "how-to-check-your-youtube-ctr",
+    title: "How to Check Your YouTube CTR in YouTube Studio",
+    description: "Where click-through rate lives in Studio, which time window to read, which traffic surface it came from, and how to judge whether it is good.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-02",
+    updatedAt: "2026-12-02",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Checking YouTube click-through rate in Studio"
+    },
+    tags: ["Click-Through Rate", "YouTube Studio", "Analytics", "CTR"],
+    relatedSlugs: ["what-is-a-good-youtube-ctr", "why-high-impressions-low-ctr-youtube", "why-is-my-youtube-video-not-getting-impressions", "youtube-thumbnail-score-meaning"],
+    problem: "ctr-diagnosis",
+    keywords: ["how to check your youtube ctr", "youtube ctr checker", "how to see ctr on youtube", "is my youtube ctr good"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "where-ctr-lives-in-youtube-studio", title: "Where CTR Lives in YouTube Studio", level: 2 },
+      { id: "which-window-to-read", title: "Which Window to Read", level: 2 },
+      { id: "what-the-number-is-built-from", title: "What the Number Is Built From", level: 2 },
+      { id: "how-to-tell-whether-your-ctr-is-good", title: "How to Tell Whether Your CTR Is Good", level: 2 },
+      { id: "what-ctr-cannot-tell-you", title: "What CTR Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Where CTR Lives in YouTube Studio
+
+Click-through rate is not on the dashboard front page. It sits one level down, in Reach:
+
+**YouTube Studio, then Analytics, then the Reach tab, then "Impressions click-through rate".**
+
+The same screen shows the three numbers CTR is built from: impressions, clicks, and the rate between them. Read them together, always. A CTR without its impression count tells you almost nothing.
+
+CTR also appears per video in that video's own Analytics Reach tab, and in the content list as a sortable column. For diagnosing a specific upload, use the per-video view; use the channel view for spotting trends across uploads.
+
+## Which Window to Read
+
+YouTube lets you change the date range, and the range changes the answer.
+
+* **First 24 to 48 hours** is the window that matters for a new upload, because that is when the first test audience sees the card.
+* **Lifetime** mixes old and new audiences and surfaces you can no longer act on.
+* **A recent window on an established video** tells you whether the packaging keeps working, which is the signal to use before deciding whether to change a thumbnail.
+
+The practical rule: judge a new video on its first days, judge an old video on its recent trend, and never compare a first-day CTR against a lifetime average.
+
+## What the Number Is Built From
+
+CTR is clicks divided by impressions â€” but impressions cover several different surfaces, and each surface behaves differently.
+
+* **Browse features** â€” the home feed, usually the largest volume for most channels.
+* **Suggested videos** â€” the sidebar and end screens.
+* **Search** â€” viewers arriving with an explicit query.
+* **External** â€” links from outside YouTube.
+
+A video that does well in search and poorly in browse will show an average that describes neither. When the number moves, check which surface moved with it before you conclude anything about the thumbnail.
+
+## How to Tell Whether Your CTR Is Good
+
+There is no universal number. CTR varies by niche, by surface, by whether the channel is established, and by how broad the audience is â€” a video aimed at everyone usually shows a lower rate than one aimed at a precise query.
+
+Three comparisons that are actually meaningful:
+
+1. **Against your own recent uploads.** The most useful benchmark you have, because niche and audience stay constant.
+2. **Against the same surface.** Compare browse with browse, search with search.
+3. **Against the impressions.** A high CTR on a tiny impression count means the packaging works for a small audience; a lower CTR on a large impression count is often the better position to be in.
+
+For the longer discussion of what counts as good and why the ranges people quote are misleading, read [what is a good YouTube CTR](/blog/what-is-a-good-youtube-ctr).
+
+[[tool:thumbnail-analyzer]]
+
+## What CTR Cannot Tell You
+
+CTR says whether the card earned the click. It says nothing about whether the video kept the promise â€” that is retention's job, and a video with strong CTR and a collapsing retention curve is being read as a mismatch rather than a success.
+
+CTR also cannot tell you which element to change. It is a symptom. The cause sits in the card itself: what the title says, what the thumbnail shows, and whether the two say the same thing twice.
+
+## Frequently Asked Questions
+
+### How do I check my CTR on YouTube?
+
+Open YouTube Studio, go to Analytics, then the Reach tab. "Impressions click-through rate" is your CTR, with impressions and clicks shown beside it. Use the video-level Reach tab when you are looking at a single upload.
+
+### What is a good CTR on YouTube?
+
+There is no single number. Compare against your own recent uploads on the same traffic surface rather than against a published average, which mixes niches and surfaces that behave differently.
+
+### Why is my CTR not showing?
+
+CTR needs both impressions and clicks to calculate. A video with very few impressions, or one that is too new to have accumulated data yet, will show no rate until there is enough to divide.
+
+### Does a high CTR mean more views?
+
+Not on its own. CTR decides how many of your impressions become visits; the impression count itself, and what happens after the click, decide the views. A high CTR on few impressions is still a small number of views.
+`
   }
 ]
 

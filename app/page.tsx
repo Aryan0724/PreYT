@@ -2,14 +2,14 @@ import type { Metadata } from "next"
 import { PreytLandingClient } from "@/components/landing/preyt-home/PreytLandingClient"
 
 export const metadata: Metadata = {
-  title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
+  title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload",
   description:
     "PreYT gives YouTube creators free pre-upload diagnostics: check title truncation, thumbnail contrast and feed legibility, content gaps, and outlier packaging — before you publish. No YouTube login required.",
   alternates: {
     canonical: "https://preyt.integralgroups.in",
   },
   openGraph: {
-    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
+    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload",
     description:
       "Free pre-upload diagnostics for YouTube creators: title truncation checks, thumbnail contrast and feed legibility, content gaps, and outlier packaging analysis.",
     url: "https://preyt.integralgroups.in",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
+    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload",
     description:
       "Title truncation checks, thumbnail contrast testing, content gaps, and outlier packaging analysis — free, before you upload.",
   }

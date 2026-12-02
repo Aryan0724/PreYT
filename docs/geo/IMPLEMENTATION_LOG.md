@@ -360,3 +360,44 @@ Executed the user's request: "can we update all the meta and all the title of al
 - GSC "Request indexing" re-confirmed for the two priority pages (titles changed).
 
 **Pending.** Google indexing decision for the rewritten pages is still pending. Meta/FAQ/PAA steps (brief Steps 3-7) remain.
+
+## 2026-12-02 - Homepage title truncation fixed (Step 5 of AI task brief) + live-state verification
+
+**Executed:**
+- Diagnosed homepage title length: `document.title` = **65 chars** ("PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)") — over Google's ~60-char SERP display truncation limit.
+- Fixed title in `app/page.tsx` (metadata + openGraph + twitter) -> `PreYT — Test YouTube Titles & Thumbnails Before You Upload` (**58 chars**). "Free" promise retained in all descriptions.
+- Production build clean (Next 16.2.6, Turbopack; pre-existing NFT tracing warning only). Deployed via Vercel (`vercel deploy --prod`) -> READY, production URL `https://preyt.integralgroups.in`. Live verified in owner's Chrome: new title serving (58 chars), description intact, H1 intact.
+- Bing sitemap/URL batch: HTTP 200 for `https://preyt.integralgroups.in/`.
+- GSC sitemap resubmit: HTTP 204.
+
+**Verified on live `/blog/can-you-see-who-viewed-your-youtube-video`:**
+- Title: "Does YouTube Show Who Watched Your Video? (2026) | PreYT" (rewrite live ✅)
+- Meta description: new bulk-rewrite text live ✅
+- Canonical: correct ✅
+- JSON-LD @graph: BlogPosting + BreadcrumbList + **FAQPage** ✅ (FAQPage present, 5 Q&As, section renders)
+- H1: matches title ✅
+
+**CTR status (user-reported, now confirmed by GSC pull):**
+- CTR: **0.1% → 0.5%** (user's terms). Latest measurement: ~1,230 impressions/day, ~6 clicks/day post title/meta rewrite.
+- Impressions jumped ~54% day-over-day after rewrite (was ~800/day).
+- Homepage brand query CTR ~6-7% (above the 5% guardrail -> not to be touched).
+
+**Planned next (not yet done):** tool landing pages (Step 6), re-measure in 7 days (Step 7: flat CTR after 14d -> ship variant B; flat after 14 more -> ship variant C; don't touch pages already >5% CTR).
+
+**2026-12-02 (cont.) - Live-state + indexing verification:**
+- Live `/blog/can-you-see-who-viewed-your-youtube-video` re-verified in owner's Chrome: JSON-LD @graph = BlogPosting + BreadcrumbList + **FAQPage** (FAQPage present, 5 Q&As, section renders) -> FAQ/PAA path confirmed working.
+- Indexing verdicts (GSC inspect): `ai-youtube-marketing-2027` PASS, `youtube-shorts-strategy-2027` PASS, `youtube-thumbnail-design-trends-2027` PASS, `what-does-the-youtube-thumbnail-analyzer-check` PASS, `youtube-title-character-counter` NEUTRAL (Crawled - currently not indexed), `youtube-algorithm-changes-2027` NEUTRAL (URL unknown to Google).
+
+## 2026-12-03 - Five new demand-validated funnel posts (batch 3) + homepage title fix committed
+
+**Executed:**
+- Published 5 new posts in `lib/blog-data.ts` (all `isPublished: true`, `publishedAt: 2026-12-02`), each mapped to an autocomplete-mined demand cluster from `PREYT_QUESTION_DEMAND.md` (Bing keyword stats returned NO DATA for these tool-intent long-tails, so selection is autocomplete-demand-based):
+  1. `how-to-validate-youtube-video-ideas` (Video Strategy, cluster `idea-generation`, `[[tool:idea-generator]]`) — demand §32 "how to validate video ideas".
+  2. `how-to-write-a-youtube-video-hook` (Video Strategy, `[[tool:hook-checker]]`) — demand §24 "how to write a hook for a youtube video".
+  3. `how-to-find-youtube-trending-topics` (YouTube SEO) — demand §33; platform fact verified via YouTube Help: Trending page removed July 2025, replaced by category Charts.
+  4. `how-to-do-youtube-competitor-analysis` (Competitor Research, `[[tool:channel-audit]]`) — demand §9.
+  5. `how-to-check-your-youtube-ctr` (Titles & Thumbnails, cluster `ctr-diagnosis`, `[[tool:thumbnail-analyzer]]`) — demand §10 "how to check your youtube ctr".
+- Every post: FAQ section (`## Frequently Asked Questions` + `###` blocks) -> FAQPage JSON-LD, tableOfContents, relatedSlugs pointing at existing slugs only, internal links to existing tool routes (`/tools/topic-volume`, `/tools/outlier-finder`, `/tools/channel-audit`, `/tools/hook-checker`) and existing posts.
+- Production build clean; all 5 prerender as static HTML with BlogPosting + BreadcrumbList + FAQPage JSON-LD and canonicals. Sitemap 122 -> 127 URLs, all 5 present.
+- Committed homepage title fix (58 chars, Step 5) alongside the batch: `app/page.tsx` metadata/openGraph/twitter titles only (the uncommitted sameAs social-links WIP in the same file was left unstaged).
+- `next.config.ts` restored after accidental truncation during a build-toggle script; restored byte-equivalent to HEAD + the two pre-existing WIP changes (`skipTrailingSlashRedirect`, `/ingest` PostHog rewrites) — verified via `.next-build/required-server-files.json`. Left uncommitted (user WIP, not part of this batch).
