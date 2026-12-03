@@ -176,7 +176,7 @@ export function OgCard({ kicker, title, sub, pills }: OgCardProps) {
             )}
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ color: "#737373", fontSize: 20 }}>PreYT Research Hub · Pre-upload packaging intelligence</div>
+            <div style={{ color: "#737373", fontSize: 20 }}>PreYT Guides · Pre-upload title &amp; thumbnail checker</div>
             <div
               style={{
                 color: "#ef4444",

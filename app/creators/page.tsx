@@ -3,8 +3,8 @@ import { ComingSoonLight } from "@/components/landing/coming-soon-light"
 import { BreadcrumbSchema } from "@/components/seo/json-ld"
 
 export const metadata: Metadata = {
-  title: "PreYT for Independent Creators — Pre-Publish Packaging Intelligence",
-  description: "Built for YouTubers with 10K to 250K subscribers. Eliminate the guesswork from thumbnail design, titles, and niche packaging before recording.",
+  title: "PreYT for Independent Creators",
+  description: "Built for YouTubers with 10K to 250K subscribers. Test thumbnail contrast, mobile title cutoffs, and topic demand before filming.",
   robots: {
     index: false,
     follow: true,

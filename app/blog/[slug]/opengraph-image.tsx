@@ -20,7 +20,7 @@ export const size = {
 export const contentType = "image/png"
 
 // Generic alt (static export): per-post alt text lives in page metadata.
-export const alt = "PreYT guide — YouTube packaging intelligence title card"
+export const alt = "PreYT guide — YouTube title and thumbnail checks"
 
 /** Split a title into a main headline and an optional grey subtitle.
  * Handles the two patterns used across the blog: "Main: Sub" and "Main (Sub)". */
@@ -177,7 +177,7 @@ export default async function Image({
 
         {/* Footer row: tagline + free badge */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ color: "#737373", fontSize: 20 }}>PreYT Research Hub · Pre-upload packaging intelligence</div>
+          <div style={{ color: "#737373", fontSize: 20 }}>PreYT Guides · Pre-upload title &amp; thumbnail checker</div>
           <div
             style={{
               color: "#ef4444",

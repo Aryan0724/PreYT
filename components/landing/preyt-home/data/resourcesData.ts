@@ -117,7 +117,7 @@ export const comparisonGuides: ComparisonGuide[] = [
     ],
     takeaways: [
       "Browse & Suggested algorithms weight the first 3–6 hours heavily — fixing packaging after Day 2 costs initial velocity.",
-      "PreYT pairs visual computer vision with 10× Outlier title formulas.",
+      "PreYT pairs thumbnail legibility checks with proven title patterns.",
     ],
   },
   {

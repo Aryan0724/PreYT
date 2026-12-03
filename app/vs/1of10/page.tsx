@@ -8,7 +8,7 @@ import { FREE } from "@/lib/plans"
 
 export const metadata: Metadata = {
   title: {
-    absolute: "PreYT vs 1of10: Outlier Discovery & CV Analytics",
+    absolute: "PreYT vs 1of10: Outlier Finder & Title/Thumbnail Checks | PreYT",
   },
   description: "Objective comparison between PreYT and 1of10. Discover how PreYT combines outlier detection with OpenCV computer vision and saturation defense.",
   alternates: {
@@ -51,7 +51,7 @@ export default function OneOfTenComparisonPage() {
   return (
     <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
       <SoftwareAppSchema
-        name="PreYT Outlier & Packaging Intelligence"
+        name="PreYT Outlier & Thumbnail Checker"
         description="Outlier detection and pre-upload computer vision diagnostic engine for YouTube packaging."
         applicationCategory="BusinessApplication"
       />

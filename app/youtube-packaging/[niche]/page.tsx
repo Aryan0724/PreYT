@@ -80,7 +80,7 @@ export default async function NichePackagingPage({ params }: PageProps) {
   return (
     <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
       <SoftwareAppSchema
-        name={`PreYT ${niche.name} Packaging Intelligence`}
+        name={`PreYT ${niche.name} Title & Thumbnail Checker`}
         description={niche.metaDescription}
         applicationCategory="DesignApplication"
       />

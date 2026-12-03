@@ -193,8 +193,8 @@ export const DEFAULT_PRICING: CMSPricingTier[] = [
 
 export const DEFAULT_SITE_CONFIG: CMSSiteConfig = {
   heroBadge: "FREE",
-  heroEyebrow: "Pre-upload YouTube packaging & CTR Intelligence",
-  heroHeadline: "PreYT fixes your title & thumbnail before you hit upload",
+  heroEyebrow: "Pre-upload YouTube title & thumbnail checker",
+  heroHeadline: "Test your YouTube title and thumbnail before you upload.",
   heroPrimaryCta: "Test My Video Free",
   defaultOutlierNiche: "tech",
   featuredDemoHandle: "@AliAbdaal",

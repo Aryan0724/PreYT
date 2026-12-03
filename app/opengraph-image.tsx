@@ -80,7 +80,7 @@ export default function Image() {
               marginBottom: 24,
             }}
           >
-            Pre-upload YouTube packaging intelligence
+            Pre-upload YouTube title &amp; thumbnail checker
           </div>
           <div style={{ color: "#fafafa", fontSize: 68, fontWeight: 700, lineHeight: 1.14, letterSpacing: "-0.02em" }}>
             Test YouTube titles &amp;

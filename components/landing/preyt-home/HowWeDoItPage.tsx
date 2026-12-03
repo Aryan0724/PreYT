@@ -370,10 +370,10 @@ export function HowWeDoItPage({
         </div>
       </section>
 
-      {/* Curated 3-Card 10× Outlier Showcase */}
+      {/* Curated 3-Card Breakout Showcase */}
       <section className="outliers-direct-section" id="outliers">
         <div className="section-heading">
-          <h2>Proven 10× Outlier structures</h2>
+          <h2>Breakout title &amp; thumbnail patterns</h2>
           <p>
             An outlier outperforms a creator&rsquo;s normal baseline by 5×–14× because the packaging
             carries clear visual stakes before a click happens.

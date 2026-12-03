@@ -6,15 +6,15 @@ import { BreadcrumbSchema } from "@/components/seo/json-ld";
 import { Target, ShieldCheck, Zap } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Us: YouTube Packaging Intelligence",
-  description: "Learn what PreYT does, how its tools work, and what creators can realistically expect from its analysis.",
+  title: "About Us",
+  description: "Learn what PreYT does, how its title and thumbnail checks work, and what creators can expect before publishing.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/about",
   },
   twitter: {
     card: "summary_large_image",
-    title: "About PreYT — YouTube Packaging Intelligence",
-    description: "Learn what PreYT does, how its tools work, and what creators can realistically expect from its analysis.",
+    title: "About Us | PreYT",
+    description: "Learn what PreYT does, how its title and thumbnail checks work, and what creators can expect before publishing.",
   }
 };
 
@@ -33,10 +33,10 @@ export default function AboutPage() {
             <div>
                 <div className="text-[9px] font-mono font-bold text-[#FF0000] uppercase tracking-[0.2em] mb-4">[ THE STORY ]</div>
                 <h1 className="font-display text-4xl sm:text-6xl font-bold mb-4 text-zinc-900 tracking-tight">
-                  About PreYT: Our Approach to <br /><span className="text-[#FF0000]">YouTube Intelligence</span>
+                  About PreYT: Built to check <br /><span className="text-[#FF0000]">titles &amp; thumbnails</span>
                 </h1>
                 <p className="text-xs font-mono text-zinc-500 leading-relaxed max-w-2xl">
-                    PreYT is a YouTube packaging intelligence tool that shows creators how a title and thumbnail will render before upload. It was born out of a simple observation: creators are working harder than ever, but publishing with less certainty. We provide pre-upload checks before you publish.
+                    PreYT shows YouTube creators how their title cuts off on phones and how their thumbnail reads in the feed before they hit publish. No hype, no guesswork—just fast pre-upload checks.
                 </p>
             </div>
 

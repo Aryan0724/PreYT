@@ -32,16 +32,16 @@ import {
 } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Features — YouTube Packaging, Thumbnail & Retention Intelligence | PreYT",
+  title: "Features — Title & Thumbnail Checks",
   description:
-    "Explore PreYT's complete feature suite: Pre-upload packaging predictor, live mobile feed simulator, thumbnail-to-transcript retention audit, and 10x niche outliers.",
+    "Explore PreYT features: title mobile cutoff preview, thumbnail contrast & safe-zone checks, YouTube feed preview, and breakout topic ideas.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/features",
   },
   openGraph: {
-    title: "PreYT Features — YouTube Content Packaging & Retention Intelligence",
+    title: "Features — Title & Thumbnail Checks | PreYT",
     description:
-      "Audit thumbnail contrast, test mobile cutoffs, verify script delivery, and predict CTR before you film.",
+      "Check thumbnail contrast, test mobile title cutoffs, preview your video in the feed, and test hooks before you publish.",
     url: "https://preyt.integralgroups.in/features",
     siteName: "PreYT",
     images: [
@@ -49,15 +49,15 @@ export const metadata: Metadata = {
         url: "https://preyt.integralgroups.in/og-image.png",
         width: 1200,
         height: 630,
-        alt: "PreYT Platform Features",
+        alt: "PreYT Features",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT Features — YouTube Content Packaging & Retention Intelligence",
+    title: "Features — Title & Thumbnail Checks | PreYT",
     description:
-      "Audit thumbnail contrast, test mobile cutoffs, verify script delivery, and predict CTR before you film.",
+      "Check thumbnail contrast, test mobile title cutoffs, preview your video in the feed, and test hooks before you publish.",
   },
 }
 

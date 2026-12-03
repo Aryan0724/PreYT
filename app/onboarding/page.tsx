@@ -54,7 +54,7 @@ function OnboardingContent() {
 
       {/* Subtle Footer */}
       <div className="text-center py-4 text-neutral-500 text-[11px] sm:text-xs px-2">
-        © 2026 PreYT · Predictive YouTube Packaging Intelligence
+        © 2026 PreYT · YouTube Title &amp; Thumbnail Checker
       </div>
     </div>
   )

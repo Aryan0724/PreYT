@@ -10,22 +10,22 @@ import { FREE } from "@/lib/plans"
 import { ArrowRight, Sparkles } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Creator Research & YouTube Strategy Hub",
-  description: "Data-backed YouTube strategy articles, title formulas, and packaging benchmarks derived from empirical analysis of YouTube mobile feeds and packaging.",
+  title: "YouTube Title & Thumbnail Guides",
+  description: "Practical YouTube guides on title length, mobile cutoff rules, thumbnail contrast, and higher click-through rates.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/blog",
   },
   openGraph: {
-    title: "PreYT Resource Hub — Creator Packaging & Decision Intelligence",
-    description: "Learn how to write high-CTR titles, optimize thumbnail contrast, and discover unserved audience demand.",
+    title: "YouTube Title & Thumbnail Guides | PreYT",
+    description: "Learn how to write clickable titles, improve thumbnail contrast, and find topics viewers search for.",
     url: "https://preyt.integralgroups.in/blog",
     siteName: "PreYT",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT Resource Hub — Creator Packaging & Decision Intelligence",
-    description: "Empirical insights from analyzing YouTube packaging and mobile feed behavior. Learn how to publish videos that earn the click.",
+    title: "YouTube Title & Thumbnail Guides | PreYT",
+    description: "Practical guides on YouTube titles, mobile truncation, and thumbnail readability before you upload.",
   }
 }
 
@@ -87,16 +87,16 @@ export default function BlogIndexPage() {
               <span className="px-2 py-0.5 rounded-full bg-[#e5381b] text-white text-[10px] font-bold uppercase tracking-wider">
                 RESOURCES
               </span>
-              <span>Packaging Benchmarks &amp; Creator Research · {posts.length} Guides</span>
+              <span>Title &amp; Thumbnail Guides · {posts.length} Articles</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black text-[#141414] tracking-tight leading-tight">
-              Creator Research &amp;{" "}
-              <span className="text-[#e5381b]">Packaging Intelligence</span>
+              YouTube Title &amp;{" "}
+              <span className="text-[#e5381b]">Thumbnail Guides</span>
             </h1>
 
             <p className="text-sm sm:text-base text-[#5b564e] font-medium leading-relaxed max-w-2xl mx-auto">
-              Real insights from analyzing YouTube titles, mobile truncation cutoffs, thumbnail legibility, and niche breakout patterns.
+              Practical lessons on YouTube titles, mobile cutoffs, thumbnail contrast, and topic research before you upload.
             </p>
           </div>
         </div>

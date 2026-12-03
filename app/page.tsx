@@ -1,26 +1,26 @@
 import type { Metadata } from "next"
 import { PreytLandingClient } from "@/components/landing/preyt-home/PreytLandingClient"
+import { POSITIONING, SITE_TITLE, SITE_DESC } from "@/lib/seo"
 
 export const metadata: Metadata = {
-  title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload",
-  description:
-    "PreYT gives YouTube creators free pre-upload diagnostics: check title truncation, thumbnail contrast and feed legibility, content gaps, and outlier packaging — before you publish. No YouTube login required.",
+  title: {
+    absolute: SITE_TITLE,
+  },
+  description: SITE_DESC,
   alternates: {
     canonical: "https://preyt.integralgroups.in",
   },
   openGraph: {
-    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload",
-    description:
-      "Free pre-upload diagnostics for YouTube creators: title truncation checks, thumbnail contrast and feed legibility, content gaps, and outlier packaging analysis.",
+    title: SITE_TITLE,
+    description: SITE_DESC,
     url: "https://preyt.integralgroups.in",
     siteName: "PreYT",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT — Test YouTube Titles & Thumbnails Before You Upload",
-    description:
-      "Title truncation checks, thumbnail contrast testing, content gaps, and outlier packaging analysis — free, before you upload.",
+    title: SITE_TITLE,
+    description: SITE_DESC,
   }
 }
 
@@ -38,9 +38,13 @@ export default function LandingPage() {
           "@type": "ImageObject",
           "url": "https://preyt.integralgroups.in/preyt-logo-light.png"
         },
-        "description": "YouTube packaging intelligence and algorithmic pre-upload diagnostics platform.",
-        "slogan": "Test YouTube titles and thumbnails before you upload.",
-        "sameAs": ["https://twitter.com/preYTAI"]
+        "description": SITE_DESC,
+        "slogan": POSITIONING,
+        "sameAs": [
+          "https://www.youtube.com/channel/UCbVJJmTga7lv-ZdjDDXf4Zg",
+          "https://www.instagram.com/pre_youtube/",
+          "https://twitter.com/preYTAI"
+        ]
       },
       {
         "@type": "WebSite",
@@ -48,7 +52,7 @@ export default function LandingPage() {
         "url": "https://preyt.integralgroups.in",
         "name": "PreYT",
         "alternateName": ["PreYT AI", "PreYT Studio"],
-        "description": "YouTube Packaging Intelligence & Algorithmic Diagnostics",
+        "description": POSITIONING,
         "publisher": {
           "@id": "https://preyt.integralgroups.in/#organization"
         }

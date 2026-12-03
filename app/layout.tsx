@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_TITLE, SITE_DESC } from "@/lib/seo";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -18,10 +19,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://preyt.integralgroups.in"),
   title: {
-    default: "PreYT — Test YouTube Titles & Thumbnails Before You Upload (Free)",
+    default: SITE_TITLE,
     template: "%s | PreYT"
   },
-  description: "PreYT is a YouTube content intelligence platform: research topics, evaluate video packaging, and make more informed content decisions with creator intelligence tools.",
+  description: SITE_DESC,
   icons: {
     icon: [
       { url: '/favicon.ico?v=2', sizes: '48x48 32x32 16x16', type: 'image/x-icon' },
@@ -36,8 +37,8 @@ export const metadata: Metadata = {
     shortcut: '/favicon.ico?v=2',
   },
   openGraph: {
-    title: "PreYT - YouTube Content Intelligence & Video Analysis",
-    description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",
+    title: SITE_TITLE,
+    description: SITE_DESC,
     url: "https://preyt.integralgroups.in",
     siteName: "PreYT",
     locale: "en_US",
@@ -47,14 +48,14 @@ export const metadata: Metadata = {
         url: "/preyt-logo-dark.png",
         width: 1200,
         height: 630,
-        alt: "PreYT YouTube Intelligence Platform",
+        alt: SITE_TITLE,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT - YouTube Content Intelligence & Video Analysis",
-    description: "Research YouTube topics, evaluate video packaging, and make more informed content decisions with PreYT's creator intelligence tools.",
+    title: SITE_TITLE,
+    description: SITE_DESC,
     creator: "@preYTAI",
     images: ["/preyt-logo-dark.png"],
   },

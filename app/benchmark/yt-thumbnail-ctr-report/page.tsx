@@ -204,7 +204,7 @@ export default function BenchmarkReportPage() {
         <footer className="mt-12 pt-8 border-t border-neutral-200">
 
           <p className="text-neutral-600 text-sm">
-            This report is published by PreYT Research Team — Packaging Intelligence & Data Science.
+            This report is published by the PreYT Research Team.
             <Link href="/contact" className="font-medium text-red-600 underline underline-offset-2 hover:text-red-700">
               Contact us
             </Link>

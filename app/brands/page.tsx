@@ -3,8 +3,8 @@ import { ComingSoonLight } from "@/components/landing/coming-soon-light"
 import { BreadcrumbSchema } from "@/components/seo/json-ld"
 
 export const metadata: Metadata = {
-  title: "PreYT for Brand Channels — Corporate Video Packaging Intelligence",
-  description: "Enterprise video packaging intelligence for brand marketing teams. Benchmark corporate YouTube packaging against top consumer content creators.",
+  title: "PreYT for Brand Channels",
+  description: "Test YouTube titles and thumbnails for brand and marketing channels against real feeds before publishing.",
   robots: {
     index: false,
     follow: true,

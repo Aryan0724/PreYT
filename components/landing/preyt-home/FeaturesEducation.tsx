@@ -65,9 +65,9 @@ const workflowSteps = [
     ],
   },
   {
-    title: "4. Score with proven 10× Outlier formulas",
-    body: "Filter repeatable structures from outlier breakouts in tech, finance, and deep-dive essays, then apply them to your title queue.",
-    stageTag: "10× Outlier Desk",
+    title: "4. Borrow from breakout titles in your niche",
+    body: "Filter repeatable title patterns from breakout videos in tech, finance, and deep-dive essays, then adapt them to your video.",
+    stageTag: "Breakout Library",
     queueCards: [
       { tag: "Formula #04", title: "Contrarian Cost Audit ('Replaced Paid Stack')", meta: "8.4× channel baseline" },
       { tag: "Rewrite", title: "3 concise under-50-char variations generated", meta: "Tested on desktop & mobile" },

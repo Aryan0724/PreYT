@@ -7,7 +7,7 @@ import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo
 
 export const metadata: Metadata = {
   title: {
-    absolute: "PreYT vs vidIQ: Pre-Upload Packaging vs Tag Tools",
+    absolute: "PreYT vs vidIQ: Pre-Upload Checks vs Tag Tools | PreYT",
   },
   description: "Objective comparison of PreYT and vidIQ. Discover why modern YouTube algorithms prioritize visual glanceability over keyword tags.",
   alternates: {
@@ -50,7 +50,7 @@ export default function VidIQComparisonPage() {
   return (
     <div className="min-h-screen bg-white text-neutral-900 selection:bg-red-100 selection:text-red-900">
       <SoftwareAppSchema
-        name="PreYT Packaging Intelligence"
+        name="PreYT"
         description="Pre-upload visual prediction and outlier detection engine for YouTube creators."
         applicationCategory="BusinessApplication"
       />

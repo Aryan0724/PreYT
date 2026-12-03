@@ -269,7 +269,7 @@ export function Footer({
               onNavigate("#outliers");
             }}
           >
-            10× Outlier Library
+            Breakout Title Library
           </a>
           <a
             href="#ai"
