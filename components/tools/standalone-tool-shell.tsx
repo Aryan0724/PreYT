@@ -20,6 +20,8 @@ interface StandaloneToolShellProps {
   title: string
   accentTitle: string
   description: string
+  compact?: boolean
+  toolAboveFold?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -28,6 +30,8 @@ export function StandaloneToolShell({
   title,
   accentTitle,
   description,
+  compact = false,
+  toolAboveFold,
   children,
 }: StandaloneToolShellProps) {
   const router = useRouter()
@@ -72,7 +76,7 @@ export function StandaloneToolShell({
           className="hero"
           style={{
             minHeight: "auto",
-            paddingBottom: "56px",
+            paddingBottom: compact ? "20px" : "56px",
           }}
         >
           <Header
@@ -81,7 +85,13 @@ export function StandaloneToolShell({
             onOpenAuth={() => handleOpenAuth("nav")}
           />
 
-          <div className="hero-copy" style={{ marginTop: "48px", paddingBottom: "8px" }}>
+          <div
+            className="hero-copy"
+            style={{
+              marginTop: compact ? "20px" : "48px",
+              paddingBottom: compact ? "4px" : "8px",
+            }}
+          >
             <div style={{ marginBottom: "18px" }}>
               <Link
                 href="/blog"
@@ -124,13 +134,18 @@ export function StandaloneToolShell({
             >
               {description}
             </p>
+            {toolAboveFold && (
+              <div style={{ maxWidth: "680px", width: "100%", margin: "22px auto 0", textAlign: "left" }}>
+                {toolAboveFold}
+              </div>
+            )}
           </div>
 
           <BlackHole />
         </section>
       </div>
 
-      <main className="relative z-10 flex-1 bg-[#F6F8FB] border-t border-[#EAEFF4] py-10 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <main className={`relative z-10 flex-1 bg-[#F6F8FB] border-t border-[#EAEFF4] ${compact ? "py-5 sm:py-6" : "py-10 sm:py-12"} px-4 sm:px-6 lg:px-8`}>
         <div className="max-w-5xl mx-auto">{children}</div>
       </main>
 

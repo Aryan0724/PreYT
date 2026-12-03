@@ -7,22 +7,22 @@ import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Trophy, Layers } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Free YouTube Thumbnail Tester: Compare A/B Variants",
-  description: "Compare YouTube thumbnail variants side-by-side on simulated mobile and desktop feeds. Check contrast, subject size and safe zones before you publish. No login required.",
+  title: "YouTube Thumbnail Tester",
+  description: "Preview and compare two YouTube thumbnail drafts on mobile and desktop feeds, check dark-mode contrast, and verify the bottom-right safe zone before you upload.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/youtube-thumbnail-tester",
   },
   openGraph: {
-    title: "Free YouTube Thumbnail Tester | PreYT Creator Intelligence",
-    description: "Compare thumbnail variants side-by-side on mobile and desktop feeds with instant contrast and safe-zone scores.",
+    title: "YouTube Thumbnail Tester | PreYT",
+    description: "Compare thumbnail drafts side-by-side on mobile and desktop feeds with contrast and safe-zone checks.",
     url: "https://preyt.integralgroups.in/youtube-thumbnail-tester",
     siteName: "PreYT",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free YouTube Thumbnail Tester | Compare A/B Variants",
-    description: "Compare thumbnail variants side-by-side on mobile and desktop feeds with instant contrast and safe-zone scores.",
+    title: "YouTube Thumbnail Tester | PreYT",
+    description: "Compare thumbnail drafts side-by-side on mobile and desktop feeds with contrast and safe-zone checks.",
   }
 }
 
@@ -48,14 +48,15 @@ const THUMBNAIL_TESTER_FAQS = [
 export default function YouTubeThumbnailTesterPage() {
   return (
     <StandaloneToolShell
-      badge="A/B Split Comparison Lab"
-      title="YouTube Thumbnail Tester:"
-      accentTitle="Compare Variants Before Publishing"
-      description="Compare two thumbnail & title options side-by-side in Dark and Light YouTube feeds to pick the clear winner before upload."
+      compact
+      badge="Thumbnail Previewer"
+      title="Test your YouTube thumbnail"
+      accentTitle="in the real feed before upload"
+      description="Upload two drafts below to check mobile feed legibility, dark-mode contrast, and the bottom-right duration badge safe zone."
     >
       <SoftwareAppSchema
         name="PreYT YouTube Thumbnail Tester"
-        description="Free online YouTube thumbnail test and comparison tool for side-by-side A/B evaluation on mobile feeds."
+        description="Free online YouTube thumbnail tester for side-by-side previewing on mobile and desktop feeds."
         applicationCategory="DesignApplication"
       />
       <BreadcrumbSchema
@@ -67,11 +68,7 @@ export default function YouTubeThumbnailTesterPage() {
       />
       <FaqSchema items={THUMBNAIL_TESTER_FAQS} />
 
-      <p className="mb-8 max-w-2xl text-sm leading-relaxed text-neutral-600">
-        A YouTube thumbnail tester shows how two drafts look at the size viewers actually see them — in mobile and desktop feeds, in light and dark mode — so you can fix a weak card before you upload. It checks contrast, legibility and the timestamp safe zone. It does not predict views or clicks.
-      </p>
-
-      {/* Interactive Thumbnail Tester Tool */}
+      {/* Interactive Thumbnail Tester Tool (above the fold) */}
       <ThumbnailTester />
 
         {/* Technical Architecture Deep Dive */}
