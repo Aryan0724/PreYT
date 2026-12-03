@@ -64,7 +64,7 @@ export async function GET() {
 
 > PreYT is a free pre-upload research toolkit for YouTube creators. Each guide explains one packaging problem — a title, a thumbnail, a video idea — and embeds the tool that tests it.
 
-PreYT writes practical, hedged guidance. It does not claim that a score predicts YouTube performance, and it does not publish invented statistics. Every tool is free during early access, with no account required.
+PreYT writes practical, hedged guidance. It does not claim that a score predicts YouTube performance, and it does not publish invented statistics. Try 3 checks without an account, or sign in free for 150 monthly credits.
 
 ## Tools
 ${toolLines}
@@ -76,7 +76,7 @@ ${toolLines}
 ${guideLines}
 
 ## About
-- [Pricing](${SITE}/pricing): everything is free during early access; no card required.
+- [Pricing](${SITE}/pricing): Free (3 checks without an account, 150 credits/month), Pro (₹1,299/month), and Pro Max (₹2,499/month).
 - [How PreYT works](${SITE}/features): what each tool checks and what it does not.
 - [Resource hub](${SITE}/blog): the full guide index.
 - [RSS feed](${SITE}/feed.xml): the same guides as RSS.

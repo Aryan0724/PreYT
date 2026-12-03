@@ -202,7 +202,7 @@ export default function TermsPage() {
               </h2>
               <div className="space-y-2 text-xs sm:text-sm text-neutral-600">
                 <p>
-                  <strong>1. Subscription Terms:</strong> Paid subscriptions (Creator Pro and Studio tiers) are billed on a recurring monthly or annual basis. By subscribing, you authorize PreYT&apos;s payment processors to charge your selected payment method on each billing renewal date.
+                  <strong>1. Subscription Terms:</strong> Paid subscriptions (Pro and Pro Max tiers) are billed on a recurring monthly or annual basis. By subscribing, you authorize PreYT&apos;s payment processors to charge your selected payment method on each billing renewal date.
                 </p>
                 <p>
                   <strong>2. Cancellation:</strong> You can cancel your subscription at any time directly through your Account Settings. Cancellation prevents future billing cycles from charging; your paid features remain active until the end of your prepaid billing period.

@@ -155,7 +155,7 @@ That honesty is the point. A tool that reports a confidence interval or a predic
 ## Frequently Asked Questions
 
 ### Is PreYT free?
-The browser checks are free during early access. There is no card required for the basic tools.
+The browser checks include 3 free checks without an account, and 150 credits/month with a free account.
 
 ### Does PreYT need my YouTube login?
 No. The public checks work on a title or an image you supply. Nothing needs channel credentials.
@@ -9830,7 +9830,7 @@ It measures contrast, luminance and legibility on a thumbnail draft and reports 
 
 ### Is the YouTube thumbnail analyzer free?
 
-The browser checks are free during early access. There is no card required for the basic tools.
+The browser checks include 3 free checks without an account, and 150 credits/month with a free account.
 
 ### Can the thumbnail analyzer tell me if my thumbnail is good?
 
@@ -9905,7 +9905,7 @@ It checks title length, word count and front loaded promise against the mobile r
 
 ### Is the YouTube title analyzer free?
 
-The browser checks are free during early access. There is no card required for the basic tools.
+The browser checks include 3 free checks without an account, and 150 credits/month with a free account.
 
 ### Can the title analyzer tell me if my title is good?
 

@@ -3,66 +3,32 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import { Check, ArrowRight, Sparkles } from "lucide-react"
+import { FREE, PLANS } from "@/lib/plans"
 
 export function NotionPricing() {
-  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("yearly")
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly")
 
-  const tiers = [
-    {
-      name: "Free Starter",
-      price: "$0",
-      period: "forever",
-      description: "Everything you need to audit your packaging before you publish.",
-      features: [
-        "Interactive Title Character Diagnostic",
-        "Mobile 54-Char Cutoff Marker",
-        "YouTube Dark Mode Contrast Scorer",
-        "Timestamp Margin Collision Check",
-        "3 Comprehensive Audits / Day",
-        "Community Roadmap Access"
-      ],
-      cta: "Try Instantly (No Login)",
-      href: "/dashboard/analyze",
-      popular: false
-    },
-    {
-      name: "Creator Pro",
-      price: billingPeriod === "yearly" ? "$12" : "$16",
-      period: "/ month",
-      billed: billingPeriod === "yearly" ? "Billed annually ($144/yr)" : "Billed monthly",
-      description: "For serious creators who publish weekly and want maximum CTR.",
-      features: [
-        "Unlimited Packaging Audits",
-        "Full iPhone & Desktop Feed Simulator",
-        "Outlier Database (Full Niche Access)",
-        "PreYT AI: 10 High-CTR Title Hooks per Audit",
-        "Title vs Thumbnail Synergy Radar",
-        "Historical Packaging Trend Tracking",
-        "Priority Engine Processing"
-      ],
-      cta: "Start 7-Day Free Trial",
-      href: "/signup?intent=pro_tier",
-      popular: true
-    },
-    {
-      name: "Studio & Agency",
-      price: billingPeriod === "yearly" ? "$39" : "$49",
-      period: "/ month",
-      billed: billingPeriod === "yearly" ? "Billed annually ($468/yr)" : "Billed monthly",
-      description: "For production teams, agency thumbnail designers, and multi-channel networks.",
-      features: [
-        "Everything in Creator Pro",
-        "Up to 5 Team Members",
-        "Multi-Channel Workspaces",
-        "Exportable PDF Client Packaging Reports",
-        "Channel DNA Packaging Presets",
-        "Dedicated Packaging Specialist Support"
-      ],
-      cta: "Contact Studio Team",
-      href: "/contact?intent=studio_inquiry",
-      popular: false
-    }
-  ]
+  const tiers = PLANS.map((plan) => ({
+    name: plan.name,
+    price: `₹${(billingPeriod === "yearly" ? plan.yearlyInr : plan.priceInr).toLocaleString("en-IN")}`,
+    period: plan.priceInr === 0 ? plan.period : billingPeriod === "yearly" ? "/ year" : `/ ${plan.period}`,
+    billed:
+      plan.priceInr === 0
+        ? `${FREE.accountCreditsPerMonth} credits/month with a free account`
+        : billingPeriod === "yearly"
+          ? "Billed annually (2 months free)"
+          : "Billed monthly",
+    description:
+      plan.id === "free"
+        ? `Run ${FREE.noLoginChecks} checks without an account, or sign in free for ${FREE.accountCreditsPerMonth} credits/month.`
+        : plan.id === "pro"
+          ? "For regular YouTube creators running weekly title, thumbnail, and competitor checks."
+          : "For multi-channel creators and teams tracking more channels and competitors.",
+    features: [...plan.features],
+    cta: plan.cta,
+    href: plan.id === "free" ? "/tools/packaging-audit" : "/pricing",
+    popular: plan.popular,
+  }))
 
   return (
     <section id="pricing" className="py-20 bg-[#FAF9F6] border-t border-b border-[#E8E7E4] text-[#191919]">

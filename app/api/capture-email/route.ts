@@ -238,7 +238,7 @@ function buildChecklistReport(source: string) {
     ${metaRows(rows)}
     ${bulletList(CHECKLIST, "Before you hit publish:")}
     <p class="paragraph">
-      Each point maps to a free tool. If a thumbnail fails the size or contrast checks, run it through the analyzer. If a title gets cut off, run it through the title analyzer. Both are free during early access, no card.
+      Each point maps to a free tool. If a thumbnail fails the size or contrast checks, run it through the analyzer. If a title gets cut off, run it through the title analyzer. Both include 3 free checks without an account.
     </p>
     <a href="${SITE}/youtube-thumbnail-analyzer" class="btn">Check my thumbnail &rarr;</a>
     <p class="paragraph" style="margin-top:20px;">
@@ -269,7 +269,7 @@ function buildNewsletterWelcome(source: string) {
     ${metaRows(rows)}
     ${bulletList(CHECKLIST, "Before you hit publish:")}
     <p class="paragraph">
-      Each point maps to a free tool. The thumbnail analyzer checks contrast, luminance and the duration-badge safe zone at real feed size. The title analyzer shows exactly where a phone cuts your title. Both run in the browser, free during early access, no card.
+      Each point maps to a free tool. The thumbnail analyzer checks contrast, luminance and the duration-badge safe zone at real feed size. The title analyzer shows exactly where a phone cuts your title. Both run in the browser with 3 free checks without an account.
     </p>
     <a href="${SITE}/youtube-thumbnail-analyzer" class="btn">Check my thumbnail &rarr;</a>
     <p class="paragraph" style="margin-top:20px;">

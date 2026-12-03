@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { FREE, PLANS } from "@/lib/plans";
+import { track } from "@/lib/analytics";
 
 export interface PublicPricingTier {
   id: string;
@@ -16,97 +19,40 @@ export interface PublicPricingTier {
   popular: boolean;
 }
 
-const defaultPricingTiers: PublicPricingTier[] = [
-  {
-    id: "free",
-    name: "Free Starter",
-    monthlyPrice: "$0",
-    yearlyPrice: "$0",
-    period: "forever",
-    monthlyBilled: "No credit card required",
-    yearlyBilled: "No credit card required",
-    desc: "Quick pre-upload checks for any creator who wants to publish with confidence.",
-    features: [
-      "Interactive Title Character Diagnostic",
-      "Mobile 50-Char Cutoff Simulator",
-      "Dark Mode Contrast Scorer",
-      "14:20 Timestamp Corner Guard",
-      "3 Packaging Audits / Day",
-    ],
-    cta: "Start Free Check",
-    popular: false,
-  },
-  {
-    id: "pro",
-    name: "Creator Pro",
-    monthlyPrice: "$16",
-    yearlyPrice: "$12",
-    period: "/ month",
-    monthlyBilled: "Billed monthly",
-    yearlyBilled: "Billed annually ($144/yr)",
-    desc: "Unlimited audits, AI hooks, and outlier research for weekly YouTube creators.",
-    features: [
-      "Unlimited Packaging Audits",
-      "iPhone, Desktop & Dark Mode Simulator",
-      "Full 10× Outlier Niche Library",
-      "PreYT AI: 10 High-CTR Hooks per Audit",
-      "30s Script-to-Thumbnail Retention Shield",
-      "Historical Channel Intelligence",
-    ],
-    cta: "Continue with Google · Free Trial",
-    popular: true,
-  },
-  {
-    id: "agency",
-    name: "Studio & Agency",
-    monthlyPrice: "$49",
-    yearlyPrice: "$39",
-    period: "/ month",
-    monthlyBilled: "Billed monthly",
-    yearlyBilled: "Billed annually ($468/yr)",
-    desc: "For production teams, thumbnail designers, and multi-channel creator studios.",
-    features: [
-      "Everything in Creator Pro",
-      "Up to 5 Team Members",
-      "Multi-Channel Workspaces",
-      "Shared Designer Review & Approvals",
-      "Channel DNA Packaging Presets",
-      "Priority Engine & Support",
-    ],
-    cta: "Open Studio Workspace",
-    popular: false,
-  },
-];
+const PLAN_DESCRIPTIONS: Record<(typeof PLANS)[number]["id"], string> = {
+  free: `Run ${FREE.noLoginChecks} checks without an account, or sign in free for ${FREE.accountCreditsPerMonth} credits/month.`,
+  pro: "For regular YouTube creators running weekly title, thumbnail, and competitor checks.",
+  pro_max: "For multi-channel creators and teams tracking more channels and competitors.",
+};
+
+function formatInr(amount: number) {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
 
 export function PricingSection({
   onOpenAuth,
-  tiers: customTiers,
+  onJumpToChecker,
   heading,
   subheading,
 }: {
   onOpenAuth: () => void;
+  onJumpToChecker?: () => void;
   tiers?: PublicPricingTier[];
   heading?: string;
   subheading?: string;
 }) {
-  const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
-  const sourceTiers = customTiers && customTiers.length > 0 ? customTiers : defaultPricingTiers;
-
-  const tiers = sourceTiers.map((t) => ({
-    ...t,
-    price: billing === "yearly" ? t.yearlyPrice : t.monthlyPrice,
-    billed: billing === "yearly" ? t.yearlyBilled : t.monthlyBilled,
-  }));
+  const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
 
   return (
     <section className="dark-page" id="pricing" style={{ paddingBottom: 0 }}>
       <div className="pricing-section-wrap">
         <div className="pricing-eyebrow">
-          <span className="pricing-eyebrow-pill">SIMPLE PRICING</span>
+          <span className="pricing-eyebrow-pill">PRICING</span>
         </div>
         <h2 className="pricing-heading">{heading || "Pricing"}</h2>
         <p className="pricing-subhead">
-          {subheading || "Choose the plan that matches your workflow — no hidden fees, no surprises."}
+          {subheading ||
+            `Start with ${FREE.noLoginChecks} checks without an account. Free account gives ${FREE.accountCreditsPerMonth} credits/month.`}
         </p>
 
         {/* Toggle */}
@@ -116,48 +62,88 @@ export function PricingSection({
             type="button"
             className={`toggle-track ${billing === "yearly" ? "is-yearly" : ""}`}
             aria-pressed={billing === "yearly"}
+            aria-label="Toggle annual billing"
             onClick={() => setBilling(billing === "yearly" ? "monthly" : "yearly")}
           >
             <span className="toggle-thumb" />
           </button>
           <span className={billing === "yearly" ? "is-active" : ""}>
-            Yearly <span style={{ color: "#22c55e", marginLeft: 4 }}>Save 25%</span>
+            Yearly <span style={{ color: "#22c55e", marginLeft: 4 }}>2 months free</span>
           </span>
         </div>
 
         {/* Cards */}
         <div className="plans">
-          {tiers.map((tier) => (
-            <article key={tier.name} className={`plan-card ${tier.popular ? "plan-popular" : ""}`}>
-              {tier.popular && <span className="plan-popular-badge">Recommended</span>}
-              <div>
-                <h3 className="plan-name">{tier.name}</h3>
-                <p className="plan-desc">{tier.desc}</p>
-              </div>
+          {PLANS.map((tier) => {
+            const isYearly = billing === "yearly";
+            const amount = isYearly ? tier.yearlyInr : tier.priceInr;
+            const periodLabel =
+              tier.priceInr === 0
+                ? tier.period
+                : isYearly
+                  ? "/ year"
+                  : `/ ${tier.period}`;
+            const billedLabel =
+              tier.priceInr === 0
+                ? `${FREE.accountCreditsPerMonth} credits/month with a free account`
+                : isYearly
+                  ? `Billed annually (₹${Math.round(tier.yearlyInr / 12).toLocaleString("en-IN")}/mo equivalent)`
+                  : "Billed monthly via Razorpay";
 
-              <div className="plan-price-block">
-                <span className="plan-price">{tier.price}</span>
-                <span className="plan-price-unit">{tier.period}</span>
-              </div>
-              <p className="plan-billed">{tier.billed}</p>
-
-              <button
-                type="button"
-                className="plan-cta"
-                onClick={onOpenAuth}
+            return (
+              <article
+                key={tier.id}
+                className={`plan-card ${tier.popular ? "plan-popular" : ""}`}
               >
-                {tier.cta} →
-              </button>
+                {tier.popular && <span className="plan-popular-badge">Popular</span>}
+                <div>
+                  <h3 className="plan-name">{tier.name}</h3>
+                  <p className="plan-desc">{PLAN_DESCRIPTIONS[tier.id]}</p>
+                </div>
 
-              <div className="plan-divider" />
+                <div className="plan-price-block">
+                  <span className="plan-price">{formatInr(amount)}</span>
+                  <span className="plan-price-unit">{periodLabel}</span>
+                </div>
+                <p className="plan-billed">{billedLabel}</p>
 
-              <ul className="plan-features">
-                {tier.features.map((feat) => (
-                  <li key={feat}>{feat}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
+                {tier.id === "free" ? (
+                  <button
+                    type="button"
+                    className="plan-cta"
+                    onClick={() => {
+                      track("cta_click", { location: "pricing", label: tier.cta });
+                      if (onJumpToChecker) {
+                        onJumpToChecker();
+                      } else {
+                        onOpenAuth();
+                      }
+                    }}
+                  >
+                    {tier.cta} →
+                  </button>
+                ) : (
+                  <Link
+                    href="/pricing"
+                    className="plan-cta"
+                    onClick={() =>
+                      track("cta_click", { location: "pricing", label: tier.cta })
+                    }
+                  >
+                    {tier.cta} →
+                  </Link>
+                )}
+
+                <div className="plan-divider" />
+
+                <ul className="plan-features">
+                  {tier.features.map((feat) => (
+                    <li key={feat}>{feat}</li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

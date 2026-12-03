@@ -108,7 +108,7 @@ export default function WaitlistPage() {
 
             <div className="space-y-3">
               {[
-                { icon: Zap, label: "Free during early access — no card required" },
+                { icon: Zap, label: "3 free checks without an account · 150 credits/month free" },
                 { icon: Sparkles, label: "Pre-upload checks for titles, thumbnails and feed preview" },
                 { icon: ChevronRight, label: "Research tools for ideas and content gaps" },
                 { icon: ChevronRight, label: "Product updates when new checks ship" },
@@ -138,7 +138,7 @@ export default function WaitlistPage() {
                     <CheckCircle2 className="w-10 h-10" />
                   </div>
                   <h3 className="font-display text-3xl font-bold mb-2 text-zinc-900">Request received.</h3>
-                  <p className="text-zinc-500 text-xs font-mono mb-8">We&apos;ve recorded your details. PreYT is free during early access — you can use the tools while we review requests.</p>
+                  <p className="text-zinc-500 text-xs font-mono mb-8">We&apos;ve recorded your details. You can use our free tools right away while we review requests.</p>
 
                   <button
                     onClick={resetForm}

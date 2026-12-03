@@ -702,7 +702,7 @@ export default function FeaturesPage() {
                 Audit your video packaging before you press record.
               </h2>
               <p className="text-base text-white/70 max-w-xl mx-auto">
-                No credit card required. Free early access for creators. Test your thumbnail, title, and transcript hook in 30 seconds.
+                Test 3 checks without an account, or sign in free for 150 monthly credits. Check your thumbnail, title, and intro hook in 30 seconds.
               </p>
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <Link

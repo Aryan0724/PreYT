@@ -6,6 +6,7 @@ import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
+import { FREE } from "@/lib/plans"
 
 const SLUG = "why-did-we-lose-our-name"
 
@@ -65,7 +66,7 @@ export default function WhyDidWeLoseOurNamePage() {
   const cta = {
     eyebrow: "MAKE YOUR CHANNEL RECOGNISABLE",
     headline: "Check how your thumbnail reads in the feed",
-    body: "Run your thumbnail through the analyzer for contrast, luminance, and feed-size legibility — 3 free guest runs, or unlock 150 free monthly credits.",
+    body: `Run your thumbnail through the analyzer for contrast, luminance, and feed-size legibility — ${FREE.noLoginChecks} checks without an account, or ${FREE.accountCreditsPerMonth} credits/month with a free account.`,
     href: "/youtube-thumbnail-analyzer",
     button: "Analyze my thumbnail",
     tool: "thumbnail-analyzer",

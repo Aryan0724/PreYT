@@ -11,6 +11,7 @@ import "@/components/landing/preyt-home/styles/final-polish.css"
 import { Header } from "@/components/landing/preyt-home/Header"
 import { Footer } from "@/components/landing/preyt-home/Footer"
 import { BlackHole } from "@/components/landing/preyt-home/BlackHole"
+import { FREE } from "@/lib/plans"
 
 interface StandaloneToolShellProps {
   badge: string
@@ -90,7 +91,7 @@ export function StandaloneToolShell({
             </div>
 
             <div className="eyebrow">
-              <span>3 FREE RUNS</span>
+              <span>{FREE.noLoginChecks} FREE CHECKS</span>
               {badge}
             </div>
 

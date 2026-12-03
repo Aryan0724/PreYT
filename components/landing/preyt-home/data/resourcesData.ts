@@ -112,7 +112,7 @@ export const comparisonGuides: ComparisonGuide[] = [
       {
         aspect: "Pricing model",
         legacy: "Per-channel pro extensions",
-        preyt: "Free starter + multi-channel creator plans",
+        preyt: "Free tier (150 credits/mo) + Pro & Pro Max plans",
       },
     ],
     takeaways: [

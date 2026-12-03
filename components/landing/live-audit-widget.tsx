@@ -15,6 +15,7 @@ import {
   Check,
   ShieldCheck
 } from "lucide-react"
+import { FREE } from "@/lib/plans"
 
 interface SamplePreset {
   id: string
@@ -316,8 +317,8 @@ export function LiveAuditWidget() {
             {/* Seamless Post-Audit Account Creation CTA */}
             <div className="p-4 rounded-2xl bg-red-50/60 border border-red-200/80 flex items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5">
-                <span className="font-bold text-red-950">Save this report &amp; audit unlimited videos</span>
-                <p className="text-[11px] text-neutral-600">Free forever tier · No credit card required</p>
+                <span className="font-bold text-red-950">Save this report &amp; check more videos</span>
+                <p className="text-[11px] text-neutral-600">Free account · {FREE.accountCreditsPerMonth} credits/month</p>
               </div>
               <Link
                 href="/signup"

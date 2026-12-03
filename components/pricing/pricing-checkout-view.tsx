@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { CheckCircle2, ArrowRight, Sparkles, ShieldCheck, Zap, Coins } from "lucide-react"
 import { getStoredSession } from "@/lib/api/auth"
+import { FREE } from "@/lib/plans"
 import {
   RAZORPAY_CATALOG,
   RazorpayPlanItemId,
@@ -106,27 +107,27 @@ export function PricingCheckoutView() {
                 Starter
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-700 text-[11px] font-semibold">
-                150 PC / month
+                {FREE.accountCreditsPerMonth} PC / month
               </span>
             </div>
             <h2 className="text-2xl font-black text-neutral-950">Free</h2>
             <p className="text-sm text-neutral-600 mt-1">
-              Test pre-upload title cutoffs, thumbnail safe zones, and basic Channel DNA.
+              {FREE.noLoginChecks} checks without an account, then {FREE.accountCreditsPerMonth} credits/month with a free account.
             </p>
 
             <div className="mt-6 flex items-baseline gap-2">
               <span className="text-4xl font-black text-neutral-950">₹0</span>
-              <span className="text-xs text-neutral-500 font-mono">/ $0 forever</span>
+              <span className="text-xs text-neutral-500 font-mono">forever</span>
             </div>
-            <p className="text-xs text-neutral-500 mt-1">No card required</p>
+            <p className="text-xs text-neutral-500 mt-1">Free account</p>
 
             <ul className="mt-6 space-y-2.5 text-sm text-neutral-700">
               {[
-                "150 PreYT Credits monthly",
+                `${FREE.noLoginChecks} checks without an account`,
+                `${FREE.accountCreditsPerMonth} credits/month with a free account`,
                 "1 connected channel · 2 competitors",
                 "7-day analysis history",
-                "Thumbnail, title & packaging audits",
-                "Limited script & hook checks",
+                "Title mobile cutoff & thumbnail checks",
               ].map((feat) => (
                 <li key={feat} className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />

@@ -6,6 +6,7 @@ import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
+import { FREE } from "@/lib/plans"
 
 const SLUG = "youtube-thumbnail-blurry-on-mobile"
 
@@ -73,7 +74,7 @@ export default function BlurryOnMobilePage() {
   const cta = {
     eyebrow: "FEED-SIZE DIAGNOSTIC",
     headline: "Sharp at full size, readable at feed size",
-    body: "The mobile feed simulator and analyzer show your card at real display dimensions next to measured contrast — 3 free guest runs, or 150 free credits/mo.",
+    body: `The mobile feed simulator and analyzer show your card at real display dimensions next to measured contrast — ${FREE.noLoginChecks} checks without an account, or ${FREE.accountCreditsPerMonth} credits/month with a free account.`,
     href: "/tools/youtube-feed-preview",
     button: "Open Feed Preview",
     tool: "thumbnail-analyzer",

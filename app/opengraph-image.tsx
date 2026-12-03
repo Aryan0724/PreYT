@@ -113,7 +113,7 @@ export default function Image() {
 
         {/* Footer row: tagline + free badge */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ color: "#737373", fontSize: 21 }}>Free during Early Access · No account required</div>
+          <div style={{ color: "#737373", fontSize: 21 }}>Free checks · No account required</div>
           <div
             style={{
               color: "#ef4444",

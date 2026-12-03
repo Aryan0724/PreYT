@@ -4,6 +4,7 @@ import { Check, X, ArrowRight, ShieldCheck, Sparkles, Eye, Zap, Layers } from "l
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
+import { FREE } from "@/lib/plans"
 
 export const metadata: Metadata = {
   title: {
@@ -172,7 +173,7 @@ export default function OneOfTenComparisonPage() {
                   <tr>
                     <td className="p-4 font-medium text-neutral-900">Pricing Accessibility</td>
                     <td className="p-4 text-neutral-700 font-semibold bg-red-50/30">
-                      Free tier available; Creator Pro at $19/mo
+                      Free tier ({FREE.noLoginChecks} no-login checks, {FREE.accountCreditsPerMonth} credits/mo); Pro at ₹1,299/mo
                     </td>
                     <td className="p-4 text-neutral-600">$39/mo (Starter) to $99/mo (Pro)</td>
                   </tr>

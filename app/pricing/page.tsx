@@ -5,18 +5,21 @@ import { Footer } from "@/components/landing/footer"
 import { FaqSchema, BreadcrumbSchema } from "@/components/seo/json-ld"
 import { ShieldCheck, Sparkles } from "lucide-react"
 import { PricingCheckoutView } from "@/components/pricing/pricing-checkout-view"
+import { FREE, PLANS } from "@/lib/plans"
 
 export const metadata: Metadata = {
-  title: "Pricing & PreYT Credits — Free, Pro & Pro Max",
+  title: {
+    absolute: "Pricing | PreYT",
+  },
   description:
-    "PreYT subscription plans (Free, Pro ₹1,299/$15, Pro Max ₹2,499/$30) and 12-month PreYT Credit top-up packs powered by Razorpay.",
+    `PreYT plans: Free (${FREE.noLoginChecks} checks without an account, ${FREE.accountCreditsPerMonth} credits/month), Pro (₹1,299/month), and Pro Max (₹2,499/month).`,
   alternates: {
     canonical: "https://preyt.integralgroups.in/pricing",
   },
   openGraph: {
-    title: "PreYT Pricing — Free, Pro & Pro Max",
+    title: "Pricing | PreYT",
     description:
-      "Monthly PreYT Credits for thumbnail analysis, title diagnostics, packaging audits, and outlier intelligence.",
+      `PreYT plans: Free (${FREE.accountCreditsPerMonth} credits/month), Pro (₹1,299/month), and Pro Max (₹2,499/month).`,
     url: "https://preyt.integralgroups.in/pricing",
     siteName: "PreYT",
     type: "website",
@@ -27,7 +30,7 @@ const PRICING_FAQS = [
   {
     question: "How do PreYT Credits (PC) work?",
     answer:
-      "Every plan includes a monthly allowance of PreYT Credits (150 on Free, 2,000 on Pro, 5,000 on Pro Max). Simple title checks cost 5 PC, thumbnail analyses cost 10 PC, full packaging audits cost 25 PC, and deep research reports cost 75 PC.",
+      `Every plan includes a monthly allowance of PreYT Credits (${FREE.accountCreditsPerMonth} on ${PLANS[0].name}, 2,000 on ${PLANS[1].name}, 5,000 on ${PLANS[2].name}). Simple title checks cost 5 PC, thumbnail analyses cost 10 PC, full packaging audits cost 25 PC, and deep research reports cost 75 PC.`,
   },
   {
     question: "What happens if I run out of monthly credits?",
@@ -69,8 +72,7 @@ export default function PricingPage() {
             Simple creator plans. <span className="text-red-600">Pay only for scale.</span>
           </h1>
           <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
-            Start free with 150 monthly PreYT Credits, upgrade to Pro or Pro Max anytime, or add 12-month credit
-            top-ups with instant Razorpay checkout.
+            Try {FREE.noLoginChecks} checks without an account, get {FREE.accountCreditsPerMonth} monthly PreYT Credits with a free account, or upgrade to Pro or Pro Max anytime.
           </p>
         </div>
 

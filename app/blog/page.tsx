@@ -6,6 +6,7 @@ import { getAllPosts, getAllCategories } from "@/lib/blog-data"
 import { BlogTopAnnouncement } from "@/components/blog/blog-top-announcement"
 import { BlogIndexClient } from "@/components/blog/blog-index-client"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
+import { FREE } from "@/lib/plans"
 import { ArrowRight, Sparkles } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -121,20 +122,20 @@ export default function BlogIndexPage() {
             <div className="space-y-2 max-w-xl text-center md:text-left">
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#ff734a] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Pre-Upload Packaging Studio · 150 Free Credits/mo</span>
+                <span>Pre-Upload Packaging Studio · {FREE.accountCreditsPerMonth} Free Credits/mo</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Test your draft before hitting upload
               </h3>
               <p className="text-xs sm:text-sm text-neutral-400">
-                Try any PreYT diagnostic tool straight from our guides — get 3 free guest checks or sign in free for 150 monthly credits.
+                Try any PreYT diagnostic tool straight from our guides — get {FREE.noLoginChecks} free guest checks or sign in free for {FREE.accountCreditsPerMonth} monthly credits.
               </p>
             </div>
             <Link
               href="/login?redirect=/onboarding"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e5381b] hover:bg-[#cf2f15] text-white font-bold text-xs tracking-wide transition-colors shrink-0"
             >
-              Start Free (150 Credits/mo) <ArrowRight className="w-4 h-4" />
+              Start Free ({FREE.accountCreditsPerMonth} Credits/mo) <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 

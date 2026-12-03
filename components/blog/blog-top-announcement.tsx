@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Sparkles, X } from "lucide-react"
 import { trackFunnelEvent } from "@/lib/analytics/events"
+import { FREE } from "@/lib/plans"
 
 const DISMISS_KEY = "preyt_blog_top_bar_dismissed"
 
@@ -27,7 +28,7 @@ export function BlogTopAnnouncement({ source = "blog" }: { source?: string }) {
           <Sparkles className="w-3.5 h-3.5 text-[#ff734a] shrink-0" />
           <p className="truncate font-medium text-neutral-200">
             <span className="font-bold text-white">Pre-Upload Packaging Studio:</span>{" "}
-            Check mobile title cutoffs, contrast &amp; safe zones — 150 free monthly credits
+            Check mobile title cutoffs, contrast &amp; safe zones — {FREE.accountCreditsPerMonth} free monthly credits
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">

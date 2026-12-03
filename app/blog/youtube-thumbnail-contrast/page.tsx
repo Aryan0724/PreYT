@@ -6,6 +6,7 @@ import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
+import { FREE } from "@/lib/plans"
 
 const SLUG = "youtube-thumbnail-contrast"
 
@@ -78,7 +79,7 @@ export default function ThumbnailContrastPage() {
   const cta = {
     eyebrow: "MEASURE, THEN DECIDE",
     headline: "Stop guessing about contrast — measure it",
-    body: "Check subject-to-background ratio, average luminance, and dark-mode edge separation in 30 seconds. 3 free guest runs, or 150 free credits/mo.",
+    body: `Check subject-to-background ratio, average luminance, and dark-mode edge separation in 30 seconds. ${FREE.noLoginChecks} checks without an account, or ${FREE.accountCreditsPerMonth} credits/month with a free account.`,
     href: "/youtube-thumbnail-analyzer",
     button: "Open Contrast Analyzer",
     tool: "thumbnail-analyzer",

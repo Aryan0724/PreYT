@@ -5,6 +5,7 @@ import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { CheckCircle2, XCircle, ArrowRight } from "lucide-react"
+import { FREE } from "@/lib/plans"
 
 export const metadata: Metadata = {
   title: "PreYT vs vidIQ & TubeBuddy: Which YouTube Tool Do You Need?",
@@ -37,7 +38,7 @@ const COMPARISON_FAQS = [
   },
   {
     question: "Is PreYT really free?",
-    answer: "Yes — PreYT is free during Early Access, with no account or login required for its diagnostics. vidIQ and TubeBuddy are freemium products with paid tiers for their advanced features; check their current pricing pages for exact numbers, as plans change."
+    answer: `Yes — PreYT gives you ${FREE.noLoginChecks} checks without an account and ${FREE.accountCreditsPerMonth} credits/month with a free account. vidIQ and TubeBuddy are freemium products with paid tiers for their advanced features; check their current pricing pages for exact numbers, as plans change.`
   },
   {
     question: "Which tool is better for a beginner?",
@@ -121,7 +122,7 @@ export default function ComparisonPage() {
                 </tr>
                 <tr className="border-b border-neutral-200">
                   <td className="py-3 pr-4 font-semibold text-neutral-950">Free access</td>
-                  <td className="py-3 pr-4">Free during Early Access (no card, no signup)</td>
+                  <td className="py-3 pr-4">{FREE.noLoginChecks} checks without an account · {FREE.accountCreditsPerMonth} credits/mo free</td>
                   <td className="py-3">Freemium tiers; advanced features behind paid plans (check their pricing pages)</td>
                 </tr>
                 <tr className="border-b border-neutral-200">
@@ -158,7 +159,7 @@ export default function ComparisonPage() {
             <li><strong>Feed-condition rendering:</strong> your card tested at feed scale, dark mode, and the timestamp-overlay danger zone — the conditions viewers actually see.</li>
             <li><strong>Title truncation preview:</strong> where your title gets cut off on mobile and desktop surfaces, before publishing.</li>
             <li><strong>No-login diagnostics:</strong> paste a title or drop an image; no account, no extension, no connection.</li>
-            <li><strong>Free core:</strong> the diagnostics are free during Early Access.</li>
+            <li><strong>Free core:</strong> {FREE.noLoginChecks} checks without an account, and {FREE.accountCreditsPerMonth} credits/month with a free account.</li>
           </ul>
 
           {/* Who should use which */}
@@ -181,7 +182,7 @@ export default function ComparisonPage() {
           {/* Pricing honesty */}
           <h2 className="mt-10 text-2xl font-bold text-neutral-950">Pricing — Stated Honestly</h2>
           <p className="mt-4 text-neutral-700 leading-relaxed max-w-3xl">
-            PreYT is free during Early Access. vidIQ and TubeBuddy are freemium products whose plans and prices change
+            PreYT offers a Free plan ({FREE.noLoginChecks} checks without an account, {FREE.accountCreditsPerMonth} credits/month free), Pro (₹1,299/month), and Pro Max (₹2,499/month). vidIQ and TubeBuddy are freemium products whose plans and prices change
             over time — we deliberately don't list their numbers here; check their official pricing pages for current
             figures. Nothing on this page is an invented statistic, and where features differ by plan, that's the honest
             limit of what we can claim.

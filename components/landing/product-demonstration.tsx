@@ -17,6 +17,7 @@ import {
   Info
 } from "lucide-react"
 import { trackFunnelEvent } from "@/lib/analytics/events"
+import { FREE } from "@/lib/plans"
 
 interface PresetDemo {
   id: string
@@ -394,7 +395,7 @@ export function ProductDemonstration() {
               <div className="p-5 rounded-2xl bg-gradient-to-r from-red-950/60 to-neutral-900 border border-red-900/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="space-y-0.5">
                   <h4 className="text-sm font-bold text-white">Save this audit &amp; run full diagnostics</h4>
-                  <p className="text-xs text-neutral-400">Free during early access · No payment card needed</p>
+                  <p className="text-xs text-neutral-400">{FREE.noLoginChecks} free checks · {FREE.accountCreditsPerMonth} credits/month with a free account</p>
                 </div>
                 <Link
                   href="/signup?intent=demo_convert"

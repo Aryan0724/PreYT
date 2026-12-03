@@ -6,6 +6,7 @@ import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
+import { FREE } from "@/lib/plans"
 
 const SLUG = "is-my-youtube-thumbnail-good"
 
@@ -77,7 +78,7 @@ export default function IsMyThumbnailGoodPage() {
   const cta = {
     eyebrow: "THUMBNAIL PROBLEM?",
     headline: "Fix the card before you film or upload",
-    body: "Run your thumbnail through the analyzer for contrast, dark-mode separation, and bottom-right timestamp safety — 3 free guest runs, or unlock 150 free monthly credits.",
+    body: `Run your thumbnail through the analyzer for contrast, dark-mode separation, and bottom-right timestamp safety — ${FREE.noLoginChecks} checks without an account, or ${FREE.accountCreditsPerMonth} credits/month with a free account.`,
     href: "/youtube-thumbnail-analyzer",
     button: "Open Full Analyzer",
     tool: "thumbnail-analyzer",

@@ -412,9 +412,8 @@ export function PreytLandingClient() {
             />
             <PricingSection
               onOpenAuth={() => setAuthOpen(true)}
-              tiers={publicCms?.pricing}
+              onJumpToChecker={jumpToLiveAudit}
               heading={siteCfg?.pricingHeading}
-              subheading={siteCfg?.pricingSubheading}
             />
           </div>
 

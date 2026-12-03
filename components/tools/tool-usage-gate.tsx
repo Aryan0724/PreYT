@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { ArrowRight, CheckCircle2, Lock, Mail, Sparkles } from "lucide-react"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { DEFAULT_TOOL_FREE_LIMIT } from "@/lib/tools/usage-limit"
+import { FREE } from "@/lib/plans"
 
 interface ToolTrialBannerProps {
   toolName: string
@@ -61,19 +62,11 @@ export function ToolTrialBanner({
         <span>
           {isLocked ? (
             <strong className="text-red-700">
-              All {maxUses} free guest checks used for {toolName}. Sign in to unlock unlimited checks.
-            </strong>
-          ) : remaining === 0 ? (
-            <strong className="text-amber-800">
-              0 of {maxUses} free checks remaining · Sign in before your next run on {toolName}.
+              {maxUses} free checks used for {toolName}. Free account = {FREE.accountCreditsPerMonth} credits/month.
             </strong>
           ) : (
             <>
-              Free blog preview:{" "}
-              <strong className="font-semibold text-slate-950">
-                {remaining} of {maxUses}
-              </strong>{" "}
-              free checks remaining before sign-in
+              <strong className="font-semibold text-slate-950">{remaining}</strong> free checks left. Free account = {FREE.accountCreditsPerMonth} credits/month.
             </>
           )}
         </span>
@@ -83,7 +76,7 @@ export function ToolTrialBanner({
         href={loginHref}
         className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-[11px] font-bold text-white transition-colors"
       >
-        <span>Unlock 150 Free Monthly Credits</span>
+        <span>Free account ({FREE.accountCreditsPerMonth} credits/mo)</span>
         <ArrowRight className="w-3 h-3" />
       </Link>
     </div>
@@ -108,13 +101,13 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
 
       <div className="space-y-2 max-w-lg mx-auto">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-0.5 rounded-full">
-          {maxUses} of {maxUses} free runs completed · 150 free credits/mo on sign-in
+          {maxUses} free checks used · {FREE.accountCreditsPerMonth} credits/month with a free account
         </span>
         <h3 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
-          Sign in free to keep using {toolName}
+          Save your check. It&apos;s free.
         </h3>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          You&apos;ve completed your {maxUses} free guest checks. Sign in free in 10 seconds to unlock 150 monthly PreYT Credits, unlimited basic checks, and saved audit history.
+          Free account: {FREE.accountCreditsPerMonth} credits a month. No card.
         </p>
       </div>
 
@@ -142,7 +135,7 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
       </div>
 
       <p className="text-[11px] text-slate-500">
-        No credit card required · Redirects straight back to {toolName}
+        No card needed · Redirects straight back to {toolName}
       </p>
     </div>
   )

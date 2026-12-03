@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ArrowRight, Check, ShieldCheck } from "lucide-react"
+import { FREE } from "@/lib/plans"
 
 export function BottomCTA() {
   return (
@@ -46,10 +47,10 @@ export function BottomCTA() {
         {/* Guarantees */}
         <div className="pt-6 border-t border-neutral-200 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs sm:text-sm text-neutral-500 font-medium">
           <span className="inline-flex items-center gap-1.5">
-            <Check className="w-4 h-4 text-emerald-600" /> Free to test
+            <Check className="w-4 h-4 text-emerald-600" /> {FREE.noLoginChecks} checks without an account
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Check className="w-4 h-4 text-emerald-600" /> No credit card required
+            <Check className="w-4 h-4 text-emerald-600" /> {FREE.accountCreditsPerMonth} credits/month free
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Check className="w-4 h-4 text-emerald-600" /> Zero password storage

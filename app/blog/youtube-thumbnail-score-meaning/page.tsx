@@ -6,6 +6,7 @@ import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
+import { FREE } from "@/lib/plans"
 
 const SLUG = "youtube-thumbnail-score-meaning"
 
@@ -79,7 +80,7 @@ export default function ThumbnailScoreMeaningPage() {
   const cta = {
     eyebrow: "SCORE, THEN READ THE RECOMMENDATIONS",
     headline: "See which checks your thumbnail is failing",
-    body: "The analyzer reports contrast, average luminance, timestamp-zone risk, and the specific fix for each — 3 free guest runs, or 150 free monthly credits.",
+    body: `The analyzer reports contrast, average luminance, timestamp-zone risk, and the specific fix for each — ${FREE.noLoginChecks} checks without an account, or ${FREE.accountCreditsPerMonth} credits/month with a free account.`,
     href: "/youtube-thumbnail-analyzer",
     button: "Open the Analyzer",
     tool: "thumbnail-analyzer",

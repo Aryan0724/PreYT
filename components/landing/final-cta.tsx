@@ -4,6 +4,7 @@ import React from "react"
 import Link from "next/link"
 import { ArrowRight, Sparkles, ShieldCheck, Smartphone } from "lucide-react"
 import { trackFunnelEvent } from "@/lib/analytics/events"
+import { FREE } from "@/lib/plans"
 
 export function FinalCta() {
   return (
@@ -23,7 +24,7 @@ export function FinalCta() {
         </h2>
 
         <p className="text-base sm:text-lg text-neutral-300 max-w-xl mx-auto font-normal leading-relaxed">
-          Catch mobile 54-character cutoffs, thumbnail safe-zone conflicts, and dark-theme contrast issues in 60 seconds. Free during early access.
+          Catch mobile 50-character cutoffs, thumbnail safe-zone conflicts, and dark-theme contrast issues in 60 seconds. {FREE.noLoginChecks} free checks without an account.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">

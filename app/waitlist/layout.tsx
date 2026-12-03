@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 export const metadata: Metadata = {
   title: "Early Access Updates",
   description:
-    "Get PreYT early access updates. PreYT is free during early access with no card required.",
+    "Get PreYT product updates. Start with 3 free checks without an account and 150 credits/month with a free account.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/waitlist",
   },

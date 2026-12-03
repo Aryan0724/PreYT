@@ -60,10 +60,10 @@ export function WhyPreYT() {
             </p>
 
             <Link
-              href="/signup"
+              href="/tools/packaging-audit"
               className="inline-flex items-center gap-2 action-button action-button--primary text-sm font-semibold"
             >
-              <span>Start free trial</span>
+              <span>Check my title free</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

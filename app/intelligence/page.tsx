@@ -228,7 +228,7 @@ export default function IntelligencePage() {
             </div>
             <h3 className="text-2xl font-bold tracking-tight">Run a draft through the real tools</h3>
             <p className="text-xs text-neutral-400">
-              Start with the thumbnail analyzer, title analyzer, or feed preview. Free during early access.
+              Start with the thumbnail analyzer, title analyzer, or feed preview. 3 free checks without an account.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

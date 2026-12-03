@@ -12,6 +12,7 @@ import {
   type OfferTool,
 } from "@/lib/conversion/offer-tools"
 import { PreytBrand } from "@/components/ui/preyt-brand"
+import { FREE } from "@/lib/plans"
 
 export type IntentOfferProps = {
   toolId?: string | null
@@ -53,7 +54,7 @@ export function IntentOffer({
   const shown = useRef(false)
 
   const offer = {
-    eyebrow: eyebrow ?? "3 free checks · 150 free credits/mo",
+    eyebrow: eyebrow ?? `${FREE.noLoginChecks} free checks · ${FREE.accountCreditsPerMonth} free credits/mo`,
     headline: headline ?? tool.headline,
     body: body ?? tool.body,
     button: button ?? tool.button,
@@ -202,7 +203,7 @@ export function IntentOffer({
 
           <div className="flex items-center gap-2 shrink-0">
             <span className="px-2 py-0.5 rounded-full bg-[#e5381b] text-white text-[10px] font-bold tracking-wide">
-              3 FREE
+              {FREE.noLoginChecks} FREE
             </span>
             <button
               type="button"

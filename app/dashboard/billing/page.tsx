@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { CheckCircle2, Coins, CreditCard, ShieldCheck, Sparkles, Zap } from "lucide-react"
 import { getStoredSession } from "@/lib/api/auth"
+import { FREE } from "@/lib/plans"
 import { RAZORPAY_CATALOG, RazorpayPlanItemId } from "@/lib/billing/razorpay-plans"
 import {
   RazorpayCheckoutButton,
@@ -28,7 +29,7 @@ export default function DashboardBillingPage() {
   const [userEmail, setUserEmail] = useState("")
   const [userName, setUserName] = useState("")
   const [currentTier, setCurrentTier] = useState("free")
-  const [subCredits, setSubCredits] = useState(150)
+  const [subCredits, setSubCredits] = useState<number>(FREE.accountCreditsPerMonth)
   const [purchasedCredits, setPurchasedCredits] = useState(0)
   const [verifiedPayments, setVerifiedPayments] = useState<VerifiedPaymentResult[]>([])
 

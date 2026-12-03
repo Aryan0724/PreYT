@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { ArrowRight, CheckCircle2, Layers, Sparkles } from "lucide-react"
 import { trackFunnelEvent } from "@/lib/analytics/events"
+import { FREE } from "@/lib/plans"
 import { getOfferTool, PAGE_OFFER_OVERRIDES } from "@/lib/conversion/offer-tools"
 
 const SHORT_TOOL_CARD_COPY: Record<
@@ -172,7 +173,7 @@ export function BlogToolCta({
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#e5381b]">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>{copy.eyebrow} · 3 Free Checks</span>
+              <span>{copy.eyebrow} · {FREE.noLoginChecks} Free Checks</span>
             </div>
             <h4 className="text-base sm:text-lg font-bold leading-snug text-neutral-950">
               {copy.headline}
@@ -247,7 +248,7 @@ export function BlogToolCta({
           }
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 hover:border-white/50 text-white font-semibold text-xs transition-colors"
         >
-          Unlock 150 free credits/mo
+          Unlock {FREE.accountCreditsPerMonth} free credits/mo
         </Link>
       </div>
     </div>
@@ -310,7 +311,7 @@ export function BlogSidebarCta({
         }
         className="block text-center text-[11px] font-medium text-neutral-300 hover:text-white transition-colors pt-0.5"
       >
-        Free account · 150 credits/mo →
+        Free account · {FREE.accountCreditsPerMonth} credits/mo →
       </Link>
     </div>
   )

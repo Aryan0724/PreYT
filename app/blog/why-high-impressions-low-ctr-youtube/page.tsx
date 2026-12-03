@@ -6,6 +6,7 @@ import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
+import { FREE } from "@/lib/plans"
 
 const SLUG = "why-high-impressions-low-ctr-youtube"
 
@@ -65,7 +66,7 @@ export default function HighImpressionsLowCTRPage() {
   const cta = {
     eyebrow: "HIGH IMPRESSIONS, LOW CLICKS?",
     headline: "Find the card element costing you the click",
-    body: "Run the thumbnail through the analyzer for focal contrast, luminance, and timestamp-corner checks — 3 free guest runs, or 150 free credits/mo.",
+    body: `Run the thumbnail through the analyzer for focal contrast, luminance, and timestamp-corner checks — ${FREE.noLoginChecks} checks without an account, or ${FREE.accountCreditsPerMonth} credits/month with a free account.`,
     href: "/youtube-thumbnail-analyzer",
     button: "Analyze my thumbnail",
     tool: "thumbnail-analyzer",

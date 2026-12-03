@@ -6,6 +6,7 @@ import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
+import { FREE } from "@/lib/plans"
 
 const SLUG = "youtube-title-cut-off"
 
@@ -78,7 +79,7 @@ export default function TitleCutOffPage() {
   const cta = {
     eyebrow: "BEFORE YOU PUBLISH",
     headline: "Check your title and thumbnail together",
-    body: "Test mobile truncation across viewports and score the hook — 3 free guest runs, or unlock 150 free monthly credits.",
+    body: `Test mobile truncation across viewports and score the hook — ${FREE.noLoginChecks} checks without an account, or ${FREE.accountCreditsPerMonth} credits/month with a free account.`,
     href: "/youtube-title-analyzer",
     button: "Open Title Analyzer",
     tool: "title-analyzer",

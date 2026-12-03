@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { getStoredSession } from "@/lib/api/auth"
+import { FREE } from "@/lib/plans"
 
 const STORAGE_KEY = "preyt_tool_usage_v1"
 const COOKIE_KEY = "preyt_tool_usage"
-export const DEFAULT_TOOL_FREE_LIMIT = 3
+export const DEFAULT_TOOL_FREE_LIMIT = FREE.noLoginChecks
 
 type UsageMap = Record<string, number>
 

@@ -263,7 +263,7 @@ export function NotionHeroAnimation() {
               </span>
               <span className="text-[#D0D0CD]">•</span>
               <span className="text-[#787774] text-[11px]">
-                {trialUsed ? "1 Free Trial Used" : "1 Free Instant Trial"}
+                {trialUsed ? "Free check complete" : "Instant free check"}
               </span>
             </div>
 
@@ -273,7 +273,7 @@ export function NotionHeroAnimation() {
                   ? "bg-neutral-100 text-neutral-700 border-neutral-300"
                   : "bg-emerald-50 text-emerald-800 border-emerald-200"
               }`}>
-                {trialUsed ? "Trial Completed" : "Trial Available (1/1)"}
+                {trialUsed ? "Check completed" : "No account needed"}
               </span>
             </div>
           </div>
@@ -428,7 +428,7 @@ export function NotionHeroAnimation() {
                       <>
                         <span>Audit My Packaging</span>
                         <span className="text-[11px] font-normal text-neutral-300 bg-neutral-800 px-2 py-0.5 rounded">
-                          1 Free Trial
+                          Free check
                         </span>
                         <ArrowRight className="w-4 h-4 text-neutral-400" />
                       </>
@@ -547,7 +547,7 @@ export function NotionHeroAnimation() {
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span className="font-medium text-[#2F3437]">
-                      <strong>Free Trial Complete!</strong> Want to test another video or save your audit history?
+                      <strong>Check complete.</strong> Want to test another video or save your audit history?
                     </span>
                   </div>
 
