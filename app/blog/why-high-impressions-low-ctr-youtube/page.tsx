@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 import { FREE } from "@/lib/plans"
 
@@ -165,21 +165,11 @@ export default function HighImpressionsLowCTRPage() {
             </div>
           </section>
 
-          <BlogToolCta
-            href="/youtube-title-analyzer"
-            eyebrow="CHECK TITLE TRUNCATION"
-            headline="Is mobile truncation hiding your title's hook?"
-            body="Paste your title to see where mobile feeds cut it off so you can move the promise before the ellipsis."
-            button="Test my title"
-            postSlug={SLUG}
-            tool="title-analyzer"
-            variant="early"
-          />
-
           <section id="why-this-matters" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Why This Matters
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <p className="text-neutral-700 leading-relaxed">
               This is not a &ldquo;bad channel&rdquo; verdict. Even successful channels experience high impressions
               + low CTR. What varies is whether the creator reads the verdict correctly and fixes the
@@ -199,11 +189,6 @@ export default function HighImpressionsLowCTRPage() {
               Run your thumbnail through the analyzer to check focal contrast, luminance, and
               how the card reads at phone size. Fix the weakest item first.
             </p>
-            <BlogCompactToolCard
-              toolId="thumbnail-analyzer"
-              postSlug={SLUG}
-              caption="Test Your Thumbnail Now · Free"
-            />
           </section>
 
           <BlogFaqAccordion items={FAQS} />

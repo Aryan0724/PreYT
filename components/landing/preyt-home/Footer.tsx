@@ -11,10 +11,12 @@ export function Footer({
   onOpenAuth,
   onJumpToChecker,
   onNavigate,
+  hideCtaBanner = false,
 }: {
   onOpenAuth: () => void;
   onJumpToChecker?: () => void;
   onNavigate: (href: string) => void;
+  hideCtaBanner?: boolean;
 }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
@@ -52,25 +54,27 @@ export function Footer({
 
   return (
     <>
-      <section className="section cta-cream">
-        <div className="cta-cream-inner">
-          <div className="cta-cream-badge">
-            <BrandMark />
+      {!hideCtaBanner && (
+        <section className="section cta-cream">
+          <div className="cta-cream-inner">
+            <div className="cta-cream-badge">
+              <BrandMark />
+            </div>
+            <h2>Don’t let a cut-off title waste 40 hours of filming</h2>
+            <p>
+              Check your next YouTube title, thumbnail safe zones, dark-mode contrast, and opening
+              hook in 30 seconds. Sign in with Google or email to launch your workspace.
+            </p>
+            <button
+              type="button"
+              className="button button-dark"
+              onClick={onJumpToChecker || onOpenAuth}
+            >
+              {onJumpToChecker ? "Check My Title Free" : "Test Your Next Video"} <Icon name="arrow" />
+            </button>
           </div>
-          <h2>Don’t let a cut-off title waste 40 hours of filming</h2>
-          <p>
-            Check your next YouTube title, thumbnail safe zones, dark-mode contrast, and opening
-            hook in 30 seconds. Sign in with Google or email to launch your workspace.
-          </p>
-          <button
-            type="button"
-            className="button button-dark"
-            onClick={onJumpToChecker || onOpenAuth}
-          >
-            {onJumpToChecker ? "Check My Title Free" : "Test Your Next Video"} <Icon name="arrow" />
-          </button>
-        </div>
-      </section>
+        </section>
+      )}
 
       <footer className="section footer-cream" id="footer">
         <div className="footer-brand">

@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 import { FREE } from "@/lib/plans"
 
@@ -138,21 +138,11 @@ export default function BlurryOnMobilePage() {
             </p>
           </section>
 
-          <BlogToolCta
-            href="/youtube-thumbnail-analyzer"
-            eyebrow="MOBILE SQUINT TEST"
-            headline="Preview your thumbnail at real phone feed scale"
-            body="Drop your draft into the analyzer to see whether text and subject outlines survive downscaling to ~120px."
-            button="Check feed legibility"
-            postSlug={SLUG}
-            tool="thumbnail-analyzer"
-            variant="early"
-          />
-
           <section id="cause-1-text" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Cause 1: Text That&rsquo;s Too Small or Too Thin
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <p className="text-neutral-700 leading-relaxed">
               The most common cause by far. A sentence that looks elegant at 1280 pixels wide
               is unreadable at feed size, and the viewer reads the resulting mush as poor
@@ -217,11 +207,6 @@ export default function BlurryOnMobilePage() {
               Run your draft in the analyzer to preview it at phone feed scale, measure contrast,
               and flag the timestamp corner — no signup, and the image never leaves your browser.
             </p>
-            <BlogCompactToolCard
-              toolId="thumbnail-analyzer"
-              postSlug={SLUG}
-              caption="Test Your Thumbnail Now · Free"
-            />
           </section>
 
           <section id="the-fix-checklist" className="space-y-4 scroll-mt-24">

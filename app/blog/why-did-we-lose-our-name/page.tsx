@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 import { FREE } from "@/lib/plans"
 
@@ -121,21 +121,11 @@ export default function WhyDidWeLoseOurNamePage() {
             </p>
           </section>
 
-          <BlogToolCta
-            href="/tools/channel-audit"
-            eyebrow="CHANNEL PACKAGING AUDIT"
-            headline="Inspect how your channel's packaging shows up live"
-            body="Check upload averages, subscriber benchmarks, and title patterns across your recent videos without connecting OAuth."
-            button="Audit a channel"
-            postSlug={SLUG}
-            tool="channel-audit"
-            variant="early"
-          />
-
           <section id="five-metadata-checks" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Five Metadata &amp; Consistency Checks
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <ol className="list-decimal pl-5 space-y-3 text-neutral-700 leading-relaxed">
               <li>
                 <strong className="text-neutral-950">Lock in an exact custom @handle.</strong>{" "}
@@ -165,18 +155,13 @@ export default function WhyDidWeLoseOurNamePage() {
               Check Visual Consistency in the Feed
             </h2>
             <p className="text-neutral-700 leading-relaxed">
-              Run your thumbnail through the analyzer below to verify contrast, luminance, and
+              Run your thumbnail through the analyzer to verify contrast, luminance, and
               bottom-right safe-zone clearance before publishing. For more on logo placement, see{" "}
               <Link href="/blog/should-your-logo-be-on-every-youtube-thumbnail" className="text-red-600 underline underline-offset-2">
                 whether your logo belongs on every thumbnail
               </Link>
               .
             </p>
-            <BlogCompactToolCard
-              toolId="thumbnail-analyzer"
-              postSlug={SLUG}
-              caption="Test Your Thumbnail Now · Free"
-            />
           </section>
 
           <BlogFaqAccordion items={FAQS} />

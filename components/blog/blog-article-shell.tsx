@@ -3,15 +3,8 @@ import type { ReactNode } from "react"
 import { Calendar, ChevronDown, ChevronRight, Clock, List, Tag, User } from "lucide-react"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
-import { BlogTopAnnouncement } from "@/components/blog/blog-top-announcement"
-import {
-  BlogSidebarCta,
-  BlogSidebarEcosystemCta,
-  BlogToolCta,
-} from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { RelatedToolLinks } from "@/components/blog/related-tool-links"
-import { NewsletterSignup } from "@/components/conversion/newsletter-signup"
-import { IntentOffer } from "@/components/conversion/intent-offer"
 
 export interface BlogShellTocItem {
   id: string
@@ -83,9 +76,6 @@ export function BlogArticleShell({
     role: "Packaging Intelligence & Data Science",
   },
   tableOfContents,
-  cta,
-  intent,
-  offerToolId,
   relatedPosts,
   tags = [],
   children,
@@ -96,7 +86,7 @@ export function BlogArticleShell({
   return (
     <div className="min-h-screen bg-[#F6F8FB] text-[#111827] selection:bg-red-100 selection:text-red-900 flex flex-col justify-between">
       <div>
-        <BlogTopAnnouncement source={`blog:${slug}`} />
+        <BlogCTA position="top" slug={slug} category={category} />
 
         <div className="bg-[#f8f6f1] border-b border-[#EAEFF4] pb-3">
           <Navbar variant="light" />
@@ -222,22 +212,9 @@ export function BlogArticleShell({
             <article className="lg:col-span-8 bg-white border border-neutral-200 rounded-3xl p-6 sm:p-10 md:p-12 shadow-xs space-y-8 max-w-none">
               {children}
 
-              {/* Beat 3: End-of-Article Activation Callout */}
-              <BlogToolCta
-                href={cta.href}
-                eyebrow={cta.eyebrow}
-                headline={cta.headline}
-                body={cta.body}
-                button={cta.button}
-                postSlug={slug}
-                tool={cta.tool}
-                variant="card"
-              />
+              <BlogCTA position="end" slug={slug} category={category} />
 
               <RelatedToolLinks postSlug={slug} />
-
-              {/* Single Consolidated Checklist + Guide Newsletter Block */}
-              <NewsletterSignup source={`blog:${slug}`} />
 
               {tags.length > 0 && (
                 <div className="pt-8 border-t border-neutral-200 flex flex-wrap items-center gap-2">
@@ -283,18 +260,6 @@ export function BlogArticleShell({
                 </div>
               )}
 
-              <BlogSidebarCta
-                href={cta.href}
-                eyebrow="FREE CREATOR DIAGNOSTICS"
-                headline={cta.headline}
-                body={cta.body}
-                button={cta.button}
-                postSlug={slug}
-                tool={cta.tool}
-              />
-
-              <BlogSidebarEcosystemCta postSlug={slug} />
-
               {relatedPosts.length > 0 && (
                 <div className="p-6 bg-white border border-neutral-200 rounded-2xl shadow-xs space-y-4">
                   <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">
@@ -326,18 +291,9 @@ export function BlogArticleShell({
         </main>
       </div>
 
-      <IntentOffer
-        toolId={offerToolId}
-        postSlug={slug}
-        intent={intent}
-        eyebrow={cta.eyebrow}
-        headline={cta.headline}
-        body={cta.body}
-        button={cta.button}
-        href={cta.href}
-      />
+      <BlogCTA position="sticky" slug={slug} category={category} />
 
-      <Footer />
+      <Footer hideCtaBanner />
     </div>
   )
 }

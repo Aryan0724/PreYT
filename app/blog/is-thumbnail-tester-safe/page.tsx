@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 
 const SLUG = "is-thumbnail-tester-safe"
@@ -123,14 +123,6 @@ export default function ThumbnailTesterSafetyPage() {
         tags={post?.tags ?? ["Privacy", "Thumbnail Tester", "Local Analysis", "Pre-Upload"]}
       >
         <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
-          <section id="local-thumbnail-analyzer" aria-label="Local YouTube thumbnail analyzer" className="scroll-mt-24">
-            <BlogCompactToolCard
-              toolId="thumbnail-analyzer"
-              postSlug={SLUG}
-              caption="100% Browser-Local Check · Zero Upload"
-            />
-          </section>
-
           <section id="what-upload-means" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What &ldquo;Upload&rdquo; Means in a Browser Tool
@@ -158,21 +150,11 @@ export default function ThumbnailTesterSafetyPage() {
             </p>
           </section>
 
-          <BlogToolCta
-            href="/youtube-thumbnail-tester"
-            eyebrow="SIDE-BY-SIDE FEED PREVIEW"
-            headline="Compare two unreleased thumbnails locally"
-            body="Preview both variants at phone and desktop sizes in light and dark mode without publishing to YouTube."
-            button="Compare thumbnails"
-            postSlug={SLUG}
-            tool="thumbnail-tester"
-            variant="early"
-          />
-
           <section id="how-to-tell-uploads" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               How to Tell Whether a Tester Uploads Your Image
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <ol className="list-decimal pl-5 space-y-3 text-neutral-700 leading-relaxed">
               <li>
                 <strong className="text-neutral-950">Open DevTools</strong> with F12, then choose the

@@ -8,7 +8,7 @@ import "@/components/landing/preyt-home/styles/dashboard-light.css"
 import "@/components/landing/preyt-home/styles/final-polish.css"
 import { Footer as PreytHomeFooter } from "@/components/landing/preyt-home/Footer"
 
-export function Footer() {
+export function Footer({ hideCtaBanner = false }: { hideCtaBanner?: boolean } = {}) {
   const router = useRouter()
   const pathname = usePathname() || "/"
 
@@ -44,7 +44,11 @@ export function Footer() {
   return (
     <div className="preyt-landing-root">
       <div className="cream-footer-shell" style={{ paddingTop: "32px" }}>
-        <PreytHomeFooter onOpenAuth={handleOpenAuth} onNavigate={handleNavigate} />
+        <PreytHomeFooter
+          onOpenAuth={handleOpenAuth}
+          onNavigate={handleNavigate}
+          hideCtaBanner={hideCtaBanner}
+        />
       </div>
     </div>
   )

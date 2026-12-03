@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 import { FREE } from "@/lib/plans"
 
@@ -125,14 +125,6 @@ export default function ThumbnailScoreMeaningPage() {
         tags={post?.tags ?? ["Thumbnail Score", "CTR Rubric", "Contrast", "Safe Zones"]}
       >
         <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
-          <section id="live-score-analyzer" aria-label="YouTube thumbnail score analyzer" className="scroll-mt-24">
-            <BlogCompactToolCard
-              toolId="thumbnail-analyzer"
-              postSlug={SLUG}
-              caption="Check Your Thumbnail Score Now · Free"
-            />
-          </section>
-
           <section id="what-number-built-from" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What the Number Is Actually Built From
@@ -189,21 +181,11 @@ export default function ThumbnailScoreMeaningPage() {
             </p>
           </section>
 
-          <BlogToolCta
-            href="/youtube-thumbnail-tester"
-            eyebrow="COMPARE TWO CANDIDATES"
-            headline="Put two thumbnail drafts side by side instead of guessing"
-            body="Compare two genuinely different thumbnail compositions inside simulated mobile and desktop feeds."
-            button="Compare two thumbnails"
-            postSlug={SLUG}
-            tool="thumbnail-tester"
-            variant="early"
-          />
-
           <section id="why-two-tools-disagree" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Why Two Tools Give You Two Different Scores
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <p className="text-neutral-700 leading-relaxed">
               There is no industry standard for thumbnail scoring. Each tool picks its own checks
               and weights, and some replace fixed rules with a trained model whose reasoning is not

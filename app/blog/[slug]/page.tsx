@@ -5,7 +5,7 @@ import { getPostBySlug, getAllPosts } from "@/lib/blog-data"
 import clusterData from "@/content/queue/clusters.json"
 import legacyClusterData from "@/content/queue/legacy-clusters.json"
 import type { ReactNode } from "react"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
 import { addInternalLinks } from "@/lib/internal-links"
@@ -28,8 +28,7 @@ const TOOL_NAMES: Record<string, string> = {
   "channel-audit": "YouTube Channel Packaging Audit",
 }
 
-/** Marker blocks for staged conversion beats and FAQ accordions without touching markdown. */
-const EARLY_CTA_SENTINEL = "__preyt_early_cta__"
+/** Marker blocks for inline TitleChecker and FAQ accordions without touching markdown. */
 const INLINE_CTA_SENTINEL = "__preyt_inline_cta__"
 const FAQ_ACCORDION_SENTINEL = "__preyt_faq_accordion__"
 
@@ -92,7 +91,7 @@ const TOOL_CTAS: Record<
     button: "Audit my packaging",
   },
   "hook-checker": {
-    eyebrow: "WORRIED ABOUT EARLY DROP-OFF?",
+    eyebrow: "FIRST 30 SECONDS",
     headline: "Check if your first 30 seconds match your title",
     body: "Paste your title and opening spoken script to spot early fluff and promise mismatches before filming.",
     href: "/tools/hook-checker",
@@ -443,7 +442,6 @@ export default async function BlogPostPage({ params }: PageProps) {
                     : "packaging-audit"
 
   const primaryToolCta = toolCta ?? clusterToolCta ?? TOOL_CTAS[inferredToolKey]
-  const hasSpecificCta = Boolean(primaryToolCta || clusterCta)
   const cta = {
     eyebrow: primaryToolCta?.eyebrow ?? "PREYT TOOL",
     headline:
@@ -495,35 +493,23 @@ export default async function BlogPostPage({ params }: PageProps) {
     blocksNoRawFaq.push(...rawBlocks)
   }
 
-  // Insert Beat 1 right before the second ## heading (or after 3 blocks)
+  // Insert exactly ONE inline TitleChecker card after the 2nd <h2>
+  // (or right above the first <h2> for the upload-time post answer-first block).
   const h2Indices = blocksNoRawFaq
     .map((b, i) => (b.trim().startsWith("## ") ? i : -1))
     .filter((i) => i !== -1)
-  const earlyCtaIndex =
-    h2Indices.length >= 2
-      ? h2Indices[1]
-      : Math.min(blocksNoRawFaq.length, Math.max(2, Math.floor(blocksNoRawFaq.length * 0.22)))
+  const insertAt =
+    post.slug === "when-is-the-best-time-to-upload-on-youtube" && h2Indices.length >= 1
+      ? h2Indices[0]
+      : h2Indices.length >= 2
+        ? h2Indices[1] + 1
+        : Math.min(blocksNoRawFaq.length, 2)
 
-  const withEarlyCta = [
-    ...blocksNoRawFaq.slice(0, earlyCtaIndex),
-    EARLY_CTA_SENTINEL,
-    ...blocksNoRawFaq.slice(earlyCtaIndex),
+  const blocksWithCta = [
+    ...blocksNoRawFaq.slice(0, insertAt),
+    INLINE_CTA_SENTINEL,
+    ...blocksNoRawFaq.slice(insertAt),
   ]
-
-  const midIndex = Math.floor(withEarlyCta.length * 0.58)
-  const shouldInsertMidCta =
-    withEarlyCta.length >= 9 &&
-    midIndex > earlyCtaIndex + 2 &&
-    !withEarlyCta[midIndex]?.trim().startsWith("[[tool:") &&
-    !withEarlyCta[midIndex - 1]?.trim().startsWith("[[tool:")
-
-  const blocksWithCta = shouldInsertMidCta
-    ? [
-        ...withEarlyCta.slice(0, midIndex),
-        INLINE_CTA_SENTINEL,
-        ...withEarlyCta.slice(midIndex),
-      ]
-    : withEarlyCta
 
   const tldrBlock = rawBlocks.find((b) => /^(?:\*\*)?(?:tl;?dr|short answer|quick answer)/i.test(b.trim()))
   const tldrText = tldrBlock
@@ -674,34 +660,13 @@ export default async function BlogPostPage({ params }: PageProps) {
           {blocksWithCta.map((block, idx) => {
             const trimmed = block.trim()
 
-            if (trimmed === EARLY_CTA_SENTINEL) {
-              return (
-                <BlogToolCta
-                  key={idx}
-                  href={cta.href}
-                  eyebrow={cta.eyebrow}
-                  headline={cta.headline}
-                  body={cta.body}
-                  button={cta.button}
-                  postSlug={post.slug}
-                  tool={offerToolId}
-                  variant="early"
-                />
-              )
-            }
-
             if (trimmed === INLINE_CTA_SENTINEL) {
               return (
-                <BlogToolCta
+                <BlogCTA
                   key={idx}
-                  href={cta.href}
-                  eyebrow={cta.eyebrow}
-                  headline={cta.headline}
-                  body={cta.body}
-                  button={cta.button}
-                  postSlug={post.slug}
-                  tool={offerToolId}
-                  variant="inline"
+                  position="inline"
+                  slug={post.slug}
+                  category={post.category}
                 />
               )
             }
@@ -710,22 +675,9 @@ export default async function BlogPostPage({ params }: PageProps) {
               return <BlogFaqAccordion key={idx} items={postFaqs} />
             }
 
-            // Embedded tool marker: render a compact launch card rather than a full-screen dashboard
-            const toolMatch = trimmed.match(/^\[\[tool:([a-z0-9-]+)(?:\|([^\]]+))?\]\]$/)
-            if (toolMatch) {
-              const toolNameForBlock = TOOL_NAMES[toolMatch[1]]
-              if (!toolNameForBlock) {
-                return null
-              }
-              return (
-                <div key={idx} id={toolMatch[1]} className="scroll-mt-24">
-                  <BlogCompactToolCard
-                    toolId={toolMatch[1]}
-                    postSlug={post.slug}
-                    caption={toolMatch[2] || toolNameForBlock}
-                  />
-                </div>
-              )
+            // Embedded tool markers are superseded by the single inline CTA above
+            if (/^\[\[tool:([a-z0-9-]+)(?:\|([^\]]+))?\]\]$/.test(trimmed)) {
+              return null
             }
 
             // Inline image: ![alt text](/path/to/image)

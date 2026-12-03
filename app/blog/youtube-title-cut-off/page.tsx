@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 import { FREE } from "@/lib/plans"
 
@@ -124,14 +124,6 @@ export default function TitleCutOffPage() {
         tags={post?.tags ?? ["YouTube Titles", "Mobile Truncation", "CTR", "Title Length"]}
       >
         <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
-          <section id="live-title-checker" aria-label="YouTube title analyzer" className="scroll-mt-24">
-            <BlogCompactToolCard
-              toolId="title-analyzer"
-              postSlug={SLUG}
-              caption="Test Your Title Cutoff Now · Free"
-            />
-          </section>
-
           <section id="what-gets-cut-off" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What Actually Gets Cut Off on Mobile
@@ -149,21 +141,11 @@ export default function TitleCutOffPage() {
             </p>
           </section>
 
-          <BlogToolCta
-            href="/tools/packaging-audit"
-            eyebrow="TITLE + THUMBNAIL TOGETHER"
-            headline="Audit your title cutoff next to your thumbnail"
-            body="See how your title and thumbnail read together at phone feed width before publishing."
-            button="Run Packaging Audit"
-            postSlug={SLUG}
-            tool="packaging-audit"
-            variant="early"
-          />
-
           <section id="why-cut-matters" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               Why the Cut Matters More Than the Count
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <p className="text-neutral-700 leading-relaxed">
               Creators often treat truncation as a cosmetic warning in Studio. It is closer to a
               copywriting failure: the half of the title that would have closed the loop —

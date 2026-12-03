@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 import { FREE } from "@/lib/plans"
 
@@ -124,14 +124,6 @@ export default function ThumbnailContrastPage() {
         tags={post?.tags ?? ["Thumbnail Contrast", "Dark Mode", "Luminance", "CTR"]}
       >
         <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
-          <section id="contrast-analyzer" aria-label="YouTube thumbnail contrast analyzer" className="scroll-mt-24">
-            <BlogCompactToolCard
-              toolId="thumbnail-analyzer"
-              postSlug={SLUG}
-              caption="Test Thumbnail Contrast Now · Free"
-            />
-          </section>
-
           <section id="what-contrast-does" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What Contrast Actually Does in a Feed
@@ -151,21 +143,11 @@ export default function ThumbnailContrastPage() {
             </p>
           </section>
 
-          <BlogToolCta
-            href="/tools/youtube-feed-preview"
-            eyebrow="DARK MODE FEED TEST"
-            headline="See if your edges disappear in YouTube Dark Mode"
-            body="Preview your thumbnail inside a realistic mobile feed in both light and dark themes before you upload."
-            button="Preview in Dark Mode"
-            postSlug={SLUG}
-            tool="public-feed-previewer"
-            variant="early"
-          />
-
           <section id="working-target" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               The 4.5:1 Working Target, and Its Honest Limits
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <p className="text-neutral-700 leading-relaxed">
               The 4.5:1 figure comes from accessibility guidance for text legibility, where it
               describes a contrast level most people can read comfortably. It transfers to

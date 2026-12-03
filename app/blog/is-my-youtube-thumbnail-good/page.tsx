@@ -4,7 +4,7 @@ import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/seo/jso
 import { RelatedGuides } from "@/components/landing/related-guides"
 import { BlogArticleShell } from "@/components/blog/blog-article-shell"
 import { BlogFaqAccordion } from "@/components/blog/blog-faq-accordion"
-import { BlogCompactToolCard, BlogToolCta } from "@/components/blog/blog-tool-cta"
+import { BlogCTA } from "@/components/blog/BlogCTA"
 import { getStaticBlogMeta } from "@/lib/blog-helpers"
 import { FREE } from "@/lib/plans"
 
@@ -120,14 +120,6 @@ export default function IsMyThumbnailGoodPage() {
         tags={post?.tags ?? ["Thumbnail Check", "Feed Legibility", "Contrast", "Safe Zones"]}
       >
         <div className="space-y-8 text-neutral-800 leading-relaxed text-base sm:text-[17px]">
-          <section id="live-thumbnail-analyzer" aria-label="YouTube thumbnail analyzer" className="scroll-mt-24">
-            <BlogCompactToolCard
-              toolId="thumbnail-analyzer"
-              postSlug={SLUG}
-              caption="Test Your Thumbnail Now · Free"
-            />
-          </section>
-
           <section id="what-good-actually-means" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               What &ldquo;Good&rdquo; Actually Means for a Thumbnail
@@ -146,22 +138,11 @@ export default function IsMyThumbnailGoodPage() {
             </p>
           </section>
 
-          {/* Beat 2: Mid-article callout */}
-          <BlogToolCta
-            href="/youtube-thumbnail-tester"
-            eyebrow="TWO THUMBNAILS?"
-            headline="Compare two thumbnails side by side"
-            body="See which draft wins at phone size in light and dark feeds before you publish."
-            button="Compare thumbnails"
-            postSlug={SLUG}
-            tool="thumbnail-tester"
-            variant="inline"
-          />
-
           <section id="five-checks-in-order" className="space-y-4 scroll-mt-24">
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight pb-2 border-b border-neutral-100">
               The 30-Second Test: Five Checks, In Order
             </h2>
+            <BlogCTA position="inline" slug={SLUG} category="Titles & Thumbnails" />
             <ol className="list-decimal pl-5 space-y-3 text-neutral-700 leading-relaxed">
               <li>
                 <strong className="text-neutral-950">Feed-size legibility.</strong> Shrink the
