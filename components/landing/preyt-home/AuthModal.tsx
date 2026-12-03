@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLogo } from "./BlackHole";
 import { Icon } from "./Icons";
+import { FREE } from "@/lib/plans";
+import { getUtm, track } from "@/lib/analytics";
+import { chromeIntentUrl } from "@/lib/inapp";
+import { useInAppBrowser } from "@/components/auth/inapp-browser-banner";
 
-const DASHBOARD_BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "";
+export type AuthModalTrigger = "cta" | "save_report" | "limit" | "nav";
+
+const DASHBOARD_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "";
 
 export async function triggerDirectGoogleLogin(redirectPath = "/dashboard") {
   try {
@@ -49,11 +54,12 @@ export function GoogleIcon() {
 export function AuthModal({
   open,
   onClose,
-  onOpenPreviewDashboard,
+  trigger = "cta",
 }: {
   open: boolean;
   onClose: () => void;
-  onOpenPreviewDashboard: () => void;
+  onOpenPreviewDashboard?: () => void;
+  trigger?: AuthModalTrigger;
 }) {
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [email, setEmail] = useState("");
@@ -63,15 +69,34 @@ export function AuthModal({
   const [googleLoading, setGoogleLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const completedAuthRef = useRef(false);
+
+  const { app: inAppName, android } = useInAppBrowser();
+
+  useEffect(() => {
+    if (!open) return;
+    completedAuthRef.current = false;
+    track("signup_modal_open", { trigger });
+  }, [open, trigger]);
+
+  const handleDismiss = useCallback(() => {
+    if (!completedAuthRef.current) {
+      track("signup_modal_dismiss", { trigger });
+      try {
+        sessionStorage.setItem("modal_dismissed", "1");
+      } catch {}
+    }
+    onClose();
+  }, [onClose, trigger]);
 
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleDismiss();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  }, [open, handleDismiss]);
 
   if (!open) return null;
 
@@ -79,6 +104,7 @@ export function AuthModal({
     setGoogleLoading(true);
     setErrorMsg(null);
     setStatusMsg(null);
+    track("signup_start", { method: "google" });
     const redirected = await triggerDirectGoogleLogin("/dashboard");
     if (!redirected) {
       setGoogleLoading(false);
@@ -98,6 +124,7 @@ export function AuthModal({
     setLoading(true);
     try {
       if (!otpSent) {
+        track("signup_start", { method: "email" });
         const res = await fetch("/api/auth/otp/send", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -113,8 +140,17 @@ export function AuthModal({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email.trim(), code: otpCode.trim() }),
         });
-        const data = (await res.json()) as { error?: string };
+        const data = (await res.json()) as {
+          error?: string;
+          user?: { isNew?: boolean };
+        };
         if (!res.ok) throw new Error(data.error || "Invalid verification code.");
+        completedAuthRef.current = true;
+        if (mode === "signup" && data.user?.isNew !== false) {
+          track("sign_up", { method: "email", ...getUtm() });
+        } else {
+          track("login_success", { method: "email" });
+        }
         window.location.href = `${DASHBOARD_BASE_URL}/dashboard`;
       }
     } catch (err) {
@@ -131,7 +167,7 @@ export function AuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      onClick={onClose}
+      onClick={handleDismiss}
     >
       <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
         <div className="auth-modal-head">
@@ -139,7 +175,7 @@ export function AuthModal({
           <button
             type="button"
             className="auth-close-btn"
-            onClick={onClose}
+            onClick={handleDismiss}
             aria-label="Close sign in dialog"
           >
             <Icon name="close" />
@@ -168,32 +204,61 @@ export function AuthModal({
         </div>
 
         <h3 id="auth-modal-title">
-          {mode === "signup"
-            ? "Open your PreYT Studio Dashboard"
-            : "Welcome back to PreYT Studio"}
+          {mode === "signup" ? "Save your check. It's free." : "Log in to PreYT"}
         </h3>
         <p className="auth-subcopy">
-          Sign in with Google or email to unlock Channel Intelligence, Packaging Audits, and 10×
-          Outlier tracking.
+          Free account: {FREE.accountCreditsPerMonth} credits a month. No card.
         </p>
 
-        <button
-          type="button"
-          className="auth-google-btn"
-          onClick={handleGoogleContinue}
-          disabled={googleLoading}
-        >
-          <GoogleIcon />
-          <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
-        </button>
-
-        <div className="auth-divider">
-          <span>or continue with email</span>
-        </div>
+        {inAppName && (
+          <div
+            style={{
+              background: "#FEF3C7",
+              border: "1px solid #F59E0B",
+              color: "#78350F",
+              borderRadius: "10px",
+              padding: "10px 12px",
+              fontSize: "12.5px",
+              lineHeight: 1.45,
+              marginBottom: "14px",
+            }}
+          >
+            <p style={{ margin: 0 }}>
+              You&apos;re in the {inAppName} browser. Google sign-in doesn&apos;t work here. Use
+              email below, or open this page in your browser.
+            </p>
+            {android ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const url = chromeIntentUrl();
+                  if (url) window.location.href = url;
+                }}
+                style={{
+                  marginTop: "8px",
+                  background: "#111827",
+                  color: "#ffffff",
+                  border: "none",
+                  borderRadius: "6px",
+                  padding: "6px 12px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Open in Chrome
+              </button>
+            ) : (
+              <p style={{ margin: "6px 0 0", fontWeight: 600 }}>
+                Tap ⋯ then &lsquo;Open in Safari&rsquo;
+              </p>
+            )}
+          </div>
+        )}
 
         <form className="auth-email-form" onSubmit={handleEmailSubmit}>
           <label>
-            <span>Work or creator email</span>
+            <span>Email</span>
             <input
               type="email"
               placeholder="you@channel.com"
@@ -226,23 +291,34 @@ export function AuthModal({
             {loading
               ? "Please wait..."
               : otpSent
-                ? "Verify & Open Dashboard →"
+                ? "Verify & continue →"
                 : mode === "signup"
-                  ? "Continue Free with Email"
-                  : "Send Login Code"}
+                  ? "Continue with email"
+                  : "Send login code"}
           </button>
         </form>
 
+        {!inAppName && (
+          <>
+            <div className="auth-divider">
+              <span>or</span>
+            </div>
+
+            <button
+              type="button"
+              className="auth-google-btn"
+              onClick={handleGoogleContinue}
+              disabled={googleLoading}
+            >
+              <GoogleIcon />
+              <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+            </button>
+          </>
+        )}
+
         <div className="auth-modal-foot">
-          <button
-            type="button"
-            className="auth-preview-link"
-            onClick={() => {
-              onClose();
-              onOpenPreviewDashboard();
-            }}
-          >
-            Or explore the interactive studio preview below ↓
+          <button type="button" className="auth-preview-link" onClick={handleDismiss}>
+            Not now
           </button>
         </div>
       </div>

@@ -5,7 +5,8 @@ import "./styles/landing-base.css";
 import "./styles/sections.css";
 import "./styles/dashboard-light.css";
 import "./styles/final-polish.css";
-import { AuthModal, GoogleIcon, triggerDirectGoogleLogin } from "./AuthModal";
+import { AuthModal, GoogleIcon, triggerDirectGoogleLogin, type AuthModalTrigger } from "./AuthModal";
+import { InAppBrowserBanner } from "@/components/auth/inapp-browser-banner";
 import { BlackHole } from "./BlackHole";
 import { BlogsSection } from "./BlogsSection";
 import { FeaturesEducation } from "./FeaturesEducation";
@@ -68,7 +69,13 @@ function getViewFromHash(hash: string): PageView {
 export function PreytLandingClient() {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("cta");
   const [googlePending, setGooglePending] = useState(false);
+
+  function openAuth(trigger: AuthModalTrigger = "cta") {
+    setAuthTrigger(trigger);
+    setAuthOpen(true);
+  }
   const [view, setView] = useState<PageView>("home");
   const [publicCms, setPublicCms] = useState<PublicCmsData | null>(null);
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
@@ -184,7 +191,7 @@ export function PreytLandingClient() {
     const redirected = await triggerDirectGoogleLogin("/dashboard");
     setGooglePending(false);
     if (!redirected) {
-      setAuthOpen(true);
+      openAuth("cta");
     }
   }
 
@@ -205,6 +212,7 @@ export function PreytLandingClient() {
 
   return (
     <div id="top" className="preyt-landing-root">
+      <InAppBrowserBanner />
       {activeAnnouncement && (
         <div
           role="region"
@@ -276,7 +284,7 @@ export function PreytLandingClient() {
             <Header
               activeView={view}
               onNavigate={handleNavigate}
-              onOpenAuth={() => setAuthOpen(true)}
+              onOpenAuth={() => openAuth("nav")}
             />
 
             <div className="hero-copy">
@@ -293,7 +301,7 @@ export function PreytLandingClient() {
                 <button
                   type="button"
                   className="button button-dark hero-main-cta"
-                  onClick={() => setAuthOpen(true)}
+                  onClick={() => openAuth("cta")}
                 >
                   {siteCfg?.heroPrimaryCta || "Test My Video Free"}
                 </button>
@@ -384,7 +392,7 @@ export function PreytLandingClient() {
               />
             </div>
             <PricingSection
-              onOpenAuth={() => setAuthOpen(true)}
+              onOpenAuth={() => openAuth("cta")}
               onJumpToChecker={jumpToLiveAudit}
               heading={siteCfg?.pricingHeading}
             />
@@ -395,10 +403,10 @@ export function PreytLandingClient() {
 
           <div className="cream-footer-shell">
             <BlogsSection
-              onOpenAuth={() => setAuthOpen(true)}
+              onOpenAuth={() => openAuth("cta")}
               onOpenResources={(hash) => handleNavigate(hash ?? "#resources")}
             />
-            <Footer onOpenAuth={() => setAuthOpen(true)} onNavigate={handleNavigate} />
+            <Footer onOpenAuth={() => openAuth("cta")} onNavigate={handleNavigate} />
           </div>
         </>
       ) : view === "resources" ? (
@@ -406,16 +414,16 @@ export function PreytLandingClient() {
           <Header
             activeView={view}
             onNavigate={handleNavigate}
-            onOpenAuth={() => setAuthOpen(true)}
+            onOpenAuth={() => openAuth("nav")}
           />
           <ResourcesPage
             onBackHome={() => handleNavigate("#top")}
             onInspectAudit={jumpToLiveAudit}
-            onOpenAuth={() => setAuthOpen(true)}
+            onOpenAuth={() => openAuth("cta")}
           />
           <div className="solar-rise-transition" />
           <div className="cream-footer-shell">
-            <Footer onOpenAuth={() => setAuthOpen(true)} onNavigate={handleNavigate} />
+            <Footer onOpenAuth={() => openAuth("cta")} onNavigate={handleNavigate} />
           </div>
         </div>
       ) : (
@@ -423,16 +431,16 @@ export function PreytLandingClient() {
           <Header
             activeView={view}
             onNavigate={handleNavigate}
-            onOpenAuth={() => setAuthOpen(true)}
+            onOpenAuth={() => openAuth("nav")}
           />
           <HowWeDoItPage
             onBackHome={() => handleNavigate("#top")}
             onInspectAudit={jumpToLiveAudit}
-            onOpenAuth={() => setAuthOpen(true)}
+            onOpenAuth={() => openAuth("cta")}
           />
           <div className="solar-rise-transition" />
           <div className="cream-footer-shell">
-            <Footer onOpenAuth={() => setAuthOpen(true)} onNavigate={handleNavigate} />
+            <Footer onOpenAuth={() => openAuth("cta")} onNavigate={handleNavigate} />
           </div>
         </div>
       )}
@@ -441,6 +449,7 @@ export function PreytLandingClient() {
         open={authOpen}
         onClose={() => setAuthOpen(false)}
         onOpenPreviewDashboard={jumpToLiveAudit}
+        trigger={authTrigger}
       />
     </div>
   );

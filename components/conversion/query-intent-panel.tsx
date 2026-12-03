@@ -84,11 +84,9 @@ export function QueryIntentPanel({ postSlug, toolId, delayMs }: Props) {
     [postSlug, tool.id, query]
   )
 
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    const timer = window.setTimeout(() => show("dwell_5s"), delayMs ?? 5000)
-    return () => window.clearTimeout(timer)
-  }, [delayMs, show])
+  // Auto-open timer removed per T4.
+  void show;
+  void delayMs;
 
   const close = useCallback(
     (reason: "dismiss" | "escape" | "not_now") => {

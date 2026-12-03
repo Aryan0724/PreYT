@@ -7,6 +7,8 @@ import { ArrowRight, CheckCircle2, Lock, Mail, Sparkles } from "lucide-react"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { DEFAULT_TOOL_FREE_LIMIT } from "@/lib/tools/usage-limit"
 import { FREE } from "@/lib/plans"
+import { useInAppBrowser } from "@/components/auth/inapp-browser-banner"
+import { chromeIntentUrl } from "@/lib/inapp"
 
 interface ToolTrialBannerProps {
   toolName: string
@@ -92,6 +94,7 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
   const pathname = usePathname() || "/"
   const loginHref = `/login?redirect=${encodeURIComponent(pathname)}`
   const [googleHint, setGoogleHint] = useState(false)
+  const { app: inAppName, android } = useInAppBrowser()
 
   return (
     <div className="rounded-2xl border border-[#EAEFF4] bg-[#F8FAFC] p-6 sm:p-8 text-center space-y-5 shadow-2xs">
@@ -112,24 +115,51 @@ export function ToolSignInWall({ toolName, maxUses = DEFAULT_TOOL_FREE_LIMIT }: 
       </div>
 
       <div className="max-w-sm mx-auto space-y-3">
-        <GoogleSignInButton
-          label="Continue with Google (Free)"
-          redirect={pathname}
-          onGoogleUnavailable={() => setGoogleHint(true)}
-        />
+        {inAppName && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs text-left space-y-2">
+            <p>
+              You&apos;re in the {inAppName} browser. Google sign-in doesn&apos;t work here. Use email below, or open this page in your browser.
+            </p>
+            {android ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const url = chromeIntentUrl()
+                  if (url) window.location.href = url
+                }}
+                className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-xs cursor-pointer"
+              >
+                Open in Chrome
+              </button>
+            ) : (
+              <p className="font-semibold">Tap ⋯ then &lsquo;Open in Safari&rsquo;</p>
+            )}
+          </div>
+        )}
 
         <Link
           href={loginHref}
           className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors"
         >
           <Mail className="w-4 h-4" />
-          <span>Sign in with Email</span>
+          <span>Continue with email</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
 
+        {!inAppName && (
+          <>
+            <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">or</div>
+            <GoogleSignInButton
+              label="Continue with Google"
+              redirect={pathname}
+              onGoogleUnavailable={() => setGoogleHint(true)}
+            />
+          </>
+        )}
+
         {googleHint && (
           <p className="text-[11px] text-amber-700 font-medium">
-            Google sign-in is unavailable in this environment — use &ldquo;Sign in with Email&rdquo; above.
+            Google sign-in is unavailable in this environment — use &ldquo;Continue with email&rdquo; above.
           </p>
         )}
       </div>

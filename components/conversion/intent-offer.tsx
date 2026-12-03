@@ -93,23 +93,9 @@ export function IntentOffer({
     [postSlug, tool.id, intent, query]
   )
 
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    const timer = window.setTimeout(() => show("dwell_18s"), delayMs ?? 18000)
-    const onScroll = () => {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      if (docHeight <= 0) return
-      const ratio = window.scrollY / docHeight
-      if (ratio >= 0.38) {
-        show("scroll_38pct")
-      }
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener("scroll", onScroll)
-    }
-  }, [delayMs, show])
+  // Auto-open triggers removed per T4: modal/offer must never auto-open on timer or scroll.
+  void show;
+  void delayMs;
 
   const close = useCallback(
     (reason: "dismiss" | "escape" | "not_now") => {

@@ -23,6 +23,8 @@ import { getUtm, track } from "@/lib/analytics"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { OtpInput } from "@/components/auth/otp-input"
 import { PreytBrand } from "@/components/ui/preyt-brand"
+import { useInAppBrowser } from "@/components/auth/inapp-browser-banner"
+import { chromeIntentUrl } from "@/lib/inapp"
 
 type AuthStep = "initial" | "otp" | "password"
 
@@ -42,6 +44,7 @@ function LoginContent() {
   const [loading, setLoading] = useState(false)
   const [resendCooldown, setResendCooldown] = useState(0)
   const [debugOtp, setDebugOtp] = useState<string | null>(null)
+  const { app: inAppName, android } = useInAppBrowser()
 
   // Redirect if already authenticated (unless explicitly logging out)
   useEffect(() => {
@@ -270,23 +273,32 @@ function LoginContent() {
             </div>
           )}
 
-          {/* STEP 1: INITIAL (GOOGLE + EMAIL) */}
+          {/* STEP 1: INITIAL (EMAIL FIRST, THEN GOOGLE) */}
           {step === "initial" && (
             <div className="space-y-4">
-              {/* Primary: Continue with Google */}
-              <GoogleSignInButton label="CONTINUE WITH GOOGLE" redirect={redirectDestination} />
-
-              {/* Clean Divider */}
-              <div className="relative text-center my-4">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-neutral-200" />
+              {inAppName && (
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-2">
+                  <p>
+                    You&apos;re in the {inAppName} browser. Google sign-in doesn&apos;t work here. Use email below, or open this page in your browser.
+                  </p>
+                  {android ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = chromeIntentUrl()
+                        if (url) window.location.href = url
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-neutral-900 text-white font-bold text-xs cursor-pointer"
+                    >
+                      Open in Chrome
+                    </button>
+                  ) : (
+                    <p className="font-semibold">Tap ⋯ then &lsquo;Open in Safari&rsquo;</p>
+                  )}
                 </div>
-                <span className="relative bg-white px-3 text-xs font-bold text-neutral-400 uppercase tracking-widest">
-                  Or continue with email
-                </span>
-              </div>
+              )}
 
-              {/* Secondary: Email OTP Input */}
+              {/* Primary: Email OTP Input */}
               <form onSubmit={handleEmailContinue} className="space-y-3">
                 <div>
                   <div className="relative rounded-xl">
@@ -313,12 +325,29 @@ function LoginContent() {
                     <Loader2 className="w-4 h-4 animate-spin text-white" />
                   ) : (
                     <>
-                      <span>CONTINUE WITH EMAIL</span>
+                      <span>Continue with email</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
               </form>
+
+              {!inAppName && (
+                <>
+                  {/* Clean Divider */}
+                  <div className="relative text-center my-4">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-neutral-200" />
+                    </div>
+                    <span className="relative bg-white px-3 text-xs font-bold text-neutral-400 uppercase tracking-widest">
+                      or
+                    </span>
+                  </div>
+
+                  {/* Secondary: Continue with Google */}
+                  <GoogleSignInButton label="Continue with Google" redirect={redirectDestination} />
+                </>
+              )}
 
               {/* Password option toggle */}
               <div className="pt-2 text-center">
