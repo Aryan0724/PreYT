@@ -5,8 +5,9 @@ import "./styles/landing-base.css";
 import "./styles/sections.css";
 import "./styles/dashboard-light.css";
 import "./styles/final-polish.css";
-import { AuthModal, GoogleIcon, triggerDirectGoogleLogin, type AuthModalTrigger } from "./AuthModal";
+import { AuthModal, type AuthModalTrigger } from "./AuthModal";
 import { InAppBrowserBanner } from "@/components/auth/inapp-browser-banner";
+import TitleChecker from "@/components/TitleChecker";
 import { BlackHole } from "./BlackHole";
 import { BlogsSection } from "./BlogsSection";
 import { FeaturesEducation } from "./FeaturesEducation";
@@ -68,9 +69,9 @@ function getViewFromHash(hash: string): PageView {
 
 export function PreytLandingClient() {
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const heroCheckerRef = useRef<HTMLInputElement>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("cta");
-  const [googlePending, setGooglePending] = useState(false);
 
   function openAuth(trigger: AuthModalTrigger = "cta") {
     setAuthTrigger(trigger);
@@ -114,21 +115,21 @@ export function PreytLandingClient() {
     };
   }, []);
 
-  function jumpToLiveAudit() {
+  function jumpToChecker() {
     if (view !== "home") {
       setView("home");
-      window.history.replaceState(null, "", "#audit");
+      window.history.replaceState(null, "", "#top");
       window.setTimeout(() => {
-        document.getElementById("audit")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        titleInputRef.current?.focus();
+        heroCheckerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        heroCheckerRef.current?.focus();
       }, 90);
       return;
     }
 
-    document.getElementById("audit")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    heroCheckerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     window.setTimeout(() => {
-      titleInputRef.current?.focus();
-    }, 450);
+      heroCheckerRef.current?.focus();
+    }, 350);
   }
 
   function handleNavigate(href: string) {
@@ -183,15 +184,6 @@ export function PreytLandingClient() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       document.getElementById(scrollTarget)?.scrollIntoView({ behavior: "smooth" });
-    }
-  }
-
-  async function handleDirectGoogleHeroClick() {
-    setGooglePending(true);
-    const redirected = await triggerDirectGoogleLogin("/dashboard");
-    setGooglePending(false);
-    if (!redirected) {
-      openAuth("cta");
     }
   }
 
@@ -287,34 +279,25 @@ export function PreytLandingClient() {
               onOpenAuth={() => openAuth("nav")}
             />
 
-            <div className="hero-copy">
-              <div className="eyebrow">
-                <span>{siteCfg?.heroBadge || "FREE"}</span>
-                {siteCfg?.heroEyebrow || "Pre-upload YouTube packaging & CTR Intelligence"}
+            <div className="hero-copy" style={{ cursor: "default" }}>
+              <div className="eyebrow" style={{ cursor: "default" }}>
+                <span>Free</span>
+                No signup needed
               </div>
 
-              <h1>
-                {siteCfg?.heroHeadline || "PreYT fixes your title & thumbnail before you hit upload"}
+              <h1 style={{ cursor: "default" }}>
+                Test your YouTube title and thumbnail before you upload
               </h1>
 
-              <div className="hero-cta-row">
-                <button
-                  type="button"
-                  className="button button-dark hero-main-cta"
-                  onClick={() => openAuth("cta")}
-                >
-                  {siteCfg?.heroPrimaryCta || "Test My Video Free"}
-                </button>
-                <button
-                  type="button"
-                  className="button hero-google-cta"
-                  disabled={googlePending}
-                  onClick={handleDirectGoogleHeroClick}
-                >
-                  <GoogleIcon />
-                  <span>{googlePending ? "Connecting Google..." : "Continue with Google"}</span>
-                </button>
-              </div>
+              <p style={{ cursor: "default" }}>
+                Paste your title. See how it looks on a phone in seconds.
+              </p>
+
+              <TitleChecker
+                source="hero"
+                inputRef={heroCheckerRef}
+                onSaveReport={() => openAuth("save_report")}
+              />
             </div>
 
             <BlackHole />
@@ -393,7 +376,7 @@ export function PreytLandingClient() {
             </div>
             <PricingSection
               onOpenAuth={() => openAuth("cta")}
-              onJumpToChecker={jumpToLiveAudit}
+              onJumpToChecker={jumpToChecker}
               heading={siteCfg?.pricingHeading}
             />
             <ImprovementLeaderboard />
@@ -406,7 +389,11 @@ export function PreytLandingClient() {
               onOpenAuth={() => openAuth("cta")}
               onOpenResources={(hash) => handleNavigate(hash ?? "#resources")}
             />
-            <Footer onOpenAuth={() => openAuth("cta")} onNavigate={handleNavigate} />
+            <Footer
+              onOpenAuth={() => openAuth("cta")}
+              onJumpToChecker={jumpToChecker}
+              onNavigate={handleNavigate}
+            />
           </div>
         </>
       ) : view === "resources" ? (
@@ -418,7 +405,7 @@ export function PreytLandingClient() {
           />
           <ResourcesPage
             onBackHome={() => handleNavigate("#top")}
-            onInspectAudit={jumpToLiveAudit}
+            onInspectAudit={jumpToChecker}
             onOpenAuth={() => openAuth("cta")}
           />
           <div className="solar-rise-transition" />
@@ -435,7 +422,7 @@ export function PreytLandingClient() {
           />
           <HowWeDoItPage
             onBackHome={() => handleNavigate("#top")}
-            onInspectAudit={jumpToLiveAudit}
+            onInspectAudit={jumpToChecker}
             onOpenAuth={() => openAuth("cta")}
           />
           <div className="solar-rise-transition" />
@@ -448,7 +435,7 @@ export function PreytLandingClient() {
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
-        onOpenPreviewDashboard={jumpToLiveAudit}
+        onOpenPreviewDashboard={jumpToChecker}
         trigger={authTrigger}
       />
     </div>
