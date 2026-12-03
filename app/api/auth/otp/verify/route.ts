@@ -32,6 +32,25 @@ export async function POST(req: NextRequest) {
     const userId = `usr_${crypto.createHash("md5").update(cleanEmail).digest("hex").slice(0, 12)}`
     const fullName = emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1)
 
+    // Guaranteed persistent user registration
+    let isNewUser = false
+    try {
+      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1"
+      const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
+
+      const savedRecord = await recordUserSignup({
+        id: userId,
+        email: cleanEmail,
+        full_name: fullName,
+        ip_address: clientIp,
+        country: country,
+        auth_provider: "otp"
+      })
+      isNewUser = Boolean(savedRecord?.is_new)
+    } catch (saveErr) {
+      console.warn("[OTP Verify] User persist note:", saveErr)
+    }
+
     const sessionData = {
       access_token: `preyt_tok_${userId}_${Date.now()}`,
       refresh_token: `preyt_ref_${userId}_${Date.now()}`,
@@ -42,7 +61,8 @@ export async function POST(req: NextRequest) {
         email: cleanEmail,
         full_name: fullName,
         avatar_url: "",
-        is_verified: true
+        is_verified: true,
+        isNew: isNewUser
       },
       workspace: {
         id: `ws_${userId}`,
@@ -58,23 +78,6 @@ export async function POST(req: NextRequest) {
         personalization_completed: false,
         completed_at: null
       }
-    }
-
-    // Guaranteed persistent user registration
-    try {
-      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1"
-      const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
-
-      await recordUserSignup({
-        id: userId,
-        email: cleanEmail,
-        full_name: fullName,
-        ip_address: clientIp,
-        country: country,
-        auth_provider: "otp"
-      })
-    } catch (saveErr) {
-      console.warn("[OTP Verify] User persist note:", saveErr)
     }
 
     const response = NextResponse.json({

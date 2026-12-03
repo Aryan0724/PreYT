@@ -36,6 +36,7 @@ import { getPersistedAudits } from "@/lib/api/analysis"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { ConnectChannelModal } from "@/components/dashboard/connect-channel-modal"
+import { getUtm, trackOnce } from "@/lib/analytics"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
@@ -94,6 +95,16 @@ function DashboardShellInner({
           const raw = decodeURIComponent(match[1])
           const parsed = JSON.parse(atob(raw))
           storeSession(parsed)
+          if (parsed?.user?.isNew) {
+            trackOnce(`signup_${parsed.user.id}`, "sign_up", {
+              method: "google",
+              ...getUtm(),
+            })
+          } else if (parsed?.user?.id) {
+            trackOnce(`login_${parsed.user.id}`, "login_success", {
+              method: "google",
+            })
+          }
           document.cookie = "preyt_session_data=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT"
         } catch (e) {
           console.warn("[DashboardShell] Session sync error:", e)

@@ -1,13 +1,27 @@
 import posthog from "posthog-js"
+import { track } from "@/lib/analytics"
 
 /**
  * lib/analytics/events.ts
  * 
  * Centralized funnel telemetry for PreYT authentication and creator onboarding.
- * Safely dispatches to PostHog, Google Analytics (gtag), and custom telemetry.
+ * Safely dispatches to PostHog, Google Analytics (gtag), and Microsoft Clarity.
  */
 
 export type FunnelEvent =
+  | "cta_click"
+  | "tool_use"
+  | "tool_result_view"
+  | "free_limit_hit"
+  | "signup_modal_open"
+  | "signup_modal_dismiss"
+  | "signup_start"
+  | "sign_up"
+  | "login_success"
+  | "blog_cta_view"
+  | "blog_cta_click"
+  | "email_capture_submit"
+  | "inapp_browser_notice_shown"
   | "landing_page_view"
   | "hero_cta_clicked"
   | "demo_started"
@@ -41,13 +55,10 @@ export type FunnelEvent =
   | "blog_sidebar_signup_clicked"
   | "blog_sidebar_audit_clicked"
   | "blog_inline_cta_clicked"
-  | "blog_early_cta_clicked"
   | "blog_early_signup_clicked"
   | "blog_end_signup_clicked"
   | "blog_top_banner_clicked"
-  | "intent_offer_shown"
   | "intent_offer_clicked"
-  | "intent_offer_dismissed"
   | "intent_offer_newsletter_clicked"
   | "newsletter_signup_started"
   | "newsletter_signup_completed"
@@ -58,7 +69,7 @@ export type FunnelEvent =
 
 export function trackFunnelEvent(
   event: FunnelEvent,
-  properties: Record<string, any> = {}
+  properties: Record<string, string | number | boolean | undefined> = {}
 ): void {
   if (typeof window === "undefined") return
 
@@ -71,35 +82,20 @@ export function trackFunnelEvent(
 
   // 1. PostHog Telemetry
   try {
-    const w = window as any
+    const w = window as unknown as {
+      posthog?: { capture?: (eventName: string, props: Record<string, unknown>) => void }
+    }
     if (posthog && posthog.__loaded) {
       posthog.capture(event, payload)
     } else if (w.posthog && typeof w.posthog.capture === "function") {
       w.posthog.capture(event, payload)
     }
-  } catch (e) {
+  } catch {
     // Non-blocking telemetry
   }
 
-  // 2. Google Analytics (gtag)
-  try {
-    const w = window as any
-    if (typeof w.gtag === "function") {
-      w.gtag("event", event, payload)
-    }
-  } catch (e) {
-    // Non-blocking telemetry
-  }
-
-  // 3. Microsoft Clarity
-  try {
-    const w = window as any
-    if (typeof w.clarity === "function") {
-      w.clarity("event", event)
-    }
-  } catch (e) {
-    // Non-blocking telemetry
-  }
+  // 2 & 3. Google Analytics (gtag) + Microsoft Clarity via centralized lib/analytics
+  track(event, properties)
 
   // 4. Debug logging in dev mode
   if (process.env.NODE_ENV !== "production") {

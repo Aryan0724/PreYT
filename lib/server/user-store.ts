@@ -15,6 +15,7 @@ export interface RegisteredUserRecord {
   auth_provider?: string
   plan_tier?: "free" | "pro" | "agency"
   is_verified?: boolean
+  is_new?: boolean
   admin_notes?: string
   created_at: string
   last_login_at: string
@@ -372,7 +373,7 @@ persistUsers(existingUsers)
     // Non-blocking for client response
   }
 
-  return record
+  return { ...record, is_new: existingIdx < 0 }
 }
 
 export async function purgeUserChannel(userEmailOrId: string): Promise<boolean> {

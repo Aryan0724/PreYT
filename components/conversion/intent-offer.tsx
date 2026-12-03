@@ -80,7 +80,7 @@ export function IntentOffer({
       } catch {}
       shown.current = true
       setOpen(true)
-      trackFunnelEvent("intent_offer_shown", {
+      trackFunnelEvent("signup_modal_open", {
         post: postSlug,
         tool: tool.id,
         trigger,
@@ -113,9 +113,10 @@ export function IntentOffer({
   const close = useCallback(
     (reason: "dismiss" | "escape" | "not_now") => {
       setClosing(true)
-      trackFunnelEvent("intent_offer_dismissed", {
+      trackFunnelEvent("signup_modal_dismiss", {
         post: postSlug,
         tool: tool.id,
+        trigger: "intent_offer",
         reason,
         query: query || "",
       })

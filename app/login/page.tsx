@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import { loginUser, getStoredSession, sendOtp, verifyOtpCode, clearSession } from "@/lib/api/auth"
 import { trackFunnelEvent } from "@/lib/analytics/events"
+import { getUtm, track } from "@/lib/analytics"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { OtpInput } from "@/components/auth/otp-input"
 import { PreytBrand } from "@/components/ui/preyt-brand"
@@ -84,6 +85,7 @@ function LoginContent() {
     setLoading(true)
     setDebugOtp(null)
     trackFunnelEvent("email_login_clicked", { email: email.trim() })
+    track("signup_start", { method: "email" })
 
     try {
       const res = await sendOtp(email.trim())
@@ -112,6 +114,11 @@ function LoginContent() {
       const session = await verifyOtpCode(email.trim(), code)
       trackFunnelEvent("otp_verified", { email: email.trim() })
       trackFunnelEvent("authentication_completed", { method: "email_otp", userId: session.user.id })
+      if (session.user?.isNew) {
+        track("sign_up", { method: "email", ...getUtm() })
+      } else {
+        track("login_success", { method: "email" })
+      }
       router.push(redirectDestination)
     } catch (err: any) {
       setError(err.message || "Invalid or expired verification code.")
@@ -149,6 +156,7 @@ function LoginContent() {
 
     try {
       const session = await loginUser(email, password)
+      track("login_success", { method: "email" })
       if (hasExplicitRedirect) {
         router.push(redirectDestination)
       } else if (session.user.youtube_channel) {

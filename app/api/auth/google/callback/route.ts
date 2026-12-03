@@ -99,6 +99,29 @@ export async function GET(req: NextRequest) {
 
     // 3. Assemble User & Workspace Session
     const userId = `usr_g_${googleId.slice(0, 12)}`
+    let isNewUser = false
+
+    // Guaranteed persistent user registration across file store & backend database
+    try {
+      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || host
+      const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
+
+      const savedRecord = await recordUserSignup({
+        id: userId,
+        email: email,
+        full_name: fullName,
+        avatar_url: avatarUrl,
+        google_id: googleId,
+        ip_address: clientIp,
+        country: country,
+        auth_provider: "google",
+        connected_channel: connectedChannel
+      })
+      isNewUser = Boolean(savedRecord?.is_new)
+    } catch (syncErr: any) {
+      console.warn("[PreYT Google Callback] User sync notice:", syncErr?.message)
+    }
+
     const sessionData = {
       access_token: tokens.access_token || `preyt_g_${userId}_${Date.now()}`,
       refresh_token: tokens.refresh_token || `preyt_ref_g_${userId}`,
@@ -110,6 +133,7 @@ export async function GET(req: NextRequest) {
         full_name: fullName,
         avatar_url: avatarUrl,
         is_verified: true,
+        isNew: isNewUser,
         youtube_channel: connectedChannel || undefined,
         available_channels: availableChannels.length > 0 ? availableChannels : undefined
       },
@@ -123,26 +147,6 @@ export async function GET(req: NextRequest) {
     }
 
     const encodedSession = Buffer.from(JSON.stringify(sessionData)).toString("base64")
-
-    // Guaranteed persistent user registration across file store & backend database
-    try {
-      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || host
-      const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
-
-      await recordUserSignup({
-        id: userId,
-        email: email,
-        full_name: fullName,
-        avatar_url: avatarUrl,
-        google_id: googleId,
-        ip_address: clientIp,
-        country: country,
-        auth_provider: "google",
-        connected_channel: connectedChannel
-      })
-    } catch (syncErr: any) {
-      console.warn("[PreYT Google Callback] User sync notice:", syncErr?.message)
-    }
 
     // Send signed-in creators directly into the Studio dashboard (never loop them through blocking onboarding popups)
     let targetUrl = `${baseUrl}${redirectTarget === "/onboarding" ? "/dashboard" : redirectTarget}`

@@ -185,9 +185,11 @@ export function BlogToolCta({
             href={copy.href}
             onClick={() =>
               trackFunnelEvent(
-                variant === "early" ? "blog_early_cta_clicked" : "blog_inline_cta_clicked",
+                variant === "early" ? "blog_cta_click" : "blog_inline_cta_clicked",
                 {
                   post: postSlug,
+                  slug: postSlug,
+                  position: variant,
                   tool: ctaTool,
                   location: variant,
                   href: copy.href,

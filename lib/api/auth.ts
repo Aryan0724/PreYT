@@ -24,6 +24,7 @@ export interface AuthUser {
   full_name: string
   avatar_url?: string
   is_verified: boolean
+  isNew?: boolean
   country?: string
   niche?: string
   youtube_channel?: YouTubeChannel

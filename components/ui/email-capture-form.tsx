@@ -60,6 +60,7 @@ export function EmailCaptureForm({
         throw new Error(data.error || "Email delivery failed. Please try again.")
       }
       trackFunnelEvent("email_capture_completed", { source, kind })
+      trackFunnelEvent("email_capture_submit", { slug: source, source, kind })
       setState("success")
     } catch (err: unknown) {
       trackFunnelEvent("email_capture_failed", { source, kind })

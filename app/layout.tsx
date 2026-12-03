@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { GoogleAnalytics } from '@next/third-parties/google';
+import { AnalyticsScripts } from "@/components/telemetry/analytics-scripts";
 import { PostHogProvider } from "./posthog-provider";
 import PostHogPageView from "./posthog-pageview";
 import { VisitorTracker } from "@/components/telemetry/visitor-tracker";
@@ -92,19 +91,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased bg-background text-foreground`} suppressHydrationWarning>
-        {/* Google Analytics & Google Tag via Official Next.js Integration */}
-        <GoogleAnalytics gaId="G-XBGTFZ9358" />
-        {/* Microsoft Clarity Session Replay & Heatmaps (Human Visitors Only) */}
-        <Script id="microsoft-clarity" strategy="afterInteractive">
-          {`
-            (function(c,l,a,r,i,t,y){
-                if (typeof navigator !== "undefined" && (navigator.webdriver || /HeadlessChrome|bot|crawler|spider/i.test(navigator.userAgent))) return;
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, "clarity", "script", "z5yn59w3x4");
-          `}
-        </Script>
+        <AnalyticsScripts />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

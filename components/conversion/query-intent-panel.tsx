@@ -73,7 +73,7 @@ export function QueryIntentPanel({ postSlug, toolId, delayMs }: Props) {
       } catch {}
       shown.current = true
       setOpen(true)
-      trackFunnelEvent("intent_offer_shown", {
+      trackFunnelEvent("signup_modal_open", {
         post: postSlug,
         tool: tool.id,
         trigger,
@@ -93,7 +93,12 @@ export function QueryIntentPanel({ postSlug, toolId, delayMs }: Props) {
   const close = useCallback(
     (reason: "dismiss" | "escape" | "not_now") => {
       setClosing(true)
-      trackFunnelEvent("intent_offer_dismissed", { post: postSlug, tool: tool.id, reason })
+      trackFunnelEvent("signup_modal_dismiss", {
+        post: postSlug,
+        tool: tool.id,
+        trigger: "query_intent_panel",
+        reason,
+      })
       window.setTimeout(() => setOpen(false), 180)
     },
     [postSlug, tool.id]
