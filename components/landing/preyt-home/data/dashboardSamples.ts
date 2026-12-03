@@ -1,4 +1,4 @@
-const thumbAiTools = "/landing/thumb-ai-tools.jpg";
+const thumbAiTools = "/landing/thumb-ai-tools.webp";
 
 export interface AuditSample {
   id: string;

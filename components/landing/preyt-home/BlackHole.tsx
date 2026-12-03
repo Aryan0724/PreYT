@@ -11,28 +11,40 @@ export function BlackHole() {
   const meshRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const meshPaths = meshRef.current?.querySelectorAll<SVGPathElement>("path");
-    let streakerIdx = 0;
-    meshPaths?.forEach((path, index) => {
-      path.removeAttribute("opacity");
-      path.removeAttribute("stroke-dasharray");
-      path.removeAttribute("stroke-dashoffset");
-      path.style.transform = "";
-      if (index < 17) {
-        path.classList.add("black-hole-ring");
-        path.style.setProperty("--bh-delay", `${((index % 17) * 0.24).toFixed(2)}s`);
-      } else if (path.getAttribute("stroke-width") === "2") {
-        path.setAttribute("pathLength", "1");
-        path.classList.add("black-hole-streaker");
-        const dur = 3.8 + (streakerIdx % 5) * 0.65;
-        const delay = -((streakerIdx * 0.62) % dur);
-        path.style.setProperty("--bh-streak-dur", `${dur.toFixed(2)}s`);
-        path.style.setProperty("--bh-streak-delay", `${delay.toFixed(2)}s`);
-        streakerIdx += 1;
-      } else {
-        path.classList.add("black-hole-ray");
-      }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    rafId = window.requestAnimationFrame(() => {
+      const meshPaths = meshRef.current?.querySelectorAll<SVGPathElement>("path");
+      let streakerIdx = 0;
+      meshPaths?.forEach((path, index) => {
+        path.removeAttribute("opacity");
+        path.removeAttribute("stroke-dasharray");
+        path.removeAttribute("stroke-dashoffset");
+        path.style.transform = "";
+        if (index < 17) {
+          path.classList.add("black-hole-ring");
+          path.style.setProperty("--bh-delay", `${((index % 17) * 0.24).toFixed(2)}s`);
+        } else if (path.getAttribute("stroke-width") === "2") {
+          path.setAttribute("pathLength", "1");
+          path.classList.add("black-hole-streaker");
+          const dur = 3.8 + (streakerIdx % 5) * 0.65;
+          const delay = -((streakerIdx * 0.62) % dur);
+          path.style.setProperty("--bh-streak-dur", `${dur.toFixed(2)}s`);
+          path.style.setProperty("--bh-streak-delay", `${delay.toFixed(2)}s`);
+          streakerIdx += 1;
+        } else {
+          path.classList.add("black-hole-ray");
+        }
+      });
     });
+
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   return (

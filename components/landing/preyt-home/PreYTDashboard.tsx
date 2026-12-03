@@ -260,12 +260,54 @@ export function PreYTDashboard({
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredBar, setHoveredBar] = useState<number | null>(null);
   const [dnaSubTab, setDnaSubTab] = useState<"working" | "leaks">("working");
-  const [tourActive, setTourActive] = useState(true);
+  const [tourActive, setTourActive] = useState(() => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
+    return true;
+  });
   const [tourStepIdx, setTourStepIdx] = useState(0);
   const [tourClicking, setTourClicking] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(() =>
+    typeof document !== "undefined" ? document.visibilityState === "visible" : true,
+  );
+  const [isHovered, setIsHovered] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+      : false,
+  );
   const [liveOutliers, setLiveOutliers] = useState(outlierBenchmarks);
+  const boardWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = boardWrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0.12 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setIsPageVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVis);
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const onMotion = () => setPrefersReducedMotion(Boolean(mq?.matches));
+    mq?.addEventListener?.("change", onMotion);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      mq?.removeEventListener?.("change", onMotion);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isInView) return;
     let active = true;
     const formatCompactViews = (num: number) => {
       if (!num || num <= 0) return "0";
@@ -337,12 +379,12 @@ export function PreYTDashboard({
     return () => {
       active = false;
     };
-  }, [defaultOutlierNiche]);
+  }, [defaultOutlierNiche, isInView]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!tourActive) return;
+    if (!tourActive || !isInView || !isPageVisible || isHovered || prefersReducedMotion) return;
 
     let stepTimer: number | undefined;
     let clickTimer: number | undefined;
@@ -374,7 +416,7 @@ export function PreYTDashboard({
       if (stepTimer) window.clearTimeout(stepTimer);
       if (clickTimer) window.clearTimeout(clickTimer);
     };
-  }, [tourActive, tourStepIdx]);
+  }, [tourActive, tourStepIdx, isInView, isPageVisible, isHovered, prefersReducedMotion]);
 
   const currentTourStep = GUIDED_TOUR_STEPS[tourStepIdx];
 
@@ -577,11 +619,13 @@ export function PreYTDashboard({
 
   return (
     <>
-      <div className="preyt-desktop-board-wrap">
+      <div className="preyt-desktop-board-wrap" ref={boardWrapRef}>
         <div
           className={`product-board product-board-light ${sidebarCollapsed ? "board-collapsed" : ""} ${
             isDragging ? "board-dragging" : ""
           }`}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
           onPointerDown={pauseTourForUser}
           onWheel={pauseTourForUser}
           onKeyDownCapture={pauseTourForUser}

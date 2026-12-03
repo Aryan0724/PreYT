@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import "./styles/landing-base.css";
 import "./styles/sections.css";
 import "./styles/dashboard-light.css";
@@ -15,10 +16,14 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { HowWeDoItPage } from "./HowWeDoItPage";
 import { ImprovementLeaderboard } from "./ImprovementLeaderboard";
-import { PreYTDashboard } from "./PreYTDashboard";
 import { PricingSection, type PublicPricingTier } from "./PricingSection";
 import { ResourcesPage } from "./ResourcesPage";
 import type { PublicTestimonial } from "./CustomerReviews";
+
+const DynamicPreYTDashboard = dynamic(
+  () => import("./PreYTDashboard").then((m) => m.PreYTDashboard),
+  { ssr: false },
+);
 
 interface PublicSiteConfig {
   heroBadge?: string;
@@ -70,6 +75,8 @@ function getViewFromHash(hash: string): PageView {
 export function PreytLandingClient() {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const heroCheckerRef = useRef<HTMLInputElement>(null);
+  const auditWrapRef = useRef<HTMLDivElement>(null);
+  const [dashboardVisible, setDashboardVisible] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("cta");
 
@@ -102,6 +109,25 @@ export function PreytLandingClient() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (dashboardVisible) return;
+    const el = auditWrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setDashboardVisible(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "240px 0px" },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [dashboardVisible, view]);
 
   useEffect(() => {
     const syncBody = () => {
@@ -166,6 +192,9 @@ export function PreytLandingClient() {
     }
 
     const scrollTarget = href.startsWith("#") ? href.slice(1) : "";
+    if (scrollTarget === "audit") {
+      setDashboardVisible(true);
+    }
     if (view !== "home") {
       setView("home");
       window.history.replaceState(null, "", href);
@@ -365,35 +394,66 @@ export function PreytLandingClient() {
 
           <div className="dark-page">
             <div className="solar-flare-transition" />
-            <FeaturesEducation
-              onOpenHowWeDoIt={() => handleNavigate("#how-we-do-it")}
-            />
-            <div className="board-wrap" id="audit" style={{ marginTop: "32px", marginBottom: "32px" }}>
-              <PreYTDashboard
-                titleInputRef={titleInputRef}
-                defaultOutlierNiche={siteCfg?.defaultOutlierNiche}
+            <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" }}>
+              <FeaturesEducation
+                onOpenHowWeDoIt={() => handleNavigate("#how-we-do-it")}
               />
             </div>
-            <PricingSection
-              onOpenAuth={() => openAuth("cta")}
-              onJumpToChecker={jumpToChecker}
-              heading={siteCfg?.pricingHeading}
-            />
+            <div
+              className="board-wrap"
+              id="audit"
+              ref={auditWrapRef}
+              style={{
+                marginTop: "32px",
+                marginBottom: "32px",
+                minHeight: dashboardVisible ? undefined : "520px",
+                contentVisibility: "auto",
+                containIntrinsicSize: "1px 800px",
+              }}
+            >
+              {dashboardVisible ? (
+                <DynamicPreYTDashboard
+                  titleInputRef={titleInputRef}
+                  defaultOutlierNiche={siteCfg?.defaultOutlierNiche}
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    height: "520px",
+                    borderRadius: "20px",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                    background: "rgba(255,255,255,0.03)",
+                  }}
+                />
+              )}
+            </div>
+            <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" }}>
+              <PricingSection
+                onOpenAuth={() => openAuth("cta")}
+                onJumpToChecker={jumpToChecker}
+                heading={siteCfg?.pricingHeading}
+              />
+            </div>
             <ImprovementLeaderboard />
           </div>
 
           <div className="solar-rise-transition" />
 
           <div className="cream-footer-shell">
-            <BlogsSection
-              onOpenAuth={() => openAuth("cta")}
-              onOpenResources={(hash) => handleNavigate(hash ?? "#resources")}
-            />
-            <Footer
-              onOpenAuth={() => openAuth("cta")}
-              onJumpToChecker={jumpToChecker}
-              onNavigate={handleNavigate}
-            />
+            <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" }}>
+              <BlogsSection
+                onOpenAuth={() => openAuth("cta")}
+                onOpenResources={(hash) => handleNavigate(hash ?? "#resources")}
+              />
+            </div>
+            <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 600px" }}>
+              <Footer
+                onOpenAuth={() => openAuth("cta")}
+                onJumpToChecker={jumpToChecker}
+                onNavigate={handleNavigate}
+              />
+            </div>
           </div>
         </>
       ) : view === "resources" ? (
