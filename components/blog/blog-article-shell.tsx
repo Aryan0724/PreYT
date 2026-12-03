@@ -260,6 +260,36 @@ export function BlogArticleShell({
                 </div>
               )}
 
+              {category.toLowerCase().includes("title") && (
+                <div className="p-6 bg-white border border-neutral-200 rounded-2xl shadow-xs space-y-3">
+                  <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">
+                    Compare Packaging Tools
+                  </h3>
+                  <ul className="space-y-2 text-xs font-medium text-neutral-700">
+                    <li>
+                      <Link href="/comparisons/preyt-vs-vidiq-tubebuddy" className="hover:text-[#e5381b] underline underline-offset-2">
+                        PreYT vs vidIQ &amp; TubeBuddy
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/vidiq-alternative-free" className="hover:text-[#e5381b] underline underline-offset-2">
+                        Free vidIQ Alternative for Titles &amp; Thumbnails
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/tubebuddy-alternative-free" className="hover:text-[#e5381b] underline underline-offset-2">
+                        Free TubeBuddy Alternative for Thumbnails
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/vs/1of10" className="hover:text-[#e5381b] underline underline-offset-2">
+                        PreYT vs 1of10 Comparison
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+              )}
+
               {relatedPosts.length > 0 && (
                 <div className="p-6 bg-white border border-neutral-200 rounded-2xl shadow-xs space-y-4">
                   <h3 className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider">

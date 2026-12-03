@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Check, X, ArrowRight, ShieldCheck, Sparkles, Eye, Zap, Layers } from "lucide-react"
+import { Check, ArrowRight } from "lucide-react"
+import TitleChecker from "@/components/TitleChecker"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
@@ -166,22 +167,40 @@ export default function OneOfTenComparisonPage() {
                   <tr>
                     <td className="p-4 font-medium text-neutral-900">Free Public Simulator</td>
                     <td className="p-4 text-neutral-700 font-semibold bg-red-50/30">
-                      Unlimited free testing at /tools/youtube-feed-preview
+                      {FREE.noLoginChecks} free checks no login; {FREE.accountCreditsPerMonth} credits/mo free
                     </td>
-                    <td className="p-4 text-neutral-600">Paywalled behind $39/mo - $99/mo subscription</td>
+                    <td className="p-4 text-neutral-600">Free plan includes 60 credits &amp; 5 visible outlier results (Checked Dec 3, 2026)</td>
                   </tr>
                   <tr>
                     <td className="p-4 font-medium text-neutral-900">Pricing Accessibility</td>
                     <td className="p-4 text-neutral-700 font-semibold bg-red-50/30">
                       Free tier ({FREE.noLoginChecks} no-login checks, {FREE.accountCreditsPerMonth} credits/mo); Pro at ₹1,299/mo
                     </td>
-                    <td className="p-4 text-neutral-600">$39/mo (Starter) to $99/mo (Pro)</td>
+                    <td className="p-4 text-neutral-600">Basic $19/mo, Pro $89/mo, Ultra $4,999/yr (Checked Dec 3, 2026)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
         </section>
+
+        <div className="p-6 rounded-2xl bg-neutral-950 text-white space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h3 className="text-lg font-bold">Check your title &amp; thumbnail before you upload</h3>
+              <p className="text-xs text-neutral-400 mt-1">
+                {FREE.noLoginChecks} free checks without an account. {FREE.accountCreditsPerMonth} credits/month free with signup.
+              </p>
+            </div>
+            <Link
+              href="/start"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shrink-0 transition-colors"
+            >
+              Start free <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <TitleChecker source="vs_1of10" />
+        </div>
 
         {/* Objective Verdict & Use Case Recommendation */}
         <section className="grid md:grid-cols-2 gap-8">

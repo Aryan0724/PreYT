@@ -358,7 +358,12 @@ export function Footer({
               }}
             >
               <Link href="/blog">Creator Blog</Link>
+              <Link href="/youtube-title-length-checker">Title Length Checker</Link>
+              <Link href="/youtube-title-character-counter">Title Character Counter</Link>
+              <Link href="/youtube-thumbnail-size-and-safe-zone">Thumbnail Safe Zone</Link>
               <Link href="/comparisons/preyt-vs-vidiq-tubebuddy">PreYT vs vidIQ &amp; TubeBuddy</Link>
+              <Link href="/vidiq-alternative-free">vidIQ Free Alternative</Link>
+              <Link href="/tubebuddy-alternative-free">TubeBuddy Free Alternative</Link>
               <Link href="/vs/1of10">PreYT vs 1of10</Link>
               <Link href="/roadmap">Roadmap</Link>
               <Link href="/help-center">Help Center</Link>

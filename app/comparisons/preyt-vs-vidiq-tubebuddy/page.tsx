@@ -4,7 +4,8 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo/json-ld"
 import { RelatedGuides } from "@/components/landing/related-guides"
-import { CheckCircle2, XCircle, ArrowRight } from "lucide-react"
+import { CheckCircle2, ArrowRight } from "lucide-react"
+import TitleChecker from "@/components/TitleChecker"
 import { FREE } from "@/lib/plans"
 
 export const metadata: Metadata = {
@@ -138,10 +139,29 @@ export default function ComparisonPage() {
                 <tr>
                   <td className="py-3 pr-4 font-semibold text-neutral-950">Data model</td>
                   <td className="py-3 pr-4">Works from what you paste/upload — no channel connection</td>
-                  <td className="py-3">Reads your channel data via YouTube's official API connection</td>
+                  <td className="py-3">Reads your channel data via YouTube&apos;s official API connection</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          {/* Try PreYT + Start free CTA right after first table */}
+          <div className="mt-8 p-6 rounded-2xl bg-neutral-950 text-white space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold">Test your title &amp; thumbnail in 10 seconds</h3>
+                <p className="text-xs text-neutral-400 mt-1">
+                  No YouTube login or extension required. {FREE.noLoginChecks} free checks, no signup.
+                </p>
+              </div>
+              <Link
+                href="/start"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider shrink-0 transition-colors"
+              >
+                Start free <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <TitleChecker source="comparison_vidiq_tubebuddy" />
           </div>
 
           {/* What they do well */}
@@ -182,10 +202,15 @@ export default function ComparisonPage() {
           {/* Pricing honesty */}
           <h2 className="mt-10 text-2xl font-bold text-neutral-950">Pricing — Stated Honestly</h2>
           <p className="mt-4 text-neutral-700 leading-relaxed max-w-3xl">
-            PreYT offers a Free plan ({FREE.noLoginChecks} checks without an account, {FREE.accountCreditsPerMonth} credits/month free), Pro (₹1,299/month), and Pro Max (₹2,499/month). vidIQ and TubeBuddy are freemium products whose plans and prices change
-            over time — we deliberately don't list their numbers here; check their official pricing pages for current
-            figures. Nothing on this page is an invented statistic, and where features differ by plan, that's the honest
-            limit of what we can claim.
+            PreYT offers a Free plan ({FREE.noLoginChecks} checks without an account, {FREE.accountCreditsPerMonth} credits/month free), Pro (₹1,299/month), and Pro Max (₹2,499/month). vidIQ offers a Free tier (150 AI credits/month) and Boost at $16.58/month billed annually ($39/month monthly); TubeBuddy offers localized Pro and Legend tiers plus Enterprise with A/B testing on Legend (Checked Dec 3, 2026). See our dedicated{" "}
+            <Link href="/vidiq-alternative-free" className="text-red-600 font-medium underline underline-offset-2">
+              free vidIQ alternative
+            </Link>{" "}
+            and{" "}
+            <Link href="/tubebuddy-alternative-free" className="text-red-600 font-medium underline underline-offset-2">
+              free TubeBuddy alternative
+            </Link>{" "}
+            breakdowns for details.
           </p>
 
           {/* CTA */}
