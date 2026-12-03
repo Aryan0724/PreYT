@@ -1,7 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useCallback } from "react"
-import Link from "next/link"
+import React, { useState } from "react"
 import {
   Smartphone,
   Monitor,
@@ -10,70 +9,66 @@ import {
   Upload,
   AlertTriangle,
   CheckCircle2,
-  Sparkles,
-  ArrowRight,
   Eye,
-  Info
 } from "lucide-react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
-import { useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { SAMPLE_THUMBNAIL_DATA_URI } from "@/lib/tools/sample-thumb"
+import { track } from "@/lib/analytics"
 
-const DEFAULT_SAMPLE_THUMBNAIL = "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1280&q=80"
-const DEFAULT_TITLE = "I Built a $10M Company With 0 Employees (The Full Breakdown)"
-const DEFAULT_CHANNEL = "Creator Case Studies"
+const SAMPLE_TITLE = "How to Fix Your YouTube Title Before Hitting Upload"
+const SAMPLE_CHANNEL = "Sample Channel"
 
 export function PublicFeedPreviewer() {
-  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("feed-previewer", 3)
-  const [thumbnailUrl, setThumbnailUrl] = useState<string>(DEFAULT_SAMPLE_THUMBNAIL)
-  const [draftTitle, setDraftTitle] = useState<string>(DEFAULT_TITLE)
-  const [title, setTitle] = useState<string>(DEFAULT_TITLE)
-  const [channelName, setChannelName] = useState<string>(DEFAULT_CHANNEL)
+  const { usedCount, maxUses, isSignedIn, canRunCheck, recordCompletedRun } =
+    useToolUsageLimit("feed-previewer")
+  const [thumbnailUrl, setThumbnailUrl] = useState<string>("")
+  const [draftTitle, setDraftTitle] = useState<string>("")
+  const [title, setTitle] = useState<string>("")
+  const [channelName, setChannelName] = useState<string>("Your Channel")
   const [deviceMode, setDeviceMode] = useState<"mobile" | "desktop">("mobile")
   const [themeMode, setThemeMode] = useState<"dark" | "light">("dark")
   const [showDangerZone, setShowDangerZone] = useState<boolean>(true)
+  const [hasResult, setHasResult] = useState<boolean>(false)
+  const [isSample, setIsSample] = useState<boolean>(false)
 
   const isDark = themeMode === "dark"
-  const charLimit = 54
+  const charLimit = 50
   const isTruncated = title.length > charLimit
-  const visibleTitle = isTruncated ? title.slice(0, charLimit) + "..." : title
+  const visibleTitle = isTruncated ? title.slice(0, charLimit) + "…" : title
 
-  // Handle image upload
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      if (!consumeUse()) return
-      const url = URL.createObjectURL(file)
-      setThumbnailUrl(url)
-    }
+    if (!file) return
+    if (!canRunCheck("feed_preview")) return
+    const url = URL.createObjectURL(file)
+    setThumbnailUrl(url)
+    setTitle(draftTitle.trim() || "Untitled video")
+    setIsSample(false)
+    setHasResult(true)
+    recordCompletedRun()
+    track("tool_result_view", { tool: "feed_preview" })
   }
 
   const handleRunFeedCheck = () => {
-    if (!consumeUse()) return
-    setTitle(draftTitle.trim() || DEFAULT_TITLE)
+    const clean = draftTitle.trim()
+    if (!clean && !thumbnailUrl) return
+    if (!canRunCheck("feed_preview")) return
+    setTitle(clean || "Untitled video")
+    setIsSample(false)
+    setHasResult(true)
+    recordCompletedRun()
+    track("tool_result_view", { tool: "feed_preview" })
   }
 
-  // Ctrl+V paste listener
-  useEffect(() => {
-    const handlePaste = (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items
-      if (!items) return
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.startsWith("image/")) {
-          const file = items[i].getAsFile()
-          if (file) {
-            if (!consumeUse()) return
-            const url = URL.createObjectURL(file)
-            setThumbnailUrl(url)
-            break
-          }
-        }
-      }
-    }
-    window.addEventListener("paste", handlePaste)
-    return () => window.removeEventListener("paste", handlePaste)
-  }, [consumeUse])
+  const runSample = () => {
+    setDraftTitle(SAMPLE_TITLE)
+    setTitle(SAMPLE_TITLE)
+    setChannelName(SAMPLE_CHANNEL)
+    setThumbnailUrl(SAMPLE_THUMBNAIL_DATA_URI)
+    setIsSample(true)
+    setHasResult(true)
+  }
 
   return (
     <div className="space-y-8">
@@ -82,43 +77,51 @@ export function PublicFeedPreviewer() {
         usedCount={usedCount}
         maxUses={maxUses}
         isSignedIn={isSignedIn}
-        isLocked={isLocked}
       />
 
-      {/* Controls Bar */}
       <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-6 shadow-xs space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Title Input */}
           <div className="md:col-span-2 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-neutral-700">
-              <label htmlFor="title-input">Draft Video Title</label>
-              <span className={`font-mono text-[11px] ${draftTitle.length > charLimit ? "text-amber-600 font-bold" : "text-neutral-500"}`}>
-                {draftTitle.length} / 100 characters {draftTitle.length > charLimit && "(Truncates on mobile)"}
+              <label htmlFor="feed-title-input">Draft Video Title</label>
+              <span
+                className={`font-mono text-[11px] ${
+                  draftTitle.length > charLimit ? "text-amber-600 font-bold" : "text-neutral-500"
+                }`}
+              >
+                {draftTitle.length}/{charLimit} characters{" "}
+                {draftTitle.length > charLimit && "(Truncates on mobile)"}
               </span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <input
-                id="title-input"
+                id="feed-title-input"
                 type="text"
-                disabled={isLocked}
+                maxLength={120}
                 value={draftTitle}
                 onChange={(e) => setDraftTitle(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleRunFeedCheck()}
-                placeholder="Enter working video title..."
-                className="flex-1 px-4 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-colors disabled:opacity-50"
+                placeholder="Paste your YouTube title here..."
+                className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-white border border-neutral-300 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
               />
-              <Button
+              <button
                 type="button"
-                disabled={isLocked}
+                disabled={!draftTitle.trim() && !thumbnailUrl}
                 onClick={handleRunFeedCheck}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 shrink-0 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs font-bold shrink-0 cursor-pointer transition-colors"
               >
-                Preview Feed
-              </Button>
+                Preview in Feed
+              </button>
+              <button
+                type="button"
+                onClick={runSample}
+                className="px-4 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-700 text-xs font-semibold shrink-0 cursor-pointer"
+              >
+                Try with a sample
+              </button>
             </div>
           </div>
 
-          {/* Channel Name */}
           <div className="space-y-2">
             <label htmlFor="channel-input" className="text-xs font-semibold text-neutral-700 block">
               Channel Name
@@ -126,196 +129,156 @@ export function PublicFeedPreviewer() {
             <input
               id="channel-input"
               type="text"
+              maxLength={40}
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
-              placeholder="Your Channel"
-              className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-colors"
+              placeholder="Your Channel Name"
+              className="w-full px-4 py-2.5 rounded-xl bg-white border border-neutral-300 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600"
             />
           </div>
         </div>
 
-        {/* Upload & Toggles Row */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-neutral-200">
-          {/* Upload Button */}
-          <div className="flex items-center gap-3">
-            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-neutral-300 hover:bg-neutral-50 text-xs font-semibold text-neutral-800 transition-colors shadow-xs">
-              <Upload className="w-4 h-4 text-neutral-500" />
-              <span>Upload Custom Thumbnail</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold shadow-xs transition-colors">
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Thumbnail</span>
               <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
             </label>
-            <span className="text-[11px] font-mono text-neutral-400 hidden sm:inline">
-              (or press Ctrl+V to paste screenshot)
-            </span>
-          </div>
 
-          {/* Device & Theme Toggles */}
-          <div className="flex items-center gap-2">
-            {/* Safe Area Toggle */}
             <button
+              type="button"
               onClick={() => setShowDangerZone(!showDangerZone)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                showDangerZone ? "bg-red-50 border-red-200 text-red-700" : "bg-white border-neutral-200 text-neutral-600"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                showDangerZone
+                  ? "bg-red-50 text-red-700 border-red-200"
+                  : "bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50"
               }`}
             >
-              Timestamp Safe Zone: {showDangerZone ? "ON" : "OFF"}
+              <Eye className="w-3.5 h-3.5" />
+              <span>Timestamp Safe Zone</span>
             </button>
+          </div>
 
-            {/* Viewport Toggle */}
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-white p-0.5 text-xs font-medium">
-              <button
-                onClick={() => setDeviceMode("mobile")}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-colors ${
-                  deviceMode === "mobile" ? "bg-neutral-950 text-white" : "text-neutral-600 hover:text-neutral-900"
-                }`}
-              >
-                <Smartphone className="w-3.5 h-3.5" />
-                Mobile
-              </button>
-              <button
-                onClick={() => setDeviceMode("desktop")}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-colors ${
-                  deviceMode === "desktop" ? "bg-neutral-950 text-white" : "text-neutral-600 hover:text-neutral-900"
-                }`}
-              >
-                <Monitor className="w-3.5 h-3.5" />
-                Desktop
-              </button>
-            </div>
-
-            {/* Theme Toggle */}
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-white p-0.5 text-xs font-medium">
-              <button
-                onClick={() => setThemeMode("dark")}
-                className={`p-1.5 rounded-lg transition-colors ${
-                  themeMode === "dark" ? "bg-neutral-950 text-white" : "text-neutral-600 hover:text-neutral-900"
-                }`}
-                title="YouTube Dark Mode"
-              >
-                <Moon className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setThemeMode("light")}
-                className={`p-1.5 rounded-lg transition-colors ${
-                  themeMode === "light" ? "bg-neutral-950 text-white" : "text-neutral-600 hover:text-neutral-900"
-                }`}
-                title="YouTube Light Mode"
-              >
-                <Sun className="w-3.5 h-3.5" />
-              </button>
-            </div>
+          <div className="flex items-center gap-2 bg-white p-1 rounded-xl border border-neutral-200">
+            <button
+              type="button"
+              onClick={() => setDeviceMode("mobile")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                deviceMode === "mobile"
+                  ? "bg-neutral-900 text-white"
+                  : "text-neutral-600 hover:text-neutral-900"
+              }`}
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Mobile</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeviceMode("desktop")}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                deviceMode === "desktop"
+                  ? "bg-neutral-900 text-white"
+                  : "text-neutral-600 hover:text-neutral-900"
+              }`}
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              <span>Desktop</span>
+            </button>
+            <div className="w-px h-4 bg-neutral-200 mx-1" />
+            <button
+              type="button"
+              onClick={() => setThemeMode(isDark ? "light" : "dark")}
+              className="p-1.5 rounded-lg text-neutral-700 hover:bg-neutral-100 cursor-pointer"
+              aria-label="Toggle dark or light feed"
+            >
+              {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Simulator Display Canvas */}
-      {isLocked ? (
-        <ToolSignInWall toolName="Mobile Feed Simulator" maxUses={maxUses} />
-      ) : (
-      <div className="flex justify-center">
-        <div
-          className={`transition-all duration-300 rounded-3xl p-6 shadow-2xl border ${
-            isDark ? "bg-[#0f0f0f] border-neutral-800 text-white" : "bg-white border-neutral-200 text-neutral-900"
-          } ${deviceMode === "mobile" ? "w-full max-w-[400px]" : "w-full max-w-[720px]"}`}
-        >
-          {/* Feed Mockup Header */}
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-700/30 text-xs font-mono text-neutral-400">
-            <span>YOUTUBE HOME FEED SIMULATION</span>
-            <span>{deviceMode === "mobile" ? "375 × 812 (iPhone/Android)" : "1280 × 720 (Desktop)"}</span>
-          </div>
-
-          {/* Video Item in Feed */}
-          <div className="space-y-3">
-            {/* Thumbnail Box */}
-            <div className="relative aspect-video rounded-2xl overflow-hidden bg-black shadow-md border border-neutral-800/40">
-              <img
-                src={thumbnailUrl}
-                alt="Uploaded draft thumbnail preview"
-                className="w-full h-full object-cover"
-              />
-
-              {/* YouTube Duration Badge */}
-              <div className="absolute bottom-2.5 right-2.5 bg-black/85 backdrop-blur-xs text-white text-[11px] font-bold px-2 py-0.5 rounded tracking-wide z-20 pointer-events-none">
-                14:20
-              </div>
-
-              {/* Safe Area Danger Zone Overlay */}
-              {showDangerZone && (
-                <div
-                  className="absolute bottom-0 right-0 w-[24%] h-[28%] bg-red-600/35 border-2 border-dashed border-red-500 rounded-tl-xl flex items-center justify-center p-1 z-30 pointer-events-none animate-pulse"
-                >
-                  <span className="text-[9px] font-bold text-white text-center leading-tight drop-shadow">
-                    TIMESTAMP DANGER ZONE
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Video Metadata in Feed */}
-            <div className="flex gap-3 pt-1">
-              {/* Channel Avatar */}
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-red-600 to-orange-500 flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">
-                {channelName.charAt(0).toUpperCase()}
-              </div>
-
-              {/* Title & Stats */}
-              <div className="space-y-1 flex-1 min-w-0">
-                <p className={`text-sm font-semibold leading-snug ${isDark ? "text-neutral-100" : "text-neutral-900"}`}>
-                  {deviceMode === "mobile" ? visibleTitle : title}
-                </p>
-                <div className={`text-xs ${isDark ? "text-neutral-400" : "text-neutral-500"} flex items-center gap-1.5`}>
-                  <span>{channelName}</span>
-                  <span>•</span>
-                  <span>248K views</span>
-                  <span>•</span>
-                  <span>3 days ago</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Live Diagnostic Flags */}
-          <div className="mt-6 pt-4 border-t border-neutral-700/30 space-y-2 text-xs">
-            {isTruncated && deviceMode === "mobile" ? (
-              <div className="flex items-center gap-2 text-amber-500 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>
-                  <strong>Title Truncated:</strong> Last {title.length - charLimit} characters are hidden on mobile phones.
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 text-emerald-500 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Title fully visible on mobile screens ({title.length} chars).</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-      )}
-
-      {/* Conversion Banner: Upgrade to PreYT Machine Learning Analysis */}
-      <Card className="bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950 text-white p-8 rounded-3xl border border-neutral-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-500">
-            <Sparkles className="w-4 h-4" />
-            <span>Full Pre-Upload Decision Suite</span>
-          </div>
-          <h3 className="text-xl font-bold text-white">
-            Want statistical CTR forecasting before filming?
-          </h3>
-          <p className="text-xs text-neutral-400 leading-relaxed font-normal">
-            PreYT runs format-native OpenCV computer-vision models, niche outlier overperformance tracking, and pHash originality analysis across mobile and desktop YouTube feeds.
+      {!hasResult ? (
+        <div className="rounded-3xl border border-dashed border-neutral-300 bg-neutral-50 p-12 text-center space-y-2">
+          <p className="text-sm font-semibold text-neutral-700">Your result appears here</p>
+          <p className="text-xs text-neutral-500">
+            Enter a title or upload a thumbnail above — or click &ldquo;Try with a sample&rdquo;.
           </p>
         </div>
+      ) : (
+        <div className="space-y-4">
+          {isSample && (
+            <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold">
+              Sample result
+            </div>
+          )}
 
-        <Link
-          href="/signup"
-          className="shrink-0 px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs tracking-wider uppercase transition-all shadow-lg hover:shadow-red-600/30 flex items-center gap-2"
-        >
-          <span>Audit Draft Free</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-      </Card>
+          <div
+            className={`rounded-3xl border p-6 sm:p-10 transition-colors ${
+              isDark ? "bg-[#0F0F0F] border-neutral-800 text-white" : "bg-white border-neutral-200 text-neutral-900"
+            }`}
+          >
+            <div className={deviceMode === "mobile" ? "max-w-[360px] mx-auto space-y-3" : "max-w-[460px] mx-auto space-y-3"}>
+              <div className="relative aspect-video rounded-xl overflow-hidden bg-neutral-900">
+                {thumbnailUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={thumbnailUrl} alt="Thumbnail preview" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xs text-neutral-400">
+                    No thumbnail uploaded
+                  </div>
+                )}
+                {showDangerZone && (
+                  <div className="absolute bottom-1 right-1 w-[24%] h-[26%] border-2 border-dashed border-red-400 bg-red-500/20 rounded-md pointer-events-none" />
+                )}
+                <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-[11px] font-bold">
+                  14:20
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <div className="w-9 h-9 rounded-full bg-red-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  {channelName.slice(0, 2).toUpperCase() || "YC"}
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="text-sm font-semibold leading-snug">
+                    {deviceMode === "mobile" ? visibleTitle : title}
+                  </div>
+                  <div className={`text-xs ${isDark ? "text-neutral-400" : "text-neutral-600"}`}>
+                    {channelName}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-neutral-700/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2">
+                {isTruncated ? (
+                  <>
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>Title cuts off after {charLimit} characters on mobile.</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Title fits within the {charLimit}-character phone cutoff.</span>
+                  </>
+                )}
+              </div>
+
+              {!isSample && (
+                <button
+                  type="button"
+                  onClick={() => openToolAuthModal("save_report")}
+                  className="underline underline-offset-2 font-semibold cursor-pointer"
+                >
+                  Save this report (free account)
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

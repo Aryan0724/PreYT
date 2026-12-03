@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { Suspense, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,54 +11,30 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react"
-import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
-import { useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { SAMPLE_THUMBNAIL_DATA_URI } from "@/lib/tools/sample-thumb"
+import { track } from "@/lib/analytics"
 
-const DEFAULT_THUMB =
-  "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1280&q=80"
+interface AuditResult {
+  score: number
+  mobileSafe: boolean
+  summary: string
+  strengths: string[]
+  fixes: string[]
+  isSample?: boolean
+}
 
-export function PackagingAuditTool() {
-  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit(
-    "packaging-audit",
-    3
-  )
-  const [title, setTitle] = useState("Why Most AI Apps Fail After Week One (Real Data)")
-  const [niche, setNiche] = useState("tech")
-  const [thumbUrl, setThumbUrl] = useState(DEFAULT_THUMB)
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState<{
-    score: number
-    mobileSafe: boolean
-    ctrLift: string
-    strengths: string[]
-    fixes: string[]
-  }>({
-    score: 84,
-    mobileSafe: true,
-    ctrLift: "+2.4% est CTR vs baseline",
-    strengths: [
-      "Title fits cleanly inside YouTube's 50-character mobile screen limit.",
-      "Includes clear proof anchor ('Real Data') without clickbait.",
-    ],
-    fixes: [
-      "Keep key text and facial focal point outside the bottom-right 14:20 timestamp corner.",
-    ],
-  })
+const SAMPLE_TITLE = "Why Most Creators Lose Clicks Before Second 1"
 
-  const runAudit = async (customThumb?: string) => {
-    const cleanTitle = title.trim()
-    if (!cleanTitle) return
-    if (!consumeUse()) return
+async function evaluatePackaging(cleanTitle: string, activeThumb: string): Promise<Omit<AuditResult, "isSample">> {
+  const mobileSafe = cleanTitle.length <= 50
+  const hasNumber = /\d/.test(cleanTitle)
+  const hasHookWord = /\b(why|how|secret|mistake|stop|never|truth|real|tested|vs)\b/i.test(cleanTitle)
 
-    setLoading(true)
-    const activeThumb = customThumb || thumbUrl
-    const mobileSafe = cleanTitle.length <= 50
-    const hasNumber = /\d/.test(cleanTitle)
-    const hasHookWord = /\b(why|how|secret|mistake|stop|never|truth|real|tested|vs)\b/i.test(cleanTitle)
-
-    // Measure contrast & dark-mode visibility when image canvas is readable
-    let contrastScore = 82
-    let cornerClear = true
+  let contrastScore = 82
+  let cornerClear = true
+  if (activeThumb) {
     try {
       const img = new Image()
       img.crossOrigin = "anonymous"
@@ -102,50 +79,91 @@ export function PackagingAuditTool() {
         img.src = activeThumb
       })
     } catch {}
+  }
 
-    const computedScore = Math.max(
-      48,
-      Math.min(
-        97,
-        Math.round(
-          contrastScore * 0.45 +
-            45 +
-            (mobileSafe ? 12 : -8) +
-            (hasNumber ? 6 : 0) +
-            (hasHookWord ? 5 : 0) +
-            (cornerClear ? 4 : -6)
-        )
+  const computedScore = Math.max(
+    48,
+    Math.min(
+      97,
+      Math.round(
+        contrastScore * 0.45 +
+          45 +
+          (mobileSafe ? 12 : -8) +
+          (hasNumber ? 6 : 0) +
+          (hasHookWord ? 5 : 0) +
+          (cornerClear ? 4 : -6)
       )
     )
+  )
 
-    const strengths: string[] = []
-    if (mobileSafe) strengths.push("Mobile cutoff check passed — key hook stays visible on phones.")
-    if (hasNumber) strengths.push("Specific number increases curiosity and perceived credibility.")
-    if (hasHookWord) strengths.push("Title leads with a clear viewer curiosity trigger.")
-    if (contrastScore >= 75) strengths.push(`Strong focal contrast (${contrastScore}/100) for Dark & Light feeds.`)
-    if (strengths.length === 0) strengths.push("Subject is recognizable at mobile feed scale.")
+  const strengths: string[] = []
+  if (mobileSafe) strengths.push("Mobile cutoff check passed — key hook stays visible on phones.")
+  if (hasNumber) strengths.push("Specific number clarifies the promise.")
+  if (hasHookWord) strengths.push("Title leads with a clear viewer curiosity trigger.")
+  if (activeThumb && contrastScore >= 75) {
+    strengths.push(`Strong focal contrast (${contrastScore}/100) for Dark & Light feeds.`)
+  }
+  if (strengths.length === 0) strengths.push("Title structure is readable at mobile feed scale.")
 
-    const fixes: string[] = []
-    if (!mobileSafe) {
-      fixes.push(`Shorten title by ${cleanTitle.length - 50} characters so the payoff doesn't cut off on mobile.`)
-    }
-    if (!cornerClear) {
-      fixes.push("High brightness detected behind bottom-right 14:20 badge — move text/subject clear of the timestamp corner.")
-    }
-    if (!hasNumber && !hasHookWord) {
-      fixes.push("Add a concrete outcome, number, or stakes word in the first 40 characters.")
-    }
-    if (fixes.length === 0) {
-      fixes.push("Packaging looks strong — test one tighter 45-character alternative before upload if desired.")
-    }
+  const fixes: string[] = []
+  if (!mobileSafe) {
+    fixes.push(`Shorten title by ${cleanTitle.length - 50} characters so the payoff doesn't cut off on mobile.`)
+  }
+  if (activeThumb && !cornerClear) {
+    fixes.push("High brightness detected behind bottom-right 14:20 badge — move text/subject clear of the timestamp corner.")
+  }
+  if (!activeThumb) {
+    fixes.push("Upload a 16:9 thumbnail image to run pixel contrast and timestamp corner checks.")
+  }
+  if (!hasNumber && !hasHookWord) {
+    fixes.push("Add a concrete outcome, number, or stakes word in the first 40 characters.")
+  }
+  if (fixes.length === 0) {
+    fixes.push("Keep key text and facial focal point outside the bottom-right 14:20 timestamp corner.")
+  }
 
-    setResult({
-      score: computedScore,
-      mobileSafe,
-      ctrLift: computedScore >= 82 ? "+2.1% – 3.4% above niche baseline" : "Tighten hook & contrast before upload",
-      strengths,
-      fixes,
-    })
+  return {
+    score: computedScore,
+    mobileSafe,
+    summary: mobileSafe ? "Mobile cutoff passed" : "Shorten title for mobile feeds",
+    strengths,
+    fixes,
+  }
+}
+
+function PackagingAuditToolInner() {
+  const searchParams = useSearchParams()
+  const initialTitle = searchParams.get("title") || ""
+
+  const { usedCount, maxUses, isSignedIn, canRunCheck, recordCompletedRun } = useToolUsageLimit(
+    "packaging-audit"
+  )
+  const [title, setTitle] = useState(initialTitle)
+  const [niche, setNiche] = useState("tech")
+  const [thumbUrl, setThumbUrl] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState<AuditResult | null>(null)
+
+  const runAudit = async (customThumb?: string) => {
+    const cleanTitle = title.trim()
+    if (!cleanTitle) return
+    if (!canRunCheck("packaging_audit")) return
+
+    setLoading(true)
+    const activeThumb = customThumb ?? thumbUrl
+    const evaluated = await evaluatePackaging(cleanTitle, activeThumb)
+    recordCompletedRun()
+    setResult({ ...evaluated, isSample: false })
+    track("tool_result_view", { tool: "packaging_audit" })
+    setLoading(false)
+  }
+
+  const runSample = async () => {
+    setTitle(SAMPLE_TITLE)
+    setThumbUrl(SAMPLE_THUMBNAIL_DATA_URI)
+    setLoading(true)
+    const evaluated = await evaluatePackaging(SAMPLE_TITLE, SAMPLE_THUMBNAIL_DATA_URI)
+    setResult({ ...evaluated, isSample: true })
     setLoading(false)
   }
 
@@ -154,7 +172,9 @@ export function PackagingAuditTool() {
     if (!file) return
     const url = URL.createObjectURL(file)
     setThumbUrl(url)
-    runAudit(url)
+    if (title.trim()) {
+      void runAudit(url)
+    }
   }
 
   return (
@@ -164,32 +184,40 @@ export function PackagingAuditTool() {
         usedCount={usedCount}
         maxUses={maxUses}
         isSignedIn={isSignedIn}
-        isLocked={isLocked}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-neutral-700 block">Draft Video Title</label>
+            <label htmlFor="pa-title" className="text-xs font-bold text-neutral-700 block">
+              Draft Video Title
+            </label>
             <input
+              id="pa-title"
               type="text"
-              disabled={isLocked}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm text-neutral-900 focus:outline-none focus:border-red-500 disabled:opacity-50"
+              placeholder="Paste your YouTube video title"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm text-neutral-900 focus:outline-none focus:border-red-500"
             />
-            <span className={`text-[11px] font-mono ${title.length > 50 ? "text-amber-600 font-semibold" : "text-emerald-600 font-semibold"}`}>
-              {title.length} chars ({title.length <= 50 ? "Mobile safe" : `Cuts off after 50 chars on phone`})
+            <span
+              className={`text-[11px] font-mono ${
+                title.length > 50 ? "text-amber-600 font-semibold" : "text-neutral-500 font-semibold"
+              }`}
+            >
+              {title.length}/50 chars ({title.length <= 50 ? "Mobile safe" : "Cuts off after 50 chars on phone"})
             </span>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-neutral-700 block">Channel Niche</label>
+            <label htmlFor="pa-niche" className="text-xs font-bold text-neutral-700 block">
+              Channel Niche
+            </label>
             <select
-              disabled={isLocked}
+              id="pa-niche"
               value={niche}
               onChange={(e) => setNiche(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm bg-white disabled:opacity-50"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm bg-white"
             >
               <option value="tech">Tech &amp; Software</option>
               <option value="finance">Finance &amp; Business</option>
@@ -200,43 +228,63 @@ export function PackagingAuditTool() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <label
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 text-xs font-bold text-neutral-800 ${
-                isLocked ? "opacity-45 pointer-events-none" : "cursor-pointer hover:bg-neutral-100"
-              }`}
-            >
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 text-xs font-bold text-neutral-800 cursor-pointer hover:bg-neutral-100">
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Thumbnail</span>
-              <input type="file" accept="image/*" disabled={isLocked} onChange={handleThumbUpload} className="hidden" />
+              <input type="file" accept="image/*" onChange={handleThumbUpload} className="hidden" />
             </label>
 
             <button
               type="button"
-              disabled={isLocked || loading || !title.trim()}
-              onClick={() => runAudit()}
+              disabled={loading || !title.trim()}
+              onClick={() => void runAudit()}
               className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
               <span>Run Packaging Audit</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => void runSample()}
+              className="px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-semibold cursor-pointer"
+            >
+              Try with a sample
+            </button>
           </div>
         </div>
 
         <div className="lg:col-span-7">
-          {isLocked ? (
-            <ToolSignInWall toolName="Packaging Audit Studio" maxUses={maxUses} />
+          {!result ? (
+            <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-10 text-center space-y-3">
+              <p className="text-sm font-semibold text-neutral-700">Your result appears here</p>
+              <p className="text-xs text-neutral-500">
+                Enter a title, optionally upload a thumbnail, and click &ldquo;Run Packaging Audit&rdquo; — or click &ldquo;Try with a sample&rdquo;.
+              </p>
+            </div>
           ) : (
             <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 space-y-5">
+              {result.isSample && (
+                <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold">
+                  Sample result
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-neutral-800">
-                  <img src={thumbUrl} alt="Audited thumbnail" className="w-full h-full object-cover" />
+                <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-neutral-800 flex items-center justify-center">
+                  {thumbUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={thumbUrl} alt="Audited thumbnail" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-xs text-neutral-400 px-4 text-center">No thumbnail uploaded</span>
+                  )}
                   <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-[10px] font-bold">
                     14:20
                   </div>
                 </div>
                 <div className="space-y-2">
                   <div className="text-[11px] font-mono font-bold uppercase text-neutral-500">
-                    Packaging Readiness Score
+                    Packaging Check Score
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-4xl font-black text-neutral-950">{result.score}</span>
@@ -244,7 +292,7 @@ export function PackagingAuditTool() {
                   </div>
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>{result.ctrLift}</span>
+                    <span>{result.summary}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-neutral-600">
                     <Smartphone className="w-3.5 h-3.5" />
@@ -273,10 +321,30 @@ export function PackagingAuditTool() {
                   ))}
                 </div>
               </div>
+
+              {!result.isSample && (
+                <div className="pt-3 border-t border-neutral-200 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => openToolAuthModal("save_report")}
+                    className="text-xs font-semibold text-neutral-900 underline underline-offset-2 hover:text-red-600 cursor-pointer"
+                  >
+                    Save this report (free account)
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
       </div>
     </div>
+  )
+}
+
+export function PackagingAuditTool() {
+  return (
+    <Suspense fallback={<div className="rounded-3xl border border-neutral-200 bg-white p-8 text-sm text-neutral-500">Loading tool...</div>}>
+      <PackagingAuditToolInner />
+    </Suspense>
   )
 }

@@ -1,8 +1,8 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import "@/components/landing/preyt-home/styles/landing-base.css"
 import "@/components/landing/preyt-home/styles/sections.css"
@@ -11,6 +11,8 @@ import "@/components/landing/preyt-home/styles/final-polish.css"
 import { Header } from "@/components/landing/preyt-home/Header"
 import { Footer } from "@/components/landing/preyt-home/Footer"
 import { BlackHole } from "@/components/landing/preyt-home/BlackHole"
+import { AuthModal, type AuthModalTrigger } from "@/components/landing/preyt-home/AuthModal"
+import { OPEN_AUTH_MODAL_EVENT } from "@/lib/tools/usage-limit"
 import { FREE } from "@/lib/plans"
 
 interface StandaloneToolShellProps {
@@ -29,7 +31,18 @@ export function StandaloneToolShell({
   children,
 }: StandaloneToolShellProps) {
   const router = useRouter()
-  const pathname = usePathname() || "/"
+  const [authOpen, setAuthOpen] = useState(false)
+  const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("nav")
+
+  useEffect(() => {
+    const onOpenModal = (e: Event) => {
+      const detail = (e as CustomEvent<{ trigger?: AuthModalTrigger }>).detail
+      setAuthTrigger(detail?.trigger || "limit")
+      setAuthOpen(true)
+    }
+    window.addEventListener(OPEN_AUTH_MODAL_EVENT, onOpenModal)
+    return () => window.removeEventListener(OPEN_AUTH_MODAL_EVENT, onOpenModal)
+  }, [])
 
   function handleNavigate(href: string) {
     if (href === "#top" || href === "/") {
@@ -47,13 +60,13 @@ export function StandaloneToolShell({
     router.push(href)
   }
 
-  function handleOpenAuth() {
-    router.push(`/login?redirect=${encodeURIComponent(pathname)}`)
+  function handleOpenAuth(trigger: AuthModalTrigger = "nav") {
+    setAuthTrigger(trigger)
+    setAuthOpen(true)
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F8FB] text-[#111827]">
-      {/* New PreYT Homepage Hero Chrome (Warm Cream + Floating Dark Pill Navbar + Subtle Solar Arc) */}
       <div className="preyt-landing-root">
         <section
           className="hero"
@@ -65,7 +78,7 @@ export function StandaloneToolShell({
           <Header
             activeView="home"
             onNavigate={handleNavigate}
-            onOpenAuth={handleOpenAuth}
+            onOpenAuth={() => handleOpenAuth("nav")}
           />
 
           <div className="hero-copy" style={{ marginTop: "48px", paddingBottom: "8px" }}>
@@ -117,16 +130,19 @@ export function StandaloneToolShell({
         </section>
       </div>
 
-      {/* Clean Studio Workbench Section (Matches PreYT Studio & Dashboard Design) */}
       <main className="relative z-10 flex-1 bg-[#F6F8FB] border-t border-[#EAEFF4] py-10 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto">{children}</div>
       </main>
 
-      {/* New PreYT Cream Footer */}
       <div className="preyt-landing-root">
         <div className="cream-footer-shell" style={{ paddingTop: "32px" }}>
-          <Footer onOpenAuth={handleOpenAuth} onNavigate={handleNavigate} />
+          <Footer onOpenAuth={() => handleOpenAuth("cta")} onNavigate={handleNavigate} />
         </div>
+        <AuthModal
+          open={authOpen}
+          onClose={() => setAuthOpen(false)}
+          trigger={authTrigger}
+        />
       </div>
     </div>
   )

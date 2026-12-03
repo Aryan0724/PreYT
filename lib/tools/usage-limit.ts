@@ -1,117 +1,89 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useSyncExternalStore } from "react"
 import { getStoredSession } from "@/lib/api/auth"
 import { FREE } from "@/lib/plans"
+import { track } from "@/lib/analytics"
+import type { AuthModalTrigger } from "@/components/landing/preyt-home/AuthModal"
 
-const STORAGE_KEY = "preyt_tool_usage_v1"
-const COOKIE_KEY = "preyt_tool_usage"
 export const DEFAULT_TOOL_FREE_LIMIT = FREE.noLoginChecks
+const FREE_RUNS_KEY = "preyt_free_runs"
+const FREE_RUNS_EVENT = "preyt:free_runs_changed"
+export const OPEN_AUTH_MODAL_EVENT = "preyt:open_auth_modal"
 
-type UsageMap = Record<string, number>
+export function openToolAuthModal(trigger: AuthModalTrigger = "limit"): void {
+  if (typeof window === "undefined") return
+  window.dispatchEvent(new CustomEvent(OPEN_AUTH_MODAL_EVENT, { detail: { trigger } }))
+}
 
-function parseUsageCookie(): UsageMap {
-  if (typeof document === "undefined") return {}
+function readFreeRuns(): number {
+  if (typeof window === "undefined") return 0
   try {
-    const match = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith(`${COOKIE_KEY}=`))
-    if (!match) return {}
-    const raw = decodeURIComponent(match.slice(COOKIE_KEY.length + 1))
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === "object" ? parsed : {}
+    const raw = window.localStorage.getItem(FREE_RUNS_KEY)
+    const parsed = raw ? parseInt(raw, 10) : 0
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
   } catch {
-    return {}
+    return 0
   }
 }
 
-function readUsageMap(): UsageMap {
-  const fromCookie = parseUsageCookie()
-  if (typeof window === "undefined") return fromCookie
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    const fromStorage = raw ? (JSON.parse(raw) as UsageMap) : {}
-    const merged: UsageMap = { ...fromCookie }
-    for (const [k, v] of Object.entries(fromStorage || {})) {
-      if (typeof v === "number" && Number.isFinite(v)) {
-        merged[k] = Math.max(merged[k] || 0, v)
-      }
-    }
-    return merged
-  } catch {
-    return fromCookie
+function subscribe(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {}
+  const onChange = () => callback()
+  window.addEventListener("storage", onChange)
+  window.addEventListener("focus", onChange)
+  window.addEventListener(FREE_RUNS_EVENT, onChange)
+  return () => {
+    window.removeEventListener("storage", onChange)
+    window.removeEventListener("focus", onChange)
+    window.removeEventListener(FREE_RUNS_EVENT, onChange)
   }
 }
 
-function writeUsageMap(next: UsageMap): void {
-  const serialized = JSON.stringify(next)
-  try {
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, serialized)
-    }
-  } catch {}
-  try {
-    if (typeof document !== "undefined") {
-      document.cookie = `${COOKIE_KEY}=${encodeURIComponent(serialized)}; path=/; max-age=2592000; SameSite=Lax`
-    }
-  } catch {}
+function readSignedIn(): boolean {
+  if (typeof window === "undefined") return false
+  return Boolean(getStoredSession()?.access_token)
 }
 
 export function useToolUsageLimit(toolKey: string, maxUses: number = DEFAULT_TOOL_FREE_LIMIT) {
-  const [usedCount, setUsedCount] = useState(0)
-  const [isSignedIn, setIsSignedIn] = useState(false)
-  const [hydrated, setHydrated] = useState(false)
-  const [allowCurrentThirdView, setAllowCurrentThirdView] = useState(false)
+  const usedCount = useSyncExternalStore(subscribe, readFreeRuns, () => 0)
+  const isSignedIn = useSyncExternalStore(subscribe, readSignedIn, () => false)
 
-  const refreshStatus = useCallback(() => {
-    const session = getStoredSession()
-    const signedIn = Boolean(session?.access_token)
-    setIsSignedIn(signedIn)
-
-    const map = readUsageMap()
-    const current = Math.max(0, Number(map[toolKey] || 0))
-    setUsedCount(current)
-    setHydrated(true)
-  }, [toolKey])
-
-  useEffect(() => {
-    refreshStatus()
-    const onStorageOrFocus = () => refreshStatus()
-    window.addEventListener("storage", onStorageOrFocus)
-    window.addEventListener("focus", onStorageOrFocus)
-    return () => {
-      window.removeEventListener("storage", onStorageOrFocus)
-      window.removeEventListener("focus", onStorageOrFocus)
-    }
-  }, [refreshStatus])
-
-  const isLocked = hydrated && !isSignedIn && usedCount >= maxUses && !allowCurrentThirdView
   const remaining = isSignedIn ? Infinity : Math.max(0, maxUses - usedCount)
+  const isLocked = false
 
-  const consumeUse = useCallback((): boolean => {
-    const session = getStoredSession()
-    if (session?.access_token) {
-      setIsSignedIn(true)
-      setAllowCurrentThirdView(false)
+  const canRunCheck = useCallback(
+    (analyticsTool?: string): boolean => {
+      const signedIn = readSignedIn()
+      if (signedIn) return true
+      const current = readFreeRuns()
+      if (current >= maxUses) {
+        track("free_limit_hit", { tool: analyticsTool || toolKey })
+        openToolAuthModal("limit")
+        return false
+      }
       return true
-    }
+    },
+    [maxUses, toolKey]
+  )
 
-    const map = readUsageMap()
-    const current = Math.max(0, Number(map[toolKey] || 0))
-    if (current >= maxUses) {
-      setUsedCount(current)
-      setAllowCurrentThirdView(false)
-      return false
-    }
+  const recordCompletedRun = useCallback(() => {
+    if (readSignedIn() || typeof window === "undefined") return
+    try {
+      const next = readFreeRuns() + 1
+      window.localStorage.setItem(FREE_RUNS_KEY, String(next))
+      window.dispatchEvent(new Event(FREE_RUNS_EVENT))
+    } catch {}
+  }, [])
 
-    const updated = current + 1
-    const nextMap = { ...map, [toolKey]: updated }
-    writeUsageMap(nextMap)
-    setUsedCount(updated)
-    // Allow seeing the 3rd run's output; the 4th attempt or a page reload shows the Sign-In wall.
-    setAllowCurrentThirdView(updated >= maxUses)
-    return true
-  }, [toolKey, maxUses])
+  const consumeUse = useCallback(
+    (analyticsTool?: string): boolean => {
+      if (!canRunCheck(analyticsTool)) return false
+      recordCompletedRun()
+      return true
+    },
+    [canRunCheck, recordCompletedRun]
+  )
 
   return {
     usedCount,
@@ -119,8 +91,8 @@ export function useToolUsageLimit(toolKey: string, maxUses: number = DEFAULT_TOO
     remaining,
     isLocked,
     isSignedIn,
-    hydrated,
+    canRunCheck,
+    recordCompletedRun,
     consumeUse,
-    refreshStatus,
   }
 }

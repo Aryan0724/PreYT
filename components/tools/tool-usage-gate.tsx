@@ -3,9 +3,9 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ArrowRight, CheckCircle2, Lock, Mail, Sparkles } from "lucide-react"
+import { ArrowRight, CheckCircle2, Lock, Mail } from "lucide-react"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
-import { DEFAULT_TOOL_FREE_LIMIT } from "@/lib/tools/usage-limit"
+import { DEFAULT_TOOL_FREE_LIMIT, openToolAuthModal } from "@/lib/tools/usage-limit"
 import { FREE } from "@/lib/plans"
 import { useInAppBrowser } from "@/components/auth/inapp-browser-banner"
 import { chromeIntentUrl } from "@/lib/inapp"
@@ -15,7 +15,7 @@ interface ToolTrialBannerProps {
   usedCount: number
   maxUses?: number
   isSignedIn: boolean
-  isLocked: boolean
+  isLocked?: boolean
 }
 
 export function ToolTrialBanner({
@@ -23,64 +23,35 @@ export function ToolTrialBanner({
   usedCount,
   maxUses = DEFAULT_TOOL_FREE_LIMIT,
   isSignedIn,
-  isLocked,
 }: ToolTrialBannerProps) {
-  const pathname = usePathname() || "/"
-  const loginHref = `/login?redirect=${encodeURIComponent(pathname)}`
   const remaining = Math.max(0, maxUses - usedCount)
 
   if (isSignedIn) {
     return (
-      <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-900">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800">
+        <div className="flex items-center gap-1.5 font-medium">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Signed in · Unlimited runs enabled on {toolName}</span>
+          <span>Signed in · {toolName}</span>
         </div>
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950"
-        >
-          <span>Open Full Studio Dashboard</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+        <Link href="/dashboard" className="font-semibold underline underline-offset-2">
+          Open dashboard →
         </Link>
       </div>
     )
   }
 
   return (
-    <div
-      className={`mb-6 rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 ${
-        isLocked
-          ? "border-red-200 bg-red-50/80"
-          : "border-[#EAEFF4] bg-[#F8FAFC]"
-      }`}
-    >
-      <div className="flex items-center gap-2.5 text-xs font-medium text-slate-700">
-        {isLocked ? (
-          <Lock className="w-4 h-4 text-red-600 shrink-0" />
-        ) : (
-          <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
-        )}
-        <span>
-          {isLocked ? (
-            <strong className="text-red-700">
-              {maxUses} free checks used for {toolName}. Free account = {FREE.accountCreditsPerMonth} credits/month.
-            </strong>
-          ) : (
-            <>
-              <strong className="font-semibold text-slate-950">{remaining}</strong> free checks left. Free account = {FREE.accountCreditsPerMonth} credits/month.
-            </>
-          )}
-        </span>
-      </div>
-
-      <Link
-        href={loginHref}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-[11px] font-bold text-white transition-colors"
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <span>
+        {remaining} free checks left. Free account = {FREE.accountCreditsPerMonth} credits/month.
+      </span>
+      <button
+        type="button"
+        onClick={() => openToolAuthModal("cta")}
+        className="font-semibold text-slate-900 underline underline-offset-2 hover:text-red-600 cursor-pointer"
       >
-        <span>Free account ({FREE.accountCreditsPerMonth} credits/mo)</span>
-        <ArrowRight className="w-3 h-3" />
-      </Link>
+        Sign in free
+      </button>
     </div>
   )
 }
