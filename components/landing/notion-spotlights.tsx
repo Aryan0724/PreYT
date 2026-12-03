@@ -155,7 +155,7 @@ export function NotionSpotlights() {
                       Why 90% of Local AI Deployments Fail in Production
                     </h4>
                     <p className="text-[10px] text-neutral-400">
-                      Engineering Hub • 142K views • 2 days ago
+                      Engineering Hub • Sample preview
                     </p>
                   </div>
                 </div>

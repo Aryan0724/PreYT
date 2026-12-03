@@ -464,7 +464,7 @@ export default function FeaturesPage() {
                             Why 90% of Local AI Deployments Fail in Production <span className="text-red-400 font-mono text-[10px]">(Truncated)</span>
                           </p>
                           <p className="text-[11px] text-white/40 font-mono">
-                            PreYT Intelligence · 142K views · 2 days ago
+                            PreYT Intelligence · Sample preview
                           </p>
                         </div>
                       </div>

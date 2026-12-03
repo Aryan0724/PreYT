@@ -129,7 +129,16 @@ export function Footer({
               <span>Instagram</span>
             </a>
           </div>
-          <div style={{ marginTop: "14px" }}>
+          <div
+            style={{
+              marginTop: "14px",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "8px",
+            }}
+            aria-label="Directory listings"
+          >
             <a
               href="https://dodolaunch.com/p/preyt?ref=badge"
               target="_blank"
@@ -140,8 +149,70 @@ export function Footer({
               <img
                 src="https://dodolaunch.com/badge/preyt?theme=light"
                 alt="PreYT on DodoLaunch"
-                width={200}
-                height={54}
+                width={104}
+                height={28}
+                style={{ height: "28px", width: "auto" }}
+              />
+            </a>
+            <a
+              href="https://fazier.com/launches/preyt.integralgroups.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-block" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light"
+                alt="Fazier badge"
+                width={88}
+                height={28}
+                style={{ height: "28px", width: "auto" }}
+              />
+            </a>
+            <a
+              href="https://twelve.tools"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-block" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://twelve.tools/badge1-light.svg"
+                alt="Twelve Tools"
+                width={104}
+                height={28}
+                style={{ height: "28px", width: "auto" }}
+              />
+            </a>
+            <a
+              href="https://peerpush.com/p/preyt"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-block" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://peerpush.com/p/preyt/badge.png"
+                alt="PeerPush"
+                width={100}
+                height={28}
+                style={{ height: "28px", width: "auto" }}
+              />
+            </a>
+            <a
+              href="https://launchaf.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-launchaf-badge="true"
+              style={{ display: "inline-block" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2"
+                alt="LaunchAF"
+                width={100}
+                height={28}
+                style={{ height: "28px", width: "auto" }}
               />
             </a>
           </div>

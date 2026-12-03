@@ -20,26 +20,26 @@ export const blogArticles: BlogArticle[] = [
     slug: "what-is-the-best-youtube-title-length",
     title: "What is the Best YouTube Title Length for Maximum CTR in 2026?",
     description:
-      "Empirical analysis of 14.8M uploads reveals the title length sweet spot. Learn why 40–52 characters win on mobile feeds and how to avoid ellipsis cutoffs.",
+      "Why mobile feeds cut titles around 50 characters, how to front-load your payoff, and how to test for ellipsis cutoffs before uploading.",
     category: "Titles & Thumbnails",
     publishedAt: "Nov 25, 2026",
     readTime: "6 min read",
-    featuredStat: "Top Read · 14.8M Uploads Analyzed",
+    featuredStat: "Title Guide · Mobile Cutoff",
     tags: ["Title Length", "Mobile Truncation", "CTR"],
     keyTakeaway:
-      "Titles between 40 and 52 characters consistently earn the highest browse CTR. Once a title crosses 54 characters, mobile apps append '...' and cut off the payoff.",
+      "Keep the main hook inside the first 50 characters so mobile feeds do not cut off the payoff with '...'.",
     sections: [
       {
-        heading: "The Optimal Character Sweet Spot: 40 to 52 Characters",
+        heading: "Keep the Core Promise Within 50 Characters",
         body: [
-          "When creators ask what the best title length is for a YouTube video, advice often swings between 90-character keyword stuffing and 3-word punchlines.",
-          "Across 14.8M analyzed uploads, titles between 40 and 52 characters consistently achieve the highest median CTR across Home and Suggested browse feeds. Once a title exceeds 54 characters, browse CTR drops by an average of 18.4%.",
+          "When creators ask what the best title length is for a YouTube video, advice often swings between long keyword-stuffed titles and vague 3-word phrases.",
+          "On smartphone feeds, YouTube typically cuts titles around 50 characters with an ellipsis. Putting the core subject and payoff inside that window ensures mobile viewers read the full promise.",
         ],
       },
       {
-        heading: "Why Mobile Truncation Destroys CTR",
+        heading: "Why Mobile Truncation Hurts Clicks",
         body: [
-          "Over 72% of all YouTube feed impressions happen on smartphones. On iOS and Android, YouTube caps title display at two lines before appending an ellipsis ('...').",
+          "Most viewers browse YouTube on smartphones, where titles wrap to two lines and truncate with an ellipsis ('...') when they run too long.",
         ],
         bullets: [
           "Mobile App (Standard): 48–54 characters before cutoff",

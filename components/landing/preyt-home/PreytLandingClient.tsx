@@ -8,7 +8,6 @@ import "./styles/final-polish.css";
 import { AuthModal, GoogleIcon, triggerDirectGoogleLogin } from "./AuthModal";
 import { BlackHole } from "./BlackHole";
 import { BlogsSection } from "./BlogsSection";
-import { CustomerReviews, type PublicTestimonial } from "./CustomerReviews";
 import { FeaturesEducation } from "./FeaturesEducation";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -17,6 +16,7 @@ import { ImprovementLeaderboard } from "./ImprovementLeaderboard";
 import { PreYTDashboard } from "./PreYTDashboard";
 import { PricingSection, type PublicPricingTier } from "./PricingSection";
 import { ResourcesPage } from "./ResourcesPage";
+import type { PublicTestimonial } from "./CustomerReviews";
 
 interface PublicSiteConfig {
   heroBadge?: string;
@@ -309,90 +309,66 @@ export function PreytLandingClient() {
               </div>
             </div>
 
-            <div className="hero-badges-wrap" aria-label="Featured directory launches">
-              <p className="hero-badges-kicker">Featured &amp; Verified On</p>
-              <div className="hero-badges-strip">
-                <a
-                  href="https://dodolaunch.com/p/preyt?ref=badge"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-badge-link"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://dodolaunch.com/badge/preyt?theme=light"
-                    alt="PreYT on DodoLaunch"
-                    width={200}
-                    height={54}
-                  />
-                </a>
-                <a
-                  href="https://fazier.com/launches/preyt.integralgroups.in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-badge-link"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light"
-                    width={120}
-                    height={38}
-                    alt="Fazier badge"
-                  />
-                </a>
-                <a
-                  href="https://twelve.tools"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-badge-link"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://twelve.tools/badge1-light.svg"
-                    alt="Featured on Twelve Tools"
-                    width={148}
-                    height={40}
-                  />
-                </a>
-                <a
-                  href="https://peerpush.com/p/preyt"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-badge-link"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://peerpush.com/p/preyt/badge.png"
-                    alt="PreYT on PeerPush"
-                    width={230}
-                    height={65}
-                  />
-                </a>
-                <a
-                  href="https://launchaf.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-launchaf-badge="true"
-                  className="hero-badge-link"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2"
-                    alt="Featured on LaunchAF"
-                    width={200}
-                    height={56}
-                  />
-                </a>
-              </div>
-            </div>
-
             <BlackHole />
+          </section>
 
-            <div className="board-wrap" id="audit">
-              <PreYTDashboard
-                titleInputRef={titleInputRef}
-                defaultOutlierNiche={siteCfg?.defaultOutlierNiche}
-              />
+          <section
+            aria-label="How it works"
+            style={{
+              background: "#FAF9F6",
+              borderTop: "1px solid #E5E7EB",
+              borderBottom: "1px solid #E5E7EB",
+              padding: "28px 20px",
+            }}
+          >
+            <div
+              style={{
+                maxWidth: "960px",
+                margin: "0 auto",
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "16px",
+              }}
+            >
+              {[
+                { step: "1", text: "Paste your title." },
+                { step: "2", text: "See the phone preview and flags." },
+                { step: "3", text: "Fix and upload." },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    background: "#ffffff",
+                    border: "1px solid #E5E7EB",
+                    borderRadius: "12px",
+                    padding: "14px 16px",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: "26px",
+                      height: "26px",
+                      borderRadius: "999px",
+                      background: "#111827",
+                      color: "#ffffff",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "12px",
+                      fontWeight: 700,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {item.step}
+                  </span>
+                  <span style={{ fontSize: "14px", fontWeight: 600, color: "#111827" }}>
+                    {item.text}
+                  </span>
+                </div>
+              ))}
             </div>
           </section>
 
@@ -401,20 +377,18 @@ export function PreytLandingClient() {
             <FeaturesEducation
               onOpenHowWeDoIt={() => handleNavigate("#how-we-do-it")}
             />
-            <ImprovementLeaderboard />
-            <CustomerReviews
-              onJumpToAudit={jumpToLiveAudit}
-              testimonials={publicCms?.testimonials}
-              heading={siteCfg?.reviewsHeading}
-              subheading={siteCfg?.reviewsSubheading}
-              rating={siteCfg?.reviewsRating}
-              ratingLabel={siteCfg?.reviewsRatingLabel}
-            />
+            <div className="board-wrap" id="audit" style={{ marginTop: "32px", marginBottom: "32px" }}>
+              <PreYTDashboard
+                titleInputRef={titleInputRef}
+                defaultOutlierNiche={siteCfg?.defaultOutlierNiche}
+              />
+            </div>
             <PricingSection
               onOpenAuth={() => setAuthOpen(true)}
               onJumpToChecker={jumpToLiveAudit}
               heading={siteCfg?.pricingHeading}
             />
+            <ImprovementLeaderboard />
           </div>
 
           <div className="solar-rise-transition" />

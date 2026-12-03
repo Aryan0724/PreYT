@@ -52,10 +52,10 @@ export const channelArchetypes: ChannelArchetypeProfile[] = [
   {
     id: "tech",
     name: "Tech & Hardware",
-    channelName: "Alex Kim Studio",
-    handle: "@AlexKimStudio",
-    subs: "142K subs",
-    avatarInitials: "AK",
+    channelName: "Sample Channel",
+    handle: "@samplechannel",
+    subs: "Sample data",
+    avatarInitials: "SC",
     healthScore: 89,
     healthTier: "Tier A+",
     aiSummary:
@@ -313,7 +313,7 @@ export const channelArchetypes: ChannelArchetypeProfile[] = [
     kpis: {
       browseCtr: "7.1%",
       ctrDelta: "+0.8% vs avg",
-      rimContrast: "4.9 : 1",
+      rimContrast: "5.1 : 1",
       contrastNote: "Needs ≥6.0:1",
       mobileSafeRate: "78%",
       mobileNote: "≤50ch titles",

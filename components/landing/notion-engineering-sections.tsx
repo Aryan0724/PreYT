@@ -50,10 +50,10 @@ export function NotionEngineeringSections() {
             
             <div className="border-l-2 border-[#111111] pl-3.5">
               <span className="text-2xl sm:text-3xl font-extrabold font-mono text-[#111111] block">
-                70%+
+                16:9
               </span>
               <span className="text-xs text-[#5A5A5A] mt-1 block font-medium">
-                Of YouTube views happen on mobile phones
+                Recommended 1280×720 thumbnail aspect ratio
               </span>
             </div>
 

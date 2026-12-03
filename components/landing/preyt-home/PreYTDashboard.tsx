@@ -760,6 +760,23 @@ export function PreYTDashboard({
           </div>
           <div className="board-top-icons">
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleUpload} hidden />
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "4px 10px",
+                borderRadius: "999px",
+                background: "#FEF3C7",
+                color: "#92400E",
+                border: "1px solid #F59E0B",
+                fontSize: "11px",
+                fontWeight: 700,
+                letterSpacing: "0.02em",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Sample data
+            </span>
             <button
               type="button"
               className={`tour-toggle-btn ${tourActive ? "is-live" : ""}`}
@@ -810,7 +827,7 @@ export function PreYTDashboard({
               <div className="welcome-copy">
                 <div className="welcome-headline">
                   <strong>
-                    Welcome back, {archetype.channelName}! ({archetype.subs})
+                    Sample channel
                   </strong>
                   <span>{archetype.name}</span>
                 </div>

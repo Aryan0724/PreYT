@@ -43,21 +43,15 @@ export function ImprovementLeaderboard() {
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   useEffect(() => {
-    try {
-      const savedEntries = localStorage.getItem(STORAGE_ENTRIES_KEY);
-      if (savedEntries) {
-        const parsed = JSON.parse(savedEntries) as LeaderboardEntry[];
-        if (Array.isArray(parsed) && parsed.length > 0) setEntries(parsed);
-      }
-      const savedVotes = localStorage.getItem(STORAGE_VOTES_KEY);
-      if (savedVotes) setUserVotes(JSON.parse(savedVotes) as Record<string, "up" | "down">);
-    } catch {
-      // Ignore storage errors
-    }
-
     fetch("/api/suggestions?sort=top", { cache: "no-store" })
       .then((res) => res.json())
       .then((json: { success?: boolean; suggestions?: Array<Record<string, unknown>> }) => {
+        try {
+          const savedVotes = localStorage.getItem(STORAGE_VOTES_KEY);
+          if (savedVotes) setUserVotes(JSON.parse(savedVotes) as Record<string, "up" | "down">);
+        } catch {
+          // Ignore storage errors
+        }
         if (json?.success && Array.isArray(json.suggestions)) {
           const remoteEntries: LeaderboardEntry[] = json.suggestions.map((s) => {
             const rawCat = String(s.category || "").toLowerCase();
@@ -87,9 +81,7 @@ export function ImprovementLeaderboard() {
           setEntries(remoteEntries);
         }
       })
-      .catch(() => {
-        // Seed + localStorage fallback remains active
-      });
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -218,6 +210,10 @@ export function ImprovementLeaderboard() {
 
   const totalVotesCast = entries.reduce((sum, item) => sum + item.upvotes + item.downvotes, 0);
 
+  if (entries.length < 3) {
+    return null;
+  }
+
   return (
     <section className="section leaderboard-section" id="leaderboard">
       <div className="section-heading">
@@ -246,7 +242,7 @@ export function ImprovementLeaderboard() {
               <span>Your name or handle</span>
               <input
                 type="text"
-                placeholder="e.g. Alex Kim"
+                placeholder="Your name or @handle"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 maxLength={40}

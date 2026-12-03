@@ -274,7 +274,7 @@ export function ProductShowcase() {
                       <span>Creator Channel</span>
                       <span className="text-emerald-400 font-bold">✓</span>
                       <span>•</span>
-                      <span className="text-[#EE1122] font-semibold">142K views</span>
+                      <span className="text-[#EE1122] font-semibold">Sample preview</span>
                       <span>•</span>
                       <span className="text-emerald-400">Predicted CTR: {current.goodCtr}</span>
                     </p>
