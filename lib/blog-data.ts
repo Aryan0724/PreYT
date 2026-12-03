@@ -10435,7 +10435,479 @@ CTR needs both impressions and clicks to calculate. A video with very few impres
 
 Not on its own. CTR decides how many of your impressions become visits; the impression count itself, and what happens after the click, decide the views. A high CTR on few impressions is still a small number of views.
 `
-  }
+  },
+  {
+    slug: "how-to-do-youtube-keyword-research",
+    title: "How to Do YouTube Keyword Research (Free, Step by Step)",
+    description: "How to research keywords for YouTube without paid tools: mine autocomplete, judge search volume honestly, check who already ranks, and pick queries you can actually win.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-03",
+    updatedAt: "2026-12-03",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube keyword research workflow"
+    },
+    tags: ["YouTube SEO", "Keyword Research", "Search Volume", "Content Strategy"],
+    relatedSlugs: ["youtube-topic-search-volume", "how-to-find-youtube-content-gaps", "youtube-seo-vs-suggested-browse-algorithm", "how-to-generate-youtube-video-ideas"],
+    keywords: ["how to do youtube keyword research", "youtube keyword research free", "how to research keywords for youtube", "youtube keyword research tool free"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-keyword-research-still-matters-on-youtube", title: "Why Keyword Research Still Matters on YouTube", level: 2 },
+      { id: "step-1-mine-the-autocomplete", title: "Step 1: Mine the Autocomplete", level: 2 },
+      { id: "step-2-judge-the-demand-honestly", title: "Step 2: Judge the Demand Honestly", level: 2 },
+      { id: "step-3-check-who-already-ranks", title: "Step 3: Check Who Already Ranks", level: 2 },
+      { id: "step-4-map-the-keyword-to-a-package", title: "Step 4: Map the Keyword to a Package", level: 2 },
+      { id: "what-keyword-research-cannot-tell-you", title: "What Keyword Research Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Keyword Research Still Matters on YouTube
+
+YouTube is the second largest search engine in the world, and most videos still start with somebody typing a query. Keyword research is the process of finding those queries before you film, so the video you spend a week making has a demand line behind it.
+
+The goal is not to find a magic keyword with a huge number next to it. The goal is to find a question real viewers are asking, confirm that existing videos do not answer it well, and write a title and thumbnail that promise exactly that answer.
+
+## Step 1: Mine the Autocomplete
+
+Type your topic into the YouTube search box and read what the autocomplete offers. Each suggestion is a phrase people have actually searched for — YouTube only completes with real query demand.
+
+Do it three ways:
+
+* **The bare topic** — "keyword research" gives the head terms.
+* **Topic plus a modifier** — add "for", "how to", "free", "2027", "without" to find long-tail phrasing.
+* **Letter cycling** — type the topic followed by "a", "b", "c" and watch the completions change.
+
+Repeat the same seeds on Google autocomplete. Phrases that appear on both engines are the strongest signal that the demand is real and not an artifact of one platform.
+
+## Step 2: Judge the Demand Honestly
+
+Search volume estimates are exactly that — estimates. Third-party tools model YouTube query volume from clickstream data, and the numbers move between tools. Treat them as rankings (this topic beats that topic), not as measurements.
+
+Two better signals sit in plain sight:
+
+* **The autocomplete itself.** A phrase that completes has demand. A phrase nobody completes for probably does not.
+* **YouTube Studio's Research tab.** If your channel has any history, YouTube shows the searches your audience actually made, including ones you have not covered.
+
+If you want estimated monthly volume, competition level, and the exact autocomplete phrases in one place, run the topic through the [topic volume explorer](/tools/topic-volume).
+
+[[tool:topic-volume]]
+
+## Step 3: Check Who Already Ranks
+
+Search your candidate keyword and look at the results page as a competitor analysis:
+
+1. **How old are the top results?** A page of three-year-old videos means nobody has refreshed this query — an opening.
+2. **How big are the channels?** If every result has a million subscribers and your channel has 400, the query is currently out of reach. Move to a narrower phrasing.
+3. **How well does the packaging match the query?** Titles that answer the query directly usually beat titles that are clever. If the winners are lazy, a precise title and a clear thumbnail can outrank them on relevance alone.
+
+The full workflow for reading a niche this way is in [how to do YouTube competitor analysis](/blog/how-to-do-youtube-competitor-analysis).
+
+## Step 4: Map the Keyword to a Package
+
+A keyword is not a video idea yet. It becomes one when you decide what the viewer will see when they find it:
+
+* **The title** carries the query — put the exact phrasing where it survives the mobile cutoff, usually in the first 40-50 characters.
+* **The thumbnail** carries the payoff — show the outcome the query is asking for, not a decoration of the topic.
+* **The description and first lines** restate the question in plain language, because search results surface descriptions too.
+
+If you have several candidate queries and need angles attached to them, the [video idea generator](/youtube-video-idea-generator) does this mapping in one pass.
+
+## What Keyword Research Cannot Tell You
+
+Keyword research cannot tell you whether a video will hold retention, whether your packaging will earn the click, or how the browse feed will treat a new upload. It answers one question only: is anybody looking for this?
+
+That is the right question to answer first — it is far cheaper to discover no demand before filming than after. But it is one input. The [content gap finder](/youtube-content-gap-finder) adds the second one: whether the videos that rank actually answer the question, or just rank for it.
+
+## Frequently Asked Questions
+
+### Is YouTube keyword research different from Google keyword research?
+
+The mechanics are the same — find queries, judge demand, check competition — but the results pages differ. YouTube ranks videos with watch-time signals and packaging, Google ranks pages with links and authority. A keyword that is unwinnable in Google can be wide open on YouTube, and the autocomplete pools are not identical either.
+
+### Do I need a paid keyword tool for YouTube?
+
+No. Autocomplete, the YouTube Studio Research tab, and the results page itself cover the core workflow. Paid tools add modeled volume estimates and historical data, which help at scale but do not replace reading the actual results page.
+
+### How many keywords should one video target?
+
+One primary query and its natural variations. Videos that try to rank for three unrelated queries end up with a title that serves none of them. Pick the single question the video answers, write the title around it, and let related phrasings ride along in the description.
+
+### Does YouTube keyword research work for Shorts?
+
+Partly. Shorts are discovered mostly through the Shorts feed rather than search, so keyword demand matters less for distribution. It still matters for the title and hashtags people scan when a Short is re-surfaced, but do not build a Shorts strategy around search volume.
+`
+  },
+  {
+    slug: "youtube-channel-analyzer",
+    title: "YouTube Channel Analyzer: How to Analyze Any Channel",
+    description: "What a YouTube channel analyzer measures — subscribers, upload averages, packaging patterns — how to run one on any @handle, and what the numbers cannot tell you.",
+    category: "Competitor Research",
+    categorySlug: "competitor-research",
+    publishedAt: "2026-12-03",
+    updatedAt: "2026-12-03",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Analyzing a YouTube channel with a channel analyzer"
+    },
+    tags: ["Competitor Research", "Channel Analysis", "YouTube Analytics", "Packaging"],
+    relatedSlugs: ["youtube-channel-packaging-audit", "how-to-do-youtube-competitor-analysis", "how-to-find-outlier-youtube-videos", "how-to-find-youtube-content-gaps"],
+    keywords: ["youtube channel analyzer", "what is a youtube channel analyzer", "youtube channel analyzer tool", "youtube channel analyzer free"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-a-youtube-channel-analyzer-measures", title: "What a YouTube Channel Analyzer Measures", level: 2 },
+      { id: "the-four-numbers-that-matter", title: "The Four Numbers That Matter", level: 2 },
+      { id: "how-to-read-a-channels-packaging", title: "How to Read a Channel's Packaging", level: 2 },
+      { id: "what-a-channel-analyzer-cannot-tell-you", title: "What a Channel Analyzer Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What a YouTube Channel Analyzer Measures
+
+A YouTube channel analyzer pulls a channel's public data into one view so you can judge it without clicking through hundreds of videos. You give it a handle, it returns the numbers a viewer cannot see at a glance: how often the channel uploads, how each upload performs against its own average, and how consistently the packaging holds together.
+
+It is a reconnaissance tool. You run it before deciding what to make — either to learn from a channel that is winning, or to find the weaknesses a competitor has not noticed.
+
+## The Four Numbers That Matter
+
+1. **Subscriber count** — the baseline audience. Useful only as context: a channel with 50k subscribers getting 80k views per upload is outperforming its own size.
+2. **Average views per upload** — the real performance number. Compare every new video against this baseline rather than against the subscriber count.
+3. **Upload frequency** — how fast the channel is testing. A competitor posting weekly gives themselves twice the surface area of one posting monthly.
+4. **The spread** — the gap between the channel's best and worst recent uploads. A tight spread means consistent packaging; a wild spread means the channel is guessing, and its winners are repeatable patterns rather than luck.
+
+To run this on any channel, enter the handle in the [channel packaging audit](/tools/channel-audit) and read the baseline before you plan anything.
+
+[[tool:channel-audit]]
+
+## How to Read a Channel's Packaging
+
+Numbers tell you whether a channel is working. Packaging tells you why. After the analyzer returns its baseline, open the last ten uploads and look for the pattern:
+
+* **Do the titles follow a formula?** Successful channels repeat a structure — a number, a before/after, a direct promise — because the audience learns to recognize it.
+* **Does the thumbnail style stay constant?** Same palette, same text placement, same subject scale. Consistency is what makes a channel legible in the feed.
+* **Which videos are above the baseline, and what did they do differently?** Those are the outliers. Their packaging is the part worth studying, not their topics.
+
+The repeatable audit process for doing this across a whole channel is in [how to audit a YouTube channel's packaging](/blog/youtube-channel-packaging-audit).
+
+## What a Channel Analyzer Cannot Tell You
+
+It cannot see watch time, revenue, or which traffic source drove a view — those stay private to the channel owner. It also cannot tell you whether a pattern will work for your audience; a title formula that converts for a finance channel can fall flat for a gaming one.
+
+And it does not replace watching the videos. The numbers locate the question; the content answers it. Use the analyzer to find which uploads beat the baseline, then watch two of them and read the packaging yourself.
+
+## Frequently Asked Questions
+
+### What does a YouTube channel analyzer do?
+
+It aggregates a channel's public metrics — subscribers, upload frequency, average views per upload, and per-video performance against the channel baseline — so you can assess a channel's health and packaging patterns without manually counting across hundreds of videos.
+
+### Is there a free YouTube channel analyzer?
+
+Yes. The [channel audit tool](/tools/channel-audit) runs on any public @handle and returns subscriber count, upload averages, and packaging insights without requiring API access or a login. Broader third-party suites also offer free tiers, usually capped by daily lookups.
+
+### How is a channel analyzer different from YouTube Studio?
+
+YouTube Studio shows your own channel's private analytics — retention, revenue, traffic sources. A channel analyzer shows other people's public numbers, which is exactly what you need when benchmarking competitors.
+
+### What should I do with the results?
+
+Find the videos that beat the channel's own average, open them, and study what their titles and thumbnails did differently. Then run the same baseline check on your own channel and close the gap. The full workflow is in [how to do YouTube competitor analysis](/blog/how-to-do-youtube-competitor-analysis).
+`
+  },
+  {
+    slug: "how-to-test-a-youtube-title",
+    title: "How to Test a YouTube Title Before You Publish",
+    description: "Test your YouTube title before publishing: check the mobile cutoff, the curiosity gap, and the query match — then compare two versions instead of guessing after upload.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-03",
+    updatedAt: "2026-12-03",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Testing a YouTube title before publishing"
+    },
+    tags: ["Titles", "YouTube Packaging", "Mobile Truncation", "Click-Through Rate"],
+    relatedSlugs: ["what-does-the-youtube-title-analyzer-check", "youtube-title-cut-off", "what-is-the-best-youtube-title-length", "youtube-title-thumbnail-match"],
+    problem: "title-truncation",
+    keywords: ["test my youtube title", "youtube title tester", "how to test a youtube title", "youtube title score"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-test-a-title-before-publishing", title: "Why Test a Title Before Publishing", level: 2 },
+      { id: "test-1-the-mobile-cutoff", title: "Test 1: The Mobile Cutoff", level: 2 },
+      { id: "test-2-the-curiosity-gap", title: "Test 2: The Curiosity Gap", level: 2 },
+      { id: "test-3-the-query-match", title: "Test 3: The Query Match", level: 2 },
+      { id: "test-4-compare-two-versions", title: "Test 4: Compare Two Versions", level: 2 },
+      { id: "what-testing-cannot-tell-you", title: "What Testing Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Test a Title Before Publishing
+
+After a video is live, the title is expensive to change: early impressions arrive under the old packaging, and YouTube's systems have already read the first signals. Before publishing, it is free. Testing a title costs a minute and can save a video that would otherwise be invisible.
+
+Testing does not mean guessing which one you like better. It means running the title through four checks that correspond to how titles actually fail: they get cut off, they fail to create a reason to click, they miss the query, or they say the same thing as the thumbnail.
+
+## Test 1: The Mobile Cutoff
+
+Most YouTube browsing happens on phones, and mobile truncates titles at roughly 50-55 characters — the exact point varies with character widths, but anything past the mid-50s is a gamble.
+
+Paste your title into the [title analyzer](/youtube-title-analyzer) and look at where the cut lands. The question is simple: **does the promise survive the cut?** A title whose first half is a setup and second half is the payoff will show viewers only the setup.
+
+[[tool:title-analyzer]]
+
+If the payoff sits after the cutoff, rewrite until the interesting part is in the visible half. The full mechanics are in [what the YouTube title analyzer checks](/blog/what-does-the-youtube-title-analyzer-check).
+
+## Test 2: The Curiosity Gap
+
+Read the title and ask: does it leave one thing unsolved? A title that answers everything ("I Used YouTube for 30 Days and Here Are My Results") gives no reason to click — the viewer already knows the ending.
+
+A title that opens a loop ("I Used YouTube for 30 Days — The Third Week Broke Everything") creates a specific question the video must then pay off. The gap is the click. Close it in the video, open it in the title.
+
+The trap: a gap with no specificity is clickbait, and viewers punish it with dislikes and early abandonment. The title must name a concrete thing — a number, a moment, a decision — not just withhold information.
+
+## Test 3: The Query Match
+
+Search your title's main phrase on YouTube. Do the results that come back look like what your video promises? If the query returns tutorials and your video is a vlog, the title is borrowing a keyword it cannot serve, and search viewers will bounce immediately.
+
+The fix is alignment, not abandonment: keep the query, adjust the framing so the thumbnail makes clear what kind of answer the viewer is getting. More on this in [should your title match the search query](/blog/should-youtube-title-match-search-query).
+
+## Test 4: Compare Two Versions
+
+Write two versions before you settle:
+
+* **Version A** leads with the query — precise, searchable, lower curiosity.
+* **Version B** leads with the hook — higher curiosity, weaker query match.
+
+Pick the one that fits the video's discovery surface. If you expect most views from search, A. If the video is aimed at browse and suggested, B. For a longer treatment of the trade-off, see [title vs thumbnail: which drives the click](/blog/title-vs-thumbnail-youtube).
+
+## What Testing Cannot Tell You
+
+No pre-publish test knows how the title will perform against real competition — other channels publish simultaneously, and the feed decides who sees what. Testing removes the avoidable failures: the truncated promise, the closed loop, the mismatched query. It cannot manufacture demand for a video nobody wants.
+
+## Frequently Asked Questions
+
+### Can I test my YouTube title after publishing?
+
+You can change it, but early impressions arrive under the old title, and you will not get a clean read on which version worked. Test before publishing; after publishing, only change a title if it is clearly broken (truncated or misleading).
+
+### What is a good YouTube title score?
+
+There is no official YouTube title score. Third-party analyzers score length, structure, and curiosity signals — useful as a checklist, not a prediction. A title that passes all checks still has to earn the click against whatever else is in the feed.
+
+### How long should a YouTube title be?
+
+Short enough that the payoff survives the mobile cutoff — typically 50-55 characters for the part that must be seen. Longer titles can work when the first half already carries the meaning. See [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length) for the full range.
+
+### Does changing the title hurt the video?
+
+Changing a title after impressions have accumulated resets part of YouTube's understanding of the video and splits your performance data across two packaging versions. Before publishing, changes are free. After, make them rarely and deliberately.
+`
+  },
+  {
+    slug: "what-is-an-outlier-video",
+    title: "What Is an Outlier Video? How the Outlier Method Works",
+    description: "What an outlier video is, why small channels study them, and how to spot uploads doing multiples of their channel average — then read the packaging behind the spike.",
+    category: "Competitor Research",
+    categorySlug: "competitor-research",
+    publishedAt: "2026-12-03",
+    updatedAt: "2026-12-03",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Outlier video performance against a channel baseline"
+    },
+    tags: ["Outlier Videos", "Competitor Research", "Video Strategy", "Packaging"],
+    relatedSlugs: ["how-to-find-outlier-youtube-videos", "how-to-do-youtube-competitor-analysis", "youtube-niche-too-saturated", "how-to-find-youtube-content-gaps"],
+    keywords: ["what is an outlier video", "outlier video method", "what are outlier youtube videos", "how does the outlier video method work"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-an-outlier-video-is", title: "What an Outlier Video Is", level: 2 },
+      { id: "why-outliers-matter-more-when-you-are-small", title: "Why Outliers Matter More When You Are Small", level: 2 },
+      { id: "how-to-spot-one", title: "How to Spot One", level: 2 },
+      { id: "what-to-read-from-the-spike", title: "What to Read From the Spike", level: 2 },
+      { id: "what-an-outlier-is-not", title: "What an Outlier Is Not", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What an Outlier Video Is
+
+An outlier video is an upload that performs far beyond its own channel's normal level — a video on a channel averaging 5,000 views that hits 150,000. The comparison is always against the channel's own baseline, never against some global average, because channels of different sizes live in different worlds.
+
+That baseline rule is what makes the concept useful. Raw view counts tell you a channel is big. Outlier multiples tell you a specific video did something repeatable.
+
+## Why Outliers Matter More When You Are Small
+
+For a large channel, a hit video confirms what already works. For a small channel, an outlier is proof of concept: it shows the ceiling is not where the current audience sits.
+
+Every niche contains channels that broke out of their own size class. Those videos are the strongest evidence available that a topic, format, or packaging choice can transcend an existing audience — because they already did it, on a channel not bigger than yours.
+
+This is the core of the outlier method: instead of guessing what might work, find what demonstrably has.
+
+## How to Spot One
+
+1. **Pick a niche and a set of comparable channels** — similar size, same topic space.
+2. **Establish each channel's baseline** — the typical views per upload over its recent videos.
+3. **Look for videos several multiples above that baseline.** A video at 5x the channel average is interesting; one at 20x is the one to study.
+
+Doing this by hand means opening hundreds of video pages. The [outlier finder](/tools/outlier-finder) runs the same math automatically: it reads live view counts against each channel's average and returns the uploads that beat their baseline, with their packaging attached.
+
+[[tool:outlier-finder]]
+
+The manual version of the workflow is covered step by step in [how to find outlier YouTube videos](/blog/how-to-find-outlier-youtube-videos).
+
+## What to Read From the Spike
+
+The topic of an outlier is the least useful part. What to study is the packaging:
+
+* **The title structure.** Did it promise a transformation, name a number, pose a question the viewer already had? Write down the structure, not the words.
+* **The thumbnail.** What is the subject, what is the payoff shown, and how does it differ from the channel's usual cards?
+* **The gap between the outlier and the channel's other uploads.** If the channel's normal videos use one style and the outlier used another, the difference is the variable.
+
+Take two or three outliers from different channels in your niche. Patterns that repeat across all of them are the ones worth testing on your own channel.
+
+## What an Outlier Is Not
+
+An outlier is not a guarantee of replication. Some spikes come from external events — news coverage, a mention by a bigger creator — that you cannot schedule. Others come from algorithmic distribution that does not repeat on the next upload.
+
+And an outlier on a tiny channel can still be a small number in absolute terms. A video at 10x a 200-view baseline is 2,000 views: a clear signal, not a career.
+
+Use outliers as evidence about packaging, not as predictions about results. For the fuller research workflow around them, see [how to do YouTube competitor analysis](/blog/how-to-do-youtube-competitor-analysis).
+
+## Frequently Asked Questions
+
+### How many views make a video an outlier?
+
+There is no fixed threshold — an outlier is defined relative to the channel. A video is generally considered an outlier when it does several times the channel's average views per upload. On a channel averaging 10,000 views, a 50,000-view upload is an outlier; on a channel averaging 500, a 5,000-view upload is.
+
+### Is the outlier method the same as the 1-in-10 method?
+
+They are related. Both start from a channel's baseline and look for videos that broke out of it. The outlier framing focuses on finding breakout videos across many channels to study packaging; the 1-in-10 framing focuses on producing many videos yourself until one breaks out. The research tooling overlaps.
+
+### Can I copy an outlier's title?
+
+Copy the structure, not the wording. Titles that worked for one channel carry that channel's audience expectation and brand; repeating the exact phrasing on a different channel reads as imitation. Extract the pattern — a number, a before/after, a named moment — and rebuild it around your own video.
+
+### Do outliers prove a topic is good?
+
+They prove a combination of topic and packaging worked once, for one channel, at one moment. Treat them as a strong hypothesis: worth testing, worth researching further with the [content gap finder](/youtube-content-gap-finder) to see whether the underlying question is still unanswered.
+`
+  },
+  {
+    slug: "how-to-check-your-youtube-thumbnail",
+    title: "How to Check Your YouTube Thumbnail Before Upload",
+    description: "How to check a YouTube thumbnail before you upload: feed-size legibility, contrast, text readability, safe-zone overlap — a repeatable checklist that takes about a minute.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-03",
+    updatedAt: "2026-12-03",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Checking a YouTube thumbnail before upload"
+    },
+    tags: ["Thumbnails", "YouTube Packaging", "Feed Legibility", "Click-Through Rate"],
+    relatedSlugs: ["is-my-youtube-thumbnail-good", "what-does-the-youtube-thumbnail-analyzer-check", "how-to-test-thumbnails-before-publishing", "youtube-thumbnail-size-and-safe-zones"],
+    problem: "thumbnail-topic-clarity",
+    keywords: ["check my youtube thumbnail", "how to check a youtube thumbnail", "youtube thumbnail checker", "test my youtube thumbnail"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-check-before-upload", title: "Why Check Before Upload", level: 2 },
+      { id: "check-1-does-the-subject-separate", title: "Check 1: Does the Subject Separate?", level: 2 },
+      { id: "check-2-does-the-text-survive-phone-size", title: "Check 2: Does the Text Survive Phone Size?", level: 2 },
+      { id: "check-3-is-the-safe-zone-clear", title: "Check 3: Is the Safe Zone Clear?", level: 2 },
+      { id: "check-4-does-it-match-the-title", title: "Check 4: Does It Match the Title?", level: 2 },
+      { id: "what-the-check-cannot-tell-you", title: "What the Check Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why Check Before Upload
+
+Viewers never see your thumbnail at the size you designed it. They see it shrunk into a phone feed, competing with four other cards, under a duration badge, for a fraction of a second. Most thumbnail problems are invisible at full size and fatal at feed size.
+
+Checking before upload takes about a minute. Changing a thumbnail after upload means the early impressions arrived under the old card — the same reason titles are tested before publishing, not after.
+
+## Check 1: Does the Subject Separate?
+
+Shrink the image to the size it will appear on a phone and ask one question: **can you tell what this is about without reading anything?**
+
+The subject must separate from the background — through brightness, color, or scale. Dark subject on a dark background fails. Busy background behind a busy subject fails. If the first glance does not land on one element, the thumbnail is not doing its job at feed size.
+
+Run the card through the [thumbnail analyzer](/youtube-thumbnail-analyzer) to get the contrast and luminance readings instead of trusting your eye at the wrong size.
+
+[[tool:thumbnail-analyzer]]
+
+## Check 2: Does the Text Survive Phone Size?
+
+Thumbnail text has one job: add what the image cannot show. Two to four words is usually the ceiling — at feed size, longer phrases turn into gray blocks.
+
+Check three things:
+
+* **Size** — can every word be read at phone width, or only at full screen?
+* **Contrast** — does the text separate from whatever it sits on? Outline or shadow helps, but it cannot rescue low contrast between text and background.
+* **Placement** — is it away from the right edge, where feed layouts can crop it?
+
+The detailed version of this check is in [what the YouTube thumbnail analyzer checks](/blog/what-does-the-youtube-thumbnail-analyzer-check).
+
+## Check 3: Is the Safe Zone Clear?
+
+The lower-right corner of every thumbnail gets covered — by the duration badge on desktop, by the timestamp on some mobile layouts. Anything important that sits there is invisible exactly when a viewer needs it.
+
+Preview the card in a real feed layout to see the overlap before YouTube imposes it. The [feed preview tool](/tools/youtube-feed-preview) shows the title and badge in place, so the corner problem shows up before upload rather than in your analytics after.
+
+## Check 4: Does It Match the Title?
+
+A title and thumbnail that say the same thing twice waste half the card. A title and thumbnail that contradict each other lose the click — the viewer does not know which promise to believe.
+
+Read them together: the title states the question or claim, the thumbnail shows the evidence or outcome. If both say the same sentence, rework one of them. The pairing logic is covered in [title vs thumbnail: which drives the click](/blog/title-vs-thumbnail-youtube).
+
+## What the Check Cannot Tell You
+
+A clean checklist does not prove the thumbnail will earn clicks. It only removes the failures that are knowable in advance: the unreadable subject, the covered text, the buried safe zone, the mismatched pair.
+
+What remains — whether the topic is interesting, whether the payoff is compelling, whether the timing is right — is decided in the feed, against real competition. The check gets you to the starting line. The audience decides the race.
+
+## Frequently Asked Questions
+
+### How do I check if my YouTube thumbnail is good?
+
+Check it at phone size: does the subject separate from the background, is any text readable, is the lower-right corner clear of the duration badge, and does it match the title? The [thumbnail analyzer](/youtube-thumbnail-analyzer) runs the contrast, luminance, and safe-zone checks numerically so you are not judging by eye alone.
+
+### Can I check my thumbnail after publishing?
+
+You can, but by then early impressions have arrived under the old card. Shrink your image to feed size before upload — that is when the fix is free.
+
+### What size should text be on a YouTube thumbnail?
+
+Large enough to read at feed width — roughly the size where two to four words still read as words rather than texture. If you have to shrink the image to check, that is the check. See [how many words a thumbnail can hold](/blog/youtube-thumbnail-how-many-words) for the detailed guidance.
+
+### Does checking the thumbnail guarantee more clicks?
+
+No. It guarantees the card is not failing for avoidable reasons — unreadable text, invisible subject, covered safe zone. Whether viewers click then depends on the idea, the title, and the competition in the feed.
+`
+  },
 ]
 
 

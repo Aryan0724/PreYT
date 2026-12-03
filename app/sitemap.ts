@@ -6,7 +6,7 @@ import { NICHE_PACKAGING_DATA } from "@/lib/niche-packaging-data"
  * Bump this when static page copy changes materially. Per-post dates come from
  * blog-data, so a publish updates its own entry automatically.
  */
-const LAST_UPDATED = new Date("2026-11-27T00:00:00.000Z")
+const LAST_UPDATED = new Date("2026-12-03T00:00:00.000Z")
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://preyt.integralgroups.in"
@@ -75,6 +75,36 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/tools/youtube-feed-preview`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/tools/topic-volume`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/tools/channel-audit`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/tools/packaging-audit`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/tools/hook-checker`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/tools/outlier-finder`,
       lastModified: LAST_UPDATED,
       changeFrequency: "weekly",
       priority: 0.85,
