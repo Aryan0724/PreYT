@@ -225,6 +225,20 @@ export function Footer({
                 style={{ height: "28px", width: "auto" }}
               />
             </a>
+            <a
+              href="https://builtbyindies.com/products/preyt?utm_source=badge&utm_medium=embed&utm_campaign=live"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-block" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://builtbyindies.com/badge/2f9751b0-5581-4040-b0d5-04fe62c25cf3.svg?theme=dark&count=0"
+                alt="BuiltByIndies"
+                height={28}
+                style={{ height: "28px", width: "auto" }}
+              />
+            </a>
           </div>
         </div>
         <div>
