@@ -1,56 +1,53 @@
 "use client"
 
 import React, { useState } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   Upload,
   ArrowRight,
-  Sparkles,
-  CheckCircle2,
-  AlertTriangle,
   Smartphone,
   Monitor,
-  Eye,
-  RefreshCw,
-  Trophy,
   Moon,
   Sun,
   ShieldAlert,
-  SlidersHorizontal,
-  Flame
+  Image as ImageIcon,
+  RotateCcw,
 } from "lucide-react"
 import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { SAMPLE_THUMBNAIL_DATA_URI } from "@/lib/tools/sample-thumb"
+import { track } from "@/lib/analytics"
 
-const DEFAULT_VARIANTS = [
-  {
-    id: "A",
-    name: "Variant A (High Contrast)",
-    url: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1280&q=80",
-    contrastScore: 88,
-    safeZoneRisk: "Safe",
-    estCtr: "8.6%",
-    pros: "Strong rim lighting separates subject from background; safe zone is completely unobstructed."
-  },
-  {
-    id: "B",
-    name: "Variant B (Cluttered Text)",
-    url: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1280&q=80",
-    contrastScore: 68,
-    safeZoneRisk: "Moderate",
-    estCtr: "6.2%",
-    pros: "Warm aesthetic, but small text will be illegible on smartphone feeds."
-  }
-]
+interface VariantState {
+  id: "A" | "B"
+  name: string
+  url: string | null
+  isSample?: boolean
+  width?: number
+  height?: number
+}
+
+const EMPTY_VARIANT_A: VariantState = {
+  id: "A",
+  name: "Option A",
+  url: null,
+}
+
+const EMPTY_VARIANT_B: VariantState = {
+  id: "B",
+  name: "Option B",
+  url: null,
+}
+
+const MOBILE_CUTOFF = 50
 
 export function ThumbnailTester() {
   const router = useRouter()
   const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("thumbnail-tester", 3)
-  const [variantA, setVariantA] = useState(DEFAULT_VARIANTS[0])
-  const [variantB, setVariantB] = useState(DEFAULT_VARIANTS[1])
-  const [titleA, setTitleA] = useState("Why Apple's M4 Chip Terrifies Intel & AMD")
-  const [titleB, setTitleB] = useState("Apple's M4 Chip: The Architecture Deep Dive")
+  const [variantA, setVariantA] = useState<VariantState>(EMPTY_VARIANT_A)
+  const [variantB, setVariantB] = useState<VariantState>(EMPTY_VARIANT_B)
+  const [titleA, setTitleA] = useState("")
+  const [titleB, setTitleB] = useState("")
   const [syncTitles, setSyncTitles] = useState(false)
   const [deviceMode, setDeviceMode] = useState<"mobile" | "desktop">("mobile")
   const [themeMode, setThemeMode] = useState<"dark" | "light">("dark")
@@ -66,10 +63,12 @@ export function ThumbnailTester() {
     if (file) {
       if (!consumeUse()) return
       setVariantA({
-        ...variantA,
+        id: "A",
+        name: file.name.slice(0, 28) || "Uploaded Option A",
         url: URL.createObjectURL(file),
-        name: "Custom Variant A"
+        isSample: false,
       })
+      track("tool_result_view", { tool: "thumbnail_tester_upload" })
     }
   }
 
@@ -78,23 +77,58 @@ export function ThumbnailTester() {
     if (file) {
       if (!consumeUse()) return
       setVariantB({
-        ...variantB,
+        id: "B",
+        name: file.name.slice(0, 28) || "Uploaded Option B",
         url: URL.createObjectURL(file),
-        name: "Custom Variant B"
+        isSample: false,
       })
+      track("tool_result_view", { tool: "thumbnail_tester_upload" })
     }
   }
 
-  // Determine winner dynamically
-  const isAWinner = variantA.contrastScore >= variantB.contrastScore
-  const winningVariant = isAWinner ? variantA : variantB
-  const winningTitle = isAWinner ? titleA : titleB
+  const handleLoadSample = () => {
+    setVariantA({
+      id: "A",
+      name: "Sample Thumbnail",
+      url: SAMPLE_THUMBNAIL_DATA_URI,
+      isSample: true,
+    })
+    setTitleA("Sample: Why Mobile Titles Cut Off Early")
+    if (syncTitles) {
+      setTitleB("Sample: Why Mobile Titles Cut Off Early")
+    }
+  }
 
-  const handleAuditWinner = () => {
+  const handleClear = () => {
+    setVariantA(EMPTY_VARIANT_A)
+    setVariantB(EMPTY_VARIANT_B)
+    setTitleA("")
+    setTitleB("")
+  }
+
+  const handleAuditDraft = () => {
     if (!consumeUse()) return
     const params = new URLSearchParams()
-    params.set("title", winningTitle)
-    router.push(`/dashboard/analyze?${params.toString()}`)
+    const chosenTitle = titleA.trim() || titleB.trim()
+    if (chosenTitle) params.set("title", chosenTitle)
+    router.push(`/tools/packaging-audit${params.toString() ? `?${params.toString()}` : ""}`)
+  }
+
+  const formatDimensions = (v: VariantState) => {
+    if (!v.width || !v.height) return "Waiting for image upload"
+    const ratio = v.width / v.height
+    const is16x9 = Math.abs(ratio - 16 / 9) < 0.04
+    const widthOk = v.width >= 1280
+    return `${v.width}×${v.height}px · ${is16x9 ? "16:9 OK" : "Not 16:9"} · ${widthOk ? "HD OK" : v.width >= 640 ? "Below 1280px rec." : "Too small (<640px)"}`
+  }
+
+  const previewTitle = (raw: string) => {
+    const t = raw.trim()
+    if (!t) return "Your title appears here"
+    if (deviceMode === "mobile" && t.length > MOBILE_CUTOFF) {
+      return `${t.slice(0, MOBILE_CUTOFF).trimEnd()}...`
+    }
+    return t
   }
 
   return (
@@ -183,6 +217,23 @@ export function ThumbnailTester() {
               <Monitor className="w-3.5 h-3.5" />
               <span>Desktop</span>
             </button>
+            <button
+              type="button"
+              onClick={handleLoadSample}
+              className="px-3 py-2 rounded-xl text-xs font-semibold border border-neutral-200 text-neutral-700 hover:bg-neutral-50 transition-colors cursor-pointer"
+            >
+              Try with a sample
+            </button>
+            {(variantA.url || variantB.url || titleA || titleB) && (
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label="Reset previewer"
+                className="p-2 rounded-xl text-xs font-semibold border border-neutral-200 text-neutral-600 hover:bg-neutral-50 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -192,17 +243,18 @@ export function ThumbnailTester() {
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-neutral-800 flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded bg-red-600 text-white font-mono text-[10px] flex items-center justify-center">A</span>
-                <span>Title Hook A:</span>
+                <span>Title A (optional):</span>
               </label>
-              <span className={`text-[10px] font-mono ${titleA.length <= 45 ? "text-emerald-600 font-bold" : "text-amber-600"}`}>
-                {titleA.length} chars {titleA.length <= 45 ? "(Mobile Safe)" : "(Truncates)"}
+              <span className={`text-[10px] font-mono ${titleA.length === 0 ? "text-neutral-400" : titleA.length <= MOBILE_CUTOFF ? "text-emerald-600 font-bold" : "text-amber-600"}`}>
+                {titleA.length} chars {titleA.length === 0 ? "" : titleA.length <= MOBILE_CUTOFF ? "(Mobile Safe)" : "(Truncates >50)"}
               </span>
             </div>
             <input
               type="text"
               value={titleA}
               onChange={(e) => handleTitleAChange(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
+              placeholder="Paste your video title (aim for 50 chars or fewer)..."
+              className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
             />
           </div>
 
@@ -210,10 +262,21 @@ export function ThumbnailTester() {
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-neutral-800 flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded bg-neutral-800 text-white font-mono text-[10px] flex items-center justify-center">B</span>
-                <span>Title Hook B:</span>
+                <span>Title B (optional):</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !syncTitles
+                    setSyncTitles(next)
+                    if (next) setTitleB(titleA)
+                  }}
+                  className="ml-1 text-[10px] font-normal text-neutral-500 underline cursor-pointer"
+                >
+                  {syncTitles ? "Unsync" : "Same as A"}
+                </button>
               </label>
-              <span className={`text-[10px] font-mono ${titleB.length <= 45 ? "text-emerald-600 font-bold" : "text-amber-600"}`}>
-                {titleB.length} chars {titleB.length <= 45 ? "(Mobile Safe)" : "(Truncates)"}
+              <span className={`text-[10px] font-mono ${titleB.length === 0 ? "text-neutral-400" : titleB.length <= MOBILE_CUTOFF ? "text-emerald-600 font-bold" : "text-amber-600"}`}>
+                {titleB.length} chars {titleB.length === 0 ? "" : titleB.length <= MOBILE_CUTOFF ? "(Mobile Safe)" : "(Truncates >50)"}
               </span>
             </div>
             <input
@@ -221,7 +284,8 @@ export function ThumbnailTester() {
               value={titleB}
               onChange={(e) => setTitleB(e.target.value)}
               disabled={syncTitles}
-              className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white disabled:opacity-50"
+              placeholder="Paste second title option to compare..."
+              className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white disabled:opacity-50"
             />
           </div>
         </div>
@@ -237,37 +301,60 @@ export function ThumbnailTester() {
                 <span className="w-6 h-6 rounded-lg bg-red-600 text-white font-mono font-bold text-xs flex items-center justify-center">
                   A
                 </span>
-                <span className="font-bold text-sm">{variantA.name}</span>
-                {isAWinner && (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500 text-black">
-                    WINNER
+                <span className="font-bold text-sm truncate max-w-[180px]">{variantA.name}</span>
+                {variantA.isSample && (
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    Sample
                   </span>
                 )}
               </div>
               <label className="cursor-pointer text-[11px] font-bold text-red-500 hover:text-red-400 transition-colors flex items-center gap-1">
                 <Upload className="w-3 h-3" />
-                <span>Upload Custom</span>
+                <span>{variantA.url ? "Replace" : "Upload PNG/JPG"}</span>
                 <input type="file" accept="image/*" onChange={handleUploadA} className="hidden" />
               </label>
             </div>
 
             {/* Thumbnail Canvas with Safe Zone */}
-            <div className="relative rounded-xl overflow-hidden aspect-video border border-neutral-700 bg-black shadow-md">
-              <img src={variantA.url} alt="Variant A" className="w-full h-full object-cover" />
-              
+            <div className="relative rounded-xl overflow-hidden aspect-video border border-neutral-700 bg-neutral-900/90 shadow-md">
+              {variantA.url ? (
+                <img
+                  src={variantA.url}
+                  alt="Thumbnail A preview"
+                  className="w-full h-full object-cover"
+                  onLoad={(e) => {
+                    const img = e.currentTarget
+                    if (img.naturalWidth && (variantA.width !== img.naturalWidth || variantA.height !== img.naturalHeight)) {
+                      setVariantA((prev) => ({ ...prev, width: img.naturalWidth, height: img.naturalHeight }))
+                    }
+                  }}
+                />
+              ) : (
+                <label className="w-full h-full flex flex-col items-center justify-center gap-2 cursor-pointer p-4 text-center hover:bg-white/5 transition-colors">
+                  <ImageIcon className="w-8 h-8 text-neutral-500" />
+                  <span className="text-xs font-semibold text-neutral-300">
+                    Upload Thumbnail A (1280×720)
+                  </span>
+                  <span className="text-[11px] text-neutral-500">
+                    No thumbnail preloaded — add your own image
+                  </span>
+                  <input type="file" accept="image/*" onChange={handleUploadA} className="hidden" />
+                </label>
+              )}
+
               {/* Duration Badge */}
               <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-[10px] font-bold shadow-xs">
                 12:45
               </div>
 
-              {/* Safe Zone Red Hazard Zone */}
+              {/* Safe Zone Red Hazard Zone (~24% x 26%) */}
               {showSafeZone && (
                 <div
-                  className="absolute bottom-0 right-0 w-[24%] h-[32%] border-2 border-dashed border-red-500 bg-red-500/25 flex items-center justify-center pointer-events-none"
-                  title="Duration Timestamp Safe Zone (Do not place text or faces here)"
+                  className="absolute bottom-0 right-0 w-[24%] h-[26%] border-2 border-dashed border-red-500 bg-red-500/25 flex items-center justify-center pointer-events-none"
+                  title="Duration Timestamp Safe Zone (24% × 26% — keep text and faces out)"
                 >
-                  <span className="text-[9px] font-mono font-bold text-white uppercase tracking-wider bg-red-700/80 px-1 rounded">
-                    Danger Zone
+                  <span className="text-[9px] font-mono font-bold text-white uppercase tracking-wider bg-red-700/90 px-1 rounded">
+                    Safe Zone (24%×26%)
                   </span>
                 </div>
               )}
@@ -275,33 +362,28 @@ export function ThumbnailTester() {
 
             {/* Simulated Feed Meta */}
             <div className="space-y-1">
-              <h4 className="text-xs font-bold line-clamp-2 leading-snug">
-                {titleA}
+              <h4 className={`text-xs font-bold line-clamp-2 leading-snug ${titleA.trim() ? "" : "opacity-50 italic"}`}>
+                {previewTitle(titleA)}
               </h4>
               <p className="text-[11px] font-mono text-neutral-400">
-                PreYT Creator • 48K views • 2 hours ago
+                Your channel · {deviceMode === "mobile" ? "Mobile preview (≤50 chars)" : "Desktop feed preview"}
               </p>
             </div>
 
-            {/* Diagnostic Metrics */}
-            <div className={`pt-3 border-t space-y-2 text-xs ${
+            {/* Real File Diagnostics */}
+            <div className={`pt-3 border-t space-y-1.5 text-xs ${
               themeMode === "dark" ? "border-neutral-800 text-neutral-300" : "border-neutral-200 text-neutral-700"
             }`}>
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Dark Feed Contrast:</span>
-                <span className="font-mono font-bold text-emerald-400">{variantA.contrastScore}/100</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-400">Size &amp; Aspect Ratio:</span>
+                <span className="font-mono text-[11px] font-semibold text-right">{formatDimensions(variantA)}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Timestamp Clearance:</span>
-                <span className="font-mono font-bold text-emerald-400">{variantA.safeZoneRisk}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-400">Duration Badge Check:</span>
+                <span className="font-mono text-[11px]">
+                  {showSafeZone ? "Overlay visible (check bottom-right)" : "Overlay hidden"}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Predicted Mobile CTR:</span>
-                <span className="font-mono font-bold text-emerald-400 text-sm">{variantA.estCtr}</span>
-              </div>
-              <p className="text-[11px] text-neutral-400 pt-1 leading-relaxed">
-                {variantA.pros}
-              </p>
             </div>
           </div>
 
@@ -314,37 +396,60 @@ export function ThumbnailTester() {
                 <span className="w-6 h-6 rounded-lg bg-neutral-700 text-white font-mono font-bold text-xs flex items-center justify-center">
                   B
                 </span>
-                <span className="font-bold text-sm">{variantB.name}</span>
-                {!isAWinner && (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500 text-black">
-                    WINNER
+                <span className="font-bold text-sm truncate max-w-[180px]">{variantB.name}</span>
+                {variantB.isSample && (
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    Sample
                   </span>
                 )}
               </div>
               <label className="cursor-pointer text-[11px] font-bold text-red-500 hover:text-red-400 transition-colors flex items-center gap-1">
                 <Upload className="w-3 h-3" />
-                <span>Upload Custom</span>
+                <span>{variantB.url ? "Replace" : "Upload PNG/JPG"}</span>
                 <input type="file" accept="image/*" onChange={handleUploadB} className="hidden" />
               </label>
             </div>
 
             {/* Thumbnail Canvas with Safe Zone */}
-            <div className="relative rounded-xl overflow-hidden aspect-video border border-neutral-700 bg-black shadow-md">
-              <img src={variantB.url} alt="Variant B" className="w-full h-full object-cover" />
-              
+            <div className="relative rounded-xl overflow-hidden aspect-video border border-neutral-700 bg-neutral-900/90 shadow-md">
+              {variantB.url ? (
+                <img
+                  src={variantB.url}
+                  alt="Thumbnail B preview"
+                  className="w-full h-full object-cover"
+                  onLoad={(e) => {
+                    const img = e.currentTarget
+                    if (img.naturalWidth && (variantB.width !== img.naturalWidth || variantB.height !== img.naturalHeight)) {
+                      setVariantB((prev) => ({ ...prev, width: img.naturalWidth, height: img.naturalHeight }))
+                    }
+                  }}
+                />
+              ) : (
+                <label className="w-full h-full flex flex-col items-center justify-center gap-2 cursor-pointer p-4 text-center hover:bg-white/5 transition-colors">
+                  <ImageIcon className="w-8 h-8 text-neutral-500" />
+                  <span className="text-xs font-semibold text-neutral-300">
+                    Upload Thumbnail B (optional compare)
+                  </span>
+                  <span className="text-[11px] text-neutral-500">
+                    Compare a second design side by side
+                  </span>
+                  <input type="file" accept="image/*" onChange={handleUploadB} className="hidden" />
+                </label>
+              )}
+
               {/* Duration Badge */}
               <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-[10px] font-bold shadow-xs">
                 12:45
               </div>
 
-              {/* Safe Zone Red Hazard Zone */}
+              {/* Safe Zone Red Hazard Zone (~24% x 26%) */}
               {showSafeZone && (
                 <div
-                  className="absolute bottom-0 right-0 w-[24%] h-[32%] border-2 border-dashed border-red-500 bg-red-500/25 flex items-center justify-center pointer-events-none"
-                  title="Duration Timestamp Safe Zone (Do not place text or faces here)"
+                  className="absolute bottom-0 right-0 w-[24%] h-[26%] border-2 border-dashed border-red-500 bg-red-500/25 flex items-center justify-center pointer-events-none"
+                  title="Duration Timestamp Safe Zone (24% × 26% — keep text and faces out)"
                 >
-                  <span className="text-[9px] font-mono font-bold text-white uppercase tracking-wider bg-red-700/80 px-1 rounded">
-                    Danger Zone
+                  <span className="text-[9px] font-mono font-bold text-white uppercase tracking-wider bg-red-700/90 px-1 rounded">
+                    Safe Zone (24%×26%)
                   </span>
                 </div>
               )}
@@ -352,55 +457,49 @@ export function ThumbnailTester() {
 
             {/* Simulated Feed Meta */}
             <div className="space-y-1">
-              <h4 className="text-xs font-bold line-clamp-2 leading-snug">
-                {titleB}
+              <h4 className={`text-xs font-bold line-clamp-2 leading-snug ${titleB.trim() ? "" : "opacity-50 italic"}`}>
+                {previewTitle(titleB)}
               </h4>
               <p className="text-[11px] font-mono text-neutral-400">
-                PreYT Creator • 24K views • 2 hours ago
+                Your channel · {deviceMode === "mobile" ? "Mobile preview (≤50 chars)" : "Desktop feed preview"}
               </p>
             </div>
 
-            {/* Diagnostic Metrics */}
-            <div className={`pt-3 border-t space-y-2 text-xs ${
+            {/* Real File Diagnostics */}
+            <div className={`pt-3 border-t space-y-1.5 text-xs ${
               themeMode === "dark" ? "border-neutral-800 text-neutral-300" : "border-neutral-200 text-neutral-700"
             }`}>
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Dark Feed Contrast:</span>
-                <span className="font-mono font-bold text-neutral-300">{variantB.contrastScore}/100</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-400">Size &amp; Aspect Ratio:</span>
+                <span className="font-mono text-[11px] font-semibold text-right">{formatDimensions(variantB)}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Timestamp Clearance:</span>
-                <span className="font-mono font-bold text-amber-400">{variantB.safeZoneRisk}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-400">Duration Badge Check:</span>
+                <span className="font-mono text-[11px]">
+                  {showSafeZone ? "Overlay visible (check bottom-right)" : "Overlay hidden"}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Predicted Mobile CTR:</span>
-                <span className="font-mono font-bold text-neutral-400 text-sm">{variantB.estCtr}</span>
-              </div>
-              <p className="text-[11px] text-neutral-400 pt-1 leading-relaxed">
-                {variantB.pros}
-              </p>
             </div>
           </div>
         </div>
 
-        {/* Comparative Diagnostic Verdict Card */}
+        {/* Next Step Card */}
         <div className="p-6 rounded-2xl bg-neutral-950 text-white flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center md:text-left">
-            <div className="flex items-center justify-center md:justify-start gap-2 text-amber-400 text-xs font-bold font-mono">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span>DIAGNOSTIC WINNER: VARIANT {winningVariant.id} (+38% PREDICTED CTR)</span>
+            <div className="text-xs font-bold font-mono text-red-400 uppercase tracking-wider">
+              Pre-Upload Checklist
             </div>
-            <p className="text-xs text-neutral-400 max-w-xl">
-              Variant {winningVariant.id} delivers superior mobile glanceability and dark feed contrast against YouTube's #0F0F0F theme. Subject isolation registers 2.4× faster than the alternative.
+            <p className="text-xs text-neutral-300 max-w-xl">
+              Check that faces and 2–4 overlay words sit outside the bottom-right 24%×26% corner, test both Dark and Light feeds, and run a full packaging check before publishing.
             </p>
           </div>
-          
+
           <button
             type="button"
-            onClick={handleAuditWinner}
+            onClick={handleAuditDraft}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0 cursor-pointer shadow-xs"
           >
-            <span>Send Winner to Pre-Upload Audit</span>
+            <span>Open Packaging Audit</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
