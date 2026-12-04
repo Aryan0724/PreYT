@@ -419,3 +419,22 @@ Executed the user's request: "can we update all the meta and all the title of al
 5. `how-to-check-your-youtube-thumbnail` (Titles & Thumbnails, `problem: thumbnail-topic-clarity`) — demand §1.2 + autocomplete ("check my youtube thumbnail", "youtube thumbnail checker") → `[[tool:thumbnail-analyzer]]` + feed-preview link; distinct from `is-my-youtube-thumbnail-good` (judgment) and `how-to-test-thumbnails-before-publishing` (A/B timing).
 
 **Pre-commit verification:** 5 unique slugs, all required fields, FAQ H2 + 4 `###` Q&As each (→ FAQPage), TOC `frequently-asked-questions` entry, all relatedSlugs exist, all `[[tool:]]` ids in TOOL_CTAS, both `problem` keys in CLUSTER_CTA_COPY, internal links only to existing routes. Production build clean; all 5 prerender as static HTML with BlogPosting + BreadcrumbList + FAQPage + canonical. Sitemap = 137 URLs (31 static + 6 niche + 96 published posts + 4 categories; +5 posts +5 tool URLs over the previous 127).
+
+## 2026-12-04 - Owner submitted all 8 pending URLs for indexing; 5/8 already indexed
+
+**Executed:** owner clicked GSC "Request indexing" on all 8 pending URLs (6 tool pages + 2 stuck posts) from the logged-in session.
+
+**Baseline inspection right after submission (GSC API):**
+
+| URL | Verdict | Coverage |
+|---|---|---|
+| `/youtube-title-analyzer` | **PASS** | Submitted and indexed |
+| `/tools/topic-volume` | **PASS** | Submitted and indexed |
+| `/tools/channel-audit` | **PASS** | Submitted and indexed |
+| `/tools/packaging-audit` | **PASS** | Submitted and indexed |
+| `/blog/youtube-algorithm-changes-2027` | **PASS** | Submitted and indexed |
+| `/tools/hook-checker` | NEUTRAL | URL is unknown to Google (request queued) |
+| `/tools/outlier-finder` | NEUTRAL | URL is unknown to Google (request queued) |
+| `/blog/youtube-title-character-counter` | NEUTRAL | Crawled - currently not indexed (request queued) |
+
+5/8 indexed already (4 tool pages + the algorithm-changes post went from "URL unknown" to indexed — sitemap resubmission 2026-12-03 plus the new internal links from batch 4 did it). The 3 remaining requests are queued in GSC; re-inspect in 3-5 days.
