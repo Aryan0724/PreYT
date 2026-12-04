@@ -15,10 +15,9 @@ import { FeaturesEducation } from "./FeaturesEducation";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { HowWeDoItPage } from "./HowWeDoItPage";
-import { ImprovementLeaderboard } from "./ImprovementLeaderboard";
 import { PricingSection, type PublicPricingTier } from "./PricingSection";
 import { ResourcesPage } from "./ResourcesPage";
-import type { PublicTestimonial } from "./CustomerReviews";
+import { CustomerReviews, type PublicTestimonial } from "./CustomerReviews";
 
 const DynamicPreYTDashboard = dynamic(
   () => import("./PreYTDashboard").then((m) => m.PreYTDashboard),
@@ -306,26 +305,24 @@ export function PreytLandingClient() {
               activeView={view}
               onNavigate={handleNavigate}
               onOpenAuth={() => openAuth("nav")}
+              onCheckTitle={jumpToChecker}
             />
 
             <div className="hero-copy" style={{ cursor: "default" }}>
-              <div className="eyebrow" style={{ cursor: "default" }}>
-                <span>Free</span>
-                No signup needed
-              </div>
-
               <h1 style={{ cursor: "default" }}>
-                Test your YouTube title and thumbnail before you upload
+                Test your YouTube title before you upload
               </h1>
 
               <p style={{ cursor: "default" }}>
-                Paste your title. See how it looks on a phone in seconds.
+                See exactly where your title cuts off on a phone. Free. No signup.
               </p>
 
               <TitleChecker
                 source="hero"
                 inputRef={heroCheckerRef}
+                showPreFilledSample
                 onSaveReport={() => openAuth("save_report")}
+                onLimitReached={() => openAuth("limit")}
               />
             </div>
 
@@ -351,8 +348,8 @@ export function PreytLandingClient() {
               }}
             >
               {[
-                { step: "1", text: "Paste your title." },
-                { step: "2", text: "See the phone preview and flags." },
+                { step: "1", text: "Paste title." },
+                { step: "2", text: "See phone preview and flags." },
                 { step: "3", text: "Fix and upload." },
               ].map((item) => (
                 <div
@@ -428,6 +425,7 @@ export function PreytLandingClient() {
                 />
               )}
             </div>
+            <CustomerReviews onSeeMethod={() => handleNavigate("#how-we-do-it")} />
             <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" }}>
               <PricingSection
                 onOpenAuth={() => openAuth("cta")}
@@ -435,7 +433,6 @@ export function PreytLandingClient() {
                 heading={siteCfg?.pricingHeading}
               />
             </div>
-            <ImprovementLeaderboard />
           </div>
 
           <div className="solar-rise-transition" />

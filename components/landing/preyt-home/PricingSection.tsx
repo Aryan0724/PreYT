@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FREE, PLANS } from "@/lib/plans";
+import { FREE, HOMEPAGE_PLANS } from "@/lib/plans";
 import { track } from "@/lib/analytics";
 
 export interface PublicPricingTier {
@@ -19,15 +19,10 @@ export interface PublicPricingTier {
   popular: boolean;
 }
 
-const PLAN_DESCRIPTIONS: Record<(typeof PLANS)[number]["id"], string> = {
-  free: `Run ${FREE.noLoginChecks} checks without an account, or sign in free for ${FREE.accountCreditsPerMonth} credits/month.`,
-  pro: "For regular YouTube creators running weekly title, thumbnail, and competitor checks.",
-  pro_max: "For multi-channel creators and teams tracking more channels and competitors.",
+const PLAN_DESCRIPTIONS: Record<(typeof HOMEPAGE_PLANS)[number]["id"], string> = {
+  free: `${FREE.noLoginChecks} checks without an account, ${FREE.accountCreditsPerMonth} credits/month with one.`,
+  pro: "2,000 credits, 3 channels, 10 competitors, 90-day history.",
 };
-
-function formatInr(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
-}
 
 export function PricingSection({
   onOpenAuth,
@@ -52,7 +47,7 @@ export function PricingSection({
         <h2 className="pricing-heading">{heading || "Pricing"}</h2>
         <p className="pricing-subhead">
           {subheading ||
-            `Start with ${FREE.noLoginChecks} checks without an account. Free account gives ${FREE.accountCreditsPerMonth} credits/month.`}
+            `${FREE.noLoginChecks} free checks without an account. ${FREE.accountCreditsPerMonth} credits/month when you create one.`}
         </p>
 
         {/* Toggle */}
@@ -72,22 +67,34 @@ export function PricingSection({
           </span>
         </div>
 
-        {/* Cards */}
-        <div className="plans">
-          {PLANS.map((tier) => {
+        {/* Cards (Free + Pro only) */}
+        <div
+          className="plans"
+          style={{
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            maxWidth: "780px",
+            margin: "0 auto",
+          }}
+        >
+          {HOMEPAGE_PLANS.map((tier) => {
             const isYearly = billing === "yearly";
-            const amount = isYearly ? tier.yearlyInr : tier.priceInr;
+            const inrAmount = isYearly ? tier.yearlyInr : tier.priceInr;
+            const usdAmount = isYearly ? tier.yearlyApproxUsd : tier.approxUsd;
+            const priceLabel =
+              tier.id === "free"
+                ? "$0"
+                : `₹${inrAmount.toLocaleString("en-IN")} (~$${usdAmount})`;
             const periodLabel =
-              tier.priceInr === 0
-                ? tier.period
+              tier.id === "free"
+                ? ""
                 : isYearly
-                  ? "/ year"
-                  : `/ ${tier.period}`;
+                  ? "/year"
+                  : "/month";
             const billedLabel =
-              tier.priceInr === 0
-                ? `${FREE.accountCreditsPerMonth} credits/month with a free account`
+              tier.id === "free"
+                ? `${FREE.noLoginChecks} checks without an account, ${FREE.accountCreditsPerMonth} credits/month with one.`
                 : isYearly
-                  ? `Billed annually (₹${Math.round(tier.yearlyInr / 12).toLocaleString("en-IN")}/mo equivalent)`
+                  ? "Billed annually (2 months free)"
                   : "Billed monthly via Razorpay";
 
             return (
@@ -95,15 +102,17 @@ export function PricingSection({
                 key={tier.id}
                 className={`plan-card ${tier.popular ? "plan-popular" : ""}`}
               >
-                {tier.popular && <span className="plan-popular-badge">Popular</span>}
+                {tier.popular && <span className="plan-popular-badge">Pro</span>}
                 <div>
                   <h3 className="plan-name">{tier.name}</h3>
                   <p className="plan-desc">{PLAN_DESCRIPTIONS[tier.id]}</p>
                 </div>
 
                 <div className="plan-price-block">
-                  <span className="plan-price">{formatInr(amount)}</span>
-                  <span className="plan-price-unit">{periodLabel}</span>
+                  <span className="plan-price" style={{ fontSize: "clamp(26px, 3vw, 34px)" }}>
+                    {priceLabel}
+                  </span>
+                  {periodLabel && <span className="plan-price-unit">{periodLabel}</span>}
                 </div>
                 <p className="plan-billed">{billedLabel}</p>
 

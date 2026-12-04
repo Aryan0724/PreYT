@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export interface PublicTestimonial {
   id: string;
   creatorName: string;
@@ -10,48 +12,91 @@ export interface PublicTestimonial {
 }
 
 export function CustomerReviews({
-  testimonials,
-  heading,
-  subheading,
+  onSeeMethod,
 }: {
   onJumpToAudit?: () => void;
+  onSeeMethod?: () => void;
   testimonials?: PublicTestimonial[];
   heading?: string;
   subheading?: string;
   rating?: string;
   ratingLabel?: string;
 }) {
-  const activeReviews =
-    testimonials && testimonials.length > 0
-      ? testimonials.filter((t) => t.isFeatured !== false && t.quote?.trim())
-      : [];
-
-  if (activeReviews.length < 3) {
-    return null;
-  }
-
   return (
-    <section className="section testimonials" id="reviews">
-      <div className="section-heading">
-        <h2>{heading || "What creators say"}</h2>
-        {subheading && <p>{subheading}</p>}
-      </div>
-      <div className="review-grid">
-        {activeReviews.map((review) => {
-          const role = [review.channelHandle, review.subscriberCount].filter(Boolean).join(" · ");
-          return (
-            <article className="review-card" key={review.id || review.creatorName}>
-              <p>“{review.quote}”</p>
-              <div>
-                <span>{review.creatorName[0] || "C"}</span>
-                <b>
-                  {review.creatorName}
-                  {role && <small>{role}</small>}
-                </b>
-              </div>
-            </article>
-          );
-        })}
+    <section
+      aria-label="Launch and measurement notes"
+      style={{
+        maxWidth: "960px",
+        margin: "0 auto",
+        padding: "28px 20px",
+      }}
+    >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: "14px",
+        }}
+      >
+        <div
+          style={{
+            borderRadius: "14px",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
+            background: "rgba(255, 255, 255, 0.03)",
+            padding: "18px 20px",
+            fontSize: "14px",
+            lineHeight: 1.55,
+            color: "rgba(255, 255, 255, 0.86)",
+          }}
+        >
+          Just launched. No testimonials yet. Feedback goes straight to the{" "}
+          <Link
+            href="/roadmap"
+            style={{ color: "#ffffff", fontWeight: 600, textDecoration: "underline" }}
+          >
+            roadmap
+          </Link>
+          .
+        </div>
+
+        <div
+          style={{
+            borderRadius: "14px",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
+            background: "rgba(255, 255, 255, 0.03)",
+            padding: "18px 20px",
+            fontSize: "14px",
+            lineHeight: 1.55,
+            color: "rgba(255, 255, 255, 0.86)",
+          }}
+        >
+          Limits come from measured YouTube mobile feeds.{" "}
+          {onSeeMethod ? (
+            <button
+              type="button"
+              onClick={onSeeMethod}
+              style={{
+                background: "transparent",
+                border: "none",
+                padding: 0,
+                color: "#ffffff",
+                fontWeight: 600,
+                textDecoration: "underline",
+                cursor: "pointer",
+                fontSize: "inherit",
+              }}
+            >
+              See the method →
+            </button>
+          ) : (
+            <Link
+              href="/#how-we-do-it"
+              style={{ color: "#ffffff", fontWeight: 600, textDecoration: "underline" }}
+            >
+              See the method →
+            </Link>
+          )}
+        </div>
       </div>
     </section>
   );

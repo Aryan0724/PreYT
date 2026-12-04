@@ -10,6 +10,8 @@ export const PLANS = [
     name: "Free",
     priceInr: 0,
     yearlyInr: 0,
+    approxUsd: 0,
+    yearlyApproxUsd: 0,
     period: "forever",
     features: [
       `${FREE.noLoginChecks} checks without an account`,
@@ -17,7 +19,7 @@ export const PLANS = [
       "Title mobile cutoff preview",
       "Thumbnail contrast + safe-zone check",
     ],
-    cta: "Check my title free",
+    cta: "Check title",
     popular: false,
   },
   {
@@ -25,6 +27,8 @@ export const PLANS = [
     name: "Pro",
     priceInr: 1299,
     yearlyInr: 12990,
+    approxUsd: 15,
+    yearlyApproxUsd: 150,
     period: "month",
     features: [
       "2,000 credits/month",
@@ -40,6 +44,8 @@ export const PLANS = [
     name: "Pro Max",
     priceInr: 2499,
     yearlyInr: 24990,
+    approxUsd: 29,
+    yearlyApproxUsd: 290,
     period: "month",
     features: [
       "5,000 credits/month",
@@ -51,3 +57,5 @@ export const PLANS = [
     popular: false,
   },
 ] as const;
+
+export const HOMEPAGE_PLANS = [PLANS[0], PLANS[1]] as const;

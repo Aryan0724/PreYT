@@ -6,6 +6,7 @@ import { Youtube, Instagram } from "lucide-react";
 import { BrandLogo, BrandMark } from "./BlackHole";
 import { navItems } from "./Header";
 import { Icon } from "./Icons";
+import { FREE } from "@/lib/plans";
 
 export function Footer({
   onOpenAuth,
@@ -60,17 +61,17 @@ export function Footer({
             <div className="cta-cream-badge">
               <BrandMark />
             </div>
-            <h2>Don’t let a cut-off title waste 40 hours of filming</h2>
+            <h2>Don&rsquo;t let a cut-off title waste your edit.</h2>
             <p>
-              Check your next YouTube title, thumbnail safe zones, dark-mode contrast, and opening
-              hook in 30 seconds. Sign in with Google or email to launch your workspace.
+              See exactly where your title cuts off on a phone and check thumbnail safe zones in
+              seconds. {FREE.noLoginChecks} free checks, no account needed.
             </p>
             <button
               type="button"
               className="button button-dark"
               onClick={onJumpToChecker || onOpenAuth}
             >
-              {onJumpToChecker ? "Check My Title Free" : "Test Your Next Video"} <Icon name="arrow" />
+              Check my title free <Icon name="arrow" />
             </button>
           </div>
         </section>
@@ -172,55 +173,9 @@ export function Footer({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light"
+                src="https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=launched&theme=light"
                 alt="Fazier badge"
                 width={88}
-                height={28}
-                style={{ height: "28px", width: "auto" }}
-              />
-            </a>
-            <a
-              href="https://twelve.tools"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ display: "inline-block" }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://twelve.tools/badge1-light.svg"
-                alt="Twelve Tools"
-                width={104}
-                height={28}
-                style={{ height: "28px", width: "auto" }}
-              />
-            </a>
-            <a
-              href="https://peerpush.com/p/preyt"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ display: "inline-block" }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://peerpush.com/p/preyt/badge.png"
-                alt="PeerPush"
-                width={100}
-                height={28}
-                style={{ height: "28px", width: "auto" }}
-              />
-            </a>
-            <a
-              href="https://launchaf.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-launchaf-badge="true"
-              style={{ display: "inline-block" }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2"
-                alt="LaunchAF"
-                width={100}
                 height={28}
                 style={{ height: "28px", width: "auto" }}
               />
@@ -257,43 +212,11 @@ export function Footer({
           ))}
         </div>
         <div>
-          <b>For Creators</b>
-          <a
-            href="#features"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("#features");
-            }}
-          >
-            Packaging Audit
-          </a>
-          <a
-            href="#how-we-do-it"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("#how-we-do-it");
-            }}
-          >
-            6 Core Safeguards
-          </a>
-          <a
-            href="#outliers"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("#outliers");
-            }}
-          >
-            Breakout Title Library
-          </a>
-          <a
-            href="#ai"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("#ai");
-            }}
-          >
-            PreYT AI Hooks
-          </a>
+          <b>Tools &amp; Guides</b>
+          <Link href="/youtube-title-length-checker">Title Length Checker</Link>
+          <Link href="/youtube-title-character-counter">Title Character Counter</Link>
+          <Link href="/youtube-thumbnail-size-and-safe-zone">Thumbnail Safe Zone</Link>
+          <Link href="/youtube-thumbnail-tester">Thumbnail Tester</Link>
           <a
             href="#blogs"
             onClick={(e) => {
@@ -311,15 +234,6 @@ export function Footer({
             }}
           >
             Comparison Pages
-          </a>
-          <a
-            href="#case-logs"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("#case-logs");
-            }}
-          >
-            Case Study Logs
           </a>
           <a
             href="#pricing"
