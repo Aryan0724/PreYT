@@ -493,3 +493,18 @@ All titles <= 54 chars (<= 62 with ` | PreYT`), descriptions <= 160, dated 2026-
 - Dec 8-9: re-inspect the 3 URLs still queued from 2026-12-04 (`/tools/hook-checker`, `/tools/outlier-finder`, `/blog/youtube-title-character-counter`).
 - Dec 9 (Step 7): re-pull GSC to (a) confirm/refute the Dec 4-5 drop once lag clears, (b) read CTR on the 13 retitle pages, (c) check mega-page CTR after T9.
 - Batch-5 pages: first impressions expected after indexing; check Dec 9-12.
+
+## 2026-12-05 (evening) - Mega-page titles un-truncated (commit `884354f`)
+
+Query-level CTR analysis (Nov 26 - Dec 2) exposed the mechanism behind the two mega-pages' 0.10-0.15% CTR: **the ` | PreYT` layout suffix (+8 chars) pushed both titles past the mobile cutoff (~50 chars), cutting off exactly the part that earns the click.**
+
+- `can-you-see-who-viewed-your-youtube-video`: "Can You See Who Viewed Your YouTube Video? Short Answer: No" = 59 data / **67 live** - mobile cut at ~50, so searchers saw only the question, never the answer.
+- `when-is-the-best-time-to-upload-on-youtube`: "Best Time to Upload on YouTube in India (2026): Find Yours" = 58 data / **66 live** - tail cut, and "in India" mismatched the query mix: the family's biggest variants are country-neutral ("best time to upload video on youtube" = 30 imp, 0 clicks, pos 7.2) vs only ~25 India-qualified impressions. Article content is general with one India section, so the title promise was narrower than the page.
+
+Fixes (both keep query-first + answer/tail inside 50 chars):
+- -> "Can You See Who Viewed Your YouTube Video? No" (45 data / 53 live)
+- -> "Best Time to Upload on YouTube (2026): Find Yours" (50 data / 58 live)
+
+Built clean, pushed, live at 21:13 IST (verified `<title>` on both URLs).
+
+**Query-family evidence supporting the CTR work (7d):** "best time to upload..." = 55+ distinct query variants, ~150+ impressions, **0 clicks**, mostly pos 6-10; "audience retention..." = ~17 imp, 0 clicks, pos 15-21; brand "preyt" = 39 imp / 8 clicks (20.5% CTR). Non-brand CTR is the lever, and page-1 position + untruncated answer-first titles are the two controllable inputs.
