@@ -437,4 +437,59 @@ Executed the user's request: "can we update all the meta and all the title of al
 | `/tools/outlier-finder` | NEUTRAL | URL is unknown to Google (request queued) |
 | `/blog/youtube-title-character-counter` | NEUTRAL | Crawled - currently not indexed (request queued) |
 
-5/8 indexed already (4 tool pages + the algorithm-changes post went from "URL unknown" to indexed — sitemap resubmission 2026-12-03 plus the new internal links from batch 4 did it). The 3 remaining requests are queued in GSC; re-inspect in 3-5 days.
+5/8 indexed already (4 tool pages + the algorithm-changes post went from "URL unknown" to indexed - sitemap resubmission 2026-12-03 plus the new internal links from batch 4 did it). The 3 remaining requests are queued in GSC; re-inspect in 3-5 days.
+
+## 2026-12-05 - Drop diagnosis (no real drop), CTR meta pass (30 fixes), batch 5 (7 posts)
+
+### 1. Traffic-drop diagnosis - user reported impressions 1.5K -> 1.3K/day and clicks 10 -> 3
+
+Verdict: **no ranking drop is visible in the data. The report is data lag + weekend effect.**
+
+- GSC API returns **no rows for Dec 4-5** (2-3 day lag; re-checked 2026-12-05 16:30 IST - still empty). The "3 clicks/day" figures for those days cannot be confirmed or denied yet.
+- Impressions were **rising** through Dec 3: Nov 24 = 636/day -> Dec 1 = 1,421 -> Dec 2 = 1,554 -> Dec 3 = 1,758.
+- Weekend pattern (from Nov history): Nov 14-15 = 157/125 impressions, 0/0 clicks; Nov 28-29 = 870/933 impressions, 1/1 clicks. Today (Dec 5) is a Saturday - weekends run far below weekday volume.
+- Click concentration: the brand query "preyt" accounts for 8 of ~12 query-attributed clicks in the last 7d. Non-brand clicks are a handful of long-tails.
+
+**Real structural issue = CTR, not rankings:** two mega-pages hold ~5,000 of ~8,000 weekly impressions at 0.10-0.15% CTR each (`can-you-see-who-viewed-your-youtube-video` 2,853 imp/3 clicks, `when-is-the-best-time-to-upload-on-youtube` 1,337/3). Their titles were already rewritten in T9 (answer-first) - re-measure CTR in 7 days before touching them again.
+
+### 2. CTR/meta pass - 30 fixes on pages that actually have impressions
+
+Source: GSC page report Nov 26 - Dec 2 (60 rows), joined against `lib/blog-data.ts` title/description lengths. Fixed every post in that window with title > 60 or description > 160:
+
+- **13 titles shortened** (worst was 83 chars; all now <= 60, primary query kept in the first words): `what-is-a-good-audience-retention-rate-on-youtube` (71->46), `how-to-test-thumbnails-before-publishing` (83->48), `youtube-title-character-counter` (75->54), `reverse-engineering-competitor-comment-demand-gaps` (74->55), `youtube-seo-vs-suggested-browse-algorithm` (72->48), `how-to-find-youtube-content-gaps` (72->44), `why-is-my-new-youtube-video-not-getting-views` (71->46), `how-to-get-your-first-100-subscribers-on-youtube` (71->48), `why-are-my-youtube-views-stuck` (70->50), `how-to-grow-on-youtube-in-2027` (64->48), `why-high-impressions-low-ctr-youtube` (66->50), `how-to-generate-youtube-video-ideas` (66->52), `youtube-title-brackets` (61->42).
+- **17 descriptions trimmed to <= 160** (worst was 211): same set plus `what-is-a-good-youtube-ctr`, `should-you-update-old-youtube-thumbnails`, `how-to-find-outlier-youtube-videos`, `youtube-thumbnail-style-change`, `title-vs-thumbnail-youtube`, `should-your-logo-be-on-every-youtube-thumbnail`, `youtube-thumbnail-score-meaning`, `how-to-get-more-subscribers-on-youtube`, `why-is-my-youtube-video-not-getting-impressions`.
+- Note: layout template appends ` | PreYT` (+8 chars), so effective SERP title = data title + 8. All fixed titles are <= 60 data chars (<= 68 live).
+- **Backlog (no measurable impressions yet, deferred):** 16 titles > 60 and 36 descriptions > 160 on zero-impression pages.
+
+### 3. Batch 5 - 7 new funnel posts (commit `66ff55d`)
+
+From unused demand sections of `PREYT_QUESTION_DEMAND.md`:
+
+| Post | Demand | Category | Tool CTA |
+|---|---|---|---|
+| `how-to-write-a-youtube-title` | sec 12 | Titles & Thumbnails | `title-analyzer` |
+| `how-to-make-a-youtube-thumbnail` | sec 2 | Titles & Thumbnails | `thumbnail-analyzer` |
+| `youtube-video-description-and-tags` | sec 29 | YouTube SEO | `topic-volume` |
+| `how-to-do-youtube-seo` | sec 17 | YouTube SEO | `topic-volume` |
+| `how-to-write-a-youtube-script` | sec 27 | Video Strategy | `hook-checker` |
+| `how-to-do-youtube-niche-research` | sec 26 | Competitor Research | `content-gap-finder` |
+| `how-to-get-more-views-on-youtube` | sec 14 | Video Strategy | `packaging-audit` |
+
+All titles <= 54 chars (<= 62 with ` | PreYT`), descriptions <= 160, dated 2026-12-05, `problem` omitted (embedded `[[tool:...]]` drives CTA resolution).
+
+**Pre-commit verification (script):** 7 unique new slugs; all required fields; 800-955 words each; FAQ H2 + exactly 4 `###` Q&As each (FAQPage); every TOC id matches its slugified H2; all relatedSlugs exist in BLOG_POSTS; every `[[tool:]]` id in OFFER_TOOLS; all internal links resolve to existing slugs/routes. Production build clean (217 static pages, 103 blog paths prerendered); temp `distDir` toggle reverted (next.config.ts back to user WIP only).
+
+### 4. Deploy + search-engine actions (all executed)
+
+- Pushed `66ff55d` to origin/main; GitHub/Vercel auto-build confirmed: **sitemap 142 -> 149 URLs**, all 7 new posts live at 200 with BlogPosting + BreadcrumbList + FAQPage + canonical + tool CTA (verified server-rendered, e.g. "Check a title for mobile cutoff" -> `/youtube-title-analyzer`).
+- 4 rewritten titles spot-checked live (correct + ` | PreYT` suffix).
+- `app/sitemap.ts` LAST_UPDATED -> 2026-12-05.
+- Bing `SubmitUrlBatch`: HTTP 200 for all 7 new URLs.
+- GSC sitemap resubmit: HTTP 204.
+- GSC "Request indexing" (URL inspection API): 7 new URLs submitted with 125s spacing (quota-safe); results logged on completion.
+
+### Next measurements
+
+- Dec 8-9: re-inspect the 3 URLs still queued from 2026-12-04 (`/tools/hook-checker`, `/tools/outlier-finder`, `/blog/youtube-title-character-counter`).
+- Dec 9 (Step 7): re-pull GSC to (a) confirm/refute the Dec 4-5 drop once lag clears, (b) read CTR on the 13 retitle pages, (c) check mega-page CTR after T9.
+- Batch-5 pages: first impressions expected after indexing; check Dec 9-12.
