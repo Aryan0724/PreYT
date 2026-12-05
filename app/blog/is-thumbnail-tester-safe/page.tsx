@@ -10,14 +10,14 @@ import { getStaticBlogMeta } from "@/lib/blog-helpers"
 const SLUG = "is-thumbnail-tester-safe"
 
 export const metadata: Metadata = {
-  title: "Is It Safe to Upload Your YouTube Thumbnail to a Tester?",
+  title: "Is It Safe to Use a YouTube Thumbnail Tester?",
   description:
-    "A thumbnail tester can process your file in the browser or send it to a server. How to tell which one you are using, what an unreleased thumbnail can reveal, and how to check in under a minute.",
+    "A thumbnail tester can process your file in the browser or send it to a server. How to tell which one you use, and what an unreleased thumbnail reveals.",
   alternates: {
     canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
-    title: "Is It Safe to Upload Your YouTube Thumbnail to a Tester?",
+    title: "Is It Safe to Use a YouTube Thumbnail Tester?",
     description:
       "Local canvas or server upload? How to verify what a thumbnail tester does with your file before you drop an unreleased image into it.",
     url: `https://preyt.integralgroups.in/blog/${SLUG}`,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Is It Safe to Upload Your YouTube Thumbnail to a Tester?",
+    title: "Is It Safe to Use a YouTube Thumbnail Tester?",
     description:
       "Two tools, same upload button, different plumbing. Here is how to tell where your image actually goes.",
   },

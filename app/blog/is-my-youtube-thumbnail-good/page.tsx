@@ -11,14 +11,14 @@ import { FREE } from "@/lib/plans"
 const SLUG = "is-my-youtube-thumbnail-good"
 
 export const metadata: Metadata = {
-  title: "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
+  title: "Is My YouTube Thumbnail Good? Tell in 30 Seconds",
   description:
-    "An honest, practical way to judge a YouTube thumbnail before uploading: feed-size legibility, focal contrast, dark-mode separation, and the timestamp safe zone. Test yours free, right here.",
+    "A practical test for judging a thumbnail before upload: feed-size legibility, contrast, dark-mode separation, the safe zone, and a free analyzer.",
   alternates: {
     canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
-    title: "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
+    title: "Is My YouTube Thumbnail Good? Tell in 30 Seconds",
     description:
       "Run the five checks that actually predict thumbnail legibility — contrast at feed size, dark-mode separation, and the timestamp danger zone. Free, no signup.",
     url: `https://preyt.integralgroups.in/blog/${SLUG}`,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
+    title: "Is My YouTube Thumbnail Good? Tell in 30 Seconds",
     description:
       "The five checks that reveal whether your thumbnail works at feed size — plus a free analyzer embedded in the guide.",
   },

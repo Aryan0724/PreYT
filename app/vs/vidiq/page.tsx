@@ -7,7 +7,7 @@ import { BreadcrumbSchema, FaqSchema, SoftwareAppSchema } from "@/components/seo
 
 export const metadata: Metadata = {
   title: {
-    absolute: "PreYT vs vidIQ: Pre-Upload Checks vs Tag Tools | PreYT",
+    absolute: "PreYT vs vidIQ: Packaging Checks Compared | PreYT",
   },
   description: "Objective comparison of PreYT and vidIQ. Discover why modern YouTube algorithms prioritize visual glanceability over keyword tags.",
   alternates: {

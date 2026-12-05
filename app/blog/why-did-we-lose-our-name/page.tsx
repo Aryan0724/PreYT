@@ -11,25 +11,25 @@ import { FREE } from "@/lib/plans"
 const SLUG = "why-did-we-lose-our-name"
 
 export const metadata: Metadata = {
-  title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
+  title: "Why Did We Lose Our Name as a Keyword?",
   description:
-    "When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. This post walks through the checks so your name stays findable.",
+    "When a brand name stops appearing in YouTube search, it is usually a branding or metadata issue. The checks that keep your name findable.",
   alternates: {
     canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
-    title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
+    title: "Why Did We Lose Our Name as a Keyword?",
     description:
-      "When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. This post walks through the checks so your name stays findable.",
+      "When a brand name stops appearing in YouTube search, it is usually a branding or metadata issue. The checks that keep your name findable.",
     url: `https://preyt.integralgroups.in/blog/${SLUG}`,
     siteName: "PreYT",
     type: "article",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
+    title: "Why Did We Lose Our Name as a Keyword?",
     description:
-      "When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. This post walks through the checks so your name stays findable.",
+      "When a brand name stops appearing in YouTube search, it is usually a branding or metadata issue. The checks that keep your name findable.",
   },
 }
 

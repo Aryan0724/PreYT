@@ -9,7 +9,7 @@ import { FREE } from "@/lib/plans"
 
 export const metadata: Metadata = {
   title: {
-    absolute: "PreYT vs 1of10: Outlier Finder & Title/Thumbnail Checks | PreYT",
+    absolute: "PreYT vs 1of10: Outlier & Packaging Comparison | PreYT",
   },
   description: "Objective comparison between PreYT and 1of10. Discover how PreYT combines outlier detection with OpenCV computer vision and saturation defense.",
   alternates: {

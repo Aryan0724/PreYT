@@ -11,14 +11,14 @@ import { FREE } from "@/lib/plans"
 const SLUG = "youtube-title-cut-off"
 
 export const metadata: Metadata = {
-  title: "Will Your YouTube Title Get Cut Off? Test It Before You Publish",
+  title: "Will Your YouTube Title Get Cut Off? Test It",
   description:
-    "Why mobile feeds cut titles mid-sentence, how to test your exact title in seconds, and the tail rules that keep the payoff visible. Free checker embedded in the guide.",
+    "Why mobile feeds cut titles mid-sentence, how to test your exact title in seconds, and the tail rules that keep the payoff visible. Free checker included.",
   alternates: {
     canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
-    title: "Will Your YouTube Title Get Cut Off? Test It Before You Publish",
+    title: "Will Your YouTube Title Get Cut Off? Test It",
     description:
       "Paste your title, see exactly where a phone screen cuts it — plus the three tail rules that keep the hook visible.",
     url: `https://preyt.integralgroups.in/blog/${SLUG}`,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Will Your YouTube Title Get Cut Off? Test It Before You Publish",
+    title: "Will Your YouTube Title Get Cut Off? Test It",
     description:
       "A free truncation checker plus the tail rules that keep your hook visible on mobile feeds.",
   },

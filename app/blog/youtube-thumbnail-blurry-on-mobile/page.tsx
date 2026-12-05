@@ -11,14 +11,14 @@ import { FREE } from "@/lib/plans"
 const SLUG = "youtube-thumbnail-blurry-on-mobile"
 
 export const metadata: Metadata = {
-  title: "Why Your YouTube Thumbnail Looks Blurry on Mobile (and How to Fix It)",
+  title: "Why Your YouTube Thumbnail Looks Blurry on Mobile",
   description:
-    "It usually isn't blur — it's detail density collapsing at feed size. The three real causes of soft-looking thumbnails on phones, the fixes for each, and a free 30-second check.",
+    "It usually isn't blur — it's detail density collapsing at feed size. The three real causes of soft-looking thumbnails on phones, and the fix for each.",
   alternates: {
     canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
-    title: "Why Your YouTube Thumbnail Looks Blurry on Mobile (and How to Fix It)",
+    title: "Why Your YouTube Thumbnail Looks Blurry on Mobile",
     description:
       "Over-detailed text, wrong source files, and fine patterns that vanish at feed size — the three causes, with fixes you can apply in minutes.",
     url: `https://preyt.integralgroups.in/blog/${SLUG}`,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Why Your YouTube Thumbnail Looks Blurry on Mobile (and How to Fix It)",
+    title: "Why Your YouTube Thumbnail Looks Blurry on Mobile",
     description:
       "The three real causes of soft-looking thumbnails at feed size — plus a free analyzer to check yours.",
   },

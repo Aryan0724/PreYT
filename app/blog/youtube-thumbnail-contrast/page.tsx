@@ -11,14 +11,14 @@ import { FREE } from "@/lib/plans"
 const SLUG = "youtube-thumbnail-contrast"
 
 export const metadata: Metadata = {
-  title: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
+  title: "Good Contrast Ratio for a YouTube Thumbnail?",
   description:
-    "Contrast is the cheapest click lever you control. What a usable subject-to-background ratio looks like, why dark mode changes the answer, and how to measure yours free in the browser.",
+    "Contrast is the cheapest click lever you control. The subject-to-background ratio that works, why dark mode changes the answer, and a free measurement.",
   alternates: {
     canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
-    title: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
+    title: "Good Contrast Ratio for a YouTube Thumbnail?",
     description:
       "A practical contrast target for thumbnails, why dark mode breaks otherwise-fine cards, and a free in-browser measurement.",
     url: `https://preyt.integralgroups.in/blog/${SLUG}`,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
+    title: "Good Contrast Ratio for a YouTube Thumbnail?",
     description:
       "The contrast target that survives feed size, and the dark-mode trap most thumbnails fall into.",
   },
