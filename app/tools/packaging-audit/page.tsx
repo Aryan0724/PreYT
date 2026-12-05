@@ -3,7 +3,7 @@ import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { PackagingAuditTool } from "@/components/tools/packaging-audit-tool"
 
 export const metadata: Metadata = {
-  title: "Free Pre-Upload Packaging Audit Studio | PreYT",
+  title: "Free Pre-Upload Packaging Audit Studio",
   description:
     "Audit your YouTube video title and thumbnail before hitting upload. Check mobile cutoff, timestamp corner overlap, and click readiness in seconds.",
 }

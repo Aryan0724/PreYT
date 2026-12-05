@@ -3,7 +3,7 @@ import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { HookCheckerTool } from "@/components/tools/hook-checker-tool"
 
 export const metadata: Metadata = {
-  title: "First 30s Hook & Intro Retention Checker | PreYT",
+  title: "First 30s Hook & Intro Retention Checker",
   description:
     "Check whether your opening 30 seconds match your YouTube video title promise and catch early viewer drop-off triggers.",
 }

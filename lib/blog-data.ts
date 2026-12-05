@@ -263,7 +263,7 @@ Both. The counter tells you the length; the preview tells you whether the meanin
   },
   {
     slug: "youtube-channel-packaging-audit",
-    title: "How to Audit a YouTube Channel's Packaging (Without Guessing)",
+    title: "How to Audit a YouTube Channel's Packaging",
     description: "A repeatable channel packaging audit: review titles, thumbnails and safe zones across recent uploads, compare with your own baseline, and fix what repeats.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
@@ -365,7 +365,7 @@ No. It finds mechanical problems you can fix before upload. Performance still de
   },
   {
     slug: "youtube-topic-search-volume",
-    title: "YouTube Topic Search Volume: How to Check Demand Before You Film",
+    title: "YouTube Topic Search Volume: Check Demand First",
     description: "Use public YouTube signals and autocomplete to judge topic demand before filming, and understand what search volume can and cannot tell you.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
@@ -562,7 +562,7 @@ It can flag repetition, length and where the mobile cut lands. Judgement about w
   },
   {
     slug: "why-did-we-lose-our-name",
-    title: "Why Did We Lose Our Name as a Keyword? Check and Fix It",
+    title: "Why Did We Lose Our Name as a Keyword?",
     description:
       "When a channel or brand name stops appearing in YouTube search, it is usually a branding or metadata issue. This post walks through the checks so your name stays findable.",
     category: "YouTube SEO",
@@ -623,7 +623,7 @@ Claim the handle, front-load the name in the About section and titles, use one s
   },
   {
     slug: "what-is-the-best-youtube-title-length",
-    title: "What is the Best YouTube Title Length for Maximum CTR in 2026?",
+    title: "What Is the Best YouTube Title Length?",
     description: "There is no universal character count. What survives on mobile, how truncation works, and how to test your own title in the browser.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -735,7 +735,7 @@ Use the [YouTube Title Analyzer](/youtube-title-analyzer) to preview length and 
   },
   {
     slug: "youtube-thumbnail-size-and-safe-zones",
-    title: "YouTube Thumbnail Size, Dimensions & Safe Zones Guide (2026 Blueprint)",
+    title: "YouTube Thumbnail Size & Safe Zones (2026)",
     description: "Complete technical guide to YouTube thumbnail resolution (1280x720), file sizes, and the critical bottom-right timestamp safe zone that ruins mobile CTR.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -851,7 +851,7 @@ Use the [Feed Preview](/tools/youtube-feed-preview) to see the thumbnail in cont
   },
   {
     slug: "how-to-improve-youtube-thumbnail-ctr",
-    title: "How to Improve YouTube Thumbnail CTR: 7 Computer Vision Heuristics",
+    title: "How to Improve YouTube Thumbnail CTR",
     description: "Increase YouTube CTR using luminance edge separation, dark-theme contrast, color temperature calibration, and the 120-pixel mobile squint test.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -1220,7 +1220,7 @@ Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare two versions, o
   },
   {
     slug: "how-to-audit-youtube-video-packaging-before-filming",
-    title: "How to Audit a YouTube Video Packaging Before Filming",
+    title: "How to Audit YouTube Video Packaging Before Filming",
     description: "Why 80% of video success is decided in packaging. Learn to benchmark title tension, mobile cutoff limits, and thumbnail contrast before you film.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
@@ -1339,7 +1339,7 @@ Start with the [Title Analyzer](/youtube-title-analyzer), [Thumbnail Analyzer](/
   },
   {
     slug: "mobile-viewport-truncation-youtube-titles",
-    title: "Mobile Viewport Truncation: Where YouTube Titles Get Cut Off",
+    title: "Where YouTube Titles Get Cut Off on Mobile",
     description: "YouTube titles truncate at different points depending on the device. How the mobile cut works, and how to front-load the promise so it survives.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -1676,8 +1676,8 @@ Use clear keywords where they fit naturally, then test the title and thumbnail f
   },
   {
     slug: "change-youtube-thumbnail-after-upload",
-    title: "Can You Change a YouTube Thumbnail After Upload? (2026 Guide)",
-    description: "Yes, you can change and re-change a YouTube thumbnail any time, even after significant traffic. Learn exactly how, when changing helps or hurts views, and how to decide before you publish.",
+    title: "Can You Change a YouTube Thumbnail After Upload?",
+    description: "Yes, you can change a YouTube thumbnail any time, even after significant traffic. Learn how, when changing helps or hurts views, and how to decide.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-01",
@@ -2018,8 +2018,8 @@ Neither directly. Impressions follow from packaging performance combined with re
   },
   {
     slug: "why-is-my-youtube-video-flopping",
-    title: "Why Is My YouTube Video Flopping? A Diagnostic Guide (2026)",
-    description: "A structured diagnosis for underperforming YouTube videos: locate the failure point — impressions, CTR, retention, or audience — before changing anything, and the pre-upload checks that prevent the commonest cases.",
+    title: "Why Is My YouTube Video Flopping? (2026 Guide)",
+    description: "A structured diagnosis for underperforming videos: locate the failure point — impressions, CTR, retention, or audience — before changing anything.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
@@ -2446,8 +2446,8 @@ Because the test it ran stayed small, or it narrowed. Every upload starts with a
   },
   {
     slug: "why-are-my-youtube-views-dropping",
-    title: "Why Are My YouTube Views Dropping? Honest Causes (2026)",
-    description: "Views falling is usually decay, not damage. The real causes — natural shelf decay, seasonality, comparison-window illusions, cannibalization — and the diagnostic routine that separates them.",
+    title: "Why Are My YouTube Views Dropping? (2026)",
+    description: "Views falling is usually decay, not damage. The causes — shelf decay, seasonality, comparison-window illusions, cannibalization — and how to separate them.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
@@ -3942,8 +3942,8 @@ Almost never broken; usually a stage transition. An early spike (one viral card,
   },
   {
     slug: "is-my-youtube-thumbnail-good",
-    title: "Is My YouTube Thumbnail Good? How to Tell in 30 Seconds",
-    description: "A practical, honest test for judging a thumbnail before upload: feed-size legibility, focal contrast, dark-mode separation, the timestamp safe zone, and what a score cannot tell you. Includes a free instant analyzer.",
+    title: "Is My YouTube Thumbnail Good? Tell in 30 Seconds",
+    description: "A practical test for judging a thumbnail before upload: feed-size legibility, contrast, dark-mode separation, the safe zone, and a free analyzer.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-18",
@@ -4026,8 +4026,8 @@ No. It draws the image to a canvas in your browser and measures it locally. Only
   },
   {
     slug: "youtube-thumbnail-blurry-on-mobile",
-    title: "Why Your YouTube Thumbnail Looks Blurry on Mobile (and How to Fix It)",
-    description: "It usually is not blur — it is detail density collapsing at feed size. The three real causes of soft-looking thumbnails on phones, the fix for each, and a free 30-second check.",
+    title: "Why Your YouTube Thumbnail Looks Blurry on Mobile",
+    description: "It usually is not blur — it is detail density collapsing at feed size. The three real causes of soft-looking thumbnails on phones, and the fix for each.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-18",
@@ -4109,8 +4109,8 @@ It removes compression artifacts but not the common cause — detail density. Ex
   },
   {
     slug: "youtube-title-cut-off",
-    title: "Will Your YouTube Title Get Cut Off? Test It Before You Publish",
-    description: "Why mobile feeds cut titles mid-sentence, how to test your exact title in seconds, and the tail rules that keep the payoff visible. Free checker embedded in the guide.",
+    title: "Will Your YouTube Title Get Cut Off? Test It",
+    description: "Why mobile feeds cut titles mid-sentence, how to test your exact title in seconds, and the tail rules that keep the payoff visible. Free checker included.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-19",
@@ -4191,8 +4191,8 @@ No. Too-short titles often lack enough context to earn a click from cold audienc
   },
   {
     slug: "youtube-thumbnail-contrast",
-    title: "What Is a Good Contrast Ratio for a YouTube Thumbnail?",
-    description: "Contrast is the cheapest click lever you control. The working subject-to-background ratio, why dark mode changes the answer, three fixes that do not need a redesign, and a free in-browser measurement.",
+    title: "Good Contrast Ratio for a YouTube Thumbnail?",
+    description: "Contrast is the cheapest click lever you control. The subject-to-background ratio, why dark mode changes the answer, three fixes, and a free measurement.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-19",
@@ -4388,8 +4388,8 @@ Treat small moves as noise. Change one thing, re-run, and look for a change larg
   },
   {
     slug: "is-thumbnail-tester-safe",
-    title: "Is It Safe to Upload Your YouTube Thumbnail to a Tester?",
-    description: "A thumbnail tester can process your file in the browser or send it to a server. How to tell which one you are using, what an unreleased thumbnail can reveal, and how to check in under a minute.",
+    title: "Is It Safe to Use a YouTube Thumbnail Tester?",
+    description: "A thumbnail tester can process your file in the browser or send it to a server. How to tell which one you use, and what an unreleased thumbnail reveals.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-20",
@@ -4491,8 +4491,8 @@ Whether an account is required, whether uploads are retained, what the privacy p
   },
   {
     slug: "youtube-thumbnail-feed-preview",
-    title: "How Do You Preview a YouTube Thumbnail in the Feed Before Publishing?",
-    description: "A feed preview shows your thumbnail and title at the size viewers actually see. What it can catch, what it cannot predict, and how to check the mobile card before you publish.",
+    title: "How to Preview a YouTube Thumbnail in the Feed",
+    description: "A feed preview shows your thumbnail and title at the size viewers actually see. What it catches, what it cannot predict, and how to check the mobile card.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-22",
@@ -4695,8 +4695,8 @@ Only if the difference is large and you can point to the property that changed. 
   },
   {
     slug: "youtube-thumbnail-text-readability",
-    title: "Is the Text on My YouTube Thumbnail Readable at Feed Size?",
-    description: "Thumbnail text fails for four reasons: size, contrast, weight, and volume. How to test readability at phone size, and what a pixel analyzer can and cannot tell you.",
+    title: "Is Your Thumbnail Text Readable at Feed Size?",
+    description: "Thumbnail text fails for four reasons: size, contrast, weight, and volume. How to test readability at phone size, and what a pixel analyzer can tell you.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-22",
@@ -4794,8 +4794,8 @@ Often yes, when the text sits over a busy or variable background. A tight shadow
   },
   {
     slug: "youtube-thumbnail-looks-different-on-tv",
-    title: "Why Does My YouTube Thumbnail Look Different on a TV?",
-    description: "Gamma, viewing distance, HDR, and overscan change how a thumbnail reads on a television. What to check in contrast and luminance so it survives both phone and TV.",
+    title: "Why Does My Thumbnail Look Different on a TV?",
+    description: "Gamma, viewing distance, HDR, and overscan change how a thumbnail reads on TV. What to check in contrast and luminance so it survives phone and TV.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-22",
@@ -4893,8 +4893,8 @@ No. It shows how the image is rendered on one display. Performance still depends
   },
   {
     slug: "youtube-title-thumbnail-match",
-    title: "Do Your YouTube Title and Thumbnail Say the Same Thing?",
-    description: "A title and thumbnail should tell one promise, not two. How to check whether they repeat, contradict, or complement each other, and how to test the pair before publishing.",
+    title: "Does Your Title and Thumbnail Say the Same Thing?",
+    description: "A title and thumbnail should tell one promise, not two. How to check whether they repeat, contradict, or complement, and how to test the pair before publishing.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-23",
@@ -5001,7 +5001,7 @@ There is no single correct length, but the important part should land early beca
   {
     slug: "youtube-thumbnail-dark-mode",
     title: "Does Your YouTube Thumbnail Work in Dark Mode?",
-    description: "Dark mode changes the card around your thumbnail, not the file. How to check luminance and contrast so the subject survives both themes, and when a separate version is not worth it.",
+    description: "Dark mode changes the card around your thumbnail, not the file. How to check luminance and contrast so the subject survives both themes.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-23",
@@ -5209,7 +5209,7 @@ No. A list is a legitimate format. The weakness is not the list; it is a list wi
   },
   {
     slug: "youtube-title-question-vs-statement",
-    title: "Should Your YouTube Title Be a Question or a Statement?",
+    title: "Should Your Title Be a Question or Statement?",
     description: "Questions open a loop; statements make a claim. How to choose the form that fits your video, and how to test whether the title still works after truncation.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -5546,8 +5546,8 @@ Two or three is enough for a directional signal. More people give you a clearer 
   },
   {
     slug: "youtube-thumbnail-arrows-circles",
-    title: "Do Arrows and Circles on YouTube Thumbnails Still Work?",
-    description: "Arrows and circles direct attention, but they also add clutter. When the annotations help a thumbnail read, when they hurt it, and how to check the result at feed size.",
+    title: "Do Arrows and Circles on Thumbnails Still Work?",
+    description: "Arrows and circles direct attention, but they also add clutter. When annotations help a thumbnail read, when they hurt, and how to check at feed size.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-24",
@@ -5652,8 +5652,8 @@ Avoid it. The bottom-right corner is where YouTube places the duration. An annot
   },
   {
     slug: "youtube-thumbnail-same-template-every-video",
-    title: "Should You Use the Same Thumbnail Template for Every Video?",
-    description: "A template makes a channel recognisable, but it can also make every upload look the same. When consistency helps, when it hides the promise, and how to test the pattern.",
+    title: "Should You Reuse the Same Thumbnail Template?",
+    description: "A template makes a channel recognisable, but it can make every upload look the same. When consistency helps, when it hides the promise, and how to test it.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-24",
@@ -5763,7 +5763,7 @@ Only if it does not take space from the subject. Many channels rely on the feed'
   {
     slug: "youtube-thumbnail-text-outline-or-shadow",
     title: "Does Thumbnail Text Need an Outline or a Shadow?",
-    description: "Outlines and drop shadows solve different problems: hard separation versus depth. How to pick one, when to use both, and the mistake that makes either look cheap.",
+    description: "Outlines and shadows solve different problems: separation versus depth. How to pick one, when to use both, and the mistake that makes either look cheap.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-24",
@@ -5885,7 +5885,7 @@ There is no direct penalty for using them. The risk is legibility: if the effect
   },
   {
     slug: "youtube-thumbnail-face-expression",
-    title: "Does the Expression on a Thumbnail Face Matter More Than the Face?",
+    title: "Does the Expression on a Thumbnail Face Matter?",
     description: "A recognisable face and an expressive one do different jobs. How expression, eye direction and framing change what a viewer reads in a fraction of a second.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -5911,7 +5911,7 @@ There is no direct penalty for using them. The risk is legibility: if the effect
     keywords: ["thumbnail face expression","face vs object thumbnail","youtube thumbnail with face"],
     isPublished: true,
     tableOfContents: [
-      { id: "does-the-expression-on-a-thumbnail-face-matter-more-than-the-face", title: "Does the Expression on a Thumbnail Face Matter More Than the Face?", level: 2 },
+      { id: "does-the-expression-on-a-thumbnail-face-matter-more-than-the-face", title: "Does the Expression on a Thumbnail Face Matter?", level: 2 },
       { id: "what-does-a-viewer-actually-read-first", title: "What Does a Viewer Actually Read First?", level: 2 },
       { id: "does-the-face-need-to-be-the-creator", title: "Does the Face Need to Be the Creator?", level: 2 },
       { id: "why-do-exaggerated-expressions-work", title: "Why Do Exaggerated Expressions Work?", level: 2 },
@@ -6000,8 +6000,8 @@ They can help a viewer decide quickly whether the video is about a person and a 
   },
   {
     slug: "youtube-thumbnail-colors-perception",
-    title: "Do Thumbnail Colours Change How a Video Is Perceived?",
-    description: "Colour sets an expectation before anyone reads the title. What warm, cool, high-saturation and muted palettes signal, and how to check that your palette is not fighting the subject.",
+    title: "Do Thumbnail Colours Change Video Perception?",
+    description: "Colour sets an expectation before anyone reads the title. What warm, cool, high-saturation and muted palettes signal — and how to check your palette.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-25",
@@ -6026,7 +6026,7 @@ They can help a viewer decide quickly whether the video is about a person and a 
     keywords: ["thumbnail colours perception","youtube thumbnail color meaning","thumbnail color psychology"],
     isPublished: true,
     tableOfContents: [
-      { id: "do-thumbnail-colours-change-how-a-video-is-perceived", title: "Do Thumbnail Colours Change How a Video Is Perceived?", level: 2 },
+      { id: "do-thumbnail-colours-change-how-a-video-is-perceived", title: "Do Thumbnail Colours Change Video Perception?", level: 2 },
       { id: "what-do-warm-and-cool-palettes-signal", title: "What Do Warm and Cool Palettes Signal?", level: 2 },
       { id: "does-saturation-matter-more-than-hue", title: "Does Saturation Matter More Than Hue?", level: 2 },
       { id: "why-does-colour-sometimes-fight-the-subject", title: "Why Does Colour Sometimes Fight the Subject?", level: 2 },
@@ -6229,7 +6229,7 @@ It consumes characters, so yes, indirectly. A colon or dash can be the differenc
   {
     slug: "youtube-title-first-word",
     title: "How Much Does the First Word of a Title Matter?",
-    description: "The first word is the only part of a title guaranteed to survive truncation. How front-loading the promise changes comprehension, search matching and mobile scanning.",
+    description: "The first word is the only part of a title guaranteed to survive truncation. How front-loading changes comprehension, search matching and mobile scanning.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-25",
@@ -6462,7 +6462,7 @@ Often. A simplified or blurred background increases separation and reduces noise
   {
     slug: "youtube-thumbnail-text-left-or-right",
     title: "Should Thumbnail Text Sit on the Left or the Right?",
-    description: "Placement decides what the eye hits first and what the duration badge covers. How reading direction, subject position and the bottom-right corner should shape your layout.",
+    description: "Placement decides what the eye hits first and what the duration badge covers. How reading direction, subject position and the corner should shape your layout.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-25",
@@ -6811,7 +6811,7 @@ It can help retention among the few returning viewers, but it does little for di
   },
   {
     slug: "youtube-niche-too-saturated",
-    title: "Is Your YouTube Niche Too Saturated? How to Tell the Difference",
+    title: "Is Your YouTube Niche Too Saturated?",
     description: "A crowded niche and a saturated one are not the same thing. How to check whether the demand is actually met before you abandon a topic you understand.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
@@ -6837,7 +6837,7 @@ It can help retention among the few returning viewers, but it does little for di
     keywords: ["youtube niche too saturated","is my niche saturated","saturated youtube niches","how to know if a niche is saturated"],
     isPublished: true,
     tableOfContents: [
-      { id: "is-your-youtube-niche-too-saturated-how-to-tell-the-difference", title: "Is Your YouTube Niche Too Saturated? How to Tell the Difference", level: 2 },
+      { id: "is-your-youtube-niche-too-saturated-how-to-tell-the-difference", title: "Is Your YouTube Niche Too Saturated?", level: 2 },
       { id: "what-does-saturated-actually-mean", title: "What Does \"Saturated\" Actually Mean?", level: 2 },
       { id: "is-a-crowded-niche-the-same-as-a-saturated-one", title: "Is a Crowded Niche the Same as a Saturated One?", level: 2 },
       { id: "how-do-you-tell-whether-demand-is-unmet", title: "How Do You Tell Whether Demand Is Unmet?", level: 2 },
@@ -6937,8 +6937,8 @@ Long enough for a handful of videos to collect impressions and comments. One upl
   },
   {
     slug: "youtube-thumbnail-a-b-test",
-    title: "Can You A/B Test YouTube Thumbnails? What Actually Gets Compared",
-    description: "A native thumbnail test compares images on watch time, not clicks. What that changes about how you read the result, and how to run a fair comparison when you do not have the feature.",
+    title: "Can You A/B Test YouTube Thumbnails?",
+    description: "A native thumbnail test compares images on watch time, not clicks. What that changes about reading the result, and how to run a fair comparison.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-26",
@@ -6963,7 +6963,7 @@ Long enough for a handful of videos to collect impressions and comments. One upl
     keywords: ["youtube thumbnail a/b test","test and compare youtube thumbnails","can you test thumbnails on youtube","thumbnail split test"],
     isPublished: true,
     tableOfContents: [
-      { id: "can-you-a-b-test-youtube-thumbnails-what-actually-gets-compared", title: "Can You A/B Test YouTube Thumbnails? What Actually Gets Compared", level: 2 },
+      { id: "can-you-a-b-test-youtube-thumbnails-what-actually-gets-compared", title: "Can You A/B Test YouTube Thumbnails?", level: 2 },
       { id: "what-does-the-native-test-actually-measure", title: "What Does the Native Test Actually Measure?", level: 2 },
       { id: "what-can-t-a-thumbnail-test-tell-you", title: "What Can't a Thumbnail Test Tell You?", level: 2 },
       { id: "how-do-you-run-a-fair-test-without-the-native-feature", title: "How Do You Run a Fair Test Without the Native Feature?", level: 2 },
@@ -7423,7 +7423,7 @@ At the end, conventionally, because the hook should come first. At the start onl
   },
   {
     slug: "youtube-video-ideas-small-channel",
-    title: "Video Ideas for a Small YouTube Channel That Don't Need an Audience",
+    title: "YouTube Video Ideas for a Small Channel",
     description: "Ideas that work before you have subscribers: narrow problems, search-led topics and formats that pay off on the first upload instead of the tenth.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
@@ -7449,7 +7449,7 @@ At the end, conventionally, because the hook should come first. At the start onl
     keywords: ["youtube video ideas for small channels","video ideas no subscribers","what to make on youtube small channel","first videos on a new youtube channel"],
     isPublished: true,
     tableOfContents: [
-      { id: "video-ideas-for-a-small-youtube-channel-that-don-t-need-an-audience", title: "Video Ideas for a Small YouTube Channel That Don't Need an Audience", level: 2 },
+      { id: "video-ideas-for-a-small-youtube-channel-that-don-t-need-an-audience", title: "YouTube Video Ideas for a Small Channel", level: 2 },
       { id: "what-makes-a-video-idea-work-for-a-small-channel", title: "What Makes a Video Idea Work for a Small Channel?", level: 2 },
       { id: "why-do-trend-chasing-ideas-fail-early", title: "Why Do Trend-Chasing Ideas Fail Early?", level: 2 },
       { id: "where-do-search-led-ideas-come-from", title: "Where Do Search-Led Ideas Come From?", level: 2 },
@@ -7558,7 +7558,7 @@ They can bring reach, but the audience they bring is not automatically the audie
   {
     slug: "how-specific-should-a-youtube-title-be",
     title: "How Specific Should a YouTube Title Be?",
-    description: "Specific titles get clicked and found; vague ones get ignored. The practical test is not word count but whether a stranger can picture the video before clicking.",
+    description: "Specific titles get clicked and found; vague ones get ignored. The test is not word count but whether a stranger can picture the video before clicking.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -8059,8 +8059,8 @@ Only if "the same" means the same composition with a different face. If they sha
   },
   {
     slug: "youtube-title-listicle-vs-story",
-    title: "Listicle or Story? Which YouTube Title Format Fits Your Video",
-    description: "A listicle title promises speed and completeness; a story title promises narrative. Pick the one that matches the video's actual structure, or the mismatch costs you retention.",
+    title: "Listicle or Story? Which YouTube Title Format Fits?",
+    description: "A listicle title promises speed and completeness; a story title promises narrative. Pick the one that matches the video's structure, or the mismatch costs you.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -8432,7 +8432,7 @@ Yes, if the channel's style has changed. A refreshed card that matches nothing e
   {
     slug: "youtube-thumbnail-colour-blind",
     title: "Do Your Thumbnails Work for Colour-Blind Viewers?",
-    description: "A thumbnail that separates only by hue loses its message for some viewers, and for everyone once it is compressed or seen in a hurry. How to check with luminance instead.",
+    description: "A thumbnail that separates only by hue loses its message for some viewers, and for everyone once compressed or seen in a hurry. Check with luminance instead.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -8829,7 +8829,7 @@ Only when they contradict the channel's register. A consistent emoji used as a s
   {
     slug: "does-your-thumbnail-have-too-many-focal-points",
     title: "Does Your Thumbnail Have Too Many Focal Points?",
-    description: "A thumbnail fails when the eye has nowhere to land. How to find the elements competing for the first fixation, and how to demote all but one without making the card boring.",
+    description: "A thumbnail fails when the eye has nowhere to land. How to find the elements competing for the first fixation, and demote all but one without boring the card.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -8966,7 +8966,7 @@ Keep the one that matches the promise the video actually pays off. The other ele
   {
     slug: "does-your-thumbnail-say-what-the-video-is-about",
     title: "Does Your Thumbnail Say What the Video Is About?",
-    description: "A thumbnail can be striking and still tell the viewer nothing. How to test whether the image communicates the topic without the title, and what to change when it only communicates a mood.",
+    description: "A thumbnail can be striking and still tell the viewer nothing. How to test whether the image communicates the topic without the title, and what to change.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -9102,7 +9102,7 @@ Not if the subject is chosen well. Clarity is about the signal being readable, n
   {
     slug: "should-the-title-give-away-the-ending",
     title: "Should the Title Give Away the Ending?",
-    description: "Withholding the outcome creates curiosity; withholding the topic creates confusion. Where the line sits, and why a title that hides everything usually earns a scroll instead of a click.",
+    description: "Withholding the outcome creates curiosity; withholding the topic creates confusion. Where the line sits, and why a title that hides everything earns a scroll.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -9378,8 +9378,8 @@ If you use one, yes. Consistency is the only thing that makes it a recognition c
   },
   {
     slug: "should-youtube-title-match-search-query",
-    title: "Should Your YouTube Title Match What People Search For?",
-    description: "Search phrasing and browse phrasing do different jobs. When to write the query into the title, when it makes the title worse, and how to tell which traffic the video is actually built for.",
+    title: "Should Your YouTube Title Match a Search Query?",
+    description: "Search phrasing and browse phrasing do different jobs. When to write the query into the title, when it makes the title worse, and which traffic it's built for.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -9507,7 +9507,7 @@ No. Stories and experiments are usually found through browse, and a search-style
   {
     slug: "ai-youtube-marketing-2027",
     title: "AI YouTube Marketing in 2027: What Actually Works",
-    description: "Generative AI is now part of the creator toolkit. Here is what it can honestly do for titles, thumbnails and research in 2027, and where it still cannot replace judgment.",
+    description: "Generative AI is now part of the creator toolkit. What it can honestly do for titles, thumbnails and research in 2027, and where it cannot replace judgment.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-30",
@@ -9589,7 +9589,7 @@ The underlying capability keeps improving. The workflow of generate then judge i
   },
   {
     slug: "youtube-algorithm-changes-2027",
-    title: "YouTube Algorithm Changes in 2027: What Creators Need to Know",
+    title: "YouTube Algorithm Changes in 2027: What to Know",
     description: "What actually changed in YouTube ranking, and how creators are adjusting titles, thumbnails and topics in response.",
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
@@ -9664,7 +9664,7 @@ Not automatically. Only if the existing packaging is ambiguous, low contrast or 
   },
   {
     slug: "youtube-shorts-strategy-2027",
-    title: "YouTube Shorts Strategy for 2027: What Actually Works",
+    title: "YouTube Shorts Strategy for 2027: What Works",
     description: "Shorts are still the fastest way to put a viewer in front of a topic. Here is how to strategy them in 2027 without turning them into filler.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -9733,7 +9733,7 @@ Long enough to deliver a complete thought. Incomplete thoughts get skipped, and 
   },
   {
     slug: "youtube-thumbnail-design-trends-2027",
-    title: "YouTube Thumbnail Design Trends for 2027: What the Feed Rewards Now",
+    title: "YouTube Thumbnail Design Trends for 2027",
     description: "Thumbnail design in 2027 is less about style and more about signal. What the feed rewards now, and how to check your own thumbnails.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -10492,8 +10492,8 @@ Not on its own. CTR decides how many of your impressions become visits; the impr
   },
   {
     slug: "how-to-do-youtube-keyword-research",
-    title: "How to Do YouTube Keyword Research (Free, Step by Step)",
-    description: "How to research keywords for YouTube without paid tools: mine autocomplete, judge search volume honestly, check who already ranks, and pick queries you can actually win.",
+    title: "How to Do YouTube Keyword Research (Free)",
+    description: "How to research YouTube keywords without paid tools: mine autocomplete, judge search volume honestly, check who ranks, and pick queries you can win.",
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
     publishedAt: "2026-12-03",
@@ -10600,7 +10600,7 @@ Partly. Shorts are discovered mostly through the Shorts feed rather than search,
   {
     slug: "youtube-channel-analyzer",
     title: "YouTube Channel Analyzer: How to Analyze Any Channel",
-    description: "What a YouTube channel analyzer measures — subscribers, upload averages, packaging patterns — how to run one on any @handle, and what the numbers cannot tell you.",
+    description: "What a YouTube channel analyzer measures — subscribers, upload averages, packaging patterns — how to run one on any @handle, and what the numbers hide.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-12-03",
@@ -10681,7 +10681,7 @@ Find the videos that beat the channel's own average, open them, and study what t
   {
     slug: "how-to-test-a-youtube-title",
     title: "How to Test a YouTube Title Before You Publish",
-    description: "Test your YouTube title before publishing: check the mobile cutoff, the curiosity gap, and the query match — then compare two versions instead of guessing after upload.",
+    description: "Test your YouTube title before publishing: check the mobile cutoff, the curiosity gap, and the query match — then compare two versions, not guesses.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-12-03",
@@ -10774,8 +10774,8 @@ Changing a title after impressions have accumulated resets part of YouTube's und
   },
   {
     slug: "what-is-an-outlier-video",
-    title: "What Is an Outlier Video? How the Outlier Method Works",
-    description: "What an outlier video is, why small channels study them, and how to spot uploads doing multiples of their channel average — then read the packaging behind the spike.",
+    title: "What Is an Outlier Video? How the Method Works",
+    description: "What an outlier video is, why small channels study them, and how to spot uploads doing multiples of their channel average — then read the packaging.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-12-03",
@@ -10868,7 +10868,7 @@ They prove a combination of topic and packaging worked once, for one channel, at
   {
     slug: "how-to-check-your-youtube-thumbnail",
     title: "How to Check Your YouTube Thumbnail Before Upload",
-    description: "How to check a YouTube thumbnail before you upload: feed-size legibility, contrast, text readability, safe-zone overlap — a repeatable checklist that takes about a minute.",
+    description: "How to check a YouTube thumbnail before upload: feed-size legibility, contrast, text readability, safe-zone overlap — a checklist that takes a minute.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-12-03",

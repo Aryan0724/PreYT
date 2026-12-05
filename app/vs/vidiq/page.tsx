@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     canonical: "https://preyt.integralgroups.in/vs/vidiq",
   },
   openGraph: {
-    title: "PreYT vs vidIQ: Pre-Upload Packaging vs Post-Upload Tag Optimization",
+    title: "PreYT vs vidIQ: Packaging Checks Compared",
     description: "An architectural breakdown between pre-publish visual intelligence and legacy post-upload keyword analytics.",
     url: "https://preyt.integralgroups.in/vs/vidiq",
     siteName: "PreYT",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT vs vidIQ: Pre-Upload Packaging vs Post-Upload Tag Optimization",
+    title: "PreYT vs vidIQ: Packaging Checks Compared",
     description: "An architectural breakdown between pre-publish visual intelligence and legacy post-upload keyword analytics.",
   }
 }

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     canonical: "https://preyt.integralgroups.in/vs/1of10",
   },
   openGraph: {
-    title: "PreYT vs 1of10: Outlier Discovery & Computer Vision Packaging Comparison",
+    title: "PreYT vs 1of10: Outlier & Packaging Comparison",
     description: "Discover why finding outlier thumbnails is only half the battle. Compare PreYT's computer vision and saturation shield with 1of10.",
     url: "https://preyt.integralgroups.in/vs/1of10",
     siteName: "PreYT",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PreYT vs 1of10: Outlier Discovery & Computer Vision Packaging Comparison",
+    title: "PreYT vs 1of10: Outlier & Packaging Comparison",
     description: "Discover why finding outlier thumbnails is only half the battle. Compare PreYT's computer vision and saturation shield with 1of10.",
   }
 }

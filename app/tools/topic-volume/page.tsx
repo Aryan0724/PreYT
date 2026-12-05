@@ -3,7 +3,7 @@ import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { TopicVolumeTool } from "@/components/tools/topic-volume-tool"
 
 export const metadata: Metadata = {
-  title: "YouTube Topic Search Volume & Demand Explorer | PreYT",
+  title: "YouTube Topic Search Volume & Demand Explorer",
   description:
     "Check what viewers search for on YouTube, monthly search volume estimates, competition level, and exact rising keyword phrases.",
 }

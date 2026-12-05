@@ -3,7 +3,7 @@ import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ChannelAuditTool } from "@/components/tools/channel-audit-tool"
 
 export const metadata: Metadata = {
-  title: "YouTube Channel & Competitor Packaging Audit | PreYT",
+  title: "YouTube Channel & Competitor Packaging Audit",
   description:
     "Inspect any YouTube @handle to see channel upload averages, subscriber benchmarks, and packaging health before planning your next upload.",
 }
