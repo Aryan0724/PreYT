@@ -2560,7 +2560,7 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
   },
   {
     slug: "when-is-the-best-time-to-upload-on-youtube",
-    title: "Best Time to Upload on YouTube in India (2026): Find Yours",
+    title: "Best Time to Upload on YouTube (2026): Find Yours",
     description: "General upload windows, why your own audience data beats any chart, and how to find your best slot in YouTube Studio in 2 minutes.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
@@ -2824,7 +2824,7 @@ For diagnosis, the curve; for catalog comparisons, average percentage viewed —
   },
   {
     slug: "can-you-see-who-viewed-your-youtube-video",
-    title: "Can You See Who Viewed Your YouTube Video? Short Answer: No",
+    title: "Can You See Who Viewed Your YouTube Video? No",
     description: "YouTube does not show individual viewers. Here is what YouTube Studio does show, and how to use it to improve your next upload.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
