@@ -169,7 +169,7 @@ No. PreYT works before upload. YouTube Analytics tells you what happened after. 
   },
   {
     slug: "youtube-title-character-counter",
-    title: "YouTube Title Character Counter: How Many Characters Before Mobile Cuts It?",
+    title: "YouTube Title Character Counter: Mobile Cut-Off (2026)",
     description: "Count YouTube title characters and check where mobile truncation hides your promise. A practical working range, not a magic number.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
@@ -983,7 +983,7 @@ Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare drafts and the 
   },
   {
     slug: "how-to-find-youtube-content-gaps",
-    title: "How to Find YouTube Content Gaps: The Complete Whitespace Research Guide",
+    title: "How to Find YouTube Content Gaps: 2026 Guide",
     description: "Discover high-demand topics with low competition. Frameworks for mining comment sections, evaluating saturation scores, and formulating high-CTR angles.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
@@ -1110,7 +1110,7 @@ Yes. The [Content Gap Finder](/youtube-content-gap-finder) helps surface underse
   },
   {
     slug: "how-to-test-thumbnails-before-publishing",
-    title: "How to Test YouTube Thumbnails Before Publishing: Avoid Burning Initial Impressions",
+    title: "How to Test YouTube Thumbnails Before Publishing",
     description: "Why post-upload A/B testing harms initial distribution velocity. Learn how to simulate and benchmark thumbnail variants on mobile feeds before publishing.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
@@ -1458,7 +1458,7 @@ Paste the title into the [YouTube Title Analyzer](/youtube-title-analyzer) and c
   },
   {
     slug: "reverse-engineering-competitor-comment-demand-gaps",
-    title: "Reverse-Engineering Competitor Comment Gaps for High-Retention Video Ideas",
+    title: "Reverse-Engineering Competitor Comments for Video Ideas",
     description: "Top creators leave viewer questions unanswered in comments. Learn how to mine competitor comment demand to discover proven, unsaturated video topics.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
@@ -1570,7 +1570,7 @@ You can speed it up with tools. PreYT's [Content Gap Finder](/youtube-content-ga
   },
   {
     slug: "youtube-seo-vs-suggested-browse-algorithm",
-    title: "YouTube SEO vs. Suggested Browse: Where Views Actually Come From in 2026",
+    title: "YouTube SEO vs Suggested Browse Algorithm (2026)",
     description: "Video tag keyword stuffing is dead. YouTube distribution is driven by Browse impressions, topic velocity, and feed contrast. Here is what moves views.",
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
@@ -1862,7 +1862,7 @@ The same logic applies: you can change titles any time, and historically express
   {
     slug: "what-is-a-good-youtube-ctr",
     title: "What Is a Good CTR on YouTube? Honest Benchmarks for 2026",
-    description: "What counts as a good click-through rate on YouTube, why your own channel median is the benchmark that matters, and the traps that make CTR numbers misleading.",
+    description: "What a good YouTube CTR is, why a single benchmark number misleads, and how to read your CTR against your own recent uploads.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-02",
@@ -2181,7 +2181,7 @@ Three or more similarly configured videos sharing the same analytics profile is 
   {
     slug: "how-to-find-outlier-youtube-videos",
     title: "How to Find Outlier YouTube Videos in Any Niche (2026)",
-    description: "The outlier ratio method: find videos that massively overperform their channel's own baseline, read the signal without fooling yourself, and turn it into packaging decisions before you film.",
+    description: "How to find videos outperforming their channel average, read the packaging behind the spike, and judge whether the pattern transfers to you.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-11-03",
@@ -2308,7 +2308,7 @@ Yes — the ratio needs only public surface data: recent videos, their view coun
   {
     slug: "why-is-my-youtube-video-not-getting-impressions",
     title: "Why Is My YouTube Video Not Getting Impressions? (2026)",
-    description: "What YouTube impressions actually measure, why a video stops being tested on new audiences, and the inputs that earn wider distribution — impressions explained honestly.",
+    description: "What YouTube impressions actually measure, why a video stops being tested on new audiences, and the inputs that earn wider distribution.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
@@ -2694,8 +2694,8 @@ Only when a simultaneous shared moment genuinely serves your audience — commun
   },
   {
     slug: "what-is-a-good-audience-retention-rate-on-youtube",
-    title: "What Is a Good Audience Retention Rate on YouTube? (2026 Honest Answer)",
-    description: "What audience retention measures, why there is no universal 'good' percentage, how to read your retention curve — cliffs, slides, spikes — and the pre-upload fixes that move it.",
+    title: "Good Audience Retention Rate on YouTube (2026)",
+    description: "What audience retention measures, why there is no universal 'good' percentage, how to read your curve's cliffs and slides, and the pre-upload fixes.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-05",
@@ -2963,7 +2963,7 @@ They count as views if the platform-recognized quality threshold is met, and app
   {
     slug: "how-to-get-more-subscribers-on-youtube",
     title: "How to Get More Subscribers on YouTube (The Honest Way)",
-    description: "Why people actually subscribe, what converts viewers into subscribers (and what wastes your breath), the dashboard diagnostics that show where your funnel leaks, and what honestly grows a channel.",
+    description: "Why people actually subscribe, what converts viewers into subscribers, the diagnostics that show where your funnel leaks, and what grows a channel.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-07",
@@ -3072,8 +3072,8 @@ Forced gates (subscribe-to-continue editing tactics, members-only cliffhangers) 
   },
   {
     slug: "how-to-get-your-first-100-subscribers-on-youtube",
-    title: "How Do I Get My First 100 Subscribers on YouTube? (The Honest Playbook)",
-    description: "The first 100 subscribers come from people, not algorithms. Positioning, invites, community participation, and the catalog promise that makes strangers subscribe later.",
+    title: "How to Get Your First 100 Subscribers on YouTube",
+    description: "The honest path to your first 100 subscribers: what early numbers mean, which inputs you control, and what to stop doing.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-09",
@@ -3174,8 +3174,8 @@ Not during the manual phase. One promise, one audience, one binge chain — a se
   },
   {
     slug: "why-is-my-new-youtube-video-not-getting-views",
-    title: "Why Is My New YouTube Video Not Getting Views? (What's Actually Normal)",
-    description: "What the first week of a new upload really looks like: how discovery loads in, what's genuinely normal versus an actual problem, the self-inflicted delays worth checking, and what to do instead of panicking.",
+    title: "Why Is My New YouTube Video Not Getting Views?",
+    description: "What the first week of a new upload really looks like, what is genuinely normal versus an actual problem, and the delays worth checking.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-09",
@@ -3283,8 +3283,8 @@ Marginal at best. Tags matter little to modern distribution; a slow start lives 
   },
   {
     slug: "how-to-generate-youtube-video-ideas",
-    title: "How to Generate YouTube Video Ideas That Actually Fit Your Channel",
-    description: "A systematic way to generate YouTube video ideas: mine your own catalog and comments, read observed demand in your niche, and filter ideas by packaging feasibility instead of guessing from trend lists.",
+    title: "How to Generate YouTube Video Ideas for Your Channel",
+    description: "How to generate video ideas tied to real demand in your channel's niche, with the packaging angle attached to each one.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-10",
@@ -3394,8 +3394,8 @@ Experience accelerates two things — access to your own comment demand (you've 
   },
   {
     slug: "why-are-my-youtube-views-stuck",
-    title: "Why Are My YouTube Views Stuck at 300? (Frozen View Counts, Explained)",
-    description: "Why public YouTube view counts freeze at round numbers, the difference between counting behavior and actual distribution, the checks worth doing once, and why a stuck count is almost never a performance verdict.",
+    title: "Why Are My YouTube Views Stuck at 300? (Explained)",
+    description: "Why frozen view counts happen, when a stuck number is normal counting lag, and the checks worth running before you assume a strike.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-10",
@@ -3501,8 +3501,8 @@ Different surface, different counting behavior — Shorts metrics describe swipe
   },
   {
     slug: "why-high-impressions-low-ctr-youtube",
-    title: "High Impressions but Low CTR on YouTube? (The Mismatch, Explained)",
-    description: "What high impressions with low click-through really means: where the mismatch shows up by traffic source, the packaging mistakes that cause it, and the fix sequence that changes the number most safely.",
+    title: "High Impressions but Low CTR on YouTube? Explained",
+    description: "Why impressions arrive without clicks: the mismatch between what the packaging promises and what the searcher asked for.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
@@ -3618,7 +3618,7 @@ Because impressions measure *offering*, and CTR measures *card quality relative 
   {
     slug: "title-vs-thumbnail-youtube",
     title: "Title vs Thumbnail: Which Matters More on YouTube?",
-    description: "The honest answer isn't one winner — it's a division of labor. Where each element dominates (browse vs search), the wasted-promise mistakes that cost clicks, and how to decide which to fix first.",
+    description: "Which drives the click, how the two split the job, and why arguing title vs thumbnail misses the packaging decision.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
@@ -3724,8 +3724,8 @@ Run the diagnostic in this order: filter impressions by traffic source, read whi
   },
   {
     slug: "how-to-grow-on-youtube-in-2027",
-    title: "How to Grow on YouTube in 2027 (What Carries Over, What Changes)",
-    description: "A 2027 growth plan for YouTube creators: the fundamentals that carry over unchanged, what's genuinely shifting around packaging and discovery, and a December prep list to start the year ahead of the wave.",
+    title: "How to Grow on YouTube in 2027: What Still Works",
+    description: "What carries over into 2027, what changed, and the growth inputs that stay under your control - packaging, demand, and retention.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
@@ -4255,7 +4255,7 @@ Yes. The embedded analyzer samples your image in the browser and reports a focal
   {
     slug: "youtube-thumbnail-score-meaning",
     title: "What Does Your YouTube Thumbnail Score Actually Mean?",
-    description: "A thumbnail score is a checklist converted into a number, not a CTR forecast. What the 78/100 is built from, why two tools disagree, and which differences are noise.",
+    description: "What a thumbnail score actually measures, what it cannot see, and how to use the sub-scores without chasing a number.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-20",
@@ -7269,8 +7269,8 @@ Only when it is unreadable or when it repeats the title. Text that adds a specif
   },
   {
     slug: "youtube-title-brackets",
-    title: "Should You Use Brackets in YouTube Titles? What They Cost You",
-    description: "Brackets and parentheses are clarifier tags, and they eat characters in the part of the title viewers actually see. When they help, when they hurt, and how to check.",
+    title: "Should You Use Brackets in YouTube Titles?",
+    description: "What brackets do to a title in the feed: extra framing, extra characters, and the exact cases where they earn their space.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -7895,7 +7895,7 @@ Usually yes, because the home feed gives it more room. The reverse is not true, 
   {
     slug: "youtube-thumbnail-style-change",
     title: "Should You Change Your Thumbnail Style Mid-Channel?",
-    description: "Consistency builds recognition and stagnation kills clicks. How to tell which problem you have, and how to change a thumbnail style without losing the viewers who recognise it.",
+    description: "Consistent packaging makes a channel legible - until it does not. When a style refresh helps, and how to change without losing recognition.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -8280,7 +8280,7 @@ It saves time and destroys the ability to learn. Change one, let it settle, then
   {
     slug: "should-you-update-old-youtube-thumbnails",
     title: "Should You Update Old YouTube Thumbnails?",
-    description: "Old videos keep collecting impressions, and their thumbnails were made for a smaller, easier feed. When a swap helps, when it does nothing, and how to judge it without gambling.",
+    description: "Old videos keep collecting impressions under old packaging. When a thumbnail swap helps, when it does nothing, and how to judge it.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -9204,7 +9204,7 @@ They work when the gap sits on top of a clear topic. They fail when the gap is t
   {
     slug: "should-your-logo-be-on-every-youtube-thumbnail",
     title: "Should Your Logo Be on Every YouTube Thumbnail?",
-    description: "A logo costs space and buys recognition. When it earns its corner, when it is just the brightest thing on the card, and where to put it so the duration badge does not eat it.",
+    description: "What a logo costs at feed size, when branding helps recognition, and the placements that never cover the subject.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
@@ -10928,6 +10928,732 @@ Large enough to read at feed width — roughly the size where two to four words 
 ### Does checking the thumbnail guarantee more clicks?
 
 No. It guarantees the card is not failing for avoidable reasons — unreadable text, invisible subject, covered safe zone. Whether viewers click then depends on the idea, the title, and the competition in the feed.
+`
+  },
+  {
+    slug: "how-to-write-a-youtube-title",
+    title: "How to Write a YouTube Title That Gets Clicks (2026)",
+    description: "How to write a YouTube title from scratch: the query-first formula, the mobile cutoff, specificity over hype, and the five checks to run before you publish.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Writing a YouTube title that gets clicks"
+    },
+    tags: ["Titles", "YouTube Packaging", "Click-Through Rate", "YouTube SEO"],
+    relatedSlugs: ["how-to-test-a-youtube-title", "what-is-the-best-youtube-title-length", "youtube-title-thumbnail-match", "should-youtube-title-match-search-query"],
+    keywords: ["how to write a youtube title", "how to write youtube titles", "how to title a youtube video", "youtube title writing tips"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "the-query-comes-first", title: "The Query Comes First", level: 2 },
+      { id: "the-formula-that-survives-the-mobile-cutoff", title: "The Formula That Survives the Mobile Cutoff", level: 2 },
+      { id: "specificity-does-the-work", title: "Specificity Does the Work", level: 2 },
+      { id: "match-the-thumbnail-not-repeat-it", title: "Match the Thumbnail, Not Repeat It", level: 2 },
+      { id: "the-pre-publish-check", title: "The Pre-Publish Check", level: 2 },
+      { id: "what-a-title-cannot-do", title: "What a Title Cannot Do", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## The Query Comes First
+
+A YouTube title has two jobs: carry the phrase a viewer would search, and give a stranger a reason to click. Most failed titles lose the first job before they attempt the second — they open with a channel name, an inside joke, or a clever setup that shares no words with the query the video wants to rank for.
+
+Start by writing down the exact phrase your video should answer. Not a topic — a phrase. "How to write a youtube title" is a phrase; "title tips" is a topic. The phrase goes into the title early, in wording close to what people actually type, because search matching reads the title before anyone clicks it.
+
+## The Formula That Survives the Mobile Cutoff
+
+Mobile truncates titles at roughly 50-55 characters, so the part of the title that must be seen has to fit there. A reliable structure:
+
+* **Front-load the query** — put the topic phrase in the first 30-40 characters.
+* **Add the twist after it** — the year, the number, or the honest qualifier that separates your video from the ten ranking results.
+* **Cut everything else** — adjectives that do not change the promise ("amazing", "ultimate") are the first words to go.
+
+If you cannot see where your title gets cut, paste it into the [title analyzer](/youtube-title-analyzer), which shows the real mobile cutoff point and the words on each side of it.
+
+[[tool:title-analyzer]]
+
+## Specificity Does the Work
+
+A concrete title promises something checkable. "How to write a youtube title" is acceptable; "How to write a youtube title in 2026: the query-first formula" is better because it names the method and the timeframe. Numbers, named steps, and specific situations outperform adjectives because they survive being skimmed — a viewer scanning twenty results can read a number, but has to stop and think about an adjective.
+
+The limit: every specific claim must be paid off inside the video. A title that promises five steps and delivers a ramble teaches the viewer to distrust your next title.
+
+## Match the Thumbnail, Not Repeat It
+
+The title and the thumbnail answer two halves of the same question. If the title states the topic, the thumbnail should show the payoff — the outcome, the before/after, the reaction. If both say the same words, you have spent half your packaging space repeating yourself.
+
+The test: cover the title and look at the thumbnail alone. Does a stranger know what the video is about? Then cover the thumbnail. Does the title still promise something specific? Both halves should pass independently, then agree. The split is covered in [title vs thumbnail: which drives the click](/blog/title-vs-thumbnail-youtube).
+
+## The Pre-Publish Check
+
+Run five checks before you publish:
+
+1. **The cutoff** — does the promise survive the first 50-55 characters?
+2. **The query match** — would someone searching your phrase recognize this title as an answer?
+3. **The gap** — does the title leave one specific thing unresolved that the video then answers?
+4. **The thumbnail agreement** — does the thumbnail complement rather than repeat?
+5. **The honesty pass** — can the video pay off every claim the title makes?
+
+The full version of this pass is in [how to test a YouTube title before you publish](/blog/how-to-test-a-youtube-title), and the length rules are in [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length).
+
+## What a Title Cannot Do
+
+A title cannot create demand for a video nobody wants, hold retention the content does not earn, or out-package a stronger thumbnail in the same feed. It decides one thing: of the viewers who see your video in a search result or the feed, how many click. Write it after you know what the video promises — then make every word carry that promise.
+
+## Frequently Asked Questions
+
+### How long should a YouTube title be?
+
+Short enough that the promise survives the mobile cutoff — roughly 50-55 characters for the part that must be seen. Longer titles work only when the first half already carries the meaning. See [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length) for the full range.
+
+### Should the title match the search query?
+
+Close to it, yes. The title is the strongest on-page signal for what the video answers, and viewers arriving from search expect the phrase they typed. Match the phrasing, then add your differentiator after it — do not replace the query with a clever paraphrase.
+
+### Can I change a YouTube title after publishing?
+
+You can, but early impressions arrive under the old packaging and your performance data splits across two versions. Change a title after publishing only when it is clearly broken — truncated, misleading, or missing the query — not to chase small gains.
+
+### Do capital letters make a YouTube title stand out?
+
+Shouting every word hurts readability more than it helps. Normal capitalization with one strong noun usually reads better at feed size. The full trade-off is in [should YouTube titles be in all caps](/blog/youtube-title-all-caps).
+`
+  },
+  {
+    slug: "how-to-make-a-youtube-thumbnail",
+    title: "How to Make a YouTube Thumbnail: Step by Step (2026)",
+    description: "How to make a YouTube thumbnail that gets clicked: 1280x720 specs, one clear subject, contrast against the dark feed, minimal text, and a pre-publish check.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Making a YouTube thumbnail step by step"
+    },
+    tags: ["Thumbnails", "YouTube Packaging", "Design", "Click-Through Rate"],
+    relatedSlugs: ["how-to-check-your-youtube-thumbnail", "how-to-test-thumbnails-before-publishing", "youtube-thumbnail-blurry-on-mobile", "youtube-thumbnail-contrast"],
+    keywords: ["how to make a youtube thumbnail", "how to create a youtube thumbnail", "how to design a youtube thumbnail", "youtube thumbnail size"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "start-with-the-idea-not-the-canvas", title: "Start With the Idea, Not the Canvas", level: 2 },
+      { id: "the-specs-that-actually-matter", title: "The Specs That Actually Matter", level: 2 },
+      { id: "one-subject-one-contrast", title: "One Subject, One Contrast", level: 2 },
+      { id: "text-three-words-maximum", title: "Text: Three Words Maximum", level: 2 },
+      { id: "build-it-then-shrink-it", title: "Build It, Then Shrink It", level: 2 },
+      { id: "run-the-pre-publish-check", title: "Run the Pre-Publish Check", level: 2 },
+      { id: "what-a-thumbnail-cannot-fix", title: "What a Thumbnail Cannot Fix", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Start With the Idea, Not the Canvas
+
+Before opening any editor, decide what the thumbnail has to say in half a second. A thumbnail is not a poster for the video — it is the second half of the title's promise. If the title states the topic, the thumbnail shows the payoff: the outcome, the transformation, the moment.
+
+Write one sentence: "When a viewer sees this next to the title, they will understand ___." If you cannot fill the blank, the design problem is not resolved yet, and no amount of color will resolve it.
+
+## The Specs That Actually Matter
+
+* **1280x720 pixels, 16:9** — YouTube's standard upload size. Smaller sources upscale and blur.
+* **Under 2MB** — within YouTube's upload limit; heavy files compress badly.
+* **Safe zones** — the duration badge sits bottom-right and the timestamp can cover the same corner. Keep faces and text out of that strip. The exact overlay map is in [thumbnail size and safe zone](/youtube-thumbnail-size-and-safe-zone).
+
+Specs do not make a thumbnail good. They stop it from failing for avoidable reasons before design even starts.
+
+## One Subject, One Contrast
+
+The feed is dark, crowded, and moving. A thumbnail survives it with one clear subject and hard contrast:
+
+* **One subject** — a face, an object, or a single scene. Two competing focal points collapse at feed size.
+* **Contrast against dark UI** — edges should separate from the background, not blend into it. This is the most common failure on YouTube, and it is measurable — see [why thumbnails go blurry on mobile](/blog/youtube-thumbnail-blurry-on-mobile) for how the collapse happens.
+* **Light on the face** — if you use a photo, exposure on the subject beats any text effect.
+
+## Text: Three Words Maximum
+
+Text on a thumbnail is a reinforcement, not a caption. The title already carries the words; the thumbnail repeats only the two or three that create the tension. Beyond that, every added word shrinks at feed size and competes with the subject.
+
+Read it aloud: if the text says exactly what the title says, delete it. If it says something the title cannot fit — a number, a result, a warning — keep it. The contrast rules for readable text are in [thumbnail contrast](/blog/youtube-thumbnail-contrast).
+
+## Build It, Then Shrink It
+
+Design at full size, then shrink the image to 320x180 — the width it actually appears at in a phone feed. What disappears first? Usually the subject's edges, then the text, then the whole composition turning into a color smear. Fix what died at small size before you call the design done.
+
+If you already have two candidates, put both through the [thumbnail tester](/youtube-thumbnail-tester) for a side-by-side comparison at real feed size instead of trusting your full-size canvas.
+
+[[tool:thumbnail-analyzer]]
+
+## Run the Pre-Publish Check
+
+Before upload, run the finished image through the [thumbnail analyzer](/youtube-thumbnail-analyzer) — it measures contrast against the dark feed, checks the safe zone, and tests legibility at the size viewers actually see. It will not tell you the idea is good; it tells you the design is not failing for mechanical reasons.
+
+Then the final pass: does this image, next to your title, promise the same video? The pairing rule is in [how to check your YouTube thumbnail](/blog/how-to-check-your-youtube-thumbnail), and the timing question — testing before vs after upload — is in [how to test thumbnails before publishing](/blog/how-to-test-thumbnails-before-publishing).
+
+## What a Thumbnail Cannot Fix
+
+A thumbnail cannot rescue a video nobody wants to watch, and it cannot promise what the video does not deliver. It wins the click, nothing more. Retention decides whether the click was worth it, and demand decides whether there was a crowd to win the click from.
+
+Treat the thumbnail as the last mile of packaging: after the idea, after the title, before the upload.
+
+## Frequently Asked Questions
+
+### What size should a YouTube thumbnail be?
+
+1280x720 pixels in 16:9 — YouTube's standard upload size. Keep the file under 2MB, and keep faces and text out of the bottom-right corner where the duration badge and timestamp overlay sit.
+
+### How many words should be on a YouTube thumbnail?
+
+Two or three at most. The title already carries the full message; thumbnail text only reinforces the tension — a number, a result, a warning. At feed size, anything longer stops being readable.
+
+### Do I need Photoshop to make a thumbnail?
+
+No. Any editor that can export 1280x720 works — Canva, Figma, Photoshop, even a slide editor. The spec and contrast rules matter more than the tool. What you need after building it is a size check, not a subscription.
+
+### Can I change a thumbnail after a video is published?
+
+Yes, and old videos keep collecting impressions — a swap can help when the original was made for an easier feed. Judge it honestly: when to update is covered in [should you update old YouTube thumbnails](/blog/should-you-update-old-youtube-thumbnails).
+`
+  },
+  {
+    slug: "youtube-video-description-and-tags",
+    title: "YouTube Video Description and Tags That Rank (2026)",
+    description: "How to write a YouTube description and tags: the first 150 characters, the keyword paragraph, hashtags versus tags, and how many tags actually matter.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Writing a YouTube video description and tags"
+    },
+    tags: ["YouTube SEO", "Video Metadata", "Descriptions", "Tags"],
+    relatedSlugs: ["how-to-do-youtube-keyword-research", "youtube-seo-vs-suggested-browse-algorithm", "what-is-the-best-youtube-title-length", "youtube-title-character-counter"],
+    keywords: ["youtube video description and tags", "how to write a youtube description", "how to use youtube tags effectively", "what do youtube tags do"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-the-description-actually-does", title: "What the Description Actually Does", level: 2 },
+      { id: "the-first-150-characters", title: "The First 150 Characters", level: 2 },
+      { id: "the-keyword-paragraph", title: "The Keyword Paragraph", level: 2 },
+      { id: "chapters-links-and-hashtags", title: "Chapters, Links, and Hashtags", level: 2 },
+      { id: "what-youtube-tags-do", title: "What YouTube Tags Do", level: 2 },
+      { id: "the-pre-publish-metadata-pass", title: "The Pre-Publish Metadata Pass", level: 2 },
+      { id: "what-metadata-cannot-do", title: "What Metadata Cannot Do", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What the Description Actually Does
+
+The description is the only field on a YouTube video built for full sentences, and it gets used in three places: the expanded text under the player, the search result snippet, and — for the first 150 characters — the preview viewers see before expanding anything. Search systems also read it as supporting evidence for what the title claims.
+
+That makes it a quieter version of the title's job: restate the promise in plain language, add the phrasings the title could not fit, and give the viewer a reason to keep watching or click a link. It is not a keyword dump. Descriptions written for crawlers read like keyword dumps to humans, and humans are the ones deciding whether to click.
+
+## The First 150 Characters
+
+Everything important goes in the first 150 characters, because that is what survives the preview cut:
+
+* **Sentence one: the promise** — what the video answers, in the words a searcher would use.
+* **Sentence two: the stakes** — why it matters or what changes after watching.
+* **No openings like "In this video..."** — they spend the preview on throat-clearing.
+
+Write it last, after the title is final, so the two say different halves of the same thing rather than the same words twice.
+
+## The Keyword Paragraph
+
+After the hook paragraph, add two or three sentences that carry the query variations naturally: the primary phrase, its close synonyms, and the question forms people type. This is where "how to write a youtube description" and "what should i put in my youtube description" can both appear without the text sounding stitched together.
+
+Get these phrases from real demand, not guesses — the process is in [how to do YouTube keyword research](/blog/how-to-do-youtube-keyword-research), and the [topic volume explorer](/tools/topic-volume) returns the exact autocomplete phrases viewers type alongside estimated demand.
+
+[[tool:topic-volume]]
+
+One paragraph, three sentences, read aloud once. If it does not sound like something a person would say, rewrite it — the ranking benefit of a stuffed paragraph is smaller than the credibility cost.
+
+## Chapters, Links, and Hashtags
+
+* **Chapters** — timestamps with labels, starting at 0:00. They let viewers jump to the part they came for, and they turn one video surface into several entry points. List them in order, in plain language.
+* **Links** — put the single most relevant link first (the resource the description promises). A wall of links reads as self-promotion; one clear link reads as helpful.
+* **Hashtags** — three at most, above the title, and only ones that describe the video. Hashtags are a categorization signal, not a ranking hack; more than three above the title get ignored.
+
+## What YouTube Tags Do
+
+Tags are the weakest metadata field on YouTube — they mainly protect against misspellings and confirm topic when the title is ambiguous. They do not substitute for a title that carries the query, and no tag list will rank a video the packaging and watch signals cannot support.
+
+Practical rules:
+
+1. **Five to ten tags is plenty** — the primary phrase first, then close variants and one or two broad topics.
+2. **Exact-match the obvious** — your title's phrase, misspellings of it, and the category.
+3. **Skip the irrelevant broad tags** — "viral", "trending", "2026" attached to a video they do not describe.
+
+Do tags matter at all? Marginally, as confirmation. Should you use them? Yes, briefly, then move on — the description you just wrote does more work.
+
+## The Pre-Publish Metadata Pass
+
+Before upload, check the metadata the way you check packaging:
+
+1. **Preview the first 150 characters** — is the promise visible without expanding?
+2. **Read the keyword paragraph aloud** — natural sentences, primary phrase present?
+3. **Count the hashtags** — three or fewer, all accurate?
+4. **Trim the tags** — five to ten, exact-match first?
+5. **Confirm the title agreement** — description supports the title, never contradicts it.
+
+The title side of that pass is in [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length), and the character mechanics are in the [title character counter](/youtube-title-character-counter).
+
+## What Metadata Cannot Do
+
+Metadata cannot buy a click the title and thumbnail did not earn, and it cannot hold a viewer the video does not deserve. It removes ambiguity — for search systems and for humans — about what the video is. When impressions arrive and clicks do not, the problem is almost never the description; it is the packaging. See [high impressions but low CTR](/blog/why-high-impressions-low-ctr-youtube) for that diagnosis.
+
+## Frequently Asked Questions
+
+### How long should a YouTube description be?
+
+The first 150 characters must work alone — that is the part shown in previews and snippets. Beyond that, write as much as genuinely helps: context, resources, chapters. A 500-word description filled with repeated phrases hurts; a 150-character description that says nothing wastes the field.
+
+### How many tags should a YouTube video have?
+
+Five to ten. Put the exact phrase from your title first, add close variants and one or two broad category tags, and stop. Tags are a disambiguation field, not a growth lever.
+
+### Should I put hashtags in my YouTube description?
+
+Up to three, shown above the title when placed at the top of the description. More than three are ignored, and irrelevant hashtags read as spam. Hashtags categorize; they do not rank.
+
+### Can I edit the description after publishing?
+
+Yes — descriptions can be edited at any time, and updating chapters or fixing a broken link is routine. Just keep the first 150 characters stable if the video is ranking for a phrase, so the snippet searchers recognize does not shift under them.
+`
+  },
+  {
+    slug: "how-to-do-youtube-seo",
+    title: "How to Do YouTube SEO in 2026 (Step by Step)",
+    description: "How to do YouTube SEO end to end: pick queries with real demand, package for the click, write supporting metadata, optimize the channel, and read the results.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+    readTime: "8 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube SEO workflow from keyword to packaging"
+    },
+    tags: ["YouTube SEO", "Search Traffic", "Keyword Research", "Packaging"],
+    relatedSlugs: ["how-to-do-youtube-keyword-research", "youtube-seo-vs-suggested-browse-algorithm", "youtube-topic-search-volume", "how-to-check-your-youtube-ctr"],
+    keywords: ["how to do youtube seo", "how to seo a youtube video", "how to seo a youtube channel", "youtube seo for beginners"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-youtube-seo-actually-is", title: "What YouTube SEO Actually Is", level: 2 },
+      { id: "step-1-find-queries-with-real-demand", title: "Step 1: Find Queries With Real Demand", level: 2 },
+      { id: "step-2-package-for-the-click", title: "Step 2: Package for the Click", level: 2 },
+      { id: "step-3-metadata-that-supports-the-query", title: "Step 3: Metadata That Supports the Query", level: 2 },
+      { id: "step-4-the-channel-surface", title: "Step 4: The Channel Surface", level: 2 },
+      { id: "step-5-read-the-results-in-studio", title: "Step 5: Read the Results in Studio", level: 2 },
+      { id: "what-seo-cannot-do-for-you", title: "What SEO Cannot Do for You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What YouTube SEO Actually Is
+
+YouTube SEO is the practice of making a video legible to search: matching what people type to what your video says — in the title, the description, and the signals around the upload. It is narrower than most people mean when they say "YouTube SEO". It does not cover the algorithm, and it does not promise views.
+
+What it can do is win you a slot on a results page where someone is already looking for the answer you have. Search traffic arrives with intent, arrives slowly, and compounds: a video that ranks keeps collecting impressions long after the browse spike is gone. That long tail is the prize.
+
+## Step 1: Find Queries With Real Demand
+
+Every SEO decision downstream depends on picking a query that people actually type. Three sources, in order of reliability:
+
+1. **YouTube autocomplete** — type the topic and read the completions. Each one is a real query.
+2. **YouTube Studio Research tab** — the searches your own audience made.
+3. **Volume estimates** — useful for ranking topics against each other, not as measurements.
+
+The full workflow, including how to judge competition on the results page, is in [how to do YouTube keyword research](/blog/how-to-do-youtube-keyword-research). The [topic volume explorer](/tools/topic-volume) returns estimated demand and the exact autocomplete phrases for any topic.
+
+[[tool:topic-volume]]
+
+## Step 2: Package for the Click
+
+Ranking without clicks is invisible. Your title and thumbnail are the ranking's packaging, and they do two different jobs: the title carries the query and the promise, the thumbnail shows the payoff. Neither should repeat the other.
+
+This is where most YouTube SEO guides stop talking about SEO and start talking about click-through rate without naming it. The two are inseparable — search surfaces show your packaging next to ten competitors', and the viewer picks. The audit pass covering both fields together is in the [packaging audit](/tools/packaging-audit), and the diagnosis for when impressions arrive without clicks is [high impressions, low CTR](/blog/why-high-impressions-low-ctr-youtube).
+
+## Step 3: Metadata That Supports the Query
+
+The description restates the promise in plain language and carries the phrasings the title could not fit; tags confirm the topic and catch misspellings. Write the first 150 characters as if they will be read alone, because they will be — that is what shows in the snippet.
+
+Keep the metadata honest and singular: one video, one primary query, one promise. Videos that try to rank for three unrelated queries end up with a title that serves none of them. Mechanics are in [YouTube video description and tags](/blog/youtube-video-description-and-tags).
+
+## Step 4: The Channel Surface
+
+Search ranks videos, but viewers judge channels. The surface around your uploads decides whether a click turns into a session:
+
+* **Channel name and handle** — should contain what you are about, in words a searcher uses.
+* **About section** — one paragraph: who this is for, what they get, how often.
+* **Playlists** — group videos by query theme so one watch leads to the next.
+* **Consistent packaging** — the same visual system across uploads makes the channel legible in a feed and in the sidebar.
+
+The measurement side — baselines, upload averages, packaging patterns — is in [how to do YouTube SEO's companion audit workflow](/blog/how-to-do-youtube-competitor-analysis).
+
+## Step 5: Read the Results in Studio
+
+After publishing, open YouTube Studio and read the Reach tab first: impressions tell you whether the query matched, click-through rate tells you whether the packaging won the slot, and the search terms listed under the video tell you what people actually typed to find it.
+
+Compare against your own recent uploads rather than any published average — surfaces and niches behave differently. The interpretation guide is in [how to check your YouTube CTR](/blog/how-to-check-your-youtube-ctr), and the algorithm context for why search and browse behave differently is in [YouTube SEO vs the suggested browse algorithm](/blog/youtube-seo-vs-suggested-browse-algorithm).
+
+## What SEO Cannot Do for You
+
+YouTube SEO cannot manufacture demand, out-package a stronger competitor on a query they own, or hold a viewer the video does not deserve. It removes one source of failure — being invisible to people already searching — and leaves the rest of the work where it belongs: the idea, the packaging, and the watch experience.
+
+Do the steps in order. A perfect description on a video with no demand is a wasted paragraph; demand with losing packaging is a wasted video.
+
+## Frequently Asked Questions
+
+### Does YouTube SEO actually work?
+
+For queries people type, yes — search is a real and durable traffic source, and videos that rank keep collecting impressions. It works less for browse and suggested distribution, which runs on interest signals rather than query match. The split is explained in [YouTube SEO vs suggested browse](/blog/youtube-seo-vs-suggested-browse-algorithm).
+
+### How long does YouTube SEO take to show results?
+
+Search impressions can start within days of indexing, but the reliable read comes after the first few weeks, when the video has accumulated enough impressions to compare against your channel's baseline. New channels typically take longer because there is no publishing history to lean on.
+
+### Do I need paid SEO tools for YouTube?
+
+No. Autocomplete, the Studio Research tab, and the results page itself cover the core workflow. Paid tools add modeled volume estimates and historical data, which help at scale but do not replace reading the actual results page.
+
+### Is YouTube SEO different from Google SEO?
+
+The goal matches — be the answer to a query — but the objects differ: Google ranks pages, YouTube ranks videos with watch-time signals and packaging. A keyword unwinnable in Google can be wide open on YouTube, and the winning format is a video, not an article.
+`
+  },
+  {
+    slug: "how-to-write-a-youtube-script",
+    title: "How to Write a YouTube Script: Step by Step (2026)",
+    description: "How to write a YouTube script that holds retention: the promise first, a hook in the first 20 seconds, beats instead of paragraphs, and a read-aloud pass.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Writing a YouTube video script"
+    },
+    tags: ["Scripts", "Video Strategy", "Retention", "Pre-Production"],
+    relatedSlugs: ["how-to-write-a-youtube-video-hook", "how-to-validate-youtube-video-ideas", "how-to-generate-youtube-video-ideas", "youtube-video-ideas-small-channel"],
+    keywords: ["how to write a youtube video script", "how to write a youtube script", "youtube script writing", "how to create a youtube video script"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "outline-before-you-film", title: "Outline Before You Film", level: 2 },
+      { id: "step-1-write-the-promise", title: "Step 1: Write the Promise", level: 2 },
+      { id: "step-2-write-the-hook", title: "Step 2: Write the Hook", level: 2 },
+      { id: "step-3-beats-not-paragraphs", title: "Step 3: Beats, Not Paragraphs", level: 2 },
+      { id: "step-4-close-every-loop-you-open", title: "Step 4: Close Every Loop You Open", level: 2 },
+      { id: "step-5-read-it-aloud", title: "Step 5: Read It Aloud", level: 2 },
+      { id: "what-a-script-cannot-fix", title: "What a Script Cannot Fix", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Outline Before You Film
+
+A script is not a speech to memorize — it is a decision record. It fixes what the video promises, in what order, and where the viewer's attention gets paid. Filming without one does not create spontaneity; it creates rewrites, in editing, at the most expensive possible moment.
+
+The outline comes before the prose. If you cannot list the beats of the video in five lines, you do not yet know what the video is, and no amount of opening lines will fix that.
+
+## Step 1: Write the Promise
+
+One sentence: what the viewer gets by the end. This is the contract the title and thumbnail make, and the script's only job is to pay it off. If the promise is vague ("talk about growth"), the video will be vague; if it is checkable ("three packaging fixes you can run before your next upload"), every beat either serves it or gets cut.
+
+Put the promise at the top of the document and read it after every section you write. Sections that do not serve it are not filler — they are the thing that makes viewers leave.
+
+## Step 2: Write the Hook
+
+The first 20 seconds decide whether the rest of the script gets heard. A hook restates the promise, proves it is real, and creates one open question the video answers. Greetings, channel introductions, and context warm-ups all spend the moments where retention is steepest.
+
+For the mechanics of the opening — promise alignment, pacing, and the phrases that leak attention — see [how to write a YouTube video hook](/blog/how-to-write-a-youtube-video-hook), and run the opening lines through the [hook checker](/tools/hook-checker) before filming:
+
+[[tool:hook-checker]]
+
+## Step 3: Beats, Not Paragraphs
+
+Write in beats: one idea per beat, each beat ending in a reason to stay for the next. Paragraph-shaped scripts produce paragraph-shaped videos, where attention diffuses across several ideas at once. Beat-shaped scripts produce cut points, changes of shot, and natural places to trim when the runtime runs long.
+
+A practical beat list for an eight-minute video runs eight to twelve items. Number them. If two beats argue the same point, merge them; if a beat cannot be summarized in one line, it is two beats.
+
+## Step 4: Close Every Loop You Open
+
+The hook opens a question. Every section should open smaller ones and close them in order — the viewer stays because the pattern keeps paying out. The classic failure is the opposite: promises stacked faster than they are kept, which produces a video that feels like an ad for the rest of itself.
+
+Check your draft for open loops before filming: underline every question the script raises, and draw the line to where each one is answered. Any underline without a line is a rewrite.
+
+## Step 5: Read It Aloud
+
+Scripts are written for the eye and spoken with the mouth, and the two disagree constantly. Read the whole thing aloud, standing up, at speaking pace. Every place you stumble is a place a viewer's attention will stumble; every sentence you cannot say in one breath gets split or cut.
+
+This pass also catches written-register language — "in order to", "it is important to note" — that no one says out loud. Replace it with the version you would actually say. The result is the script you film, not the essay you wrote.
+
+## What a Script Cannot Fix
+
+A script cannot fix a video with no demand — if nobody is looking for the answer, the cleanest structure serves zero viewers. It also cannot compensate for packaging that loses the click before the script ever runs. Validate the idea first ([how to validate YouTube video ideas](/blog/how-to-validate-youtube-video-ideas)), package it second, then write.
+
+The script earns retention. Everything before it earns the chance.
+
+## Frequently Asked Questions
+
+### How long should a YouTube script be?
+
+As long as the promise needs and not one beat longer. Write to a runtime — eight minutes is eight to twelve beats — rather than letting the draft find its own length. A tight six-minute video beats a padded ten-minute one on both retention and viewer trust.
+
+### Should I write word for word or use bullet points?
+
+Word for word when the phrasing carries the value — hooks, explanations of difficult ideas, anything where a wrong word changes the meaning. Bullets when you know the beat and the delivery should stay conversational. Most scripts are a mix: written opening, bulleted middle, written payoff.
+
+### How do I write a YouTube script with AI?
+
+Use AI for structure, not for voice. It can produce beat lists, question inventories, and first-pass outlines quickly; the promise, the loop closures, and the spoken language have to be yours, or the video will sound like everyone else's. The idea side is covered in [how to generate YouTube video ideas](/blog/how-to-generate-youtube-video-ideas).
+
+### Do I need a script for every video?
+
+No. Talking-head updates and reaction content often run better loose. Scripts earn their place when the video has a structure to deliver — tutorials, arguments, explainers — or when you are new and the cost of rambling is higher than the cost of rehearsing.
+`
+  },
+  {
+    slug: "how-to-do-youtube-niche-research",
+    title: "How to Do YouTube Niche Research (2026 Guide)",
+    description: "How to do YouTube niche research before you commit: check search demand, read the competition's packaging, find the gap, and decide with evidence.",
+    category: "Competitor Research",
+    categorySlug: "competitor-research",
+    publishedAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Researching a YouTube niche before committing"
+    },
+    tags: ["Competitor Research", "Niche Research", "Content Strategy", "Video Strategy"],
+    relatedSlugs: ["youtube-niche-too-saturated", "how-to-do-youtube-competitor-analysis", "how-to-find-youtube-content-gaps", "how-to-generate-youtube-video-ideas"],
+    keywords: ["how to do youtube niche research", "youtube niche research", "how to do niche research for youtube", "best youtube niche research method"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-niche-research-is-for", title: "What Niche Research Is For", level: 2 },
+      { id: "step-1-demand", title: "Step 1: Demand", level: 2 },
+      { id: "step-2-competition", title: "Step 2: Competition", level: 2 },
+      { id: "step-3-the-gap", title: "Step 3: The Gap", level: 2 },
+      { id: "step-4-your-angle", title: "Step 4: Your Angle", level: 2 },
+      { id: "when-to-walk-away", title: "When to Walk Away", level: 2 },
+      { id: "what-niche-research-cannot-tell-you", title: "What Niche Research Cannot Tell You", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Niche Research Is For
+
+Niche research answers one question before you spend months answering it: is there enough demand, and enough of an opening, for a new channel to grow here? It is a go/no-go decision backed by evidence — not a hunt for the perfect niche, which does not exist, but a check that the niche you are considering will reward the work.
+
+The research has four parts: demand (does anyone look for this), competition (who already serves it), the gap (what they all miss), and your angle (why you specifically should fill it). Run them in that order — the later steps are wasted if the first one fails.
+
+## Step 1: Demand
+
+Start with what people type. Seed the niche into YouTube autocomplete and read the completions: if the suggestions are specific and varied ("how to edit travel videos", "budget camera for filming"), demand exists; if autocomplete offers nothing, nobody is searching.
+
+Then check three things:
+
+* **Breadth of phrases** — one viral topic is not a niche; a cluster of related queries is.
+* **Freshness** — results that are years old with no recent uploads mean demand without supply, or demand that died. Check which.
+* **Estimated volume** — rankings at best, not measurements. The [topic volume explorer](/tools/topic-volume) returns estimated monthly demand and the exact autocomplete phrases for the niche.
+
+## Step 2: Competition
+
+Open the results for the niche's five best queries and read the field: how big are the channels, how old are the videos, how good is the packaging? Competition has two shapes, and they mean opposite things.
+
+* **Strong channels with strong packaging** — the query is owned. Entering it head-on means out-packaging established trust, which is expensive.
+* **Weak or absent packaging on live demand** — the niche is open. Videos win on relevance and clarity rather than subscriber count.
+
+The measurement pass — baselines, upload averages, and which channels are actually beating their own numbers — is in [how to do YouTube competitor analysis](/blog/how-to-do-youtube-competitor-analysis). The saturation question in detail is in [is your YouTube niche too saturated](/blog/youtube-niche-too-saturated).
+
+## Step 3: The Gap
+
+Demand minus coverage is the gap: the questions viewers ask that existing videos do not answer, or answer badly. This is where a new channel wins — not by being better at what everyone does, but by being the only one who does the missing thing.
+
+Look for gaps in four places:
+
+1. **Questions in comments** — viewers ask what the video did not cover.
+2. **Outdated results** — the ranking videos predate a change in the topic.
+3. **Wrong format** — the query wants a walkthrough and everyone made a vlog.
+4. **Underserved sub-audience** — beginners, specific budgets, specific tools.
+
+The systematic version of this pass is the [content gap finder](/youtube-content-gap-finder), which measures demand against existing coverage:
+
+[[tool:content-gap-finder]]
+
+## Step 4: Your Angle
+
+The last input is not external: what can you bring weekly that the current winners do not? Experience, access, a production style you can sustain, or a perspective the niche has not heard. A niche you can serve but cannot stand producing in for six months is the wrong niche, however healthy its numbers.
+
+Write the angle as one sentence — "the only channel in ___ that ___" — and test it against the field you just researched. If the sentence is true and matters to a viewer, the research has done its job.
+
+## When to Walk Away
+
+Three findings should stop the commit:
+
+* **Demand is one query deep** — a single phrase with no cluster around it.
+* **Every result is a major channel with tight packaging** — you would be entering an owned market with no gap to exploit.
+* **The gap exists but you cannot fill it differently** — the opening is real, and someone else should take it.
+
+None of these are failures. They are the research working — the cheapest possible moment to change direction is before the first upload.
+
+## What Niche Research Cannot Tell You
+
+It cannot predict whether your videos will hold retention, whether your packaging will earn the click, or how the feed will treat a new channel. Those are answered by publishing and reading the results — the niche decision only ensures the answer will be worth having.
+
+Do the four steps, pick the niche you can defend, and start. A good niche worked for a year beats a perfect niche researched for one.
+
+## Frequently Asked Questions
+
+### How long does YouTube niche research take?
+
+A serious pass takes an evening, not a month: autocomplete mining, a results-page read for five queries, and one competitor baseline pass. If the research keeps expanding without reaching a go/no-go, you are collecting reassurance rather than evidence.
+
+### How do I know a YouTube niche is not too saturated?
+
+Saturation is not the number of channels — it is whether the packaging on the results page is strong and consistent. Live demand with lazy, outdated, or missing packaging is an open niche no matter how many channels are in it. The full diagnosis is in [is your YouTube niche too saturated](/blog/youtube-niche-too-saturated).
+
+### Can I do YouTube niche research with AI?
+
+Partly. AI can summarize a niche, list likely queries, and draft the angle — but the two decisive checks, reading the actual results page and judging the packaging, require looking at YouTube itself. Use AI for speed, not for the verdict.
+
+### Should I pick a niche I am not an expert in?
+
+You need an angle, not credentials. Audiences reward clarity and consistency more than expertise theater — but you must be able to produce weekly about the topic without borrowing every idea. If you cannot name what you bring, pick a different niche.
+`
+  },
+  {
+    slug: "how-to-get-more-views-on-youtube",
+    title: "How to Get More Views on YouTube (2026 Guide)",
+    description: "How to get more views on YouTube honestly: demand times impressions times CTR times retention — where views actually come from and the levers you can pull.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+    readTime: "8 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Where YouTube views actually come from"
+    },
+    tags: ["Video Strategy", "Views", "Impressions", "Click-Through Rate"],
+    relatedSlugs: ["why-is-my-youtube-video-not-getting-impressions", "why-is-my-new-youtube-video-not-getting-views", "why-are-my-youtube-views-dropping", "how-to-check-your-youtube-ctr"],
+    keywords: ["how to get more views on youtube", "how to get more views on youtube in 2026", "how do i get more views on youtube", "how to increase views on youtube"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "where-views-actually-come-from", title: "Where Views Actually Come From", level: 2 },
+      { id: "lever-1-demand", title: "Lever 1: Demand", level: 2 },
+      { id: "lever-2-impressions", title: "Lever 2: Impressions", level: 2 },
+      { id: "lever-3-the-click", title: "Lever 3: The Click", level: 2 },
+      { id: "lever-4-retention", title: "Lever 4: Retention", level: 2 },
+      { id: "the-order-to-work-in", title: "The Order to Work In", level: 2 },
+      { id: "what-does-not-work", title: "What Does Not Work", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Where Views Actually Come From
+
+Every view is the end of a four-stage chain: someone has to be looking for something (demand), your video has to be shown to them (impressions), they have to pick yours (the click), and they have to stay (retention). More views means fixing whichever stage is currently the narrowest — not doing all four harder at once.
+
+This is why "get more views" advice usually fails: it prescribes the stage the advisor likes rather than the stage you are stuck on. The stages are cheap to diagnose. Open YouTube Studio, read the Reach tab, then the Engagement tab, and the bottleneck names itself.
+
+## Lever 1: Demand
+
+No amount of optimization puts a video in front of people who are not looking for anything. Demand is the ceiling on views, and it is chosen before filming:
+
+* **Mine autocomplete** for the phrases around your topic — completions are real queries.
+* **Check the cluster, not the keyword** — a niche with thirty related queries gives you a year of searchable topics; one viral phrase gives you a week.
+* **Confirm against results** — search the phrase and look at what currently ranks. If it answers the query well, find a narrower one.
+
+The full workflow is in [how to do YouTube keyword research](/blog/how-to-do-youtube-keyword-research), and the [video idea generator](/youtube-video-idea-generator) attaches a packaging angle to demand-backed topics.
+
+## Lever 2: Impressions
+
+Impressions are YouTube deciding whether to show your video — to searchers matching the query, to browse feeds of interested viewers, to suggested slots next to related videos. They arrive when the video's topic matches an existing interest, and they grow when early viewers signal the video is worth showing more widely.
+
+When impressions are missing, the cause is usually one of three: the video targets a query nobody searches, the metadata does not make the topic legible, or the channel is new and still accumulating trust. The diagnosis for a specific video is in [why is my YouTube video not getting impressions](/blog/why-is-my-youtube-video-not-getting-impressions), and the new-channel case in [why is my new YouTube video not getting views](/blog/why-is-my-new-youtube-video-not-getting-views).
+
+## Lever 3: The Click
+
+Of the stages, this is the one packaging can move fastest. Your title and thumbnail are shown next to competitors' — the viewer picks in a fraction of a second, and the pick favors the promise they can read instantly:
+
+* **Title** — carries the query and the payoff inside the mobile cutoff.
+* **Thumbnail** — shows the outcome, hard contrast, one subject.
+* **Pairing** — the two say different halves of the same promise, never the same words twice.
+
+Check your own numbers before assuming: impressions with few clicks is a packaging problem, not a views problem. The measurement is in [how to check your YouTube CTR](/blog/how-to-check-your-youtube-ctr), and the combined pre-upload pass is the [packaging audit](/tools/packaging-audit).
+
+[[tool:packaging-audit]]
+
+## Lever 4: Retention
+
+The click buys the first ten seconds; retention decides whether YouTube keeps showing the video. The loop is simple — viewers who stay signal that the video satisfies the click, which earns more impressions, which earns more clicks. The reverse spirals just as reliably.
+
+Retention work starts with the promise: the video must deliver what the title and thumbnail sold, in the order they implied, without a two-minute preamble. The first-30-seconds mechanics are in the [hook checker](/tools/hook-checker) input and [how to write a YouTube video hook](/blog/how-to-write-a-youtube-video-hook).
+
+## The Order to Work In
+
+When everything is wrong, the sequence matters:
+
+1. **Demand first** — pick a topic people look for. No later lever beats this.
+2. **Packaging second** — make the click winnable before buying more impressions for a losing package.
+3. **Metadata third** — support the query so search has something to match.
+4. **Retention fourth** — keep the viewers the first three earned, so the feed expands.
+
+Skipping to retention while the packaging loses is polishing a video nobody chose; buying more impressions for a losing package spends the budget twice.
+
+## What Does Not Work
+
+Posting more without fixing the bottleneck, engagement pods, bought views, and re-uploading the same video to reset it all trade the real diagnosis for a feeling of progress. The chain either fixes or it does not, and Studio shows which stage is narrow without any tool at all.
+
+Pick the stage, fix it, publish, and read the result. Views are an outcome — the stages are the work.
+
+## Frequently Asked Questions
+
+### Why am I not getting views on YouTube?
+
+Find the broken stage: few impressions means the topic or metadata is not matching any demand; many impressions but no clicks means the packaging is losing; clicks but falling views means the video does not deliver the promise. The Reach tab shows impressions and CTR, the Engagement tab shows what happened after the click.
+
+### How many views is normal for a new channel?
+
+There is no normal — early views come from search and suggested tests against a small subscriber base, so the count matters less than the trend across uploads. Compare each video against your own channel average, not against anyone else's numbers.
+
+### Do shorts get more views than long videos?
+
+Shorts run on a different distribution surface — the Shorts feed — where views arrive faster and mean less watch time per view. They build reach; long videos build sessions. Mixing both is fine, but measure them separately, because their view counts are not comparable.
+
+### How long does it take to get more views?
+
+Demand and packaging changes show up on the next upload immediately; the compounding shows up over weeks, as search rankings settle and the feed learns who responds to your packaging. A video that fixes one stage per upload accumulates faster than a channel that changes everything at once.
 `
   },
 ]
