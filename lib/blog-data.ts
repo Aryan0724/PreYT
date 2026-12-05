@@ -2438,6 +2438,10 @@ Deleting rarely helps. The algorithm's impression behavior is driven by how your
 ### Do subscribers matter for impressions at all?
 
 Warm-audience behavior matters — subscribers usually click more, which strengthens Stage 1 tests. But the subs number itself is not the lever; the click behavior of whoever YouTube shows the card to is. A smaller, more engaged subscriber base can out-test a larger dormant one, and the recommendation system cannot tell the difference in advance.
+
+### Why isn't YouTube showing my video to people?
+
+Because the test it ran stayed small, or it narrowed. Every upload starts with a small first audience; if that audience does not click, and the clickers do not keep watching, distribution stays small — the missing impressions are tests you did not pass, not a penalty being served. Work the inputs in order: packaging (would you click this card?), audience fit (is this the card for those viewers?), retention (did the clickers stay?). Impressions widen as those inputs move; no dashboard action widens them.
 `
   },
   {
@@ -2690,6 +2694,14 @@ Only if quality survives it. More uploads mean more attempts, but rushed, unfocu
 ### Do premieres help get more views?
 
 Only when a simultaneous shared moment genuinely serves your audience — community milestones, significant releases worth watching live. For routine content, the premiere adds friction for the casual on-demand viewer, and any benefit depends more on your community showing up live than on any recommendation-system boost.
+
+### What is the best time to upload a video on YouTube?
+
+Shortly before your own audience's active hours — not a fixed clock time lifted from a chart. The circulating "best time" tables average across other channels' audiences in other countries; yours differs from theirs. Find your slot the honest way: publish 1–2 hours before your typical viewers sit down to watch, hold that slot for a run of 3–4 uploads, and compare first-72-hour performance against your usual slot.
+
+### What is the best time to upload on YouTube in India?
+
+The same rule as everywhere else: shortly before your own audience's active hours — publish 1–2 hours before your typical viewer sits down to watch, then verify it across a run of uploads instead of guessing. Chart times suggesting weekday midday or early-evening slots are aggregates of other channels' audiences, not an India-specific truth. If your subscribers sit in more than one time zone, pick the clock that serves whichever half actually clicks.
 `
   },
   {
@@ -2820,6 +2832,14 @@ No. Shorts surfaces measure watch-through and swipe behavior with different mech
 ### What's more important: average view duration or average percentage viewed?
 
 For diagnosis, the curve; for catalog comparisons, average percentage viewed — because it normalizes across lengths (unlike raw duration). Average view duration matters most in ads-like and watch-time-dependent contexts. None of them replaces reading the actual shape of your retention.
+
+### Is 30% audience retention good on YouTube?
+
+It is survivable, not strong — roughly the bottom edge of the 30–60% orientation range commonly referenced for long-form. Whether it counts as good for you is a channel-relative question: compare the curve against your own similar-length uploads — Studio's relative-retention view overlays exactly that — not against a universal number. And there is no separate 30-day version of the benchmark either: one video's curve or a month of channel data, the rule stays the same — your own numbers against your own previous numbers.
+
+### How do I read an audience retention graph?
+
+By shape, not by the average. A steep opening cliff in the first 30 seconds means the intro delayed the payoff, the packaging promise went unconfirmed, or the card won the wrong audience. A gradual slide means content drifted slower than the promise — an editorial fix. A spike upward marks a moment people rewound (study it), and a mid-video dip marks one specific segment losing people faster than its surroundings. The average number tells you none of that; the curve does.
 `
   },
   {
@@ -2958,6 +2978,14 @@ The symmetry holds: viewers and creators see the same privacy wall in both direc
 ### Do incognito views count, and can they be identified?
 
 They count as views if the platform-recognized quality threshold is met, and appear as anonymous events in your totals. They cannot be attributed to individuals by creators — an anonymous view is the same privacy category as any other view: aggregate-only.
+
+### Can I see who viewed my YouTube video?
+
+No — YouTube has never exposed a named viewer list to anyone, and there is no setting that turns one on. What you get instead is the aggregate set: view counts, traffic sources, geography, demographics, and the retention curve. Those inputs are enough to judge how a video performed; they are deliberately not enough to identify a person, on either side of the screen.
+
+### Can I see who shared my YouTube video?
+
+No person-level trace either. Studio shows that a view arrived from "External" — links, embeds and forwards lumped into one source — and at higher volumes which site sent it, never which individual pasted your link. Sharing is a private action between people; analytics records the arrival, not the author.
 `
   },
   {
@@ -7566,91 +7594,91 @@ They can bring reach, but the audience they bring is not automatically the audie
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## How Specific Should a YouTube Title Be?
-
-Specific enough that a stranger can picture the video before clicking, and no more specific than the video actually delivers.
-
-That is the whole rule, but it has two halves, and most title advice only gives you the first. A very specific title is easy to click and easy to search. It is also a contract: if the video does not deliver exactly that, the specificity works against you, because the viewer knows precisely what they were promised and precisely what they did not get.
-
-## What Does Specificity Actually Do?
-
-Three things, and only one of them is about clicks.
-
-**It makes the video findable.** Search matches intent. "Editing tips" competes with millions of videos. "How to cut dead air out of a talking-head video" competes with the handful that address that problem.
-
-**It reduces the wrong clicks.** A broad title attracts viewers who want something adjacent, they leave, and retention drops. A specific title attracts the smaller group who wanted exactly this.
-
-**It makes the promise checkable.** The viewer can decide, from the title alone, whether the video is for them. That is a service, not just a hook.
-
-The cost is reach. A specific title has a smaller potential audience than a broad one. For a channel that already has distribution, that trade is usually good. For a channel with no audience, a broad title still gets no clicks — it is just vaguer about why.
-
-## What Is the Test for "Specific Enough"?
-
-Write the title, then finish this sentence without looking at the video: "This video is about ___." If your answer is a category, the title is too vague. If the answer is a situation, the title is specific enough.
-
-Compare:
-
-- "Productivity Tips for Creators" → the answer is a category.
-- "How I Stopped Losing Track of Video Ideas" → the answer is a situation, and you can picture the person it helps.
-
-Notice the second is not longer. It is more specific: it names a problem, an actor, and a change. Length is not the variable; information is.
-
-## Does Specificity Mean Adding Numbers?
-
-Numbers are one of the cheapest ways to be specific, and one of the easiest to fake. "7 Tips" is specific about quantity and vague about content. "The 3 Settings That Ruined My Export" is specific about the content.
-
-Use numbers when the number is the point — a list, a countdown, a constraint like a budget or a time limit. Avoid them as decoration, especially when the number in the title does not match the structure of the video. Viewers notice a five-item list that runs to nine items.
-
-## Where Does Specificity Go Wrong?
-
-Three failure modes, all common:
-
-**Specific about the wrong detail.** "Shot on a $400 Camera" is specific, but if the video is about lighting, the specific detail points away from the payoff.
-
-**Specific in the setup, vague in the payoff.** A title can name the situation precisely and still say nothing about what the viewer gets. The situation gets the click; the payoff keeps the watch.
-
-**Specific enough to exclude the audience.** If the constraint is so narrow that almost nobody shares it, the title is accurate and unclickable. "How to Colour Grade in DaVinci Resolve 19.1 on Linux" is a real problem for about four people.
-
-The balance is usually a specific situation with a broadly shared payoff: a narrow problem that many people have.
-
-## Should the Title Be More Specific Than the Thumbnail?
-
-They should be specific about different things. The thumbnail can carry one concrete image or phrase; the title carries the qualifier that makes the promise exact.
-
-If both are trying to be specific about the same detail, one of them is redundant. If the thumbnail shows the result and the title names the constraint — "in 10 minutes", "with no budget", "for beginners" — the pair covers more ground than either alone.
-
-[[tool:title-analyzer|Check whether your title carries the specifics]]
-
-The analyzer reports where the title gets cut off on mobile and flags whether it has numbers and clarifiers. It will not tell you if the detail is the right one — that is a judgement about your video — but it will show you whether the specifics survive long enough to be seen.
-
-## How Specific Should a Series Title Be?
-
-Less specific per episode, more specific across the series. Episode titles should share a recognisable frame — the same problem area — and vary the specific case.
-
-If every episode title is maximally specific, the series has no identity. If every episode title is generic, nobody can tell them apart in a feed. The shared frame gives recognition; the variable part gives the reason to click this one.
-
-## Is a Vague Title Ever Right?
-
-Rarely, and mostly for established channels. A channel with a strong audience can title a video "I Have Something to Tell You" and get clicks because the audience is clicking on the person, not the topic.
-
-For everyone else, vagueness is a bet that curiosity will outrun confusion. It occasionally works. Specificity works more reliably, because it gives the viewer something to want rather than something to guess.
-
-## Frequently Asked Questions
-
-### Is a longer title always more specific?
-
-No. Length and specificity are independent. "A Very Personal Update About Everything That Has Happened" is long and vague; "Why I Stopped Using a Teleprompter" is short and specific.
-
-### Should the keyword go at the start of the title?
-
-If the most specific words are the searchable ones, yes — front-loading helps both search and the mobile cut. But do not force a keyword phrase ahead of the actual promise.
-
-### Does specificity hurt click-through rate?
-
-It can reduce raw clicks by attracting fewer people, while improving the quality of the clicks. If retention and satisfaction matter to the channel, that trade is often worth it.
-
-### Can I be specific without being narrow?
-
+## How Specific Should a YouTube Title Be?
+
+Specific enough that a stranger can picture the video before clicking, and no more specific than the video actually delivers.
+
+That is the whole rule, but it has two halves, and most title advice only gives you the first. A very specific title is easy to click and easy to search. It is also a contract: if the video does not deliver exactly that, the specificity works against you, because the viewer knows precisely what they were promised and precisely what they did not get.
+
+## What Does Specificity Actually Do?
+
+Three things, and only one of them is about clicks.
+
+**It makes the video findable.** Search matches intent. "Editing tips" competes with millions of videos. "How to cut dead air out of a talking-head video" competes with the handful that address that problem.
+
+**It reduces the wrong clicks.** A broad title attracts viewers who want something adjacent, they leave, and retention drops. A specific title attracts the smaller group who wanted exactly this.
+
+**It makes the promise checkable.** The viewer can decide, from the title alone, whether the video is for them. That is a service, not just a hook.
+
+The cost is reach. A specific title has a smaller potential audience than a broad one. For a channel that already has distribution, that trade is usually good. For a channel with no audience, a broad title still gets no clicks — it is just vaguer about why.
+
+## What Is the Test for "Specific Enough"?
+
+Write the title, then finish this sentence without looking at the video: "This video is about ___." If your answer is a category, the title is too vague. If the answer is a situation, the title is specific enough.
+
+Compare:
+
+- "Productivity Tips for Creators" → the answer is a category.
+- "How I Stopped Losing Track of Video Ideas" → the answer is a situation, and you can picture the person it helps.
+
+Notice the second is not longer. It is more specific: it names a problem, an actor, and a change. Length is not the variable; information is.
+
+## Does Specificity Mean Adding Numbers?
+
+Numbers are one of the cheapest ways to be specific, and one of the easiest to fake. "7 Tips" is specific about quantity and vague about content. "The 3 Settings That Ruined My Export" is specific about the content.
+
+Use numbers when the number is the point — a list, a countdown, a constraint like a budget or a time limit. Avoid them as decoration, especially when the number in the title does not match the structure of the video. Viewers notice a five-item list that runs to nine items.
+
+## Where Does Specificity Go Wrong?
+
+Three failure modes, all common:
+
+**Specific about the wrong detail.** "Shot on a $400 Camera" is specific, but if the video is about lighting, the specific detail points away from the payoff.
+
+**Specific in the setup, vague in the payoff.** A title can name the situation precisely and still say nothing about what the viewer gets. The situation gets the click; the payoff keeps the watch.
+
+**Specific enough to exclude the audience.** If the constraint is so narrow that almost nobody shares it, the title is accurate and unclickable. "How to Colour Grade in DaVinci Resolve 19.1 on Linux" is a real problem for about four people.
+
+The balance is usually a specific situation with a broadly shared payoff: a narrow problem that many people have.
+
+## Should the Title Be More Specific Than the Thumbnail?
+
+They should be specific about different things. The thumbnail can carry one concrete image or phrase; the title carries the qualifier that makes the promise exact.
+
+If both are trying to be specific about the same detail, one of them is redundant. If the thumbnail shows the result and the title names the constraint — "in 10 minutes", "with no budget", "for beginners" — the pair covers more ground than either alone.
+
+[[tool:title-analyzer|Check whether your title carries the specifics]]
+
+The analyzer reports where the title gets cut off on mobile and flags whether it has numbers and clarifiers. It will not tell you if the detail is the right one — that is a judgement about your video — but it will show you whether the specifics survive long enough to be seen.
+
+## How Specific Should a Series Title Be?
+
+Less specific per episode, more specific across the series. Episode titles should share a recognisable frame — the same problem area — and vary the specific case.
+
+If every episode title is maximally specific, the series has no identity. If every episode title is generic, nobody can tell them apart in a feed. The shared frame gives recognition; the variable part gives the reason to click this one.
+
+## Is a Vague Title Ever Right?
+
+Rarely, and mostly for established channels. A channel with a strong audience can title a video "I Have Something to Tell You" and get clicks because the audience is clicking on the person, not the topic.
+
+For everyone else, vagueness is a bet that curiosity will outrun confusion. It occasionally works. Specificity works more reliably, because it gives the viewer something to want rather than something to guess.
+
+## Frequently Asked Questions
+
+### Is a longer title always more specific?
+
+No. Length and specificity are independent. "A Very Personal Update About Everything That Has Happened" is long and vague; "Why I Stopped Using a Teleprompter" is short and specific.
+
+### Should the keyword go at the start of the title?
+
+If the most specific words are the searchable ones, yes — front-loading helps both search and the mobile cut. But do not force a keyword phrase ahead of the actual promise.
+
+### Does specificity hurt click-through rate?
+
+It can reduce raw clicks by attracting fewer people, while improving the quality of the clicks. If retention and satisfaction matter to the channel, that trade is often worth it.
+
+### Can I be specific without being narrow?
+
 Yes — be specific about the situation and general about the audience. "How to Fix a Muddy Thumbnail" is specific and applies to anyone with that problem.
 `
   },
@@ -7693,84 +7721,84 @@ Yes — be specific about the situation and general about the audience. "How to 
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## How Do You Make a Clickable Thumbnail Without Lying?
-
-By deciding what the video actually delivers, and letting the thumbnail be the most interesting true version of that. The line is not about how bold the image is. It is about whether the promise survives contact with the first minute of the video.
-
-That definition is more useful than "don't clickbait", because almost every successful thumbnail is stylised. Faces are exaggerated, colours are pushed, results are shown at their best. None of that is a lie if the video is about what the card says it is about. The lie starts when the card promises a different video.
-
-## What Is the Difference Between a Hook and a Lie?
-
-A hook creates a question the video answers. A lie creates a question the video does not address, or answers so late and so thinly that the viewer feels tricked.
-
-Take a thumbnail of a shocked face over a smashed laptop. If the video is about the laptop dying mid-edit and what it cost, the face is a legitimate reaction — it happened, it is the reason to watch. If the video is a calm tutorial on backup habits and the laptop never breaks, the same image is bait.
-
-The image is identical. What changes is whether the video contains the event.
-
-## What Does the Viewer Check in the First Minute?
-
-They check whether the promise is real, and they do it faster than most creators assume. If the opening does not move toward the thing on the card, they stop.
-
-This is why bait is expensive in a way that is easy to miss in a CTR chart. It can produce a strong click rate and weak retention, and the recommendation system reads the retention. A video that wins the click and loses the viewer does not keep being recommended, so the bait buys one spike and a worse average.
-
-## Where Do Honest Thumbnails Get Their Energy?
-
-From specificity, stakes, and contrast — not from claims.
-
-**Specificity.** "I Tried the Cheapest Gear on Amazon" is more interesting than "Amazon Gear Haul" because it has a constraint. The constraint is true, and it is what makes the image worth looking at.
-
-**Stakes.** Show what was at risk. A result is more clickable than a process, and the result is part of the video by definition.
-
-**Contrast.** A calm face reads as calm; a face in the middle of a genuine reaction reads as an event. You do not have to manufacture the reaction, only choose the frame where it is clearest.
-
-## How Do You Test a Thumbnail for Honesty?
-
-Three questions, and they are quick:
-
-1. **Point at the card and name what it promises.** If you cannot state the promise in one sentence, the viewer cannot either.
-2. **Find the moment in the video that pays it off.** If the payoff is in the last thirty seconds after ten minutes of setup, the promise is technically kept and practically broken.
-3. **Ask whether the card would still be the choice if the viewer could see the whole video first.** If it would feel like a trick in hindsight, it is one.
-
-The third question is the strictest, and it is the one that predicts whether a comment section will fill up with "this wasn't what the title said".
-
-## Does Honesty Mean a Boring Thumbnail?
-
-No. It means the drama comes from the material rather than from the label.
-
-A thumbnail can be loud, high-contrast and expressive while still describing the video accurately. What it should not do is promise an event the video does not contain, or imply a conclusion the video does not reach. "I Quit" is honest if you quit; it is bait if the video is about considering it.
-
-[[tool:title-analyzer|Check the curiosity in the title, not just the image]]
-
-The title usually carries the claim while the thumbnail carries the feeling, so the check is on the pair. The analyzer shows how the title reads at mobile width and how front-loaded its curiosity is. It cannot tell you whether the claim is true — only you can — but it makes the claim visible in the words a viewer actually sees.
-
-## What About Exaggeration for Effect?
-
-Exaggeration of style is fine; exaggeration of fact is not. There is a clear difference between colour grading a photo harder and claiming something happened that did not.
-
-The practical rule: exaggerate the presentation of a real moment, never invent the moment. A genuine reaction shot pushed to high contrast is presentation. A reaction face from a different video is fabrication, and viewers who watch the channel regularly will notice.
-
-## Does This Apply to the Title as Much as the Thumbnail?
-
-More, usually. The thumbnail sets the emotional register; the title makes the specific claim that gets judged. Most "clickbait" complaints are really about titles.
-
-That is why the strongest pairing is a truthful title with a bold image, not the reverse. A bold image under an honest title is style. An honest image under an inflated title is still bait, because the words are the contract.
-
-## Frequently Asked Questions
-
-### Is clickbait always bad?
-
-Bait that the video does not pay off is bad for retention and for trust. A stylised hook that the video delivers is not bait, even if it is dramatic.
-
-### Will honest thumbnails get fewer clicks?
-
-Sometimes fewer, usually better. The clicks that arrive expecting the actual video stay longer, and retention is what keeps a video in recommendation.
-
-### How do I know if my thumbnail overpromises?
-
-Watch the first minute as a stranger would, with the card in front of you. If the video has not addressed the card by then, the gap is the overpromise.
-
-### Should I change a thumbnail that got clicks but bad retention?
-
+## How Do You Make a Clickable Thumbnail Without Lying?
+
+By deciding what the video actually delivers, and letting the thumbnail be the most interesting true version of that. The line is not about how bold the image is. It is about whether the promise survives contact with the first minute of the video.
+
+That definition is more useful than "don't clickbait", because almost every successful thumbnail is stylised. Faces are exaggerated, colours are pushed, results are shown at their best. None of that is a lie if the video is about what the card says it is about. The lie starts when the card promises a different video.
+
+## What Is the Difference Between a Hook and a Lie?
+
+A hook creates a question the video answers. A lie creates a question the video does not address, or answers so late and so thinly that the viewer feels tricked.
+
+Take a thumbnail of a shocked face over a smashed laptop. If the video is about the laptop dying mid-edit and what it cost, the face is a legitimate reaction — it happened, it is the reason to watch. If the video is a calm tutorial on backup habits and the laptop never breaks, the same image is bait.
+
+The image is identical. What changes is whether the video contains the event.
+
+## What Does the Viewer Check in the First Minute?
+
+They check whether the promise is real, and they do it faster than most creators assume. If the opening does not move toward the thing on the card, they stop.
+
+This is why bait is expensive in a way that is easy to miss in a CTR chart. It can produce a strong click rate and weak retention, and the recommendation system reads the retention. A video that wins the click and loses the viewer does not keep being recommended, so the bait buys one spike and a worse average.
+
+## Where Do Honest Thumbnails Get Their Energy?
+
+From specificity, stakes, and contrast — not from claims.
+
+**Specificity.** "I Tried the Cheapest Gear on Amazon" is more interesting than "Amazon Gear Haul" because it has a constraint. The constraint is true, and it is what makes the image worth looking at.
+
+**Stakes.** Show what was at risk. A result is more clickable than a process, and the result is part of the video by definition.
+
+**Contrast.** A calm face reads as calm; a face in the middle of a genuine reaction reads as an event. You do not have to manufacture the reaction, only choose the frame where it is clearest.
+
+## How Do You Test a Thumbnail for Honesty?
+
+Three questions, and they are quick:
+
+1. **Point at the card and name what it promises.** If you cannot state the promise in one sentence, the viewer cannot either.
+2. **Find the moment in the video that pays it off.** If the payoff is in the last thirty seconds after ten minutes of setup, the promise is technically kept and practically broken.
+3. **Ask whether the card would still be the choice if the viewer could see the whole video first.** If it would feel like a trick in hindsight, it is one.
+
+The third question is the strictest, and it is the one that predicts whether a comment section will fill up with "this wasn't what the title said".
+
+## Does Honesty Mean a Boring Thumbnail?
+
+No. It means the drama comes from the material rather than from the label.
+
+A thumbnail can be loud, high-contrast and expressive while still describing the video accurately. What it should not do is promise an event the video does not contain, or imply a conclusion the video does not reach. "I Quit" is honest if you quit; it is bait if the video is about considering it.
+
+[[tool:title-analyzer|Check the curiosity in the title, not just the image]]
+
+The title usually carries the claim while the thumbnail carries the feeling, so the check is on the pair. The analyzer shows how the title reads at mobile width and how front-loaded its curiosity is. It cannot tell you whether the claim is true — only you can — but it makes the claim visible in the words a viewer actually sees.
+
+## What About Exaggeration for Effect?
+
+Exaggeration of style is fine; exaggeration of fact is not. There is a clear difference between colour grading a photo harder and claiming something happened that did not.
+
+The practical rule: exaggerate the presentation of a real moment, never invent the moment. A genuine reaction shot pushed to high contrast is presentation. A reaction face from a different video is fabrication, and viewers who watch the channel regularly will notice.
+
+## Does This Apply to the Title as Much as the Thumbnail?
+
+More, usually. The thumbnail sets the emotional register; the title makes the specific claim that gets judged. Most "clickbait" complaints are really about titles.
+
+That is why the strongest pairing is a truthful title with a bold image, not the reverse. A bold image under an honest title is style. An honest image under an inflated title is still bait, because the words are the contract.
+
+## Frequently Asked Questions
+
+### Is clickbait always bad?
+
+Bait that the video does not pay off is bad for retention and for trust. A stylised hook that the video delivers is not bait, even if it is dramatic.
+
+### Will honest thumbnails get fewer clicks?
+
+Sometimes fewer, usually better. The clicks that arrive expecting the actual video stay longer, and retention is what keeps a video in recommendation.
+
+### How do I know if my thumbnail overpromises?
+
+Watch the first minute as a stranger would, with the card in front of you. If the video has not addressed the card by then, the gap is the overpromise.
+
+### Should I change a thumbnail that got clicks but bad retention?
+
 Usually yes. The thumbnail is doing its job and the promise is not being kept, so either the video needs a different frame or the card needs a smaller claim.
 `
   },
@@ -7812,83 +7840,83 @@ Usually yes. The thumbnail is doing its job and the promise is not being kept, s
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Why Does Your Thumbnail Look Worse in the Sidebar?
-
-Because the sidebar is a different layout, not a smaller copy of the home feed. In the suggested column the thumbnail sits at the left of a row, roughly a thumbnail-and-a-half wide, with three lines of title beside it. On desktop it is small. On mobile suggested lists it is smaller still.
-
-Most creators check their thumbnail in the home-feed preview and stop there. The home feed gives the image a wide card and the title underneath, which is the most generous place the thumbnail will ever appear. A design that works there can still collapse in the sidebar, where it has less area and now competes with text sitting immediately next to it.
-
-## What Makes the Sidebar Harder?
-
-Three specific constraints:
-
-**Area.** The sidebar image is a fraction of the home-feed card. Detail that reads at card size — a small logo, a facial expression's finer points, thin text — can disappear entirely.
-
-**Adjacency.** In the home feed the thumbnail is the card. In the sidebar it is half of a row, and the title has equal visual weight. The viewer's eye can start on the text, which means the image has to hold up as a secondary cue rather than the main event.
-
-**Scan speed.** Suggested lists are scanned vertically, one row at a time, often while something else is playing. There is less attention per row than in a home feed where each card gets the full width.
-
-The result is that the sidebar rewards the simplest images. One subject, strong separation, no small text.
-
-## Which Parts of a Thumbnail Survive the Sidebar?
-
-Silhouette and tonal contrast survive. Fine detail does not.
-
-If the subject reads as a distinct shape against the background, the sidebar keeps it. If the subject is defined by internal detail — texture, an outlined object, a small face in a wide shot — the small render loses it.
-
-Text is the first casualty. A phrase that fits comfortably across a home-feed card can become an unreadable grey band in the sidebar, especially when it sits on a mid-tone background. Either the text is large enough to survive the smaller render, or it is not doing anything.
-
-[[tool:public-feed-previewer|Preview the card where it actually appears]]
-
-The feed previewer renders the thumbnail and title at the size and proportions of the real layouts, so the sidebar is a check you can do before publishing rather than after the impressions arrive.
-
-## Should You Design for the Sidebar or the Home Feed?
-
-Design for the smaller one. It is the stricter test, and an image that survives the sidebar almost always works in the larger card.
-
-The home feed is still where most browse traffic lands, so this is not an argument for making every thumbnail a single bold shape. It is an argument for the hierarchy: if the most important element survives at sidebar size, then the extra room in the home feed is a bonus rather than a requirement.
-
-A practical check is to cover everything except the centre of the image and ask what is left. If the answer is a readable subject, the design is robust. If the answer is nothing, the design depends on the full frame being seen.
-
-## Why Does It Matter Less in Search?
-
-Search results use yet another layout: a thumbnail, a longer title, and often no description. It is closer to the sidebar than to the home feed, but the viewer's intent is different — they typed something, so they are already looking for a specific answer.
-
-That changes what the thumbnail has to do. In browse, the image has to create interest. In search, it mainly has to confirm that the result matches the query. A weaker image can still be clicked in search if the title matches the intent, which is why some channels see search traffic survive a thumbnail that performs badly in browse.
-
-## What Should You Check Before Publishing?
-
-Four checks, in this order:
-
-1. **Sidebar scale.** View the card at sidebar size and confirm the subject is still identifiable.
-2. **Text survival.** If there is text, confirm it is still readable at that size — not merely present.
-3. **Title adjacency.** Read the title and look at the image together. Do they say the same thing twice, or does each add something?
-4. **Contrast.** Confirm the subject separates from the background at small size, not just in the editor.
-
-A thumbnail that fails the first two checks is not a rendering problem you can fix after upload. It is a design that only works in one place.
-
-## Does the Duration Badge Change the Calculation?
-
-Yes, slightly. The badge sits in the lower-right corner of the image, and at sidebar size it takes a proportionally larger bite out of the frame. If the important part of the composition sits in that corner, the badge will cover it in every small render.
-
-Keep the lower-right clear, or accept that the corner is decorative. This is the same rule as the home feed, but it bites harder when the card is small.
-
-## Frequently Asked Questions
-
-### Is the sidebar thumbnail a different file size?
-
-No. YouTube generates the sizes from the same uploaded image. The difference is layout and rendered area, not the file you provided.
-
-### Should I use less text for the sidebar?
-
-Use less text in general. If the text is important enough to include, it should be short enough to survive the smallest render.
-
-### Can I preview the sidebar layout before uploading?
-
-Not inside YouTube Studio. A feed preview that reproduces the layout at the right proportions is the practical alternative.
-
-### Does a thumbnail that works in the sidebar always work in the home feed?
-
+## Why Does Your Thumbnail Look Worse in the Sidebar?
+
+Because the sidebar is a different layout, not a smaller copy of the home feed. In the suggested column the thumbnail sits at the left of a row, roughly a thumbnail-and-a-half wide, with three lines of title beside it. On desktop it is small. On mobile suggested lists it is smaller still.
+
+Most creators check their thumbnail in the home-feed preview and stop there. The home feed gives the image a wide card and the title underneath, which is the most generous place the thumbnail will ever appear. A design that works there can still collapse in the sidebar, where it has less area and now competes with text sitting immediately next to it.
+
+## What Makes the Sidebar Harder?
+
+Three specific constraints:
+
+**Area.** The sidebar image is a fraction of the home-feed card. Detail that reads at card size — a small logo, a facial expression's finer points, thin text — can disappear entirely.
+
+**Adjacency.** In the home feed the thumbnail is the card. In the sidebar it is half of a row, and the title has equal visual weight. The viewer's eye can start on the text, which means the image has to hold up as a secondary cue rather than the main event.
+
+**Scan speed.** Suggested lists are scanned vertically, one row at a time, often while something else is playing. There is less attention per row than in a home feed where each card gets the full width.
+
+The result is that the sidebar rewards the simplest images. One subject, strong separation, no small text.
+
+## Which Parts of a Thumbnail Survive the Sidebar?
+
+Silhouette and tonal contrast survive. Fine detail does not.
+
+If the subject reads as a distinct shape against the background, the sidebar keeps it. If the subject is defined by internal detail — texture, an outlined object, a small face in a wide shot — the small render loses it.
+
+Text is the first casualty. A phrase that fits comfortably across a home-feed card can become an unreadable grey band in the sidebar, especially when it sits on a mid-tone background. Either the text is large enough to survive the smaller render, or it is not doing anything.
+
+[[tool:public-feed-previewer|Preview the card where it actually appears]]
+
+The feed previewer renders the thumbnail and title at the size and proportions of the real layouts, so the sidebar is a check you can do before publishing rather than after the impressions arrive.
+
+## Should You Design for the Sidebar or the Home Feed?
+
+Design for the smaller one. It is the stricter test, and an image that survives the sidebar almost always works in the larger card.
+
+The home feed is still where most browse traffic lands, so this is not an argument for making every thumbnail a single bold shape. It is an argument for the hierarchy: if the most important element survives at sidebar size, then the extra room in the home feed is a bonus rather than a requirement.
+
+A practical check is to cover everything except the centre of the image and ask what is left. If the answer is a readable subject, the design is robust. If the answer is nothing, the design depends on the full frame being seen.
+
+## Why Does It Matter Less in Search?
+
+Search results use yet another layout: a thumbnail, a longer title, and often no description. It is closer to the sidebar than to the home feed, but the viewer's intent is different — they typed something, so they are already looking for a specific answer.
+
+That changes what the thumbnail has to do. In browse, the image has to create interest. In search, it mainly has to confirm that the result matches the query. A weaker image can still be clicked in search if the title matches the intent, which is why some channels see search traffic survive a thumbnail that performs badly in browse.
+
+## What Should You Check Before Publishing?
+
+Four checks, in this order:
+
+1. **Sidebar scale.** View the card at sidebar size and confirm the subject is still identifiable.
+2. **Text survival.** If there is text, confirm it is still readable at that size — not merely present.
+3. **Title adjacency.** Read the title and look at the image together. Do they say the same thing twice, or does each add something?
+4. **Contrast.** Confirm the subject separates from the background at small size, not just in the editor.
+
+A thumbnail that fails the first two checks is not a rendering problem you can fix after upload. It is a design that only works in one place.
+
+## Does the Duration Badge Change the Calculation?
+
+Yes, slightly. The badge sits in the lower-right corner of the image, and at sidebar size it takes a proportionally larger bite out of the frame. If the important part of the composition sits in that corner, the badge will cover it in every small render.
+
+Keep the lower-right clear, or accept that the corner is decorative. This is the same rule as the home feed, but it bites harder when the card is small.
+
+## Frequently Asked Questions
+
+### Is the sidebar thumbnail a different file size?
+
+No. YouTube generates the sizes from the same uploaded image. The difference is layout and rendered area, not the file you provided.
+
+### Should I use less text for the sidebar?
+
+Use less text in general. If the text is important enough to include, it should be short enough to survive the smallest render.
+
+### Can I preview the sidebar layout before uploading?
+
+Not inside YouTube Studio. A feed preview that reproduces the layout at the right proportions is the practical alternative.
+
+### Does a thumbnail that works in the sidebar always work in the home feed?
+
 Usually yes, because the home feed gives it more room. The reverse is not true, which is why the sidebar is the better test.
 `
   },
@@ -7931,101 +7959,101 @@ Usually yes, because the home feed gives it more room. The reverse is not true, 
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Should You Change Your Thumbnail Style Mid-Channel?
-
-Yes, sometimes, and the decision is usually made for the wrong reason. Creators change style because they are bored of their own thumbnails. Viewers do not experience your channel that way: they see one card, occasionally, among hundreds. What reads as repetition to you is recognition to them.
-
-So the question is not "am I tired of this look?" It is "is this look still doing its job?" Those come apart, and telling them apart is the whole exercise.
-
-## What Is Thumbnail Consistency Actually For?
-
-Recognition, and recognition does two things.
-
-First, it makes a returning viewer's decision cheaper. A card that looks like the last five they clicked tells them what kind of video this is before they read the title. That is a real advantage in a feed where everything competes for the same half-second.
-
-Second, it signals a set. If a viewer liked one video, a consistent look implies the others are similar. That is how a channel turns one click into several.
-
-Neither benefit requires a rigid template. It requires that the cards share enough cues — colour treatment, subject framing, text style — that they read as coming from the same place.
-
-## How Do You Tell Repetition From Recognition?
-
-Look at the click data, not your own reaction.
-
-If impressions are healthy and CTR is flat or falling while the thumbnails are unchanged, the style may be part of the problem. If CTR is healthy and the channel is growing, the style is working and the boredom is yours.
-
-There is a subtler signal: the videos that break the pattern. If your one-off thumbnails consistently outperform the templated ones, that is evidence the template has become a ceiling. If they underperform, the template is carrying weight you did not notice.
-
-## What Should Stay the Same When You Change?
-
-Keep the properties that make the channel identifiable, and change the ones that make it predictable.
-
-Usually worth keeping:
-
-- **Colour treatment.** A consistent palette is the strongest recognition cue at small size.
-- **Text style.** Same weight, same position language, same amount of text.
-- **Subject framing.** If your channel is face-led, stay face-led; if it is object-led, stay object-led.
-
-Usually worth changing:
-
-- **The layout template.** Mirror-flipped or re-cropped versions of the same composition.
-- **The background**. Repeating the same backdrop makes every video look like the same video.
-- **The expression or pose.** A fixed neutral face is the fastest way to look interchangeable.
-
-The distinction is between a signature and a stencil. A signature can repeat; a stencil makes everything identical.
-
-## How Do You Change a Style Without Losing Recognition?
-
-Change one variable at a time, and only after the previous change has enough videos behind it to judge.
-
-A sequence that tends to work:
-
-1. **Start with the background.** It changes the feel of a card without touching the parts viewers use to identify you.
-2. **Then the framing.** Move from a centred subject to an off-centre one, keeping the same palette and text treatment.
-3. **Then the text weight or placement**, if it is still not enough.
-4. **Leave the palette and the subject type alone** unless you are deliberately repositioning the channel.
-
-Changing everything at once is not a style change, it is a new channel. Viewers who recognised the old one have no reason to recognise the new one.
-
-## Does Changing Style Hurt the Back Catalogue?
-
-It creates a visible seam: older videos look different from newer ones, and the related-video rail will show both. That is usually fine. A seam reads as evolution; a mismatch within the same week reads as carelessness.
-
-The exception is a series. If videos are numbered or sequential, changing the style mid-series breaks the set logic, which is the one place consistency earns its keep most clearly.
-
-## What Goes Wrong Most Often?
-
-The most common failure is changing style because of one underperforming video. A single video underperforms for reasons that have nothing to do with the thumbnail — the topic, the timing, the audience it was pushed to. Rebuilding the whole visual language around that one result usually makes things worse, and it takes months to learn that.
-
-The second most common is copying a large channel's style. It works for them because their audience already associates that look with them. For a smaller channel it removes the only recognition advantage available: being recognisably yourself.
-
-The third is changing style without checking legibility. A new look that is prettier at full size can be worse at feed size, and the drop in clicks gets blamed on the change of direction rather than the loss of contrast.
-
-[[tool:thumbnail-analyzer|Check the new look at feed size before committing]]
-
-Run the new style through the analyzer before you apply it to a batch. Contrast and luminance are the two measurements that change most when you redo a background or a colour grade, and they are the two that decide whether the card still reads small.
-
-## Is Consistency More Important Than Quality?
-
-No. Consistency is a multiplier on a thumbnail that works; it does nothing for one that does not. A channel with a weak but consistent look is consistently ignored.
-
-That is why the order matters: get one thumbnail right at feed size, then ask what in it is worth repeating. Consistency built on a bad template just makes the badness legible.
-
-## Frequently Asked Questions
-
-### How often should a channel update its thumbnail style?
-
-There is no schedule. Update when the data says the current look has stopped working, or when the channel's subject matter has genuinely changed.
-
-### Do viewers notice a thumbnail style change?
-
-Some do, and they are usually the most engaged ones. The risk is not their reaction, it is the casual viewer who simply no longer recognises the card.
-
-### Should every video in a series look identical?
-
-Share the palette and the layout logic, vary the subject. Identical cards for different episodes make it hard to tell which one to click.
-
-### Is it bad if my thumbnails all look the same?
-
+## Should You Change Your Thumbnail Style Mid-Channel?
+
+Yes, sometimes, and the decision is usually made for the wrong reason. Creators change style because they are bored of their own thumbnails. Viewers do not experience your channel that way: they see one card, occasionally, among hundreds. What reads as repetition to you is recognition to them.
+
+So the question is not "am I tired of this look?" It is "is this look still doing its job?" Those come apart, and telling them apart is the whole exercise.
+
+## What Is Thumbnail Consistency Actually For?
+
+Recognition, and recognition does two things.
+
+First, it makes a returning viewer's decision cheaper. A card that looks like the last five they clicked tells them what kind of video this is before they read the title. That is a real advantage in a feed where everything competes for the same half-second.
+
+Second, it signals a set. If a viewer liked one video, a consistent look implies the others are similar. That is how a channel turns one click into several.
+
+Neither benefit requires a rigid template. It requires that the cards share enough cues — colour treatment, subject framing, text style — that they read as coming from the same place.
+
+## How Do You Tell Repetition From Recognition?
+
+Look at the click data, not your own reaction.
+
+If impressions are healthy and CTR is flat or falling while the thumbnails are unchanged, the style may be part of the problem. If CTR is healthy and the channel is growing, the style is working and the boredom is yours.
+
+There is a subtler signal: the videos that break the pattern. If your one-off thumbnails consistently outperform the templated ones, that is evidence the template has become a ceiling. If they underperform, the template is carrying weight you did not notice.
+
+## What Should Stay the Same When You Change?
+
+Keep the properties that make the channel identifiable, and change the ones that make it predictable.
+
+Usually worth keeping:
+
+- **Colour treatment.** A consistent palette is the strongest recognition cue at small size.
+- **Text style.** Same weight, same position language, same amount of text.
+- **Subject framing.** If your channel is face-led, stay face-led; if it is object-led, stay object-led.
+
+Usually worth changing:
+
+- **The layout template.** Mirror-flipped or re-cropped versions of the same composition.
+- **The background**. Repeating the same backdrop makes every video look like the same video.
+- **The expression or pose.** A fixed neutral face is the fastest way to look interchangeable.
+
+The distinction is between a signature and a stencil. A signature can repeat; a stencil makes everything identical.
+
+## How Do You Change a Style Without Losing Recognition?
+
+Change one variable at a time, and only after the previous change has enough videos behind it to judge.
+
+A sequence that tends to work:
+
+1. **Start with the background.** It changes the feel of a card without touching the parts viewers use to identify you.
+2. **Then the framing.** Move from a centred subject to an off-centre one, keeping the same palette and text treatment.
+3. **Then the text weight or placement**, if it is still not enough.
+4. **Leave the palette and the subject type alone** unless you are deliberately repositioning the channel.
+
+Changing everything at once is not a style change, it is a new channel. Viewers who recognised the old one have no reason to recognise the new one.
+
+## Does Changing Style Hurt the Back Catalogue?
+
+It creates a visible seam: older videos look different from newer ones, and the related-video rail will show both. That is usually fine. A seam reads as evolution; a mismatch within the same week reads as carelessness.
+
+The exception is a series. If videos are numbered or sequential, changing the style mid-series breaks the set logic, which is the one place consistency earns its keep most clearly.
+
+## What Goes Wrong Most Often?
+
+The most common failure is changing style because of one underperforming video. A single video underperforms for reasons that have nothing to do with the thumbnail — the topic, the timing, the audience it was pushed to. Rebuilding the whole visual language around that one result usually makes things worse, and it takes months to learn that.
+
+The second most common is copying a large channel's style. It works for them because their audience already associates that look with them. For a smaller channel it removes the only recognition advantage available: being recognisably yourself.
+
+The third is changing style without checking legibility. A new look that is prettier at full size can be worse at feed size, and the drop in clicks gets blamed on the change of direction rather than the loss of contrast.
+
+[[tool:thumbnail-analyzer|Check the new look at feed size before committing]]
+
+Run the new style through the analyzer before you apply it to a batch. Contrast and luminance are the two measurements that change most when you redo a background or a colour grade, and they are the two that decide whether the card still reads small.
+
+## Is Consistency More Important Than Quality?
+
+No. Consistency is a multiplier on a thumbnail that works; it does nothing for one that does not. A channel with a weak but consistent look is consistently ignored.
+
+That is why the order matters: get one thumbnail right at feed size, then ask what in it is worth repeating. Consistency built on a bad template just makes the badness legible.
+
+## Frequently Asked Questions
+
+### How often should a channel update its thumbnail style?
+
+There is no schedule. Update when the data says the current look has stopped working, or when the channel's subject matter has genuinely changed.
+
+### Do viewers notice a thumbnail style change?
+
+Some do, and they are usually the most engaged ones. The risk is not their reaction, it is the casual viewer who simply no longer recognises the card.
+
+### Should every video in a series look identical?
+
+Share the palette and the layout logic, vary the subject. Identical cards for different episodes make it hard to tell which one to click.
+
+### Is it bad if my thumbnails all look the same?
+
 Only if "the same" means the same composition with a different face. If they share a visual language but differ in subject, that is consistency working.
 `
   },
@@ -8068,84 +8096,84 @@ Only if "the same" means the same composition with a different face. If they sha
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Listicle or Story? Which YouTube Title Format Fits Your Video
-
-It depends on the video, and the mismatch is one of the most common reasons a well-made video underperforms. A listicle title sets up a scan; a story title sets up a narrative. If the video delivers the other one, the viewer leaves before they find out the content was fine.
-
-The title is not a costume you put on the video. It is a description of the shape the viewer is about to experience, and the shape has to match.
-
-## What Does a Listicle Title Promise?
-
-Completeness, speed, and structure. "7 Ways to Fix a Muddy Thumbnail" tells the viewer they will get a set of discrete answers, that they can leave after any one of them, and that the video will be organised around a count.
-
-That is a strong promise for two kinds of viewer: the one who wants the whole set, and the one who wants the one item that applies to them and will scrub to find it. Both are well served by a video that is actually a list.
-
-It is a poor promise if the video is one continuous argument. A viewer told to expect seven things will keep waiting for the second one, and if the video is really a single idea explained well, they read the structure as padding.
-
-## What Does a Story Title Promise?
-
-Narrative and stakes: something happened, someone was affected, there is a turn. "I Rebuilt My Studio and Lost 40% of My Views" sets up a sequence of events with an outcome.
-
-Story titles are strong when the video has a genuine arc, and weak when it does not. Applied to a tutorial, a story title makes the video sound like an anecdote, which is a worse promise for someone with the same problem looking for the fix.
-
-## Which One Fits Your Video?
-
-Look at how the video is actually built.
-
-- If it has sections you could reorder without breaking anything, it is a list.
-- If removing the middle changes the meaning of the end, it is a story.
-- If it is one technique explained step by step, it is neither — it is a how-to, which is a third format with its own promise.
-
-How-to titles ("How to Fix a Muddy Thumbnail") are the most honest format for a single technique, and the least fashionable. They do not try to create curiosity; they state the query. That is a real advantage in search, where the viewer already typed the problem.
-
-## What Happens When the Format Mismatches?
-
-The viewer's expectations are set in the first two seconds of reading the title, and the video has to pay them off quickly.
-
-A listicle title on a narrative video produces a specific kind of drop-off: viewers wait for item two, the video keeps telling one story, and they leave somewhere in the first minute. The analytics look like a content problem. It is a promise problem.
-
-A story title on a list produces the opposite: viewers settle in for a narrative, get a number, and feel bait-and-switched even though the information is good.
-
-## Can You Combine Them?
-
-Yes, and it is often the strongest option: a story frame with a specific outcome, organised as a list underneath.
-
-"I Tried 5 Thumbnail Styles for a Month — Only One Worked" promises a narrative (I tried), a count (5), and a result (only one). A video built as five experiments with a conclusion delivers all three.
-
-The combination fails when the count is invented to sound structured. If the video has three real findings, do not pad to five; viewers count.
-
-## Does the Format Affect Search?
-
-Yes, indirectly. Search matches the words people type, and people type problems more often than they type numbers. A how-to title built around the query tends to be found more easily than a listicle built around a hook.
-
-That is not an argument against listicles. It is an argument for putting the searchable phrasing in the title and letting the format follow the video, rather than forcing every video into the same shape because that shape performed once.
-
-[[tool:title-analyzer|Check the fit between format and length]]
-
-The analyzer shows how the title reads at mobile width and flags numbers, clarifiers and power words. A listicle title that loses its count in the mobile cut has lost the thing that made it a listicle, which is worth seeing before you publish.
-
-## Which Format Should a Small Channel Use?
-
-Start with the format that matches the video, with a preference for how-to and specific-problem titles.
-
-Small channels are usually found through search and suggested, and both reward a title that names a problem clearly. List and story formats work too, but they lean harder on hook quality and audience trust: a viewer clicking a story title from an unknown channel is taking a bigger risk than one clicking a direct answer.
-
-## Frequently Asked Questions
-
-### Are listicle titles still effective?
-
-They work when the video is genuinely a list. Their reputation for being overused comes from videos that used the format as a hook rather than a structure.
-
-### Do numbers in titles always help?
-
-Only when the number is meaningful and accurate. A number that does not match the video's structure is the fastest way to make a title feel like bait.
-
-### What about question titles?
-
-A question is a third format: it sets up an answer. It works best when the question is one the viewer has actually asked, and when the video answers it directly rather than circling it.
-
-### Should every video on a channel use the same title format?
-
+## Listicle or Story? Which YouTube Title Format Fits Your Video
+
+It depends on the video, and the mismatch is one of the most common reasons a well-made video underperforms. A listicle title sets up a scan; a story title sets up a narrative. If the video delivers the other one, the viewer leaves before they find out the content was fine.
+
+The title is not a costume you put on the video. It is a description of the shape the viewer is about to experience, and the shape has to match.
+
+## What Does a Listicle Title Promise?
+
+Completeness, speed, and structure. "7 Ways to Fix a Muddy Thumbnail" tells the viewer they will get a set of discrete answers, that they can leave after any one of them, and that the video will be organised around a count.
+
+That is a strong promise for two kinds of viewer: the one who wants the whole set, and the one who wants the one item that applies to them and will scrub to find it. Both are well served by a video that is actually a list.
+
+It is a poor promise if the video is one continuous argument. A viewer told to expect seven things will keep waiting for the second one, and if the video is really a single idea explained well, they read the structure as padding.
+
+## What Does a Story Title Promise?
+
+Narrative and stakes: something happened, someone was affected, there is a turn. "I Rebuilt My Studio and Lost 40% of My Views" sets up a sequence of events with an outcome.
+
+Story titles are strong when the video has a genuine arc, and weak when it does not. Applied to a tutorial, a story title makes the video sound like an anecdote, which is a worse promise for someone with the same problem looking for the fix.
+
+## Which One Fits Your Video?
+
+Look at how the video is actually built.
+
+- If it has sections you could reorder without breaking anything, it is a list.
+- If removing the middle changes the meaning of the end, it is a story.
+- If it is one technique explained step by step, it is neither — it is a how-to, which is a third format with its own promise.
+
+How-to titles ("How to Fix a Muddy Thumbnail") are the most honest format for a single technique, and the least fashionable. They do not try to create curiosity; they state the query. That is a real advantage in search, where the viewer already typed the problem.
+
+## What Happens When the Format Mismatches?
+
+The viewer's expectations are set in the first two seconds of reading the title, and the video has to pay them off quickly.
+
+A listicle title on a narrative video produces a specific kind of drop-off: viewers wait for item two, the video keeps telling one story, and they leave somewhere in the first minute. The analytics look like a content problem. It is a promise problem.
+
+A story title on a list produces the opposite: viewers settle in for a narrative, get a number, and feel bait-and-switched even though the information is good.
+
+## Can You Combine Them?
+
+Yes, and it is often the strongest option: a story frame with a specific outcome, organised as a list underneath.
+
+"I Tried 5 Thumbnail Styles for a Month — Only One Worked" promises a narrative (I tried), a count (5), and a result (only one). A video built as five experiments with a conclusion delivers all three.
+
+The combination fails when the count is invented to sound structured. If the video has three real findings, do not pad to five; viewers count.
+
+## Does the Format Affect Search?
+
+Yes, indirectly. Search matches the words people type, and people type problems more often than they type numbers. A how-to title built around the query tends to be found more easily than a listicle built around a hook.
+
+That is not an argument against listicles. It is an argument for putting the searchable phrasing in the title and letting the format follow the video, rather than forcing every video into the same shape because that shape performed once.
+
+[[tool:title-analyzer|Check the fit between format and length]]
+
+The analyzer shows how the title reads at mobile width and flags numbers, clarifiers and power words. A listicle title that loses its count in the mobile cut has lost the thing that made it a listicle, which is worth seeing before you publish.
+
+## Which Format Should a Small Channel Use?
+
+Start with the format that matches the video, with a preference for how-to and specific-problem titles.
+
+Small channels are usually found through search and suggested, and both reward a title that names a problem clearly. List and story formats work too, but they lean harder on hook quality and audience trust: a viewer clicking a story title from an unknown channel is taking a bigger risk than one clicking a direct answer.
+
+## Frequently Asked Questions
+
+### Are listicle titles still effective?
+
+They work when the video is genuinely a list. Their reputation for being overused comes from videos that used the format as a hook rather than a structure.
+
+### Do numbers in titles always help?
+
+Only when the number is meaningful and accurate. A number that does not match the video's structure is the fastest way to make a title feel like bait.
+
+### What about question titles?
+
+A question is a third format: it sets up an answer. It works best when the question is one the viewer has actually asked, and when the video answers it directly rather than circling it.
+
+### Should every video on a channel use the same title format?
+
 No. Format should follow the video. Consistency in tone and specificity matters more than consistency in grammar.
 `
   },
@@ -8188,92 +8216,92 @@ No. Format should follow the video. Consistency in tone and specificity matters 
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Should You Rewrite Old YouTube Titles?
-
-Often yes, and more safely than most creators think. A title rewrite does not erase a video's history, and it does not restart its rankings. What it changes is the wording a viewer sees and the phrasing search has to match against — which means the risk is specific and manageable: you can lose the query you currently rank for.
-
-That is the whole calculation. If the rewrite keeps the searchable part and fixes the rest, it is close to free improvement. If it replaces the words people actually type with a better-sounding sentence, it can quietly cost you the traffic you already have.
-
-## How Do Old Titles Go Wrong?
-
-Two ways, usually together.
-
-**They were written for a feed that no longer exists.** Titles from a few years ago assume more visible characters than a phone shows. The interesting half sits after the cut, where most viewers never see it.
-
-**They describe the video as it was pitched, not as it turned out.** You learn a lot making a video. The title often still reflects the thumbnail idea from before filming rather than what the finished thing is actually about.
-
-A third, subtler problem: the title may be accurate but generic. "My Editing Setup" describes a video from 2023 as well as one from 2026, which means it competes with everything and signals nothing.
-
-## What Can a Rewrite Fix?
-
-It can fix what is visible and what is searchable:
-
-- **The mobile cut.** Move the payoff into the first clause so the visible part still promises something.
-- **The match with the thumbnail.** If the card says one thing and the title says another, the title is the cheaper half to change.
-- **The phrasing.** Replace a vague noun phrase with the actual problem someone would type.
-- **The bloating.** Remove words that existed to fill a character limit nobody enforces.
-
-It cannot fix a video that does not deliver, and it cannot make a topic desirable if nobody wants it.
-
-## What Does a Rewrite Cost You?
-
-Changing a title does not reset the video's watch time, its history, or its position in search for unrelated queries. The risk is narrower: the exact phrases in the old title are part of what the video currently matches.
-
-If a video ranks for "how to light a talking head video", rewriting it as "Stop Lighting Your Videos Like This" keeps the topic but loses the phrase. That may still work — the new title can match a different, bigger query — but it is a bet, not a free win.
-
-The safe pattern is to keep the searched phrase intact and improve everything around it.
-
-## How Do You Rewrite Without Losing the Query?
-
-Start from the data, not from a blank page.
-
-Look at the search terms the video currently gets impressions for. Those are real queries with real demand, and they are the thing worth protecting. Then rewrite the title so the strongest of those phrases survives, ideally earlier than it was.
-
-From there:
-
-1. Keep the query phrase in the first half of the title.
-2. Put the specific payoff in the first clause, before the mobile cut.
-3. Remove filler that exists only to sound complete.
-4. Check that the title and thumbnail are not saying the same thing twice.
-
-[[tool:title-analyzer|See where the rewrite gets cut off]]
-
-The analyzer previews the mobile cutoff and shows which words survive. A rewrite that keeps the query but buries the hook after the cut has fixed nothing — the words are right and invisible.
-
-## Should You Rewrite Titles or Thumbnails First?
-
-Titles first, when the title is visibly broken. A title that gets cut before its payoff is a clear defect, cheap to fix, and it does not require new artwork.
-
-Thumbnails are the bigger lever but the more expensive change, and replacing one risks a card that already works. If both are weak, fix the title, watch the click rate for a few weeks, then decide on the image.
-
-## How Many Should You Change at Once?
-
-A handful, so the results are readable. Changing every title in the back catalogue at once makes it impossible to tell whether the change helped or whether the channel simply had a different month.
-
-A practical batch is three to five videos with the same specific failure — all cut off before the payoff, all missing the query, all mismatched with their thumbnail. Fix that failure as a group, then look at what happened.
-
-## Do Old Titles Affect New Videos?
-
-Indirectly. Titles set the expectation for the channel, and a back catalogue full of vague titles makes the channel look unfocused to someone browsing it. Clearing up the worst offenders is partly a channel-level signal, not just a per-video one.
-
-It also affects which videos get suggested alongside your new ones. A clear title on an old video makes it a more useful recommendation when it appears in a related rail.
-
-## Frequently Asked Questions
-
-### Does changing a title hurt a video's rankings?
-
-It can, if the old title was matching a query the new one no longer contains. Keep the searched phrase and the risk is small.
-
-### How long before I can judge a title change?
-
-Weeks, not days, and at comparable impression counts. Early numbers reflect a change in audience mix as much as the new wording.
-
-### Should I rewrite titles that already perform well?
-
-Only if something specific is wrong — a cut-off payoff, a mismatch with the thumbnail, or a query that has moved on. A title that works is not worth the risk of a rewrite.
-
-### Can I rewrite a title and thumbnail at the same time?
-
+## Should You Rewrite Old YouTube Titles?
+
+Often yes, and more safely than most creators think. A title rewrite does not erase a video's history, and it does not restart its rankings. What it changes is the wording a viewer sees and the phrasing search has to match against — which means the risk is specific and manageable: you can lose the query you currently rank for.
+
+That is the whole calculation. If the rewrite keeps the searchable part and fixes the rest, it is close to free improvement. If it replaces the words people actually type with a better-sounding sentence, it can quietly cost you the traffic you already have.
+
+## How Do Old Titles Go Wrong?
+
+Two ways, usually together.
+
+**They were written for a feed that no longer exists.** Titles from a few years ago assume more visible characters than a phone shows. The interesting half sits after the cut, where most viewers never see it.
+
+**They describe the video as it was pitched, not as it turned out.** You learn a lot making a video. The title often still reflects the thumbnail idea from before filming rather than what the finished thing is actually about.
+
+A third, subtler problem: the title may be accurate but generic. "My Editing Setup" describes a video from 2023 as well as one from 2026, which means it competes with everything and signals nothing.
+
+## What Can a Rewrite Fix?
+
+It can fix what is visible and what is searchable:
+
+- **The mobile cut.** Move the payoff into the first clause so the visible part still promises something.
+- **The match with the thumbnail.** If the card says one thing and the title says another, the title is the cheaper half to change.
+- **The phrasing.** Replace a vague noun phrase with the actual problem someone would type.
+- **The bloating.** Remove words that existed to fill a character limit nobody enforces.
+
+It cannot fix a video that does not deliver, and it cannot make a topic desirable if nobody wants it.
+
+## What Does a Rewrite Cost You?
+
+Changing a title does not reset the video's watch time, its history, or its position in search for unrelated queries. The risk is narrower: the exact phrases in the old title are part of what the video currently matches.
+
+If a video ranks for "how to light a talking head video", rewriting it as "Stop Lighting Your Videos Like This" keeps the topic but loses the phrase. That may still work — the new title can match a different, bigger query — but it is a bet, not a free win.
+
+The safe pattern is to keep the searched phrase intact and improve everything around it.
+
+## How Do You Rewrite Without Losing the Query?
+
+Start from the data, not from a blank page.
+
+Look at the search terms the video currently gets impressions for. Those are real queries with real demand, and they are the thing worth protecting. Then rewrite the title so the strongest of those phrases survives, ideally earlier than it was.
+
+From there:
+
+1. Keep the query phrase in the first half of the title.
+2. Put the specific payoff in the first clause, before the mobile cut.
+3. Remove filler that exists only to sound complete.
+4. Check that the title and thumbnail are not saying the same thing twice.
+
+[[tool:title-analyzer|See where the rewrite gets cut off]]
+
+The analyzer previews the mobile cutoff and shows which words survive. A rewrite that keeps the query but buries the hook after the cut has fixed nothing — the words are right and invisible.
+
+## Should You Rewrite Titles or Thumbnails First?
+
+Titles first, when the title is visibly broken. A title that gets cut before its payoff is a clear defect, cheap to fix, and it does not require new artwork.
+
+Thumbnails are the bigger lever but the more expensive change, and replacing one risks a card that already works. If both are weak, fix the title, watch the click rate for a few weeks, then decide on the image.
+
+## How Many Should You Change at Once?
+
+A handful, so the results are readable. Changing every title in the back catalogue at once makes it impossible to tell whether the change helped or whether the channel simply had a different month.
+
+A practical batch is three to five videos with the same specific failure — all cut off before the payoff, all missing the query, all mismatched with their thumbnail. Fix that failure as a group, then look at what happened.
+
+## Do Old Titles Affect New Videos?
+
+Indirectly. Titles set the expectation for the channel, and a back catalogue full of vague titles makes the channel look unfocused to someone browsing it. Clearing up the worst offenders is partly a channel-level signal, not just a per-video one.
+
+It also affects which videos get suggested alongside your new ones. A clear title on an old video makes it a more useful recommendation when it appears in a related rail.
+
+## Frequently Asked Questions
+
+### Does changing a title hurt a video's rankings?
+
+It can, if the old title was matching a query the new one no longer contains. Keep the searched phrase and the risk is small.
+
+### How long before I can judge a title change?
+
+Weeks, not days, and at comparable impression counts. Early numbers reflect a change in audience mix as much as the new wording.
+
+### Should I rewrite titles that already perform well?
+
+Only if something specific is wrong — a cut-off payoff, a mismatch with the thumbnail, or a query that has moved on. A title that works is not worth the risk of a rewrite.
+
+### Can I rewrite a title and thumbnail at the same time?
+
 It saves time and destroys the ability to learn. Change one, let it settle, then consider the other.
 `
   },
@@ -8316,88 +8344,88 @@ It saves time and destroys the ability to learn. Change one, let it settle, then
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Should You Update Old YouTube Thumbnails?
-
-Sometimes, and the case is stronger than most creators assume. An old video is not finished when it stops getting pushed; if it still matches what people search for, it keeps collecting impressions for years. Those impressions are being judged by a card you made when you were worse at making cards.
-
-But a swap is not free. It resets the image that has been earning whatever clicks the video currently gets, and a thin test of an old video's traffic can be noisy enough to make a good change look bad. So the question is not "could this be better?" but "is this one of the videos where the current card is actively losing clicks?"
-
-## Why Do Old Thumbnails Age Badly?
-
-Three reasons, none of them about taste.
-
-**The feed got smaller.** Cards are seen at phone size far more than they were a few years ago. Text that was legible on a desktop sidebar is a grey smear at feed size.
-
-**The style dates.** A thumbnail from four years ago carries the design language of four years ago. That reads as old content, which matters for a video that is still accurate.
-
-**The promise drifted.** Old titles and thumbnails often describe a video slightly differently from what the video now is — and often worse than how you would describe it today.
-
-## Which Videos Are Worth Revisiting?
-
-Look for videos that still get impressions but have a weak click rate. Those are the ones where the card is visibly underperforming rather than the topic.
-
-A rough filter:
-
-- **Still receiving impressions.** Check the last 90 days, not lifetime. A video that stopped getting impressions has nothing to gain.
-- **CTR below the channel's own median.** Compare against your channel, not against a public benchmark.
-- **The thumbnail fails a basic check.** Contrast, legibility at feed size, or too much text.
-
-If a video passes all three, the thumbnail is a plausible cause and a swap is worth testing. If it fails the first, leave it — replacing a thumbnail on a video nobody is shown achieves nothing.
-
-## What Actually Happens When You Change a Thumbnail?
-
-The video becomes eligible to be shown with a new image to the audiences it is currently reaching. In practice that means some of those impressions are re-evaluated with a card nobody has seen before.
-
-Two things follow. First, the change can help: a clearer card can lift the click rate among viewers who were seeing an image they had already scrolled past. Second, the first days are not a fair measurement, because the video is being shown to a different mix of people than before the swap.
-
-Treat the first week as a transition, not a verdict.
-
-## When Is a Swap a Bad Idea?
-
-When the video is still performing. A card with a healthy click rate is doing its job, and replacing it risks a period of worse performance for no gain.
-
-When the video is new. Under roughly a month, the algorithm is still testing the video with the original packaging; changing mid-test muddies what you learn.
-
-When the change is cosmetic. A slightly prettier version of the same composition will not move anything. The change has to fix a specific failure — contrast, clutter, text, or a mismatch between the card and the video.
-
-## How Do You Judge a Change Without Gambling?
-
-Compare the old and new cards directly, at the size they are actually shown, before you upload either.
-
-[[tool:thumbnail-tester|Compare the old card against the new one]]
-
-Put both through the comparison at phone size. If the new version is not clearly better on contrast and legibility, the swap is not justified — you are trading a known performer for an unknown one. If it is clearly better, the case is stronger than any single week of noisy analytics will tell you.
-
-Once you have swapped, judge it over weeks and at similar impression counts, not hours.
-
-## Should You Change Them All at Once?
-
-No. Change one, watch it, then decide whether the pattern generalises.
-
-Changing every thumbnail at once makes the channel look inconsistent in the short term, and it gives you no way to learn which changes worked. The exception is a set of videos with the same specific failure — if every card in a series has unreadable text, fixing the series at once is coherent rather than scattered.
-
-## Does a New Thumbnail Affect the Title or the Ranking?
-
-It does not change the title. It does not directly change the video's history, watch time, or the searches it matches.
-
-What changes is the click rate among the impressions it gets, and that feeds into whether the video keeps being surfaced. A thumbnail that lifts clicks on an evergreen video can keep it circulating longer; that is the whole return on the effort.
-
-## Frequently Asked Questions
-
-### Does changing an old thumbnail hurt the video?
-
-Not inherently. The risk is replacing a card that works with one that does not, which is why the comparison comes before the swap.
-
-### How old does a video need to be before you update the thumbnail?
-
-Old enough that its current performance is stable — usually several months. Newer videos are still being tested.
-
-### Will YouTube show the new thumbnail to everyone?
-
-It becomes the card for the video going forward. Existing viewers may still recognise the old one, and cached copies can linger briefly.
-
-### Should the new thumbnail match the channel's current style?
-
+## Should You Update Old YouTube Thumbnails?
+
+Sometimes, and the case is stronger than most creators assume. An old video is not finished when it stops getting pushed; if it still matches what people search for, it keeps collecting impressions for years. Those impressions are being judged by a card you made when you were worse at making cards.
+
+But a swap is not free. It resets the image that has been earning whatever clicks the video currently gets, and a thin test of an old video's traffic can be noisy enough to make a good change look bad. So the question is not "could this be better?" but "is this one of the videos where the current card is actively losing clicks?"
+
+## Why Do Old Thumbnails Age Badly?
+
+Three reasons, none of them about taste.
+
+**The feed got smaller.** Cards are seen at phone size far more than they were a few years ago. Text that was legible on a desktop sidebar is a grey smear at feed size.
+
+**The style dates.** A thumbnail from four years ago carries the design language of four years ago. That reads as old content, which matters for a video that is still accurate.
+
+**The promise drifted.** Old titles and thumbnails often describe a video slightly differently from what the video now is — and often worse than how you would describe it today.
+
+## Which Videos Are Worth Revisiting?
+
+Look for videos that still get impressions but have a weak click rate. Those are the ones where the card is visibly underperforming rather than the topic.
+
+A rough filter:
+
+- **Still receiving impressions.** Check the last 90 days, not lifetime. A video that stopped getting impressions has nothing to gain.
+- **CTR below the channel's own median.** Compare against your channel, not against a public benchmark.
+- **The thumbnail fails a basic check.** Contrast, legibility at feed size, or too much text.
+
+If a video passes all three, the thumbnail is a plausible cause and a swap is worth testing. If it fails the first, leave it — replacing a thumbnail on a video nobody is shown achieves nothing.
+
+## What Actually Happens When You Change a Thumbnail?
+
+The video becomes eligible to be shown with a new image to the audiences it is currently reaching. In practice that means some of those impressions are re-evaluated with a card nobody has seen before.
+
+Two things follow. First, the change can help: a clearer card can lift the click rate among viewers who were seeing an image they had already scrolled past. Second, the first days are not a fair measurement, because the video is being shown to a different mix of people than before the swap.
+
+Treat the first week as a transition, not a verdict.
+
+## When Is a Swap a Bad Idea?
+
+When the video is still performing. A card with a healthy click rate is doing its job, and replacing it risks a period of worse performance for no gain.
+
+When the video is new. Under roughly a month, the algorithm is still testing the video with the original packaging; changing mid-test muddies what you learn.
+
+When the change is cosmetic. A slightly prettier version of the same composition will not move anything. The change has to fix a specific failure — contrast, clutter, text, or a mismatch between the card and the video.
+
+## How Do You Judge a Change Without Gambling?
+
+Compare the old and new cards directly, at the size they are actually shown, before you upload either.
+
+[[tool:thumbnail-tester|Compare the old card against the new one]]
+
+Put both through the comparison at phone size. If the new version is not clearly better on contrast and legibility, the swap is not justified — you are trading a known performer for an unknown one. If it is clearly better, the case is stronger than any single week of noisy analytics will tell you.
+
+Once you have swapped, judge it over weeks and at similar impression counts, not hours.
+
+## Should You Change Them All at Once?
+
+No. Change one, watch it, then decide whether the pattern generalises.
+
+Changing every thumbnail at once makes the channel look inconsistent in the short term, and it gives you no way to learn which changes worked. The exception is a set of videos with the same specific failure — if every card in a series has unreadable text, fixing the series at once is coherent rather than scattered.
+
+## Does a New Thumbnail Affect the Title or the Ranking?
+
+It does not change the title. It does not directly change the video's history, watch time, or the searches it matches.
+
+What changes is the click rate among the impressions it gets, and that feeds into whether the video keeps being surfaced. A thumbnail that lifts clicks on an evergreen video can keep it circulating longer; that is the whole return on the effort.
+
+## Frequently Asked Questions
+
+### Does changing an old thumbnail hurt the video?
+
+Not inherently. The risk is replacing a card that works with one that does not, which is why the comparison comes before the swap.
+
+### How old does a video need to be before you update the thumbnail?
+
+Old enough that its current performance is stable — usually several months. Newer videos are still being tested.
+
+### Will YouTube show the new thumbnail to everyone?
+
+It becomes the card for the video going forward. Existing viewers may still recognise the old one, and cached copies can linger briefly.
+
+### Should the new thumbnail match the channel's current style?
+
 Yes, if the channel's style has changed. A refreshed card that matches nothing else on the channel fixes one problem and creates another.
 `
   },
@@ -8440,97 +8468,97 @@ Yes, if the channel's style has changed. A refreshed card that matches nothing e
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Do Your Thumbnails Work for Colour-Blind Viewers?
-
-Usually not as well as creators assume, because most thumbnails are designed on the assumption that colour differences are obvious. For a meaningful share of viewers, some of those differences are not there at all — and the parts of the card that depend on them stop working.
-
-The useful part is that the fix for colour-blind viewers is the same fix that helps everyone: do not let hue carry meaning on its own. Use lightness, shape, and position instead, and keep your colours as decoration rather than information.
-
-## Which Colour Differences Fail?
-
-Human colour vision varies, and the variations cluster around specific axes. The one that matters most for thumbnail design is the red–green axis: to some viewers, certain reds and greens look like the same muddy tone.
-
-That has a direct consequence for the most common thumbnail habits:
-
-- **A red arrow on a green background** can become an invisible arrow.
-- **Red text on a dark photograph** can lose its edge entirely.
-- **A "bad" item in red and a "good" item in green** can look like two identical items.
-- **A highlighted region in a saturated colour** can read as a slightly different grey rather than a highlight.
-
-None of these are exotic. They are the default vocabulary of YouTube packaging.
-
-## Why Do These Fail Beyond Colour-Blindness?
-
-The same weaknesses show up for everyone in conditions that are normal on YouTube:
-
-**Compression.** Thumbnails are re-encoded and shrunk. Saturated colour differences survive worse than luminance differences.
-
-**Small size.** At feed size, the eye has less spatial resolution to separate two similar tones.
-
-**Speed.** A viewer scrolling is not comparing colours carefully. They register whether something stands out, and "stands out" is mostly a lightness judgement.
-
-So designing for reduced colour perception is not a niche accommodation. It is designing for the actual viewing conditions.
-
-## What Should Carry the Meaning Instead?
-
-Luminance, shape, and position — in that order.
-
-**Luminance.** A dark subject on a light background, or the reverse, stays separable in any colour vision. This is the single most reliable separator, and it is what the contrast measurements in a thumbnail check are actually reporting.
-
-**Shape.** A circle, an arrow, a cross, a frame. Shape survives desaturation and compression, and it reads at small size when the shape is simple.
-
-**Position.** If two things are being compared, put them in fixed positions — left and right, before and after. The viewer learns the layout in one glance, and it works without any colour coding.
-
-Text labels are the bluntest and most reliable option: if the card says "before" and "after", the colour never had to do the work.
-
-## How Do You Test a Thumbnail for This?
-
-Desaturate it to greyscale and look at it at feed size. That is the whole test, and it is close to what a red–green viewer sees.
-
-If the composition still reads — the subject is clear, the text is legible, the comparison is obvious — the design does not depend on hue. If parts vanish, they were relying on colour.
-
-Then check the numbers, because "looks fine in greyscale" is a judgement and luminance is measurable.
-
-[[tool:thumbnail-analyzer|Check contrast and luminance without the colour]]
-
-The analyzer reports contrast and average luminance, which is the measurement behind whether a card survives desaturation and compression. A composition with strong luminance separation will still read in greyscale; one that only separates by hue will not.
-
-## Does This Mean Avoiding Colour?
-
-No. Colour is one of the strongest tools you have for making a card feel alive, and a channel's palette is a recognition cue.
-
-The rule is about load-bearing colour: colour can be decoration, emphasis, or brand. It should not be the only thing distinguishing two elements that need distinguishing. Add a shape or a lighter/darker value, and the colour becomes an enhancement rather than a dependency.
-
-## Does This Affect Text More Than Imagery?
-
-Text is where it usually breaks first, because text is small and thin.
-
-Red text on a dark background is the classic failure: the red is darker than it looks on a bright monitor, and at small size it loses its edges against the shadow. Yellow or white text on the same background survives, not because those colours are better but because their luminance is higher.
-
-The same applies to outlines. A thin coloured outline around text helps only if it is lighter or darker than both the text and the background. An outline in a similar tone adds visual noise and no separation.
-
-## Should This Change How You Judge a "Good" Thumbnail?
-
-It changes the order of checks. Instead of asking "does it pop?" ask "does it still read when the colour is gone?"
-
-That question catches the failures that a monitor and a good mood will hide: the arrow that is only visible in colour, the comparison that relies on red versus green, the text that is technically present and practically invisible. If the card passes it, adding colour back is a bonus rather than a rescue.
-
-## Frequently Asked Questions
-
-### How common is colour blindness?
-
-Estimates vary by population and by type, and quoting one number for all audiences is misleading. The practical point is that it is common enough to design for.
-
-### Should I avoid red and green in thumbnails?
-
-No. Avoid making red or green the only difference between two things that must be told apart.
-
-### Does a greyscale check replace a contrast check?
-
-They overlap. Greyscale shows you what a reduced-colour viewer sees; the contrast measurement tells you whether the separation is strong enough at small size. Do both.
-
-### Is this only about accessibility?
-
+## Do Your Thumbnails Work for Colour-Blind Viewers?
+
+Usually not as well as creators assume, because most thumbnails are designed on the assumption that colour differences are obvious. For a meaningful share of viewers, some of those differences are not there at all — and the parts of the card that depend on them stop working.
+
+The useful part is that the fix for colour-blind viewers is the same fix that helps everyone: do not let hue carry meaning on its own. Use lightness, shape, and position instead, and keep your colours as decoration rather than information.
+
+## Which Colour Differences Fail?
+
+Human colour vision varies, and the variations cluster around specific axes. The one that matters most for thumbnail design is the red–green axis: to some viewers, certain reds and greens look like the same muddy tone.
+
+That has a direct consequence for the most common thumbnail habits:
+
+- **A red arrow on a green background** can become an invisible arrow.
+- **Red text on a dark photograph** can lose its edge entirely.
+- **A "bad" item in red and a "good" item in green** can look like two identical items.
+- **A highlighted region in a saturated colour** can read as a slightly different grey rather than a highlight.
+
+None of these are exotic. They are the default vocabulary of YouTube packaging.
+
+## Why Do These Fail Beyond Colour-Blindness?
+
+The same weaknesses show up for everyone in conditions that are normal on YouTube:
+
+**Compression.** Thumbnails are re-encoded and shrunk. Saturated colour differences survive worse than luminance differences.
+
+**Small size.** At feed size, the eye has less spatial resolution to separate two similar tones.
+
+**Speed.** A viewer scrolling is not comparing colours carefully. They register whether something stands out, and "stands out" is mostly a lightness judgement.
+
+So designing for reduced colour perception is not a niche accommodation. It is designing for the actual viewing conditions.
+
+## What Should Carry the Meaning Instead?
+
+Luminance, shape, and position — in that order.
+
+**Luminance.** A dark subject on a light background, or the reverse, stays separable in any colour vision. This is the single most reliable separator, and it is what the contrast measurements in a thumbnail check are actually reporting.
+
+**Shape.** A circle, an arrow, a cross, a frame. Shape survives desaturation and compression, and it reads at small size when the shape is simple.
+
+**Position.** If two things are being compared, put them in fixed positions — left and right, before and after. The viewer learns the layout in one glance, and it works without any colour coding.
+
+Text labels are the bluntest and most reliable option: if the card says "before" and "after", the colour never had to do the work.
+
+## How Do You Test a Thumbnail for This?
+
+Desaturate it to greyscale and look at it at feed size. That is the whole test, and it is close to what a red–green viewer sees.
+
+If the composition still reads — the subject is clear, the text is legible, the comparison is obvious — the design does not depend on hue. If parts vanish, they were relying on colour.
+
+Then check the numbers, because "looks fine in greyscale" is a judgement and luminance is measurable.
+
+[[tool:thumbnail-analyzer|Check contrast and luminance without the colour]]
+
+The analyzer reports contrast and average luminance, which is the measurement behind whether a card survives desaturation and compression. A composition with strong luminance separation will still read in greyscale; one that only separates by hue will not.
+
+## Does This Mean Avoiding Colour?
+
+No. Colour is one of the strongest tools you have for making a card feel alive, and a channel's palette is a recognition cue.
+
+The rule is about load-bearing colour: colour can be decoration, emphasis, or brand. It should not be the only thing distinguishing two elements that need distinguishing. Add a shape or a lighter/darker value, and the colour becomes an enhancement rather than a dependency.
+
+## Does This Affect Text More Than Imagery?
+
+Text is where it usually breaks first, because text is small and thin.
+
+Red text on a dark background is the classic failure: the red is darker than it looks on a bright monitor, and at small size it loses its edges against the shadow. Yellow or white text on the same background survives, not because those colours are better but because their luminance is higher.
+
+The same applies to outlines. A thin coloured outline around text helps only if it is lighter or darker than both the text and the background. An outline in a similar tone adds visual noise and no separation.
+
+## Should This Change How You Judge a "Good" Thumbnail?
+
+It changes the order of checks. Instead of asking "does it pop?" ask "does it still read when the colour is gone?"
+
+That question catches the failures that a monitor and a good mood will hide: the arrow that is only visible in colour, the comparison that relies on red versus green, the text that is technically present and practically invisible. If the card passes it, adding colour back is a bonus rather than a rescue.
+
+## Frequently Asked Questions
+
+### How common is colour blindness?
+
+Estimates vary by population and by type, and quoting one number for all audiences is misleading. The practical point is that it is common enough to design for.
+
+### Should I avoid red and green in thumbnails?
+
+No. Avoid making red or green the only difference between two things that must be told apart.
+
+### Does a greyscale check replace a contrast check?
+
+They overlap. Greyscale shows you what a reduced-colour viewer sees; the contrast measurement tells you whether the separation is strong enough at small size. Do both.
+
+### Is this only about accessibility?
+
 No. The same design survives compression, small renders and fast scrolling better, which is every viewer's experience.
 `
   },
@@ -8573,92 +8601,96 @@ No. The same design survives compression, small renders and fast scrolling bette
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Should YouTube Titles Be in All Caps?
-
-Usually not the whole title, and sometimes one word. Caps change how loud a title feels, not how clear it is, and at the size a title is actually read they can make it harder to parse.
-
-The reason is mechanical. Uppercase letters have a uniform height, which removes the shape variation that helps a reader recognise words quickly. A short caps phrase is a block that reads at a glance. A long caps sentence is a wall of identical rectangles.
-
-## Why Do Caps Feel Stronger?
-
-Because they are visually heavier. Uppercase takes more ink, more width and more vertical space for the same words, so an all-caps title has more mass on the card than a sentence-case one.
-
-That weight is real, and it does work at small size — in one specific place: a short emphasis. One or two words in caps, inside a sentence, reads as a shout. The whole sentence in caps reads as a wall, and a wall is easier to skip than a shout.
-
-## Where Does Uppercase Help?
-
-Three places, all narrow:
-
-**A single emphasis word.** "I QUIT" inside a longer title draws the eye to the two words that carry the stakes.
-
-**A category label.** A short all-caps prefix can function like a tab: "REVIEW: ..." or "UPDATE: ...". It is a signpost, not a sentence.
-
-**A number-and-noun hook.** "3 MISTAKES" works in caps because it is short, punchy and has one idea. Expand it to "THREE MISTAKES I MADE IN MY FIRST YEAR OF FILMING" and the advantage disappears.
-
-The common thread is length. Caps scale badly.
-
-## Where Do Caps Hurt?
-
-Long titles, for three reasons.
-
-**Reading speed.** Mixed case gives each word a distinct silhouette; uniform-height caps slow recognition, especially for words the viewer has not predicted.
-
-**Truncation.** Uppercase letters are wider than their lowercase equivalents, so the same sentence takes more horizontal space. On mobile, where the title is cut at a fixed width, an all-caps title loses more of its meaning to the cut than the same words in sentence case.
-
-**Tone.** Sustained caps read as urgency or anger. For a channel that is not about either, it makes every video sound like an announcement.
-
-There is also a practical issue: screen readers and accessibility tools may spell out or emphasise capitalised text depending on settings, so a fully capitalised title can be harder to listen to.
-
-## Does Capitalisation Affect Search?
-
-YouTube does not treat capitalisation as a ranking signal, so "HOW TO EDIT" and "How to edit" match the same queries. The effect is entirely on the viewer: how quickly the title is read, how much of it survives the cut, and how it sounds.
-
-That means there is no SEO argument for caps. The decision is about legibility and tone.
-
-## What Should You Use Instead?
-
-Sentence case with a short caps phrase if you need emphasis. That gives you the weight where it matters without turning the whole title into a block.
-
-A useful pattern is a specific claim in sentence case plus one caps element:
-
-- "I quit my job to edit full time" → the emphasis is implied, not shouted.
-- "I QUIT: what happened to my editing work" → one shout, one explanation.
-
-The second is not better because of the caps; it is better because the caps mark the part that carries the stakes, and the rest of the title does the explaining.
-
-## How Do You Check Whether Caps Are Working?
-
-Look at the title at mobile width and check two things: how much of it survives, and whether the emphasis still lands.
-
-[[tool:title-analyzer|See where the caps version gets cut off]]
-
-The analyzer previews the mobile cutoff and reports length and word count, so you can compare the caps and sentence-case versions directly. If the caps version loses its payoff to the cut, the emphasis has cost you the thing it was meant to emphasise.
-
-Then read it aloud. If it sounds like a headline being shouted at you, it probably is.
-
-## Is Title Case Better Than Sentence Case?
-
-For YouTube, sentence case tends to read more naturally and takes less space. Title Case — capitalising every major word — adds width without adding meaning, and it is the convention of publications rather than of speech.
-
-The exception is a channel whose voice is deliberately formal or editorial. Even then, the gain is stylistic, not functional.
-
-## Frequently Asked Questions
-
-### Do capital letters get more clicks?
-
-There is no reliable evidence that they do, and they make a title longer and slower to read. Any effect is likely to come from emphasis on the right word, not from caps as a style.
-
-### Should I capitalise the first word only?
-
-Sentence case capitalises the first word and proper nouns. That is the most readable default for a title that has to survive a small render.
-
-### Can I use caps for one word to add emphasis?
-
-Yes, and it is the most defensible use. Keep it to one or two words that carry the stakes.
-
-### Does YouTube punish all-caps titles?
-
+## Should YouTube Titles Be in All Caps?
+
+Usually not the whole title, and sometimes one word. Caps change how loud a title feels, not how clear it is, and at the size a title is actually read they can make it harder to parse.
+
+The reason is mechanical. Uppercase letters have a uniform height, which removes the shape variation that helps a reader recognise words quickly. A short caps phrase is a block that reads at a glance. A long caps sentence is a wall of identical rectangles.
+
+## Why Do Caps Feel Stronger?
+
+Because they are visually heavier. Uppercase takes more ink, more width and more vertical space for the same words, so an all-caps title has more mass on the card than a sentence-case one.
+
+That weight is real, and it does work at small size — in one specific place: a short emphasis. One or two words in caps, inside a sentence, reads as a shout. The whole sentence in caps reads as a wall, and a wall is easier to skip than a shout.
+
+## Where Does Uppercase Help?
+
+Three places, all narrow:
+
+**A single emphasis word.** "I QUIT" inside a longer title draws the eye to the two words that carry the stakes.
+
+**A category label.** A short all-caps prefix can function like a tab: "REVIEW: ..." or "UPDATE: ...". It is a signpost, not a sentence.
+
+**A number-and-noun hook.** "3 MISTAKES" works in caps because it is short, punchy and has one idea. Expand it to "THREE MISTAKES I MADE IN MY FIRST YEAR OF FILMING" and the advantage disappears.
+
+The common thread is length. Caps scale badly.
+
+## Where Do Caps Hurt?
+
+Long titles, for three reasons.
+
+**Reading speed.** Mixed case gives each word a distinct silhouette; uniform-height caps slow recognition, especially for words the viewer has not predicted.
+
+**Truncation.** Uppercase letters are wider than their lowercase equivalents, so the same sentence takes more horizontal space. On mobile, where the title is cut at a fixed width, an all-caps title loses more of its meaning to the cut than the same words in sentence case.
+
+**Tone.** Sustained caps read as urgency or anger. For a channel that is not about either, it makes every video sound like an announcement.
+
+There is also a practical issue: screen readers and accessibility tools may spell out or emphasise capitalised text depending on settings, so a fully capitalised title can be harder to listen to.
+
+## Does Capitalisation Affect Search?
+
+YouTube does not treat capitalisation as a ranking signal, so "HOW TO EDIT" and "How to edit" match the same queries. The effect is entirely on the viewer: how quickly the title is read, how much of it survives the cut, and how it sounds.
+
+That means there is no SEO argument for caps. The decision is about legibility and tone.
+
+## What Should You Use Instead?
+
+Sentence case with a short caps phrase if you need emphasis. That gives you the weight where it matters without turning the whole title into a block.
+
+A useful pattern is a specific claim in sentence case plus one caps element:
+
+- "I quit my job to edit full time" → the emphasis is implied, not shouted.
+- "I QUIT: what happened to my editing work" → one shout, one explanation.
+
+The second is not better because of the caps; it is better because the caps mark the part that carries the stakes, and the rest of the title does the explaining.
+
+## How Do You Check Whether Caps Are Working?
+
+Look at the title at mobile width and check two things: how much of it survives, and whether the emphasis still lands.
+
+[[tool:title-analyzer|See where the caps version gets cut off]]
+
+The analyzer previews the mobile cutoff and reports length and word count, so you can compare the caps and sentence-case versions directly. If the caps version loses its payoff to the cut, the emphasis has cost you the thing it was meant to emphasise.
+
+Then read it aloud. If it sounds like a headline being shouted at you, it probably is.
+
+## Is Title Case Better Than Sentence Case?
+
+For YouTube, sentence case tends to read more naturally and takes less space. Title Case — capitalising every major word — adds width without adding meaning, and it is the convention of publications rather than of speech.
+
+The exception is a channel whose voice is deliberately formal or editorial. Even then, the gain is stylistic, not functional.
+
+## Frequently Asked Questions
+
+### Do capital letters get more clicks?
+
+There is no reliable evidence that they do, and they make a title longer and slower to read. Any effect is likely to come from emphasis on the right word, not from caps as a style.
+
+### Should I capitalise the first word only?
+
+Sentence case capitalises the first word and proper nouns. That is the most readable default for a title that has to survive a small render.
+
+### Can I use caps for one word to add emphasis?
+
+Yes, and it is the most defensible use. Keep it to one or two words that carry the stakes.
+
+### Does YouTube punish all-caps titles?
+
 No. There is no penalty; the cost is readability and space, not ranking.
+
+### Should YouTube be capitalized?
+
+If you mean the platform's name — yes, always: YouTube is a proper noun and keeps its capitals wherever it appears. If you mean every word of your title — no. Sentence case, capitalising the first word and proper nouns, is the most readable default at feed size; caps earn their place on one emphasis word, not across the line.
 `
   },
   {
@@ -8701,96 +8733,96 @@ No. There is no penalty; the cost is readability and space, not ranking.
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## Should You Use Emojis in YouTube Titles?
-
-Sometimes one, rarely more than one, and almost never as decoration. An emoji in a title is a trade: it buys tone and visual interruption, and it pays with horizontal space in the exact place the promise needs to be.
-
-That trade is usually bad when the emoji is generic and good when it carries specific meaning the words would need several characters to explain. The test is the same as for any other element: is it doing work, or taking up room?
-
-## What Does an Emoji Actually Do in a Title?
-
-Three things, and only one of them is about meaning.
-
-**It adds tone.** A single emoji sets a register — playful, urgent, calm — faster than punctuation can.
-
-**It breaks the pattern.** In a feed of text, a small graphic interrupts the scan. That is attention, not comprehension.
-
-**It replaces words.** A box for "unboxing", a clock for "in 24 hours", a fire for "this went well". When the replacement is unambiguous, the emoji is efficient. When it is not, the viewer has to guess, and guessing costs more than the word would have.
-
-## What Does It Cost?
-
-Width, and width is the scarcest resource in a mobile title.
-
-Titles are cut at a fixed number of lines, not characters, and an emoji occupies roughly the space of a character or two plus spacing. On a title that is already near the cut, adding an emoji can push the payoff past the visible edge. The emoji survives; the thing it was introducing does not.
-
-There is a second cost: consistency of rendering. Emoji are drawn by the operating system. The same sequence can look different on iOS, Android, Windows and in a browser, and some combinations render as separate glyphs rather than one. A title that depends on a specific emoji's appearance is depending on the viewer's device.
-
-## When Is One Emoji Worth It?
-
-Three cases hold up:
-
-**A series or format marker.** One consistent emoji at the start of every episode in a series is a scannable label. Regular viewers learn it, and it costs one position.
-
-**A number-plus-emoji hook.** A fire emoji before "3 Fixes" reads as a single unit. The emoji amplifies a short, specific phrase rather than replacing a long one.
-
-**A tone signal where the topic is ambiguous.** A title that could read as either serious or playful can be pointed in one direction with a single character.
-
-In each case the emoji is at the start, it is consistent, and the rest of the title still works without it.
-
-## When Do Emojis Hurt?
-
-**Rows of them.** Two or three emoji in a title turn it into a decoration and push the actual words off the visible area. The viewer sees symbols, not a promise.
-
-**A substitute for the hook.** An emoji cannot make a vague title specific. "You Won't Believe This" with a shocked face is still vague; the emoji just makes the vagueness louder.
-
-**Mid-title.** An emoji in the middle of a sentence interrupts reading, and it is the first thing to be mangled by truncation.
-
-**In serious topics.** A playful emoji on a video about a mistake, a loss, or a technical failure sets the wrong tone, and tone is harder to fix than wording.
-
-## Does the Emoji Affect Search?
-
-Not in the way creators often hope. YouTube matches the words in the title; an emoji is not a keyword, and it does not help a query match better.
-
-It can affect the title's readability to a search engine in the sense that it adds tokens that are not words. The practical consequence is that the emoji occupies space that could have held a searchable phrase.
-
-## What About Accessibility?
-
-Screen readers handle emoji inconsistently. Some announce the emoji's full name — "fire" — others skip it, and a row of them can produce a string of unrelated words. For a viewer using a screen reader, an emoji-heavy title is noisier than a plain one.
-
-That is not a reason to avoid all emoji. It is a reason to keep them rare and to make sure the title still makes sense if they are read aloud or ignored entirely.
-
-## How Do You Check Whether the Emoji Fits?
-
-Two checks, both quick.
-
-First, remove it and read the title. If the title is unchanged in meaning and only slightly less lively, the emoji was decoration. If the specific thing it signalled is now missing, it was doing work.
-
-Second, look at the title at mobile width with the emoji in place.
-
-[[tool:title-analyzer|Check whether the emoji pushed the promise off-screen]]
-
-The analyzer previews the cutoff and reports length, so you can see whether the emoji consumed the space the payoff needed. An emoji that survives while the promise is cut is the worst of both outcomes.
-
-## Should the Thumbnail Use the Same Emoji?
-
-No. The thumbnail and the title are two surfaces; repeating an emoji on both wastes one of them. If the emoji is the visual hook, let the thumbnail carry it and keep the title plain. If the emoji is a series marker, it belongs in the title where it can be scanned consistently.
-
-## Frequently Asked Questions
-
-### Do emojis in titles increase click-through rate?
-
-There is no reliable evidence either way, and results vary by audience and by whether the emoji fits the channel's tone. Treat it as a style choice, not a lever.
-
-### How many emojis are too many?
-
-More than one, in most titles. A single emoji can be a label; several are decoration and cost space.
-
-### Do emojis count toward the character limit?
-
-The title limit counts characters, and an emoji is one or more characters depending on the glyph. They also take visible width, which matters more than the raw count.
-
-### Are emojis unprofessional?
-
+## Should You Use Emojis in YouTube Titles?
+
+Sometimes one, rarely more than one, and almost never as decoration. An emoji in a title is a trade: it buys tone and visual interruption, and it pays with horizontal space in the exact place the promise needs to be.
+
+That trade is usually bad when the emoji is generic and good when it carries specific meaning the words would need several characters to explain. The test is the same as for any other element: is it doing work, or taking up room?
+
+## What Does an Emoji Actually Do in a Title?
+
+Three things, and only one of them is about meaning.
+
+**It adds tone.** A single emoji sets a register — playful, urgent, calm — faster than punctuation can.
+
+**It breaks the pattern.** In a feed of text, a small graphic interrupts the scan. That is attention, not comprehension.
+
+**It replaces words.** A box for "unboxing", a clock for "in 24 hours", a fire for "this went well". When the replacement is unambiguous, the emoji is efficient. When it is not, the viewer has to guess, and guessing costs more than the word would have.
+
+## What Does It Cost?
+
+Width, and width is the scarcest resource in a mobile title.
+
+Titles are cut at a fixed number of lines, not characters, and an emoji occupies roughly the space of a character or two plus spacing. On a title that is already near the cut, adding an emoji can push the payoff past the visible edge. The emoji survives; the thing it was introducing does not.
+
+There is a second cost: consistency of rendering. Emoji are drawn by the operating system. The same sequence can look different on iOS, Android, Windows and in a browser, and some combinations render as separate glyphs rather than one. A title that depends on a specific emoji's appearance is depending on the viewer's device.
+
+## When Is One Emoji Worth It?
+
+Three cases hold up:
+
+**A series or format marker.** One consistent emoji at the start of every episode in a series is a scannable label. Regular viewers learn it, and it costs one position.
+
+**A number-plus-emoji hook.** A fire emoji before "3 Fixes" reads as a single unit. The emoji amplifies a short, specific phrase rather than replacing a long one.
+
+**A tone signal where the topic is ambiguous.** A title that could read as either serious or playful can be pointed in one direction with a single character.
+
+In each case the emoji is at the start, it is consistent, and the rest of the title still works without it.
+
+## When Do Emojis Hurt?
+
+**Rows of them.** Two or three emoji in a title turn it into a decoration and push the actual words off the visible area. The viewer sees symbols, not a promise.
+
+**A substitute for the hook.** An emoji cannot make a vague title specific. "You Won't Believe This" with a shocked face is still vague; the emoji just makes the vagueness louder.
+
+**Mid-title.** An emoji in the middle of a sentence interrupts reading, and it is the first thing to be mangled by truncation.
+
+**In serious topics.** A playful emoji on a video about a mistake, a loss, or a technical failure sets the wrong tone, and tone is harder to fix than wording.
+
+## Does the Emoji Affect Search?
+
+Not in the way creators often hope. YouTube matches the words in the title; an emoji is not a keyword, and it does not help a query match better.
+
+It can affect the title's readability to a search engine in the sense that it adds tokens that are not words. The practical consequence is that the emoji occupies space that could have held a searchable phrase.
+
+## What About Accessibility?
+
+Screen readers handle emoji inconsistently. Some announce the emoji's full name — "fire" — others skip it, and a row of them can produce a string of unrelated words. For a viewer using a screen reader, an emoji-heavy title is noisier than a plain one.
+
+That is not a reason to avoid all emoji. It is a reason to keep them rare and to make sure the title still makes sense if they are read aloud or ignored entirely.
+
+## How Do You Check Whether the Emoji Fits?
+
+Two checks, both quick.
+
+First, remove it and read the title. If the title is unchanged in meaning and only slightly less lively, the emoji was decoration. If the specific thing it signalled is now missing, it was doing work.
+
+Second, look at the title at mobile width with the emoji in place.
+
+[[tool:title-analyzer|Check whether the emoji pushed the promise off-screen]]
+
+The analyzer previews the cutoff and reports length, so you can see whether the emoji consumed the space the payoff needed. An emoji that survives while the promise is cut is the worst of both outcomes.
+
+## Should the Thumbnail Use the Same Emoji?
+
+No. The thumbnail and the title are two surfaces; repeating an emoji on both wastes one of them. If the emoji is the visual hook, let the thumbnail carry it and keep the title plain. If the emoji is a series marker, it belongs in the title where it can be scanned consistently.
+
+## Frequently Asked Questions
+
+### Do emojis in titles increase click-through rate?
+
+There is no reliable evidence either way, and results vary by audience and by whether the emoji fits the channel's tone. Treat it as a style choice, not a lever.
+
+### How many emojis are too many?
+
+More than one, in most titles. A single emoji can be a label; several are decoration and cost space.
+
+### Do emojis count toward the character limit?
+
+The title limit counts characters, and an emoji is one or more characters depending on the glyph. They also take visible width, which matters more than the raw count.
+
+### Are emojis unprofessional?
+
 Only when they contradict the channel's register. A consistent emoji used as a series marker reads as a system, not as slang.
 `
   },
