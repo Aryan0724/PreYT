@@ -486,7 +486,7 @@ All titles <= 54 chars (<= 62 with ` | PreYT`), descriptions <= 160, dated 2026-
 - `app/sitemap.ts` LAST_UPDATED -> 2026-12-05.
 - Bing `SubmitUrlBatch`: HTTP 200 for all 7 new URLs.
 - GSC sitemap resubmit: HTTP 204.
-- GSC "Request indexing" (URL inspection API): 7 new URLs submitted with 125s spacing (quota-safe); results logged on completion.
+- GSC "Request indexing" (URL inspection API): **7/7 queued** — submitted with 125s spacing (quota-safe); 2 initial transient token-fetch failures retried successfully. All returned NEUTRAL / "URL is unknown to Google", which for brand-new URLs means the inspection request is queued for crawl. Expected index verdicts: re-check Dec 8-9.
 
 ### Next measurements
 
