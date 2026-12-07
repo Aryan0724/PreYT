@@ -508,3 +508,77 @@ Fixes (both keep query-first + answer/tail inside 50 chars):
 Built clean, pushed, live at 21:13 IST (verified `<title>` on both URLs).
 
 **Query-family evidence supporting the CTR work (7d):** "best time to upload..." = 55+ distinct query variants, ~150+ impressions, **0 clicks**, mostly pos 6-10; "audience retention..." = ~17 imp, 0 clicks, pos 15-21; brand "preyt" = 39 imp / 8 clicks (20.5% CTR). Non-brand CTR is the lever, and page-1 position + untruncated answer-first titles are the two controllable inputs.
+
+## 2026-12-07 - Root cause of the invisible CTR pass: stale sitemap `lastmod` blocked re-crawl (commit `6efa5f7`)
+
+User reported blog CTR still ~0.5%, not the 1% target. Pulled fresh GSC (data through Dec 5) and ran a page/query/headroom diagnostic, then audited the live SERPs in Chrome. The diagnosis changed substantially.
+
+### 1. Where CTR actually sits (GSC, Dec 1-7)
+
+| Segment | Impressions | Clicks | CTR |
+|---|---|---|---|
+| Site | 7,860 | 35 | 0.45% |
+| Blog | 7,586 | 29 | 0.38% |
+| **Top-2 mega pages** | **5,269** | **7** | **0.13%** |
+| **All other blog pages** | **2,317** | **22** | **0.95%** |
+| Tools | 161 | 1 | 0.62% |
+| Other (home, etc.) | 113 | 5 | 4.42% |
+
+The blog is perfectly bifurcated. **Non-mega pages are already at 0.95% - essentially the target.** The two mega pages carry **69.5% of all blog impressions at 0.13%** and are the entire gap.
+
+**Decisive arithmetic:** with mega at 0.13% and non-mega at 0.95%, growing the non-mega pages *cannot* reach 1% - the weighted average is bounded above by 0.95% no matter how many non-mega impressions are added. Solving `(7 + 0.0095N) / (5269 + N) = 0.01` yields a negative N. **1% requires the mega pages to improve; there is no other path.**
+
+Daily: Nov 30 0.20% - Dec 1 0.56% - Dec 2 0.77% - Dec 3 0.34% - Dec 4 0.26% - Dec 5 0.32%. Position steady at 7.9-9.3, so the drop is CTR, not ranking.
+
+### 2. Why the Dec 5 fixes never took effect
+
+GSC URL inspection on the mega pages returned **`lastCrawlTime` = 2026-11-16 and 2026-12-01** - both *before* the Dec 5 commits. Google's index still held pre-fix titles: the live SERP rendered **"Best Time to Upload on YouTube (2026): 6-9 PM IST"**, a string deleted back in commit `e29acd0`, and `6-9 PM IST` appears nowhere in the current source (verified: 0 occurrences in `lib/blog-data.ts`).
+
+Root cause: `app/sitemap.ts` derives blog `lastmod` from `post.updatedAt || post.publishedAt`. **35 of the 50 posts whose titles/descriptions were rewritten on Dec 5 had no `updatedAt` at all**, and the rest kept pre-change dates - so the sitemap told Google those URLs last changed Oct 18 - Nov 30. Google had no reason to re-crawl, and every title/description fix from Dec 5 was invisible.
+
+Live sitemap before the fix reported the mega pages as `lastmod=2026-11-07` / `2026-11-05`.
+
+### 3. Fix shipped - commit `6efa5f7` (1 file, `lib/blog-data.ts` only)
+
+Set `updatedAt = 2026-12-05` (the date the content genuinely changed) on **84 posts** across all five Dec 5 commits: `66ff55d` (29), `884354f` (2), `36c4bbb` (14 content/FAQ changes), `5cb9e72` (48), `f54f867` (6 custom `page.tsx`). 35 inserted, 15+ bumped from older dates, remainder already current.
+
+- **Guardrail held:** the diff was programmatically verified to contain *zero* non-`updatedAt` lines. No title, description, or content line changed, so the Dec 9 freeze on mega-page and Dec-5-touched slugs is intact - `updatedAt` feeds only sitemap `lastmod` and JSON-LD `dateModified`, and neither is rendered in the page body (verified: 0 occurrences of "Updated on"/"Last updated" in rendered HTML).
+- Build clean (153 routes). Temp `distDir` toggle reverted; `next.config.ts` back to user-WIP only (PostHog rewrites never staged).
+- **Live sitemap: 53 -> 129 URLs at `lastmod=2026-12-05`**, including all three mega pages and every custom/vs page.
+- GSC sitemap resubmit: **HTTP 204**, `isPending: true`, 0 warnings, 0 errors.
+
+### 4. Recrawl confirmed working
+
+URL inspection re-issued on the mega pages: **`what-is-a-good-audience-retention-rate-on-youtube` now reports `lastCrawlTime = 2026-12-07T03:57`** (today). The other two are queued from the same batch. Inspect requests are asynchronous - the response reflects pre-crawl state, which is why `lastCrawlTime` looked unchanged immediately after.
+
+### 5. Structural ceiling confirmed: AI Overview
+
+Tested AI Overview presence across ~45 queries in Chrome (agent tab, `ctr-audit` group):
+
+- **All 10 of the top-impression queries have an AI Overview** (e.g. `does youtube show who watched your video` 93 imp, `best time to upload video on youtube` 90 imp). Reddit/Quora occupy the top organic slots on nearly every one.
+- On `can you see who viewed your youtube video` PreYT is absent from page 1 entirely; on `best time to upload...` Google renders ~11th with an AI Overview above.
+- **PreYT is cited in zero AI Overviews tested** (sources were echovox.in, lifewire, descript, reddit, quora, youtube, buffer, seekho).
+- Per-page: `who-viewed` = 181 queries with **0 clicks on every one**, including 50 impressions at positions 4-6. Zero-click at position 4-6 is the AI Overview signature, not a snippet problem.
+- **Tool-intent queries with NO AI Overview are where clicks still exist** - but PreYT ranks -1 on all of them: `youtube title character counter`, `youtube thumbnail preview tool`, `youtube hook checker`, `thumbnail contrast checker`, `youtube title truncation checker`. This is the one query class not structurally blocked.
+
+### 6. Indexing gaps found
+
+- **"URL is unknown to Google"** (not indexed): `/youtube-title-character-counter`, `/youtube-title-length-checker`, `/vs/1of10`, plus 5 custom blog pages. All are `200`, `index,follow`, self-canonical, 690-829 words, linked from the homepage, and present in the sitemap - no technical block, only crawl delay. Inspect re-issued; now covered by the Dec 5 `lastmod` + resubmit.
+- **Cannibalization:** `/youtube-title-character-counter` and `/blog/youtube-title-character-counter` are both working counters with FAQ schema, both self-canonical, both targeting the same keyword. Google indexed only the `/blog/` version (crawled Dec 4) and ignores the root tool page. Worth consolidating - but **GSC shows 0 impressions for the entire character/length/counter/truncation query family since Oct 1**, so it is not a this-week CTR lever. Deferred.
+- `site:` returns only ~10 URLs (a sample, not an index check); the mega pages are provably indexed since they rank.
+
+### 7. Other checks (all clean)
+
+- TTFB 77-342 ms across mega pages and homepage; ~100-120 KB HTML; all `<img>` have alt; 11-19 internal blog links per page.
+- Meta descriptions present and well-formed on all tested pages (127-163 chars).
+- JSON-LD `@graph` unwrapped correctly: BlogPosting + BreadcrumbList + FAQPage (11/7/7 Q&As on the mega pages). Google surfaces only Breadcrumbs - FAQ rich results are restricted to major sites since 2023, so FAQ schema is for AI/extractability, not rich results.
+- Final live verification of 8 key URLs: 7/8 pass all checks. **1 pre-existing issue:** `/blog/what-is-a-good-audience-retention-rate-on-youtube` description is 163 chars (3 over the 160 limit) - pre-dates this work and the page is a frozen mega page, so noted for the Dec 9 pass rather than touched now.
+
+### Next measurements
+
+- **Dec 8-9:** confirm `lastCrawlTime` advanced on the two remaining mega pages; re-read CTR on the 13 retitle pages + 2 mega pages + 5 FAQ pages; do not touch pages already >5% CTR.
+- **Dec 9:** trim the retention description to <=160 (freeze lifts).
+- Re-test whether Google now renders the current titles instead of the deleted `6-9 PM IST`.
+- Tool-page impressions: first expected after indexing; check Dec 9-12.
+- Backlinks/authority remain the user's own lever for displacing Reddit/Quora and reaching AI Overview citation.
+
