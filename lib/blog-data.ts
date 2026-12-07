@@ -174,7 +174,7 @@ No. PreYT works before upload. YouTube Analytics tells you what happened after. 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-29",
-    updatedAt: "2026-11-29",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -268,7 +268,7 @@ Both. The counter tells you the length; the preview tells you whether the meanin
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-11-29",
-    updatedAt: "2026-11-29",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -370,7 +370,7 @@ No. It finds mechanical problems you can fix before upload. Performance still de
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-29",
-    updatedAt: "2026-11-29",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -568,7 +568,7 @@ It can flag repetition, length and where the mobile cut lands. Judgement about w
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-11-28",
+    updatedAt: "2026-12-05",
     readTime: "4 min read",
     author: {
       name: "PreYT Research Team",
@@ -628,7 +628,7 @@ Claim the handle, front-load the name in the About section and titles, use one s
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-10-25",
-    updatedAt: "2026-10-29",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -740,7 +740,7 @@ Use the [YouTube Title Analyzer](/youtube-title-analyzer) to preview length and 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-10-24",
-    updatedAt: "2026-10-29",
+    updatedAt: "2026-12-05",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -856,7 +856,7 @@ Use the [Feed Preview](/tools/youtube-feed-preview) to see the thumbnail in cont
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-10-23",
-    updatedAt: "2026-10-29",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -988,7 +988,7 @@ Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare drafts and the 
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-10-22",
-    updatedAt: "2026-10-29",
+    updatedAt: "2026-12-05",
     readTime: "8 min read",
     author: {
       name: "PreYT Research Team",
@@ -1115,7 +1115,7 @@ Yes. The [Content Gap Finder](/youtube-content-gap-finder) helps surface underse
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-10-21",
-    updatedAt: "2026-10-29",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -1225,6 +1225,7 @@ Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare two versions, o
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-10-20",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -1344,6 +1345,7 @@ Start with the [Title Analyzer](/youtube-title-analyzer), [Thumbnail Analyzer](/
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-10-18",
+    updatedAt: "2026-12-05",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -1463,6 +1465,7 @@ Paste the title into the [YouTube Title Analyzer](/youtube-title-analyzer) and c
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-10-15",
+    updatedAt: "2026-12-05",
     readTime: "8 min read",
     author: {
       name: "PreYT Research Team",
@@ -1575,6 +1578,7 @@ You can speed it up with tools. PreYT's [Content Gap Finder](/youtube-content-ga
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
     publishedAt: "2026-10-12",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -1681,6 +1685,7 @@ Use clear keywords where they fit naturally, then test the title and thumbnail f
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-01",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -1866,6 +1871,7 @@ The same logic applies: you can change titles any time, and historically express
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-02",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -2023,6 +2029,7 @@ Neither directly. Impressions follow from packaging performance combined with re
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
+    updatedAt: "2026-12-05",
     readTime: "8 min read",
     author: {
       name: "PreYT Research Team",
@@ -2185,6 +2192,7 @@ Three or more similarly configured videos sharing the same analytics profile is 
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-11-03",
+    updatedAt: "2026-12-05",
     readTime: "8 min read",
     author: {
       name: "PreYT Research Team",
@@ -2312,6 +2320,7 @@ Yes — the ratio needs only public surface data: recent videos, their view coun
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -2451,6 +2460,7 @@ Because the test it ran stayed small, or it narrowed. Every upload starts with a
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -2569,6 +2579,7 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-05",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -2711,6 +2722,7 @@ The same rule as everywhere else: shortly before your own audience's active hour
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-05",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -2849,6 +2861,7 @@ By shape, not by the average. A steep opening cliff in the first 30 seconds mean
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-07",
+    updatedAt: "2026-12-05",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -2995,6 +3008,7 @@ No person-level trace either. Studio shows that a view arrived from "External" �
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-07",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -3105,6 +3119,7 @@ Forced gates (subscribe-to-continue editing tactics, members-only cliffhangers) 
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-09",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -3207,6 +3222,7 @@ Not during the manual phase. One promise, one audience, one binge chain — a se
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-09",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -3316,6 +3332,7 @@ Marginal at best. Tags matter little to modern distribution; a slow start lives 
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-10",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -3427,6 +3444,7 @@ Experience accelerates two things — access to your own comment demand (you've 
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-10",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -3534,6 +3552,7 @@ Different surface, different counting behavior — Shorts metrics describe swipe
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -3650,6 +3669,7 @@ Because impressions measure *offering*, and CTR measures *card quality relative 
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -3757,6 +3777,7 @@ Run the diagnostic in this order: filter impressions by traffic source, read whi
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -3947,6 +3968,7 @@ Almost never broken; usually a stage transition. An early spike (one viral card,
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-18",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4031,6 +4053,7 @@ No. It draws the image to a canvas in your browser and measures it locally. Only
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-18",
+    updatedAt: "2026-12-05",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -4114,6 +4137,7 @@ It removes compression artifacts but not the common cause — detail density. Ex
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-19",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4196,6 +4220,7 @@ No. Too-short titles often lack enough context to earn a click from cold audienc
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-19",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4287,6 +4312,7 @@ Yes. The embedded analyzer samples your image in the browser and reports a focal
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-20",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4393,6 +4419,7 @@ Treat small moves as noise. Change one thing, re-run, and look for a change larg
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-20",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4496,6 +4523,7 @@ Whether an account is required, whether uploads are retained, what the privacy p
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-22",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4700,6 +4728,7 @@ Only if the difference is large and you can point to the property that changed. 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-22",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4799,6 +4828,7 @@ Often yes, when the text sits over a busy or variable background. A tight shadow
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-22",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4898,6 +4928,7 @@ No. It shows how the image is rendered on one display. Performance still depends
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-23",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -5005,6 +5036,7 @@ There is no single correct length, but the important part should land early beca
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-23",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -5214,6 +5246,7 @@ No. A list is a legitimate format. The weakness is not the list; it is a list wi
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-23",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -5551,6 +5584,7 @@ Two or three is enough for a directional signal. More people give you a clearer 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-24",
+    updatedAt: "2026-12-05",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -5657,6 +5691,7 @@ Avoid it. The bottom-right corner is where YouTube places the duration. An annot
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-24",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -5767,6 +5802,7 @@ Only if it does not take space from the subject. Many channels rely on the feed'
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-24",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -5890,6 +5926,7 @@ There is no direct penalty for using them. The risk is legibility: if the effect
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-24",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -6005,6 +6042,7 @@ They can help a viewer decide quickly whether the video is about a person and a 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-25",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -6233,6 +6271,7 @@ It consumes characters, so yes, indirectly. A colon or dash can be the differenc
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-25",
+    updatedAt: "2026-12-05",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -6466,6 +6505,7 @@ Often. A simplified or blurred background increases separation and reduces noise
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-25",
+    updatedAt: "2026-12-05",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -6816,6 +6856,7 @@ It can help retention among the few returning viewers, but it does little for di
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-11-26",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -6942,6 +6983,7 @@ Long enough for a handful of videos to collect impressions and comments. One upl
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-26",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -7302,6 +7344,7 @@ Only when it is unreadable or when it repeats the title. Text that adds a specif
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -7428,6 +7471,7 @@ At the end, conventionally, because the hook should come first. At the start onl
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -7562,6 +7606,7 @@ They can bring reach, but the audience they bring is not automatically the audie
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -7689,6 +7734,7 @@ Yes — be specific about the situation and general about the audience. "How to 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -7809,6 +7855,7 @@ Usually yes. The thumbnail is doing its job and the promise is not being kept, s
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -7927,6 +7974,7 @@ Usually yes, because the home feed gives it more room. The reverse is not true, 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8064,6 +8112,7 @@ Only if "the same" means the same composition with a different face. If they sha
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8184,6 +8233,7 @@ No. Format should follow the video. Consistency in tone and specificity matters 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8312,6 +8362,7 @@ It saves time and destroys the ability to learn. Change one, let it settle, then
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8436,6 +8487,7 @@ Yes, if the channel's style has changed. A refreshed card that matches nothing e
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8569,6 +8621,7 @@ No. The same design survives compression, small renders and fast scrolling bette
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8700,6 +8753,7 @@ If you mean the platform's name — yes, always: YouTube is a proper noun and ke
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8833,6 +8887,7 @@ Only when they contradict the channel's register. A consistent emoji used as a s
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8970,6 +9025,7 @@ Keep the one that matches the promise the video actually pays off. The other ele
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -9106,6 +9162,7 @@ Not if the subject is chosen well. Clarity is about the signal being readable, n
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -9240,6 +9297,7 @@ They work when the gap sits on top of a clear topic. They fail when the gap is t
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -9383,6 +9441,7 @@ If you use one, yes. Consistency is the only thing that makes it a recognition c
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -9511,7 +9570,7 @@ No. Stories and experiments are usually found through browse, and a search-style
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-30",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -9594,7 +9653,7 @@ The underlying capability keeps improving. The workflow of generate then judge i
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
     publishedAt: "2026-11-30",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-05",
     readTime: "8 min read",
     author: {
       name: "PreYT Research Team",
@@ -9669,7 +9728,7 @@ Not automatically. Only if the existing packaging is ambiguous, low contrast or 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-30",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -9738,7 +9797,7 @@ Long enough to deliver a complete thought. Incomplete thoughts get skipped, and 
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-30",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -10497,7 +10556,7 @@ Not on its own. CTR decides how many of your impressions become visits; the impr
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-05",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -10604,7 +10663,7 @@ Partly. Shorts are discovered mostly through the Shorts feed rather than search,
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -10685,7 +10744,7 @@ Find the videos that beat the channel's own average, open them, and study what t
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -10779,7 +10838,7 @@ Changing a title after impressions have accumulated resets part of YouTube's und
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -10872,7 +10931,7 @@ They prove a combination of topic and packaging worked once, for one channel, at
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-12-03",
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-05",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
