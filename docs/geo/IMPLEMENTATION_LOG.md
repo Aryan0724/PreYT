@@ -582,3 +582,93 @@ Tested AI Overview presence across ~45 queries in Chrome (agent tab, `ctr-audit`
 - Tool-page impressions: first expected after indexing; check Dec 9-12.
 - Backlinks/authority remain the user's own lever for displacing Reddit/Quora and reaching AI Overview citation.
 
+
+## 2026-12-09 - Batch 6: 7 new posts aimed at the no-AI-Overview query class (commit `5370cb3`)
+
+Freeze lifted today. User asked to push new blogs. Topic selection was driven by the Dec 7-8 finding rather than by the existing cluster queue, because `content/queue/clusters.json` is now fully claimed (every cluster key already has at least one post) and because the cluster queue itself targets the query class that is structurally blocked.
+
+### 1. Why these seven topics
+
+The Dec 8 position-bucket analysis showed the site's impression base is almost entirely concentrated in two AI-Overview SERP families:
+
+| Position bucket | Impressions | Clicks | CTR |
+|---|---|---|---|
+| 1-3 | 32 | 1 | 3.13% |
+| 4-6 | 268 | 8 | 2.99% |
+| **7-10** | **1,345** | **1** | **0.07%** |
+| 11-20 | 349 | 1 | 0.29% |
+
+1,345 of 2,083 tracked query-impressions sit at position 7-10 converting at 0.07%, and both mega pages live there. Meanwhile tool-intent and mechanical how-to queries - the one class with no AI Overview - carry only 19 impressions total because PreYT ranks -1 on them.
+
+A 90-day query pull (754 distinct queries, 4,605 impressions) confirmed the existing base is ~90% the `who-viewed` and `best-time` families. GSC therefore cannot surface the opportunity: it only reports queries we already rank for. New content had to be aimed at a class we do not rank for yet.
+
+So the batch targets **mechanical how-to, check/intent and myth-buster queries** - specific enough that Google answers them with a result rather than an AI Overview, and close enough to PreYT's domain that the tool CTA is the natural next step.
+
+### 2. The seven posts
+
+| Slug | Category | Tool CTA | Words |
+|---|---|---|---|
+| `how-to-check-youtube-video-ranking` | YouTube SEO | `topic-volume` | 942 |
+| `how-to-read-youtube-analytics` | Video Strategy | `packaging-audit` | 905 |
+| `how-to-change-youtube-title-after-upload` | Titles & Thumbnails | `title-analyzer` | 854 |
+| `do-youtube-tags-matter` | YouTube SEO | `topic-volume` | 836 |
+| `youtube-video-upload-checklist` | YouTube SEO | `packaging-audit` | 881 |
+| `how-to-get-youtube-to-recommend-your-video` | YouTube SEO | `packaging-audit` | 930 |
+| `how-to-write-a-youtube-shorts-title` | Titles & Thumbnails | `title-analyzer` | 849 |
+
+Each carries one `[[tool:...]]` embed (the page template reads only the first match for the CTA), so all seven are wired into the funnel rather than sitting as dead content.
+
+### 3. Pre-commit verification (two scripts, both run before insertion)
+
+`tmp-verify-new.js` checked the batch against the real repo source before anything was written:
+
+- 7 unique slugs, none colliding with the 104 existing posts
+- title <= 54 data / <= 60 live with ` | PreYT` (actual: 43-51 data, 49-59 live)
+- description <= 160 (actual: 137-154)
+- 836-942 words each, inside the 800-955 band
+- exactly one `## Frequently Asked Questions`, always the **last** H2 - the extractor stops at the next `##`, so a trailing section would silently truncate the FAQ - and exactly 4 `###` questions with answers >= 15 words
+- every TOC id matched a slugified H2 and every H2 had a TOC entry (no anchor collisions)
+- every `[[tool:]]` id present in `OFFER_TOOLS`
+- every internal link resolving to an existing slug or a known route, every `relatedSlugs` entry existing, no self-reference
+- no backtick or `${` inside any `content` (it is a template literal)
+
+Two failures were caught and fixed before insertion: the checklist post was 774 words (below the floor) and it linked to `do-youtube-tags-matter` before that slug existed in the source. The validator was corrected to accept in-batch slugs, and the post was expanded to 881 words.
+
+### 4. Insertion and build
+
+`tmp-insert.js` serialized the posts in the file's existing style and spliced them in ahead of the `// Utility Helpers` anchor, refusing to run if any slug was already present. Result: **713 insertions, 0 deletions** - no existing post, title, description or `updatedAt` line was touched, so nothing previously frozen was disturbed.
+
+`next.config.ts` was never at risk: it carries your uncommitted PostHog WIP (18 insertions) and has no `distDir`. A temp `distDir` line was added for the local build, and the file's SHA256 was compared before and after - **hash identical** (`5A44F34D...`), and the diff still shows exactly the original 18 insertions. Only `lib/blog-data.ts` was staged.
+
+Production build clean, exit 0. All 7 routes present in `prerender-manifest.json`.
+
+### 5. Prerendered-HTML verification (7/7 pass)
+
+`tmp-verify-html.js` read the built `.html` files, not the source:
+
+- title 49-59 chars, correct ` | PreYT` suffix, no doubling
+- description 137-154, no missing meta
+- `index, follow`, self-canonical to `/blog/<slug>`
+- JSON-LD `@graph` unwrapping to **BlogPosting + BreadcrumbList + FAQPage** with exactly 4 `mainEntity` entries and `dateModified` = 2026-12-09
+- all 4 FAQ questions present as rendered headings
+- tool CTA rendered
+
+### 6. Deploy and search-engine actions (all executed)
+
+- Pushed `6a73507..5370cb3`; GitHub auto-build confirmed - all 7 URLs return **HTTP 200** live with the correct titles.
+- **Live sitemap: 149 -> 156 URLs**, all 7 new entries at `lastmod=2026-12-09T00:00:00.000Z`.
+- GSC sitemap resubmit: **HTTP 204**, `isPending: true`, 0 warnings, 0 errors, `lastSubmitted 2026-12-08T18:54:58Z`.
+- Discovery verified end to end: `robots.txt` declares the sitemap, `/blog` lists all 7, sitemap carries them.
+- GSC "Request indexing" queued for all 7 URLs at 125s spacing (background job).
+
+### 7. Honest expectations
+
+These posts are starting from zero impressions and no authority. The realistic sequence: indexing over days, then impressions at low positions, then movement only if the pages earn clicks. They will not move the site-wide CTR this week, and I will not claim they will.
+
+What they change structurally: they widen the site beyond the two AI-Overview query families that currently carry ~70% of blog impressions at 0.17%. Every impression these earn is, by construction, from a query class where Google is not answering above the result.
+
+**Next measurements**
+- Dec 10-11: confirm all 7 pass from "URL is unknown" to indexed.
+- Dec 12-16: first impressions; check whether any reach page 1.
+- Dec 9 also lifts the freeze on the 31 Dec-5-touched slugs and the mega pages - re-read CTR on the retitle set + 2 mega pages + 5 FAQ pages, and trim the retention description from 163 to <=160.
+
