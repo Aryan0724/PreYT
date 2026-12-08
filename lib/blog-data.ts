@@ -11747,6 +11747,719 @@ Shorts run on a different distribution surface — the Shorts feed — where vie
 Demand and packaging changes show up on the next upload immediately; the compounding shows up over weeks, as search rankings settle and the feed learns who responds to your packaging. A video that fixes one stage per upload accumulates faster than a channel that changes everything at once.
 `
   },
+  {
+    slug: "how-to-check-youtube-video-ranking",
+    title: "How to Check Where Your YouTube Video Ranks",
+    description: "YouTube Studio never shows search rank. Here is how to check where a video really ranks, why two searches disagree, and what to change next.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Checking where a YouTube video ranks in search"
+    },
+    tags: ["YouTube SEO", "Search Ranking", "Video Ranking", "Analytics"],
+    relatedSlugs: ["how-to-do-youtube-keyword-research", "how-to-do-youtube-seo", "how-to-check-your-youtube-ctr", "youtube-topic-search-volume"],
+    keywords: ["how to check youtube video ranking", "where does my video rank on youtube", "check youtube search ranking", "how to see video position on youtube"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-ranking-means-on-youtube", title: "What Ranking Means on YouTube", level: 2 },
+      { id: "why-youtube-studio-does-not-show-rank", title: "Why YouTube Studio Does Not Show Rank", level: 2 },
+      { id: "how-to-check-a-ranking-manually", title: "How to Check a Ranking Manually", level: 2 },
+      { id: "why-two-searches-disagree", title: "Why Two Searches Disagree", level: 2 },
+      { id: "what-average-position-really-means", title: "What Average Position Really Means", level: 2 },
+      { id: "what-to-do-with-the-answer", title: "What to Do With the Answer", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What Ranking Means on YouTube
+
+Ranking on YouTube means position for one specific query, in one country, for one viewer. There is no single ranking for a video. The same upload can sit third for one phrase and fall outside the first page for a phrase that looks almost identical, because the two phrases have different competing results and different audience signals.
+
+That is why rank alone is not a score. A video ranking fourth for a phrase nobody types is worth less than one ranking eleventh for a phrase with real demand, because the second is competing for impressions the first never earns. When you check a position, always record the query alongside it.
+
+## Why YouTube Studio Does Not Show Rank
+
+Studio reports impressions, clicks and average position across browse, search and suggested surfaces combined. The Reach tab tells you the video appeared in search and roughly how often it was shown. It does not tell you which query you appeared for, or where you sat in the list for that query.
+
+This is deliberate. YouTube measures delivery across surfaces and personalisation, so a single position number would be misleading on its own. It also means rank checking is a manual job, and the method has to remove as much personalisation as possible to produce a number you can compare next week.
+
+## How to Check a Ranking Manually
+
+1. **Open a clean browser.** Sign out or use a private window so your own watch history does not pull your videos toward the top of the list.
+2. **Fix the country.** Results differ by region, so pick the market you actually publish for and keep it identical between checks.
+3. **Search the exact phrase.** Use the wording your audience types, not your internal name for the topic.
+4. **Scan the first two pages.** Record the position and note who occupies the slots above you, because that list is your real competition.
+5. **Repeat it the same way next time.** A rank you measure differently each week is noise, not data.
+
+Do this for the two or three phrases the video was written for, not for every variation. The goal is a repeatable reading, not total coverage. Checking twenty phrases once is worth less than checking three phrases every week in the same way.
+
+## Why Two Searches Disagree
+
+Two people can search the same phrase and see different orders. Personalisation, recent watch history, subscriptions and location all reorder results, and Shorts, channels and ads take slots that shift the organic count down by several positions.
+
+This is why the check above strips personalisation and fixes the country. It will not make results identical for everyone, but it makes your own numbers comparable across weeks, and that is the only comparison that carries any information.
+
+If you want the demand side instead of the position side — how many people search the phrase, and how many videos compete for it — that is a different measurement entirely, and the [topic volume explorer](/tools/topic-volume) reads it.
+
+## What Average Position Really Means
+
+Average position in Studio is not your rank in a results list. It is the mean position of your impressions across many queries, surfaces and viewers, so it can move without your ranking changing anywhere.
+
+Three things shift it without any real ranking change: a new video starting to earn impressions on different queries, impressions moving between search and browse, and a phrase you rank for gaining or losing search volume. A rising average position with falling impressions usually means you are being shown lower for the queries that matter, not that you improved anywhere.
+
+Read average position next to impressions and clicks, never on its own. The three together tell you whether delivery changed, whether the click held, and which of those two to fix first.
+
+## What to Do With the Answer
+
+A rank is only useful if it changes a decision:
+
+* **Page one, few clicks** — the packaging is losing. Fix the title and thumbnail before touching anything else, and measure the result in [how to check your YouTube CTR](/blog/how-to-check-your-youtube-ctr).
+* **Page two or worse, phrase worth having** — the video needs to answer that query more directly, and the metadata has to make the topic legible. The process is in [how to do YouTube SEO](/blog/how-to-do-youtube-seo).
+* **Nowhere for any phrase** — the topic may not be searched at all. Confirm demand first with [how to do YouTube keyword research](/blog/how-to-do-youtube-keyword-research).
+
+Track the same handful of phrases weekly rather than checking daily. Rankings move on a scale of days, and daily readings mostly capture personalisation noise.
+
+[[tool:topic-volume]]
+
+## Frequently Asked Questions
+
+### Does YouTube Studio show search rank?
+
+No. Studio shows impressions, clicks and an average position blended across search, browse and suggested, but it never reports where a video sat for a particular query. Checking rank for a specific phrase is a manual task.
+
+### How often should I check my video ranking?
+
+Once a week, using the same browser state, country and query list. Rankings change on a scale of days, so daily checks mostly measure personalisation noise rather than real movement.
+
+### Why do I see my video higher than my friends do?
+
+Your watch history, subscriptions and past clicks on your own channel reorder results for you. A signed-out browser in a fixed country gives a reading that is comparable across weeks, even though it still will not match every viewer.
+
+### Does ranking first guarantee more views?
+
+No. Position determines whether you are shown, and the title and thumbnail determine whether the click happens. A video at position one with a losing package still collects impressions it never converts.
+`
+  },
+  {
+    slug: "how-to-read-youtube-analytics",
+    title: "How to Read YouTube Analytics That Matter",
+    description: "Reach, Engagement and Audience tell three different stories. Here is which numbers to read, which to ignore, and the order that shows the real bottleneck.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Reading YouTube Studio analytics"
+    },
+    tags: ["YouTube Analytics", "YouTube Studio", "Video Strategy", "Metrics"],
+    relatedSlugs: ["how-to-check-your-youtube-ctr", "what-is-a-good-audience-retention-rate-on-youtube", "why-is-my-youtube-video-not-getting-impressions", "how-to-get-more-views-on-youtube"],
+    keywords: ["how to read youtube analytics", "understand youtube studio analytics", "youtube analytics explained", "what do youtube analytics mean"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "the-three-tabs-mean-different-things", title: "The Three Tabs Mean Different Things", level: 2 },
+      { id: "the-chain-that-produces-a-view", title: "The Chain That Produces a View", level: 2 },
+      { id: "reach-the-impression-and-the-click", title: "Reach: The Impression and the Click", level: 2 },
+      { id: "engagement-what-happened-after-the-click", title: "Engagement: What Happened After the Click", level: 2 },
+      { id: "audience-who-is-actually-watching", title: "Audience: Who Is Actually Watching", level: 2 },
+      { id: "the-order-to-read-them-in", title: "The Order to Read Them In", level: 2 },
+      { id: "numbers-that-look-important-but-are-not", title: "Numbers That Look Important but Are Not", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## The Three Tabs Mean Different Things
+
+YouTube Studio splits analytics into Reach, Engagement and Audience, and each answers a different question. Reach is whether anyone was shown the video. Engagement is what they did once shown. Audience is who the people were.
+
+The mistake is reading them as one report. A number in one tab has no meaning until you place it next to the number it feeds. Impressions without clicks, clicks without watch time, and watch time without a returning audience are three separate problems, and they are fixed in three different ways.
+
+## The Chain That Produces a View
+
+Every view is the end of a fixed sequence. Someone has to be looking for something, your video has to be shown to them, they have to pick yours, and they have to stay long enough for the view to register.
+
+Each stage multiplies the one before it, which is why fixing the wrong stage does nothing. Doubling impressions on a video that loses the click doubles the impressions you lose. Reading analytics well means locating the narrowest stage first and only then choosing what to work on.
+
+## Reach: The Impression and the Click
+
+Reach gives you two numbers that must always be read together: impressions and click-through rate. Impressions say YouTube decided to show the video. CTR says what happened when it did.
+
+When impressions are low, the topic is not matching an existing interest, the metadata does not make the topic legible, or the channel has not accumulated enough trust to be shown widely. When impressions are healthy but clicks are not, the packaging is losing against whatever sits beside it in the feed — that diagnosis is in [why impressions are high but clicks are not](/blog/why-high-impressions-low-ctr-youtube).
+
+Compare CTR against your own channel, not against a number you read somewhere else. The same packaging performs differently across niches, surfaces and audience sizes.
+
+## Engagement: What Happened After the Click
+
+Engagement answers whether the video delivered what the packaging sold. The numbers worth reading are average view duration, average percentage viewed, and the retention curve.
+
+The curve matters more than the average. An average can be produced by a strong opening that loses everyone at minute two, or by a weak opening that keeps a small loyal group throughout. The curve shows which one you have, and the shape tells you where to cut.
+
+Retention also feeds back into distribution: viewers who stay signal that the video satisfies the click, which earns more impressions. The benchmark question is covered in [what is a good audience retention rate](/blog/what-is-a-good-audience-retention-rate-on-youtube).
+
+## Audience: Who Is Actually Watching
+
+Audience tells you whether the video reached the people it was written for. Returning viewers, new viewers, and the geography and age breakdown all describe fit.
+
+A video with strong retention from the wrong audience will not compound, because YouTube keeps showing it to people similar to the first batch. If the numbers are good but the audience is not the one you want, the problem is upstream in the topic and the packaging, not in the video itself.
+
+## The Order to Read Them In
+
+1. **Impressions** — was the video shown at all?
+2. **Click-through rate** — did the package win when it was shown?
+3. **Retention curve** — did the video keep the promise the package made?
+4. **Audience fit** — was it the right people?
+
+Stop at the first stage that is broken. Reading the fourth number before the first is how reports get written about problems that have not been diagnosed, and it is why most analytics sessions end with a list of observations instead of one decision.
+
+## Numbers That Look Important but Are Not
+
+Subscriber count is a lagging indicator of past videos, not a lever on the current one. Total views across the channel hides which upload is carrying the result. Likes are weakly correlated with distribution and rarely change a decision on their own.
+
+Every one of these can look dramatic in a screenshot and still tell you nothing about what to do next. If a number does not point at a stage in the chain, it is context, not a diagnosis.
+
+Read the chain, name the narrow stage, fix it, and publish again. The full sequence is set out in [how to get more views on YouTube](/blog/how-to-get-more-views-on-youtube), and the packaging checks before upload are in the [packaging audit](/tools/packaging-audit).
+
+[[tool:packaging-audit]]
+
+## Frequently Asked Questions
+
+### Which YouTube analytics matter most?
+
+Impressions, click-through rate and the retention curve, in that order. They map to the three stages that produce a view: being shown, being chosen, and being kept. Everything else is context for those three.
+
+### Why did my average view duration go up while views went down?
+
+Duration and delivery move independently. A smaller, more loyal audience raises the average while impressions fall, usually because the video is being shown to fewer people or to a narrower set of them.
+
+### Should I compare my analytics to other channels?
+
+No. Niches, video lengths and audience expectations differ enough that another channel's numbers describe their situation. Compare each upload against your own channel average and against your previous ten videos.
+
+### How long does a video need before analytics mean anything?
+
+Wait until impressions stop moving, which is usually several days for search-led videos and much faster for feed-led ones. Reading a video on day one mostly measures how quickly the first test finished.
+`
+  },
+  {
+    slug: "how-to-change-youtube-title-after-upload",
+    title: "How to Change a YouTube Title After Upload",
+    description: "Changing a title after publishing is easy and sometimes worth it. Here is the exact path, what resets, what stays, and when not to touch it.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Editing a YouTube title after the video is published"
+    },
+    tags: ["YouTube Titles", "Video Publishing", "Titles & Thumbnails", "How To"],
+    relatedSlugs: ["should-you-rewrite-old-youtube-titles", "youtube-title-cut-off", "how-to-test-a-youtube-title", "youtube-title-character-counter"],
+    keywords: ["how to change youtube title after upload", "edit youtube title after publishing", "change video title on youtube", "can you change a youtube title"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "the-exact-path-to-edit-a-title", title: "The Exact Path to Edit a Title", level: 2 },
+      { id: "what-resets-when-you-change-it", title: "What Resets When You Change It", level: 2 },
+      { id: "what-stays-the-same", title: "What Stays the Same", level: 2 },
+      { id: "when-changing-a-title-is-worth-it", title: "When Changing a Title Is Worth It", level: 2 },
+      { id: "when-to-leave-it-alone", title: "When to Leave It Alone", level: 2 },
+      { id: "before-you-hit-save", title: "Before You Hit Save", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## The Exact Path to Edit a Title
+
+Open YouTube Studio on desktop and go to Content in the left menu. Find the video, click its thumbnail or the pencil icon to open Details. The title field is the first input at the top. Edit it, then press Save in the top right corner.
+
+The change is live immediately on your video page and in your channel listing. Search results take longer to reflect it, because Google has to re-crawl the page and re-index the title, which can take anywhere from a few hours to several days.
+
+On the mobile app the path is the same in principle: Library or Content, select the video, Edit, change the title, Save. The desktop version is easier for longer edits because the full title is visible without scrolling.
+
+## What Resets When You Change It
+
+The title is one of the strongest signals search uses to decide what a video is about, so rewriting it asks YouTube to re-evaluate the query the video matches. Two things follow.
+
+First, the video can be re-tested against a different set of search terms. A title that names a different phrasing will start appearing for that phrasing, and may temporarily stop appearing for the old one while the re-index settles.
+
+Second, any ranking the previous title earned for its phrase can be lost if the new wording drops that phrase. This is the main real risk in editing after publication, and it is entirely avoidable by keeping the query you already rank for.
+
+## What Stays the Same
+
+The video URL, the video ID, the file, the upload date, the thumbnail, the comments, the views and the watch time all stay exactly as they were. Changing a title never re-uploads anything and never resets a video's statistics.
+
+Playlists containing the video keep it, cards and end screens pointing at it keep working, and any link you have shared continues to resolve. The title is a label on the page, not a new piece of content.
+
+## When Changing a Title Is Worth It
+
+Three situations make the edit clearly worthwhile:
+
+* **The title is cut off on mobile** before the payoff appears, so viewers see only the question. Check where the cut lands using [the YouTube title character counter](/blog/youtube-title-character-counter) and move the promise forward.
+* **The video is ranking for the wrong query**, which you can see by searching the phrase you intended and finding nothing. Rewriting the title toward that phrasing gives search something to match.
+* **The title makes a promise the video does not keep**, which shows up as good impressions with weak retention. Fixing the promise usually raises both the click and the watch time.
+
+A fourth case is purely cosmetic — a title you simply do not like. That is not a reason. Taste changes weekly; re-indexing does not.
+
+## When to Leave It Alone
+
+If the video is already earning impressions and clicks for the phrase you want, do not rewrite it to reorder the words. You would be trading a working result for an untested one.
+
+Also leave it alone in the first days after upload. The video is still being tested against its initial signals, and changing the packaging mid-test makes the result unreadable — you will not know whether the video failed or the edit did.
+
+The decision framework for old videos, including how many to rewrite and in what order, is in [should you rewrite old YouTube titles](/blog/should-you-rewrite-old-youtube-titles).
+
+## Before You Hit Save
+
+Run the new title past three checks. Does it still contain the query the video already ranks for? Does the promise survive the mobile cutoff? Does it say something different from the thumbnail rather than repeating it?
+
+If all three hold, save it and then leave it alone for at least a week. Re-indexing takes days, and editing again before the first edit has settled means you never learn what the change did.
+
+The structural checks are in [how to test a YouTube title](/blog/how-to-test-a-youtube-title), and the full pre-edit comparison is the [title analyzer](/youtube-title-analyzer).
+
+[[tool:title-analyzer]]
+
+## Frequently Asked Questions
+
+### Can you change a YouTube title after uploading?
+
+Yes. Open Studio, go to Content, open the video's Details, edit the title field and press Save. The change appears immediately on the video page, while search results update after Google re-crawls it.
+
+### Does changing a YouTube title affect SEO?
+
+It can. The title is a primary signal for which query a video matches, so rewriting it can change what the video ranks for. Keep any phrase the video already performs for and the effect is usually neutral or positive.
+
+### How long does it take for a new title to show in search?
+
+Typically a few hours to several days, depending on how often the page is crawled. A video that is already crawled frequently updates faster than one that has been quiet for weeks.
+
+### Will changing the title reset my views or comments?
+
+No. Views, watch time, comments, likes, the video URL and the upload date all stay the same. Only the displayed title changes, and any re-ranking that follows from it.
+`
+  },
+  {
+    slug: "do-youtube-tags-matter",
+    title: "Do YouTube Tags Matter? What They Actually Do",
+    description: "Tags are a minor signal, not a ranking lever. Here is what they still do, what they stopped doing, and where to spend the effort instead.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "YouTube video tags field"
+    },
+    tags: ["YouTube SEO", "Video Tags", "Metadata", "YouTube Upload"],
+    relatedSlugs: ["youtube-video-description-and-tags", "how-to-do-youtube-seo", "how-to-do-youtube-keyword-research", "should-youtube-title-match-search-query"],
+    keywords: ["do youtube tags matter", "are youtube tags important", "youtube tags for seo", "how many tags should i use on youtube"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "the-short-answer", title: "The Short Answer", level: 2 },
+      { id: "what-tags-still-do", title: "What Tags Still Do", level: 2 },
+      { id: "what-tags-no-longer-do", title: "What Tags No Longer Do", level: 2 },
+      { id: "where-the-signal-actually-comes-from", title: "Where the Signal Actually Comes From", level: 2 },
+      { id: "how-to-write-tags-when-you-use-them", title: "How to Write Tags When You Use Them", level: 2 },
+      { id: "the-effort-trade", title: "The Effort Trade", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## The Short Answer
+
+Tags are a minor signal. They are not worthless, and they are not a ranking lever. If you have twenty minutes to improve a video, the title and thumbnail will outperform the tag field by a wide margin, every time.
+
+The reason is that tags were built for a different problem than the one you have now. They were designed to help YouTube understand a video when the title and description were ambiguous or misspelled, and to associate a video with topics the platform already knew about. Most of that work is now done by reading the title, the description, the spoken audio and the visuals directly.
+
+## What Tags Still Do
+
+Three things remain genuinely useful.
+
+* **Spelling variants and misspellings.** If people search a phrase with a common misspelling, a tag covering it gives YouTube an explicit match it would otherwise have to infer.
+* **Disambiguation.** Words like apple, python or java are ambiguous on their own. Tags can tell the system which meaning you intended when nothing else in the metadata makes it clear.
+* **Topic association for unclear videos.** A video whose title is deliberately vague can use tags to state the subject outright, instead of leaving the system to guess from the audio.
+
+None of these are large effects. They are corrections for edge cases, which is exactly the kind of thing tags were built for.
+
+## What Tags No Longer Do
+
+Tags do not substitute for a weak title, they do not push a video ahead of better-matching results, and they do not rescue a topic nobody searches for. Adding fifty tags to a video about a subject with no demand changes nothing about how many people find it.
+
+They also do not help you rank for phrases your video does not otherwise support. If the title, description and spoken content never mention the topic, a tag claiming it is inconsistent metadata rather than evidence.
+
+## Where the Signal Actually Comes From
+
+Search matching draws primarily on the title, the description, the spoken words, on-screen text and the visual content, because those are the parts that tell YouTube what the video actually contains.
+
+This is why two videos with identical tags perform completely differently: one of them says something specific in the title and the other does not. The title carries the query and the promise, the description supports it with context, and the spoken content confirms it.
+
+If you want the full picture of how the pieces fit, the walkthrough is in [how to do YouTube SEO](/blog/how-to-do-youtube-seo), and the keyword side is in [how to do YouTube keyword research](/blog/how-to-do-youtube-keyword-research).
+
+## How to Write Tags When You Use Them
+
+Keep them short and honest. Start with the exact phrase the video targets, then add the two or three close variants people actually type, then any spelling variants you want covered. Ten to fifteen tags that describe the video is plenty.
+
+Do not add unrelated popular tags hoping for association. That is inconsistent metadata, and it tells the system your video is about several things at once, which weakens the match on the one you care about.
+
+Put the effort you would have spent on tags into the description instead. The first two or three lines are visible in search and carry far more weight than the tag field ever did.
+
+## The Effort Trade
+
+Consider a typical upload: twenty minutes of tag tinkering, or ten minutes rewriting the title so the promise survives the mobile cutoff and the query sits up front. The second one changes what viewers see when the video appears. The first one changes nothing anyone can see.
+
+That is the whole argument. Tags are the last field on the page for a reason. Fill them in briefly and correctly, then move up the form to where the decisions are made.
+
+The title work is covered in [how to write a YouTube title](/blog/how-to-write-a-youtube-title), and the description and tag structure together are in [YouTube video description and tags](/blog/youtube-video-description-and-tags).
+
+[[tool:topic-volume]]
+
+## Frequently Asked Questions
+
+### How many tags should I use on YouTube?
+
+Ten to fifteen tags that accurately describe the video is enough. The exact number matters far less than whether the tags match what the title, description and spoken content actually say.
+
+### Do tags help a new channel get discovered?
+
+Only marginally. A new channel is limited by trust and demand, not by metadata completeness. Picking a searched topic and packaging it well moves a new channel further than any number of tags.
+
+### Should I put the same tags on every video in a series?
+
+Use the shared series phrase plus the tags specific to each episode. Putting identical tags on every video makes them compete with each other for the same match instead of each covering its own.
+
+### Are tags visible to viewers?
+
+No. The tag field does not appear on the video page. It exists for YouTube's matching systems, which is why writing it for clarity rather than for display gives the better result.
+`
+  },
+  {
+    slug: "youtube-video-upload-checklist",
+    title: "YouTube Upload Checklist: 12 Checks Before You Post",
+    description: "A repeatable pre-publish pass covering title, thumbnail, description, packaging and settings, so nothing gets missed in the last minute before upload.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Pre-publish checklist for a YouTube upload"
+    },
+    tags: ["YouTube Upload", "Checklist", "Pre-Publish", "YouTube SEO"],
+    relatedSlugs: ["how-to-do-youtube-seo", "how-to-audit-youtube-video-packaging-before-filming", "how-to-test-a-youtube-title", "how-to-check-your-youtube-thumbnail"],
+    keywords: ["youtube upload checklist", "youtube seo checklist before upload", "checklist before publishing youtube video", "what to do before uploading a youtube video"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "why-a-checklist-works-better-than-a-routine", title: "Why a Checklist Works Better Than a Routine", level: 2 },
+      { id: "the-title-block", title: "The Title Block", level: 2 },
+      { id: "the-thumbnail-block", title: "The Thumbnail Block", level: 2 },
+      { id: "the-description-block", title: "The Description Block", level: 2 },
+      { id: "the-settings-block", title: "The Settings Block", level: 2 },
+      { id: "the-timing-block", title: "The Timing Block", level: 2 },
+      { id: "running-the-pass", title: "Running the Pass", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Why a Checklist Works Better Than a Routine
+
+A routine is what you remember to do. A checklist is what you do when you are tired, late, or on your fourth upload of the week. The difference matters because most packaging mistakes are not knowledge failures — they are omissions under time pressure.
+
+The list below is organised by the field it checks rather than by the order you fill the form, so you can run it in one pass without jumping around. Twelve checks, grouped into five blocks.
+
+## The Title Block
+
+1. **The query is in the title.** The phrase the video should be found for appears in the wording, not only in your head.
+2. **The promise survives the mobile cut.** Read only the first fifty characters. If the payoff sits after the cut, move it forward. The measurement is in [the YouTube title character counter](/blog/youtube-title-character-counter).
+3. **The title does not repeat the thumbnail.** Title and thumbnail carry different halves of the same promise — if they say the same words, one of them is wasted.
+
+If the title fails any of these, stop and fix it there. The full method is in [how to test a YouTube title](/blog/how-to-test-a-youtube-title).
+
+## The Thumbnail Block
+
+4. **One subject reads at feed size.** Shrink the image to phone width. If you cannot identify the subject instantly, neither can a viewer scrolling past.
+5. **Contrast holds against a dark background.** The feed is dark, and thumbnails that blend into it lose the edge that makes them visible.
+6. **Nothing important sits under the duration badge.** The bottom-right corner is covered by the interface on most surfaces.
+
+These three are the checks the [thumbnail analyzer](/youtube-thumbnail-analyzer) runs automatically if you would rather not eyeball them.
+
+## The Description Block
+
+7. **The first two or three lines say what the video delivers.** That is the part visible in search and under the player before expansion.
+8. **The spoken topic is reflected in the text.** Description, on-screen text and audio should all point at the same subject rather than three different ones.
+9. **Tags match the video and nothing else.** A short honest set beats a long speculative one; the reasoning is in [do YouTube tags matter](/blog/do-youtube-tags-matter).
+
+## The Settings Block
+
+10. **Playlists, cards and end screens are attached.** Anything pointing at related work should be set before publish, not after, because the first hours are when viewers arrive.
+11. **The category and language are right.** These are weak signals individually and they are free to set correctly, so there is no reason to leave them defaulted.
+
+The broader SEO context for these fields is in [how to do YouTube SEO](/blog/how-to-do-youtube-seo).
+
+## The Timing Block
+
+12. **The schedule matches when your audience is actually around.** Not a universal hour — your own analytics, read over several uploads. The reasoning is in [when is the best time to upload](/blog/when-is-the-best-time-to-upload-on-youtube).
+
+## Running the Pass
+
+Run the five blocks top to bottom, in one sitting, before you press publish. Do not spread it across an afternoon, because the point is to catch the omission you would have made in a hurry.
+
+Read each check as a question with a yes or no answer. A maybe means the item is not finished, and an unfinished item on this list is the one you will forget when the upload is running late. If a block keeps producing a maybe, that is a signal the block needs more time before publish rather than during it.
+
+Keep a copy of the list where you upload. After two or three weeks the early checks become automatic and the list gets shorter, which is the correct outcome — a checklist you never outgrow was probably too long to begin with.
+
+The list is deliberately ordered so that a failure early stops the rest of the pass. There is no point reviewing settings and scheduling for a video whose title still does not name its subject, so treat the blocks as gates rather than as independent tasks.
+
+For the packaging half specifically, the deeper pre-filming version is in [how to audit YouTube video packaging before filming](/blog/how-to-audit-youtube-video-packaging-before-filming), and the combined title-and-thumbnail pass is the [packaging audit](/tools/packaging-audit).
+
+[[tool:packaging-audit]]
+
+## Frequently Asked Questions
+
+### What should I check before uploading a YouTube video?
+
+Twelve things across five blocks: a query-bearing title that survives the mobile cut, a single-subject thumbnail with contrast and a clear badge corner, a description whose first lines state the delivery, correct playlists and settings, and a schedule matched to your own audience data.
+
+### Should I finish the checklist before or after filming?
+
+The packaging half belongs before filming, because the title and thumbnail decide what the video has to deliver. The settings and timing half belongs immediately before publish.
+
+### How long does the checklist take?
+
+Five to ten minutes once the title and thumbnail are already drafted. If it takes much longer, the title or thumbnail probably needs a rewrite rather than a longer check.
+
+### Can I skip the checklist if the video is already edited?
+
+Only the checks that no longer apply. If the edit does not deliver what the title promises, that is a title problem, and fixing the title is faster than re-editing the video.
+`
+  },
+  {
+    slug: "how-to-get-youtube-to-recommend-your-video",
+    title: "How to Get YouTube to Recommend Your Video",
+    description: "Browse and suggested traffic is earned, not requested. Here are the signals that decide whether a video gets pushed, and the order to strengthen them in.",
+    category: "YouTube SEO",
+    categorySlug: "youtube-seo",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    readTime: "7 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "How YouTube decides which videos to recommend"
+    },
+    tags: ["YouTube Algorithm", "Browse Traffic", "Suggested Videos", "Video Distribution"],
+    relatedSlugs: ["youtube-seo-vs-suggested-browse-algorithm", "why-is-my-youtube-video-not-getting-impressions", "what-is-a-good-audience-retention-rate-on-youtube", "how-to-get-more-views-on-youtube"],
+    keywords: ["how to get youtube to recommend your video", "get on youtube browse feed", "how to get suggested traffic", "youtube recommendation algorithm"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "recommendation-is-a-test-not-a-decision", title: "Recommendation Is a Test, Not a Decision", level: 2 },
+      { id: "the-signals-that-actually-feed-recommendation", title: "The Signals That Actually Feed Recommendation", level: 2 },
+      { id: "packaging-controls-the-first-signal", title: "Packaging Controls the First Signal", level: 2 },
+      { id: "retention-controls-the-second", title: "Retention Controls the Second", level: 2 },
+      { id: "why-the-first-day-compounds", title: "Why the First Day Compounds", level: 2 },
+      { id: "what-slows-recommendation-down", title: "What Slows Recommendation Down", level: 2 },
+      { id: "the-order-to-work-in", title: "The Order to Work In", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## Recommendation Is a Test, Not a Decision
+
+YouTube does not choose to recommend a video. It shows it to a small group, measures what those people did, and then decides whether to show it to a larger one. Every recommendation starts as a limited test against a limited audience.
+
+This reframes the problem. You cannot ask for distribution and you cannot buy it, but you can make the video pass the test it is given. The test is run on packaging first, because packaging is what the first group reacts to, and on delivery second, because that is what keeps them.
+
+## The Signals That Actually Feed Recommendation
+
+Three signals carry most of the weight, and they arrive in order.
+
+* **Click-through rate on the impression** — did anyone pick this video when it sat next to the alternatives?
+* **Retention after the click** — did the video keep the promise that made them pick it?
+* **Session behaviour** — did the viewer stay on YouTube afterwards, or leave immediately?
+
+The first two are directly under your control before publish. The third follows from the first two more often than not, because a video that delivers sends viewers to the next one rather than off the platform.
+
+## Packaging Controls the First Signal
+
+Recommendation starts with an impression, and an impression only converts if the package wins. The title has to state the payoff inside the mobile cutoff, the thumbnail has to show the outcome at feed size, and the two have to say different halves of the same promise.
+
+When a video gets impressions and almost no clicks, this is the stage that failed, and no amount of patience will fix it — YouTube is showing the video and viewers are declining it. That specific diagnosis is in [why impressions are high but clicks are not](/blog/why-high-impressions-low-ctr-youtube).
+
+This is also why packaging is the fastest lever available. It is the only part of the chain you can improve on a video that is already published.
+
+## Retention Controls the Second
+
+The click buys the first ten seconds. If the opening restates the title, repeats a greeting or delays the promise, viewers leave, and the leaving is measured.
+
+Retention does not need to be perfect — it needs to be better than the alternative the viewer could have picked. Videos that open on the answer and cut everything before it hold a larger share of the first thirty seconds, which is the window that decides whether the test expands.
+
+The benchmark question is answered in [what is a good audience retention rate](/blog/what-is-a-good-audience-retention-rate-on-youtube), and the opening itself is covered in [how to write a YouTube video hook](/blog/how-to-write-a-youtube-video-hook).
+
+## Why the First Day Compounds
+
+Early signals are measured against a small sample, and small samples move quickly. A video that earns a strong click rate in its first test is shown to a wider group, which produces more data, which either confirms the result or ends it.
+
+This is why the same video can appear to stall and then surge. The expansion is not a reward handed out later — it is the next test, and it only runs if the previous one passed.
+
+It is also why publishing at a time your audience is active matters. A test run when nobody is watching produces no data, and no data cannot pass.
+
+## What Slows Recommendation Down
+
+Rewriting the title mid-test, changing the thumbnail twice in a day, and promoting the video to an audience unrelated to its topic all corrupt the signal. Each one changes who sees the video, so the results no longer describe one package.
+
+The other brake is a topic with no existing demand. Recommendation amplifies interest that is already there; it does not create it. If nobody is looking for the subject, the first test finds no one to run against.
+
+## The Order to Work In
+
+1. **Demand first** — confirm people search for the topic, or the test never starts.
+2. **Packaging second** — make the impression winnable before buying more of it.
+3. **Delivery third** — keep the viewers the first two earned, so the test expands.
+4. **Metadata fourth** — support the query so search has something to match alongside the feed.
+
+Working in any other order means fixing a stage that is not yet the bottleneck. The full sequence is written out in [how to get more views on YouTube](/blog/how-to-get-more-views-on-youtube), and the search-versus-browse distinction is in [YouTube SEO versus the suggested browse algorithm](/blog/youtube-seo-vs-suggested-browse-algorithm).
+
+[[tool:packaging-audit]]
+
+## Frequently Asked Questions
+
+### How do I get my video on the YouTube home feed?
+
+You do not submit it. YouTube tests the video against a small group first, and expands the audience only if the click rate and retention on that group beat the alternative. Packaging and opening retention are the two inputs you control.
+
+### Why did my video get lots of impressions then stop?
+
+The initial test ran and the result was not strong enough to expand. Usually the impression was shown and not chosen, which is a packaging problem, or it was chosen and not kept, which is an opening problem.
+
+### Does uploading more often help recommendations?
+
+It helps only if each upload passes its own test. Several videos that lose the click teach the system that your packaging underperforms, which makes each new test start smaller.
+
+### How long before a video gets recommended?
+
+There is no set delay. A video that passes its first test expands within hours to days; one that does not, does not expand at all, no matter how long you wait.
+`
+  },
+  {
+    slug: "how-to-write-a-youtube-shorts-title",
+    title: "How to Write a YouTube Shorts Title That Gets Found",
+    description: "Shorts titles work differently from long-form ones. Here is what the title still does for a Short, and how to write one that survives the feed.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    readTime: "6 min read",
+    author: {
+      name: "PreYT Research Team",
+      role: "Packaging Intelligence & Data Science"
+    },
+    featuredImage: {
+      url: "/preyt-logo-light.png",
+      alt: "Writing a title for a YouTube Short"
+    },
+    tags: ["YouTube Shorts", "Shorts Titles", "YouTube Titles", "Shorts Strategy"],
+    relatedSlugs: ["youtube-shorts-strategy-2027", "how-to-write-a-youtube-title", "youtube-title-cut-off", "youtube-title-first-word"],
+    keywords: ["youtube shorts title", "how to write shorts title", "do shorts titles matter", "youtube shorts seo title"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "what-a-shorts-title-actually-does", title: "What a Shorts Title Actually Does", level: 2 },
+      { id: "how-shorts-differ-from-long-form", title: "How Shorts Differ From Long-Form", level: 2 },
+      { id: "the-title-still-has-to-earn-search", title: "The Title Still Has to Earn Search", level: 2 },
+      { id: "writing-the-title", title: "Writing the Title", level: 2 },
+      { id: "hashtags-and-the-description", title: "Hashtags and the Description", level: 2 },
+      { id: "mistakes-that-cost-shorts-reach", title: "Mistakes That Cost Shorts Reach", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
+    ],
+    content: `
+## What a Shorts Title Actually Does
+
+A Shorts title does two jobs. It tells YouTube which search and feed context the Short belongs to, and it gives a viewer who lands on the watch page a reason to stay.
+
+It does much less work than a long-form title, because the Shorts feed is driven by the frame, the motion and the audio rather than by a headline. That does not make it optional — it makes it a different instrument, used for a narrower purpose.
+
+## How Shorts Differ From Long-Form
+
+In the Shorts feed the viewer sees the video first and the text second, so the title never gets the chance to win the click the way it does in search or browse. The visual carries the first impression and the title confirms it.
+
+The watch page is the opposite. When a Short is opened from search, a playlist or a channel, the title sits at the top and does the same job a long-form title does. So the title matters most in exactly the situations where you want the Short to keep performing after the initial feed test ends.
+
+Writing one title for both surfaces means writing for the one that is harder: search.
+
+## The Title Still Has to Earn Search
+
+Shorts are indexed for search, and they appear alongside long-form results for many queries. A Short that names its subject clearly can be found months after the feed test finished, which is reach the feed alone would never give it.
+
+This is the strongest argument for treating the title seriously. Feed distribution is front-loaded and fades; search distribution compounds. The title is the part that determines which of the two you end up with.
+
+Put the phrase people actually type at the front of the title, in the words they use rather than your internal phrasing. The keyword side of that decision is in [how to do YouTube keyword research](/blog/how-to-do-youtube-keyword-research).
+
+## Writing the Title
+
+Start with the subject, then the outcome, and cut everything else. A Short has no room for a slow setup, and neither does its title.
+
+* **Lead with the query.** The phrase that should surface the Short appears in the first words, so it survives truncation and is unambiguous to search.
+* **Keep it specific.** A title that could apply to any video in the niche tells the system nothing about which niche it belongs to.
+* **Do not repeat the on-screen text.** If the video already displays the words, the title should carry the context around them instead.
+* **Stay inside the mobile cutoff.** Read only the first fifty characters; if the meaning changes after the cut, move the important part forward. The measurement is in [the YouTube title character counter](/blog/youtube-title-character-counter).
+
+The same front-loaded logic applies to long-form, and the wider method is in [how to write a YouTube title](/blog/how-to-write-a-youtube-title).
+
+## Hashtags and the Description
+
+Hashtags on a Short connect it to a topic page, so use the two or three that describe the video accurately rather than a long list of popular ones. One broad hashtag and one specific one usually covers it.
+
+The description can stay short, but it should still state the subject in plain words. It is read by search even when nobody expands it, and it is the clearest place to disambiguate a title that had to stay terse.
+
+## Mistakes That Cost Shorts Reach
+
+Writing a title that is clever but names no subject, stuffing every keyword you can fit, and reusing an identical title across a series all weaken the match. The first gives search nothing to index, the second makes the metadata inconsistent, and the third makes your own videos compete with each other.
+
+The other common error is optimizing only for the feed and never checking search afterwards. Look up the phrase the Short was written for a week later; if it does not appear, the title is not carrying its share.
+
+For the strategy around Shorts as a format, see [YouTube Shorts strategy for 2027](/blog/youtube-shorts-strategy-2027).
+
+[[tool:title-analyzer]]
+
+## Frequently Asked Questions
+
+### Do Shorts titles matter as much as long-form titles?
+
+No, but they matter differently. The Shorts feed is driven by the visual and the audio, so the title rarely wins the first click. It matters most when the Short is found through search or opened from a channel page.
+
+### How long should a YouTube Shorts title be?
+
+Long enough to name the subject and the outcome inside the mobile cutoff — usually well under the full limit. Front-load the phrase you want to be found for, because that is the part that survives truncation.
+
+### Should I use hashtags in a Shorts title?
+
+Put hashtags in the description instead. Two or three accurate ones connect the Short to the right topic page, while a long list in the title spends characters you need for the subject.
+
+### Can a Short rank in YouTube search?
+
+Yes. Shorts are indexed and appear alongside long-form results for many queries, which is why a clear, specific title keeps earning reach long after the initial feed test has finished.
+`
+  },
 ]
 
 
