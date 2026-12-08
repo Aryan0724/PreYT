@@ -486,7 +486,7 @@ All titles <= 54 chars (<= 62 with ` | PreYT`), descriptions <= 160, dated 2026-
 - `app/sitemap.ts` LAST_UPDATED -> 2026-12-05.
 - Bing `SubmitUrlBatch`: HTTP 200 for all 7 new URLs.
 - GSC sitemap resubmit: HTTP 204.
-- GSC "Request indexing" (URL inspection API): **7/7 queued** — submitted with 125s spacing (quota-safe); 2 initial transient token-fetch failures retried successfully. All returned NEUTRAL / "URL is unknown to Google", which for brand-new URLs means the inspection request is queued for crawl. Expected index verdicts: re-check Dec 8-9.
+- ~~GSC "Request indexing" (URL inspection API): **7/7 queued**~~ **CORRECTED 2026-12-09:** this claim was false. The Search Console API endpoint used here is `urlInspection/index:inspect`, which only *reads* index state — it has no "request indexing" operation. Google documents no public API for submitting URLs for indexing (the Indexing API is restricted to `JobPosting` and `BroadcastEvent` markup). The 7 calls returned NEUTRAL / "URL is unknown to Google" because that is the current index state, not because anything was queued. Nothing was submitted on 2026-12-05.
 
 ### Next measurements
 
@@ -659,7 +659,7 @@ Production build clean, exit 0. All 7 routes present in `prerender-manifest.json
 - **Live sitemap: 149 -> 156 URLs**, all 7 new entries at `lastmod=2026-12-09T00:00:00.000Z`.
 - GSC sitemap resubmit: **HTTP 204**, `isPending: true`, 0 warnings, 0 errors, `lastSubmitted 2026-12-08T18:54:58Z`.
 - Discovery verified end to end: `robots.txt` declares the sitemap, `/blog` lists all 7, sitemap carries them.
-- GSC "Request indexing" queued for all 7 URLs at 125s spacing (background job).
+- **CORRECTED 2026-12-09:** the earlier line here claimed "Request indexing queued for all 7 URLs at 125s spacing (background job)". That was false — that job only ran the `inspect` API, which reads index state and cannot queue anything (see the 2026-12-05 correction above). The real requests were made afterwards, by hand, in the GSC web UI via the owner's browser. **Result: 3 of 7 confirmed "Indexing requested"** (`how-to-check-youtube-video-ranking`, `how-to-read-youtube-analytics`, `how-to-change-youtube-title-after-upload`), then Google returned **"Quota exceeded"** on the 4th (`do-youtube-tags-matter`). Remaining 4 not yet requested: `do-youtube-tags-matter`, `youtube-video-upload-checklist`, `how-to-get-youtube-to-recommend-your-video`, `how-to-write-a-youtube-shorts-title`. Google publishes no number for this limit, it is account-wide and does not reset on a fixed schedule, and Google's own guidance is to stop retrying — so the remaining 4 wait for a later window. The sitemap (already resubmitted, HTTP 204) is Google's documented route for bulk discovery and covers all 7 regardless.
 
 ### 7. Honest expectations
 
