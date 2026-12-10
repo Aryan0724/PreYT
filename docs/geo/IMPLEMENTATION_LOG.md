@@ -672,3 +672,60 @@ What they change structurally: they widen the site beyond the two AI-Overview qu
 - Dec 12-16: first impressions; check whether any reach page 1.
 - Dec 9 also lifts the freeze on the 31 Dec-5-touched slugs and the mega pages - re-read CTR on the retitle set + 2 mega pages + 5 FAQ pages, and trim the retention description from 163 to <=160.
 
+
+---
+
+## 2026-12-11 - CTR violations, index-state audit, and inbound-link verification
+
+### 1. Data status and diagnosis refinement
+
+GSC still serves data only through **Dec 8** (2-3 day lag). Dec 9-11 pulls return no rows, so the 7 batch-6 posts have zero measurable impressions so far; the two they were confirmed indexed (`how-to-read-youtube-analytics`, `how-to-change-youtube-title-after-upload`, both crawled 2026-12-08) will show first data once the lag clears.
+
+The site-wide picture from trusted dimensions (`page`/`date` only - the `query` dimension returns ~22% of impressions and ~17% of clicks regardless of rowLimit, confirmed by raw API metadata: `responseAggregationType` differs and no truncation flag is set, so query-level bucket analysis stays unusable) is dilution, not collapse: impressions 610 -> 8,228 over the month while clicks went 4 -> 29, CTR 0.66% -> 0.35%, average position improving 15.8 -> 8.4.
+
+Two specific regressions were investigated today:
+
+- **Non-blog clicks 6 (Dec 1-3) -> 0 (Dec 4-8).** Homepage: its Dec 1-2 clicks (5 of them) were almost entirely the branded query `preyt` at position 1-2 (query+page dimension: 87i/7c for `preyt` over 30d); Dec 4-8 is 16 impressions at noisy positions 3-32. The Dec 3 `dd0bfe4` meta unification changed wording (description swapped to `SITE_DESC`, title text unchanged apart from the layout default losing "(Free)") but the sample is far too small to call this a causal loss - it reads as branded-CTR noise. `/youtube-thumbnail-tester` draws 105i at **positions 41-99** (pages 4-10) for generic thumbnail queries, so 0 clicks there is position physics, not snippet failure. `/tools/youtube-feed-preview` has not had its title touched since the initial release, so no regression source exists in its metadata.
+- **`/blog` index: 0 impressions until Dec 6, then 94i at positions 5-7 with 0 clicks.** The page was crawled 2026-12-05; it is newly entering the SERP. Query rows for it are not returned by the API (query-dimension gap), so its snippet cannot be diagnosed without the GSC UI - parked for the relay.
+
+### 2. Live decoded title/description audit: 9 violations, all fixed
+
+`tmp-liveaudit.js` fetched the live HTML of the 29 impression-drawing pages and measured **decoded** lengths (this corrected an earlier reading: the retention description is 148 chars decoded, not 163 - the raw attribute contains `&#x27;` entities, so **no trim was needed**; the "Next measurements" item above is resolved as a false alarm). All pages with data were checked against CTR before touching: **no page over 5% CTR was modified** (highest touched: feed-preview 3.45% 30d).
+
+Violations found and fixed (commit `6f2e905`, 6 files, 16 insertions/deletions):
+
+| Page | Was | Now |
+|---|---|---|
+| `/blog/how-to-get-more-subscribers-on-youtube` | title 63 live | 59 - dropped "The" from "(The Honest Way)" |
+| `/blog/why-is-my-youtube-video-not-getting-impressions` | title 63 live | 56 - dropped "(2026)" |
+| `/blog/how-to-find-outlier-youtube-videos` | title 62 live | 55 - dropped "(2026)" |
+| `/blog/what-is-preyt` | desc 165 | 160 - removed "will" |
+| `/youtube-title-analyzer` | desc 161 | 155 - dropped "title" before "alternatives" |
+| `/youtube-video-idea-generator` | desc 162 | 152 - dropped "estimated" |
+| `/tools/youtube-feed-preview` | title 61 live | 56 - dropped "Free" (all 3 meta copies) |
+| `/legal/youtube-api-compliance` | title 68 live, desc 169 | 49 / 154 |
+
+Blog `updatedAt` for the 4 changed posts bumped to 2026-12-11; sitemap `LAST_UPDATED` bumped to 2026-12-11 per its documented convention. Verification: local build exit 0, `next.config.ts` hash unchanged (`5A44F34D...`), built HTML checked for all 9 (all within limits), local server rendered check + sitemap lastmod check all pass, pushed and **confirmed live on production** (sampled titles 55/49/56 chars). GSC sitemap resubmit **HTTP 204**, 0 errors, `isPending: true`.
+
+Note: the local `next build` regenerated `next-env.d.ts` back to its committed state (it is an auto-generated file; it had been dirty in the working tree). No other working-tree file changed; 43 user-WIP entries remain untouched.
+
+### 3. Index-state audit (read-only inspect API)
+
+- Mega pages still awaiting the Dec 5 title fix re-crawl: `can-you-see-who-viewed` lastCrawl **2026-11-16**, `when-is-the-best-time` **2026-12-01**. The mechanism works - `what-is-a-good-audience-retention-rate` (bumped Dec 5) was re-crawled **2026-12-07** - so the sitemap lastmod path is live; these two are simply queued.
+- The 4 title-fixed posts from section 2: last crawls Nov 9-29, all before today's change; sitemap now signals Dec 11.
+- Batch-6: **2 of 7 indexed**, 5 still "URL is unknown to Google". `/youtube-title-character-counter` also still unknown. Request-indexing for the rest remains blocked: the browse relay is offline (`paired-offline`) and the GSC UI quota was exhausted Dec 9; Google's guidance is not to retry the same day, so no retry was attempted.
+- `/blog` index: indexed, lastCrawl 2026-12-05.
+
+### 4. Inbound-link verification: 181 -> 183, with one false start
+
+A raw-source audit initially suggested 6 of 7 new posts had no inbound links. A full rendered-HTML scan of all 108 posts corrected this: **181 inbound links from 95 posts** already exist (category fallback + content links). The genuine gaps were two: `youtube-video-upload-checklist` had no link from `when-is-the-best-time-to-upload-on-youtube` (6,262i/30d) and `how-to-get-youtube-to-recommend-your-video` none from `how-to-grow-on-youtube-in-2027` (546i/30d).
+
+A related-slots fix was attempted: declared `relatedSlugs` are indeed crowded out by same-category posts (on `should-you-rewrite-old-youtube-titles` and `youtube-shorts-strategy-2027` none of the declared links rendered), so explicit declarations were made to win the 4 slots. The rendered scan proved this **wrong to ship**: it starved the category cross-linking that supplies most inbound - `how-to-change-youtube-title-after-upload` fell 62 -> 14 sources, `how-to-write-a-youtube-shorts-title` 62 -> 9, `how-to-read-youtube-analytics` 25 -> 8. The change was **reverted before commit**; the mass category interlinking is the site's discovery engine and outranks slot curation.
+
+What shipped (`ce4df70`, `lib/blog-data.ts` only): the 7 relatedSlugs additions, of which the 2 load-bearing ones took effect under the original logic (sorted order surfaces the Dec 9 posts first). Strict re-scan after rebuild: **181 -> 183 total inbound, zero losses on any post, both gaps closed**, verified live on production for both pages.
+
+### 5. Next measurements
+
+- Relay reconnect: request indexing for the 5 unknown batch-6 URLs + `/youtube-title-character-counter` (stop on first quota error), then re-read the two mega pages for post-Dec-5 re-crawl.
+- Dec 12-13: first GSC rows for Dec 9-11 - batch-6 first impressions, CTR re-read on the 9 fixed pages.
+- Re-check `/blog` index snippet in the GSC UI once the relay is up (94i/0c at pos 5-7 is the clearest unexplained CTR signal).
