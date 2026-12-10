@@ -8,7 +8,7 @@ import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Lightbulb, Target } fr
 
 export const metadata: Metadata = {
   title: "Free YouTube Video Idea Generator: High-CTR Concepts",
-  description: "Generate viral YouTube video ideas with paired thumbnail concepts, title curiosity hooks, and estimated CTR benchmarks. Built for creators and production studios.",
+  description: "Generate viral YouTube video ideas with paired thumbnail concepts, title curiosity hooks, and CTR benchmarks. Built for creators and production studios.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/youtube-video-idea-generator",
   },

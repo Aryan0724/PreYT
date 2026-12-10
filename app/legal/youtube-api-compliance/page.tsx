@@ -16,8 +16,8 @@ import {
 } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "YouTube API Services Compliance & Developer Policy Statement",
-  description: "Official declaration of adherence to Google API Services User Data Policy, YouTube API Services Terms of Service, and Developer Policies (Sections II, III.D, and III.E).",
+  title: "YouTube API Services Compliance Statement",
+  description: "Official adherence to Google API Services User Data Policy, YouTube API Services Terms of Service, and Developer Policies (Sections II, III.D, and III.E).",
   alternates: {
     canonical: "https://preyt.integralgroups.in/legal/youtube-api-compliance",
   },

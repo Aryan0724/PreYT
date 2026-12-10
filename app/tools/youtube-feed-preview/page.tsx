@@ -4,13 +4,13 @@ import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
 import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 
 export const metadata: Metadata = {
-  title: "Free YouTube Thumbnail Previewer & Mobile Feed Tester",
+  title: "YouTube Thumbnail Previewer & Mobile Feed Tester",
   description: "Test your YouTube thumbnail and title draft in a simulated live feed before publishing. Check mobile cutoffs, dark mode contrast, and timestamp safe areas.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/tools/youtube-feed-preview",
   },
   openGraph: {
-    title: "Free YouTube Thumbnail Previewer & Mobile Feed Tester",
+    title: "YouTube Thumbnail Previewer & Mobile Feed Tester",
     description: "Simulate your thumbnail and title on YouTube mobile and desktop feeds before filming or publishing.",
     url: "https://preyt.integralgroups.in/tools/youtube-feed-preview",
     siteName: "PreYT",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free YouTube Thumbnail Previewer & Mobile Feed Tester",
+    title: "YouTube Thumbnail Previewer & Mobile Feed Tester",
     description: "Simulate your thumbnail and title on YouTube mobile and desktop feeds before filming or publishing.",
   }
 }

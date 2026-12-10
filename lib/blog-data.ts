@@ -67,11 +67,11 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "what-is-preyt",
     title: "What Is PreYT? A Free YouTube Packaging Checker",
-    description: "PreYT is a free browser tool that shows how a YouTube title and thumbnail will look before upload. See the checks it runs, what it cannot predict, and how to use it.",
+    description: "PreYT is a free browser tool that shows how a YouTube title and thumbnail look before upload. See the checks it runs, what it cannot predict, and how to use it.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-29",
-    updatedAt: "2026-11-29",
+    updatedAt: "2026-12-11",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -2187,12 +2187,12 @@ Three or more similarly configured videos sharing the same analytics profile is 
   },
   {
     slug: "how-to-find-outlier-youtube-videos",
-    title: "How to Find Outlier YouTube Videos in Any Niche (2026)",
+    title: "How to Find Outlier YouTube Videos in Any Niche",
     description: "How to find videos outperforming their channel average, read the packaging behind the spike, and judge whether the pattern transfers to you.",
     category: "Competitor Research",
     categorySlug: "competitor-research",
     publishedAt: "2026-11-03",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-11",
     readTime: "8 min read",
     author: {
       name: "PreYT Research Team",
@@ -2315,12 +2315,12 @@ Yes â€” the ratio needs only public surface data: recent videos, their view coun
   },
   {
     slug: "why-is-my-youtube-video-not-getting-impressions",
-    title: "Why Is My YouTube Video Not Getting Impressions? (2026)",
+    title: "Why Is My YouTube Video Not Getting Impressions?",
     description: "What YouTube impressions actually measure, why a video stops being tested on new audiences, and the inputs that earn wider distribution.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-11",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -3003,12 +3003,12 @@ No person-level trace either. Studio shows that a view arrived from "External" â
   },
   {
     slug: "how-to-get-more-subscribers-on-youtube",
-    title: "How to Get More Subscribers on YouTube (The Honest Way)",
+    title: "How to Get More Subscribers on YouTube (Honest Way)",
     description: "Why people actually subscribe, what converts viewers into subscribers, the diagnostics that show where your funnel leaks, and what grows a channel.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-07",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-11",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
