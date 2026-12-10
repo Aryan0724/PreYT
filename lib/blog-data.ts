@@ -1590,6 +1590,7 @@ You can speed it up with tools. PreYT's [Content Gap Finder](/youtube-content-ga
     },
     tags: ["YouTube SEO", "Browse Features", "Suggested Videos", "Algorithm"],
     relatedSlugs: [
+      "how-to-check-youtube-video-ranking",
       "what-is-the-best-youtube-title-length",
       "how-to-audit-youtube-video-packaging-before-filming"
     ],
@@ -2591,6 +2592,8 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
     },
     tags: ["Upload Timing", "Publishing Rhythm", "Analytics", "Notifications"],
     relatedSlugs: [
+      "youtube-video-upload-checklist",
+      "how-to-read-youtube-analytics",
       "why-is-my-youtube-video-not-getting-impressions",
       "why-are-my-youtube-views-dropping",
       "why-is-my-youtube-video-flopping",
@@ -3564,6 +3567,7 @@ Different surface, different counting behavior — Shorts metrics describe swipe
     },
     tags: ["CTR", "Impressions", "Thumbnail Testing", "Packaging"],
     relatedSlugs: [
+      "how-to-read-youtube-analytics",
       "what-is-a-good-youtube-ctr",
       "why-is-my-youtube-video-not-getting-impressions",
       "how-to-test-thumbnails-before-publishing",
@@ -3789,6 +3793,8 @@ Run the diagnostic in this order: filter impressions by traffic source, read whi
     },
     tags: ["Channel Growth", "2027", "Strategy", "Packaging", "Planning"],
     relatedSlugs: [
+      "how-to-get-youtube-to-recommend-your-video",
+      "how-to-read-youtube-analytics",
       "how-to-get-more-subscribers-on-youtube",
       "how-to-get-your-first-100-subscribers-on-youtube",
       "how-to-audit-youtube-video-packaging-before-filming",
@@ -8245,6 +8251,7 @@ No. Format should follow the video. Consistency in tone and specificity matters 
     },
     tags: ["Title Writing","Back Catalogue","Mobile Truncation","Search"],
     relatedSlugs: [
+      "how-to-change-youtube-title-after-upload",
       "youtube-title-cut-off",
       "what-is-the-best-youtube-title-length",
       "mobile-viewport-truncation-youtube-titles",
@@ -9739,7 +9746,7 @@ Not automatically. Only if the existing packaging is ambiguous, low contrast or 
       alt: "YouTube Shorts packaging strategy in PreYT"
     },
     tags: ["Shorts", "YouTube Strategy", "2027"],
-    relatedSlugs: ["youtube-title-character-counter", "youtube-thumbnail-feed-preview", "what-is-preyt"],
+    relatedSlugs: ["how-to-write-a-youtube-shorts-title", "youtube-title-character-counter", "youtube-thumbnail-feed-preview", "what-is-preyt"],
     problem: "public-feed-previewer",
     keywords: ["youtube shorts strategy 2027", "youtube shorts growth", "shorts content strategy", "youtube shorts for beginners"],
     isPublished: true,
@@ -11234,7 +11241,7 @@ Yes, and old videos keep collecting impressions — a swap can help when the ori
       alt: "Writing a YouTube video description and tags"
     },
     tags: ["YouTube SEO", "Video Metadata", "Descriptions", "Tags"],
-    relatedSlugs: ["how-to-do-youtube-keyword-research", "youtube-seo-vs-suggested-browse-algorithm", "what-is-the-best-youtube-title-length", "youtube-title-character-counter"],
+    relatedSlugs: ["do-youtube-tags-matter", "how-to-do-youtube-keyword-research", "youtube-seo-vs-suggested-browse-algorithm", "what-is-the-best-youtube-title-length", "youtube-title-character-counter"],
     keywords: ["youtube video description and tags", "how to write a youtube description", "how to use youtube tags effectively", "what do youtube tags do"],
     isPublished: true,
     tableOfContents: [
