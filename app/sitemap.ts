@@ -6,7 +6,7 @@ import { NICHE_PACKAGING_DATA } from "@/lib/niche-packaging-data"
  * Bump this when static page copy changes materially. Per-post dates come from
  * blog-data, so a publish updates its own entry automatically.
  */
-const LAST_UPDATED = new Date("2026-12-11T00:00:00.000Z")
+const LAST_UPDATED = new Date("2026-12-12T00:00:00.000Z")
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://preyt.integralgroups.in"
