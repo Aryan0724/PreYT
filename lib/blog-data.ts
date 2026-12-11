@@ -12467,6 +12467,380 @@ Put hashtags in the description instead. Two or three accurate ones connect the 
 Yes. Shorts are indexed and appear alongside long-form results for many queries, which is why a clear, specific title keeps earning reach long after the initial feed test has finished.
 `
   },
+  {
+    slug: "should-you-delete-old-youtube-videos",
+    title: "Should You Delete Old YouTube Videos?",
+    description: "Whether deleting old videos helps or hurts a channel, what your views and retention data say first, and the checks to run before you remove anything.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readTime: "6 min read",
+    author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
+    featuredImage: { url: "/preyt-logo-light.png", alt: "Deciding whether to delete an old YouTube video" },
+    tags: ["Channel Cleanup", "Video Strategy", "YouTube Analytics"],
+    relatedSlugs: ["should-you-rewrite-old-youtube-titles", "should-you-update-old-youtube-thumbnails", "how-to-audit-youtube-video-packaging-before-filming", "why-are-my-youtube-views-stuck"],
+    keywords: ["should i delete old youtube videos", "does deleting old videos hurt your channel", "delete old videos youtube algorithm", "should i unlist old videos"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "should-you-delete-old-youtube-videos", title: "Should You Delete Old YouTube Videos?", level: 2 },
+      { id: "what-deleting-actually-removes", title: "What Deleting Actually Removes", level: 2 },
+      { id: "run-the-data-before-you-decide", title: "Run the Data Before You Decide", level: 2 },
+      { id: "when-deleting-is-the-right-call", title: "When Deleting Is the Right Call", level: 2 },
+      { id: "when-keeping-wins", title: "When Keeping Wins", level: 2 },
+      { id: "the-audit-to-run-first", title: "The Audit to Run First", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+    ],
+    content: `
+## Should You Delete Old YouTube Videos?
+
+Almost never. Deleting a video does not reset the problem that made you want to delete it, and it takes the watch page, the playlist placement, the recommendations and the search entry with it. The default answer is to keep it, diagnose it, and fix what you can fix on the surface. Deleting is a last resort for specific situations, not a growth tactic.
+
+## What Deleting Actually Removes
+
+When a video goes down, you lose more than the views it was getting. The watch page disappears, which means every external link you earned - descriptions, forum posts, embeds - now lands on an error. Playlists that contained it lose an item. Search results that surfaced it drop out. The watch time it accumulated stops counting toward your channel totals in any useful way, and the audience who had it in their history has nothing to return to.
+
+You also lose information. A video that performed badly is still a measurement. It tells you which topic, which packaging and which audience segment did not respond, and that record is worth more than the embarrassment of leaving it up.
+
+Deleting does not tell the algorithm anything about your future uploads. There is no clean slate. The channel keeps its history either way, so the only question is whether this specific page is doing more harm than the data it provides is worth.
+
+## Run the Data Before You Decide
+
+Open the video in YouTube Studio and read four numbers together rather than one in isolation.
+
+- **Impressions and click-through rate.** A video that got impressions but no clicks has a packaging problem. That is a title and thumbnail issue, and those can be changed after upload.
+- **Average view duration and retention.** A flat or cliffing curve means the video stopped earning attention. Compare it against your recent uploads to see whether the problem is the idea, the pacing or the topic.
+- **Traffic sources.** If browse or search still sends a trickle, the video is still working for you quietly. If the only source is your own channel page, it is effectively dormant.
+- **Monetization and restrictions.** A yellow icon or a limited-ads state is a different problem from low views, and it is the one case where deleting or re-editing may genuinely apply.
+
+A video with steady impressions but weak clicks can be rescued by rewriting the title and testing a new thumbnail. A video with zero impressions after weeks can be re-packaged and re-checked. Only a video that fails on all four measures at once is a real deletion candidate.
+
+## When Deleting Is the Right Call
+
+There are honest reasons to remove content. It contains information that is now wrong and could mislead viewers. It violates a policy and risks a strike. It was uploaded by mistake, or it exposes something personal that should not be public. It is a brand-damaging quality level you would never show a new visitor.
+
+If the video is merely old, mediocre or low-performing, none of those apply. Mediocre is not harmful. Old is not broken. A catalog that is uneven reads as a real channel; a catalog with suspicious holes reads worse than one with a weak early video.
+
+If the concern is optics - new visitors scrolling your uploads and judging the early work - unlisting is the softer instrument. An unlisted video keeps its URL and its data for you while removing it from the public channel page. You keep the measurement and lose the first-impression problem.
+
+## When Keeping Wins
+
+An old video that gets five views a day is five views a day you did not earn this month. Long-tail search traffic compounds: videos that rank for a stable query keep delivering for years with no further work. Removing them resets that to zero.
+
+Keeping your catalog also preserves the path a new visitor takes. Someone who finds one good video will scroll your channel to judge whether you are worth subscribing to. A full back catalog makes that decision easier. An empty one ends the visit.
+
+There is also the simple fact that your early work sets a baseline. Viewers routinely go back to a creator's first uploads and enjoy seeing the improvement. That is a positive story you would be deleting.
+
+## The Audit to Run First
+
+Before you decide on any single video, look at the channel as a whole. The videos that look like deletion candidates usually cluster - old uploads with the same weak packaging pattern, or a topic area that never worked. An audit shows you the pattern, and patterns are fixable in a way that individual regrets are not.
+
+[[tool:channel-audit]]
+
+Run the audit, fix what is fixable on the survivors, and reserve deletion for content that is genuinely wrong to leave up.
+
+## Frequently Asked Questions
+
+### Does deleting old videos hurt your channel?
+
+Deleting videos does not punish your channel, but it removes the watch pages, playlists, external links and search entries those videos earned. For a video that is merely old or low-performing, you give up long-tail traffic and useful data without gaining any ranking benefit.
+
+### Should I unlist or delete low-performing YouTube videos?
+
+Unlisting is usually the better middle option. It removes the video from your public channel page so new visitors do not judge your early work, while keeping the watch page, its data and any existing links alive. Delete only when the content itself should not exist.
+
+### Can I delete a video and upload it again with a new title?
+
+You can, but you start from zero: no watch time, no playlist placements, no external links and no accumulated data. Editing the title, description and thumbnail on the existing upload keeps everything the video has already earned while letting you fix the packaging.
+
+### How many views per day should a video get before I keep it?
+
+There is no universal threshold. Judge the video against your own catalog: if it still draws impressions from browse or search, it is contributing to channel momentum even at a few views a day. Videos with no impressions in weeks after a packaging re-check are the real candidates for removal.
+`,
+  },
+  {
+    slug: "how-to-schedule-a-youtube-video",
+    title: "How to Schedule a YouTube Video Before Upload",
+    description: "Schedule a video in YouTube Studio step by step, how scheduling differs from a premiere, and the packaging checks to finish before the timer runs out.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readTime: "6 min read",
+    author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
+    featuredImage: { url: "/preyt-logo-light.png", alt: "Scheduling a YouTube video upload in YouTube Studio" },
+    tags: ["Upload Workflow", "YouTube Studio", "Publishing"],
+    relatedSlugs: ["when-is-the-best-time-to-upload-on-youtube", "youtube-video-upload-checklist", "how-to-test-a-youtube-title"],
+    keywords: ["how to schedule a youtube video", "schedule upload youtube studio", "youtube scheduled upload vs premiere", "how to set premiere on youtube"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "how-to-schedule-a-youtube-video", title: "How to Schedule a YouTube Video", level: 2 },
+      { id: "scheduling-vs-publishing-now-vs-premiere", title: "Scheduling vs Publishing Now vs Premiere", level: 2 },
+      { id: "step-by-step-in-youtube-studio", title: "Step by Step in YouTube Studio", level: 2 },
+      { id: "timing-the-schedule", title: "Timing the Schedule", level: 2 },
+      { id: "finish-the-packaging-before-the-timer-runs-out", title: "Finish the Packaging Before the Timer Runs Out", level: 2 },
+      { id: "mistakes-scheduled-uploads-make", title: "Mistakes Scheduled Uploads Make", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+    ],
+    content: `
+## How to Schedule a YouTube Video
+
+You schedule a video inside YouTube Studio during upload: set the visibility to Schedule, pick the date and time, and save. The upload sits privately until the moment you chose, then publishes automatically without you being online. It is the standard way to keep a publishing cadence when you cannot post at the exact hour your audience is awake.
+
+## Scheduling vs Publishing Now vs Premiere
+
+Scheduled visibility means the video goes live silently at the set time. It appears in feeds and search like any other upload, but there is no countdown and no live event attached.
+
+Publishing now does the same thing immediately - useful when the video is tied to news, but it puts the upload into the feed at whatever hour you happened to finish it.
+
+A premiere is different: the video page opens at the scheduled time as a live watch event. Viewers can see a countdown, chat together, and the first minutes behave like a live stream. Premiers fit videos where the reveal matters more than the algorithmic timing. For a normal evergreen upload, plain scheduling is the simpler and usually better choice.
+
+## Step by Step in YouTube Studio
+
+1. Open YouTube Studio and click **Create**, then **Upload videos**.
+2. Select your file and fill in the title, description and tags as normal.
+3. In the **Visibility** step, choose **Schedule** instead of **Private** or **Public**.
+4. Set the date, time and time zone. Double-check the time zone - Studio uses the one on your account, and a wrong zone shifts your release by hours.
+5. Choose whether to publish it as a normal scheduled upload or as a premiere.
+6. Run the checks that matter - thumbnail, title length, end screen, cards, playlists - then click **Schedule**.
+
+The video stays in your content list marked as scheduled. You can edit it, change the time or revert it to private at any point before it goes live.
+
+## Timing the Schedule
+
+Scheduling only helps if the hour is right. The default assumption - post when you finish - usually lands the upload at a dead hour for your audience.
+
+Start from a published window rather than a guess. For most channels, that means matching the time zone where the majority of the audience wakes up and checks their phone, then narrowing it with your own analytics: YouTube Studio's traffic-source and geography data shows when your specific viewers are active, not a global average.
+
+For a detailed breakdown of the windows themselves, the analysis in [the best time to upload guide](/blog/when-is-the-best-time-to-upload-on-youtube) covers weekday and weekend differences and how to test your own slot. The point of scheduling is that you can set that slot once and stop improvising.
+
+## Finish the Packaging Before the Timer Runs Out
+
+A scheduled upload is a deadline, and deadlines are when packaging gets sloppy. The timer does not care that your title is still a draft.
+
+Before you confirm the schedule, test the two things a viewer actually sees in the feed: whether the title survives mobile truncation, and whether the thumbnail reads at feed size.
+
+[[tool:title-analyzer]]
+
+Analyze the title while there is still time to rewrite it. A scheduled video with a truncated title is just an unwatched video arriving on time.
+
+## Mistakes Scheduled Uploads Make
+
+Three failures account for most wasted schedules.
+
+- **Wrong time zone.** The single most common error. An upload meant for 8 PM EST silently lands at 1 AM. Confirm the zone every time your laptop or account settings change.
+- **Scheduling unfinished videos.** The visibility step comes before the final checks, so it is easy to schedule a video that still has the default thumbnail, an empty description or an end screen pointing at an unpublished video.
+- **Set-and-forget with no follow-up.** The first hours after a scheduled upload matter for early velocity. If you are asleep when it lands, check it when you wake up: pin a comment, answer early viewers, and confirm the thumbnail and title render the way you intended.
+
+Scheduling solves the timing problem. It does not solve the packaging problem - that still has to be done before the clock starts.
+
+## Frequently Asked Questions
+
+### How far in advance can you schedule a YouTube video?
+
+YouTube Studio lets you schedule dates weeks or months ahead, so the practical limit is your own production process rather than the platform. The main constraint is accuracy: the further out you schedule, the more likely your title, thumbnail or description will need editing before the video goes live, which you can still do at any point before the scheduled time.
+
+### Does a scheduled video get the same push as one published immediately?
+
+Yes. Once it goes live, a scheduled video is a normal public upload with the same feed, search and notification behavior. The schedule only controls when it appears - it does not mark the video differently or limit its reach.
+
+### What is the difference between scheduling and setting a premiere?
+
+A scheduled upload appears silently at the chosen time as a regular video. A premiere opens the watch page at that time as a live event with a countdown and chat, and the video plays through once for everyone together. Use scheduling for ordinary uploads and premieres when the reveal itself is part of the draw.
+
+### Can I edit a video after scheduling it?
+
+Yes. Everything except the video file can be changed up to the scheduled moment - title, description, thumbnail, tags, playlists and the schedule itself. If something needs a re-shoot, you can also revert the schedule to private and set a new time.
+`,
+  },
+  {
+    slug: "youtube-shorts-vs-long-form",
+    title: "YouTube Shorts vs Long-Form: Which One to Make",
+    description: "Where Shorts and long-form differ in reach, watch time and production effort, and how to decide which format fits the idea you actually have.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readTime: "6 min read",
+    author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
+    featuredImage: { url: "/preyt-logo-light.png", alt: "Comparing YouTube Shorts with long-form video" },
+    tags: ["Shorts", "Format Strategy", "Video Strategy"],
+    relatedSlugs: ["youtube-shorts-strategy-2027", "how-to-generate-youtube-video-ideas", "how-to-get-more-views-on-youtube"],
+    keywords: ["youtube shorts vs long form", "shorts or long form youtube", "which is better shorts or long videos", "youtube shorts versus long videos"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "youtube-shorts-vs-long-form-which-one-to-make", title: "YouTube Shorts vs Long-Form: Which One to Make", level: 2 },
+      { id: "how-the-two-feeds-differ", title: "How the Two Feeds Differ", level: 2 },
+      { id: "what-each-format-is-actually-good-at", title: "What Each Format Is Actually Good At", level: 2 },
+      { id: "the-production-reality", title: "The Production Reality", level: 2 },
+      { id: "a-decision-rule-for-your-next-video", title: "A Decision Rule for Your Next Video", level: 2 },
+      { id: "using-both-without-splitting-your-audience", title: "Using Both Without Splitting Your Audience", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+    ],
+    content: `
+## YouTube Shorts vs Long-Form: Which One to Make
+
+Neither format wins by default. Shorts reach wider and faster but convert attention into shallow watch time; long-form reaches fewer people per upload and builds the deeper sessions that subscriptions and revenue are made of. The right choice is the one that matches the idea you have this week - so the practical answer is to decide per video, not per channel.
+
+## How the Two Feeds Differ
+
+Shorts live in a swipe feed. The viewer sees the frame before any title, decides in a fraction of a second, and swipes past anything that does not grab them. There is no click to win - the video either holds or it does not. Sessions are long in total but made of many short pieces, and the feed mixes strangers constantly.
+
+Long-form lives or dies on the impression. The viewer sees a thumbnail and title in search or browse, decides whether to invest minutes, and clicks. Once they are in, retention decides whether YouTube shows it to more people. Sessions are single, focused, and the same viewer often comes back to the channel.
+
+These mechanics reward different packaging. A Short needs a first frame that reads instantly and a loop that survives a second viewing. A long-form video needs a title and thumbnail that justify clicking and a structure that keeps people past the point where they would leave.
+
+## What Each Format Is Actually Good At
+
+Shorts are good at reach: introducing yourself to people who have never heard of you, testing whether an idea lands, and riding a trend while it is still current. They are weak at depth. A Short rarely explains anything that takes more than a minute, and viewers treat them as disposable entertainment rather than a resource.
+
+Long-form is good at building the audience you keep. It is the format where expertise shows, where a viewer watches twenty minutes and remembers your name, and where a video can keep earning search traffic for years. It is weak at cold reach: a long video from a small channel competes against established creators in every feed it enters.
+
+A useful way to frame it: Shorts are the billboard, long-form is the store. A billboard that never leads to a store is a waste of reach; a store with no billboards never gets visitors.
+
+## The Production Reality
+
+Shorts are cheaper to make, which means you can publish more and learn faster. The risk is volume without direction - posting daily because the format allows it, without a reason for any particular video to exist.
+
+Long-form costs more per upload, so each video has to earn its production time. That constraint forces selection, and selection is usually good for quality: fewer uploads, each one an idea you actually believe in.
+
+The honest cost calculation is not minutes of editing. It is whether you can sustain the format for months. A creator who can film three Shorts a day will outrun one who spends two weeks perfecting a single long video - but only if each Short is doing a job, not filling a slot.
+
+## A Decision Rule for Your Next Video
+
+Ask two questions in order.
+
+**First: does this idea need more than sixty seconds to land?** If the payoff is a single surprising fact, a quick transformation or a visual gag, it is a Short. If it needs setup, comparison or explanation, it is long-form. Truncating a long idea into a Short almost always produces something that makes no sense without context.
+
+**Second: what do I want this video to do?** If the goal is to be seen by strangers, choose Shorts. If the goal is to be remembered by people who already found you, choose long-form. If the goal is both, make the long-form piece and cut the strongest thirty seconds from it into a Short that links back to the idea.
+
+That last pattern - one idea, two cuts - is the most efficient use of production time: the Short earns the reach, the long-form earns the viewer.
+
+[[tool:idea-generator]]
+
+Generate paired ideas with the tool above when you are deciding what to produce next: each concept comes with a thumbnail direction, so you can judge whether the idea works as a feed item or as a watch-page commitment before filming either.
+
+## Using Both Without Splitting Your Audience
+
+You do not have to choose one format forever. Most channels that grow with Shorts eventually add long-form, and the transition works when the two formats share a topic rather than a random mix.
+
+Keep one rule: every Short should be about the same subject area as your long-form videos. A viewer who finds you through a Short about camera settings and subscribes will tolerate your long-form videos about camera settings. They will not tolerate a sudden switch to unrelated content.
+
+Publishing cadence matters less than consistency of subject. Three Shorts a week plus one long-form video a month, all in the same lane, builds a coherent channel. Daily uploads across four unrelated topics does not.
+
+## Frequently Asked Questions
+
+### Are YouTube Shorts worth it for a small channel?
+
+Shorts are usually the fastest way for a new channel to get discovered, because the feed shows content to viewers who do not follow you yet. They are worth it when the Shorts relate to the long-form videos you want viewers to watch next - reach without a path to your main content converts into views you cannot keep.
+
+### Do Shorts hurt long-form views on the same channel?
+
+No. YouTube treats Shorts and long-form as separate surfaces, and publishing one does not suppress the other. The risk is audience confusion rather than algorithmic penalty: if your Shorts and long-form videos are about unrelated topics, subscribers who came for one will not stay for the other.
+
+### Which format makes more money?
+
+Long-form earns far more per view, because mid-roll and pre-roll ads pay on watched minutes and Shorts revenue sharing covers a much smaller amount per thousand views. A channel can reach more people with Shorts and still earn most of its revenue from long-form, which is why the two formats are complements rather than alternatives.
+
+### Can I turn the same idea into both a Short and a long video?
+
+Yes, and it is the most efficient production pattern: film the full version, then cut the single strongest moment into a Short. Keep the Short self-contained - it should make sense alone - and let it point interested viewers to the full video rather than assuming they will find it.
+`,
+  },
+  {
+    slug: "how-long-should-youtube-shorts-be",
+    title: "How Long Should a YouTube Short Be?",
+    description: "The length Shorts are designed for, how the feed treats longer Shorts, and how to match duration to the hook instead of a fixed number.",
+    category: "Titles & Thumbnails",
+    categorySlug: "titles-thumbnails",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readTime: "6 min read",
+    author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
+    featuredImage: { url: "/preyt-logo-light.png", alt: "Measuring the length of a YouTube Short" },
+    tags: ["YouTube Shorts", "Video Length", "Shorts Strategy"],
+    relatedSlugs: ["youtube-shorts-strategy-2027", "how-to-write-a-youtube-shorts-title", "how-to-write-a-youtube-video-hook"],
+    keywords: ["how long should youtube shorts be", "best length for youtube shorts", "youtube shorts maximum length", "ideal shorts duration seconds"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "how-long-should-a-youtube-short-be", title: "How Long Should a YouTube Short Be?", level: 2 },
+      { id: "what-the-feed-actually-measures", title: "What the Feed Actually Measures", level: 2 },
+      { id: "the-three-minute-ceiling", title: "The Three-Minute Ceiling", level: 2 },
+      { id: "matching-length-to-the-idea", title: "Matching Length to the Idea", level: 2 },
+      { id: "the-hook-comes-first", title: "The Hook Comes First", level: 2 },
+      { id: "cutting-a-long-short-down", title: "Cutting a Long Short Down", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+    ],
+    content: `
+## How Long Should a YouTube Short Be?
+
+As long as the idea needs and not one second longer - which for most Shorts is between fifteen and forty-five seconds. There is no bonus for hitting a target duration. The feed rewards a video that holds attention from the first frame to the last, and a Short that ends the moment its payoff lands will outperform a padded one of the same topic.
+
+## What the Feed Actually Measures
+
+Shorts are judged largely on how the viewer behaves while watching: whether they stay, whether they swipe away in the first second, and whether they watch again. Completion matters more than raw length. A twenty-second Short that people watch to the end beats a fifty-second one that loses half its audience at the ten-second mark.
+
+This changes the math on duration. Adding ten seconds to a Short does not add ten seconds of value - it adds ten seconds that the viewer has to justify staying for. If those ten seconds are setup, they cost you viewers. If they are payoff, they earn you re-watches.
+
+The practical test is simple: watch your own Short and find the first moment a disinterested viewer would swipe. Everything before that moment is necessary. Everything after it is padding, and padding is what the algorithm learns to skip past you for.
+
+## The Three-Minute Ceiling
+
+Shorts can run up to three minutes - YouTube raised the limit from the original sixty seconds - but the ceiling is a maximum, not a target. Longer Shorts are still eligible for the Shorts feed, yet they carry a harder job: a viewer who commits to a three-minute vertical video expects it to justify every part of it.
+
+The sixty-second convention persists for a reason. It matches how people use the feed: short bursts between other things, one hand, half attention. A Short that respects that context feels native. One that demands three uninterrupted minutes feels like a long video in the wrong place.
+
+If your idea genuinely needs three minutes, that is information about the idea. It may be a long-form video with a strong thirty-second opening instead.
+
+## Matching Length to the Idea
+
+Different payoffs need different durations, and matching them is the whole skill.
+
+A transformation - before and after, one reveal - works in ten to twenty seconds. There is one thing to show and the viewer sees it immediately.
+
+A process with steps - a quick recipe, a three-step fix, a comparison - usually needs thirty to forty-five seconds. Each step costs a few seconds and the viewer has to follow the sequence.
+
+A story or a joke needs as long as the telling does, and Shorts tolerate that if every beat earns its place. The risk here is rambling: stories drift, and the feed does not forgive drift.
+
+When an idea keeps coming out at ninety seconds or more, split it. Two Shorts that each deliver one payoff will outperform one that delivers two, because each one can be watched to completion on its own.
+
+## The Hook Comes First
+
+Whatever length you choose, the first second decides whether anyone measures it. A Short that starts with context - a greeting, a preamble, a slow pan - loses the viewer before the idea begins.
+
+Start at the most interesting point. Say the surprising thing first and explain it afterwards. The viewer who understands the payoff in two seconds has a reason to watch the next thirty.
+
+[[tool:hook-checker]]
+
+Test the opening line before you publish: the hook checker scores whether your first words create a reason to keep watching, which is the variable that matters more than any duration target.
+
+## Cutting a Long Short Down
+
+If you are cutting from a longer recording, resist keeping the good parts in order. Order is not what the feed rewards.
+
+Find the single strongest moment - the reveal, the punchline, the result - and build the Short around it. Start there, add only the context required to understand it, and end immediately after the payoff. Everything you cut can become the seed of another Short later.
+
+A Short is not a trailer for your content. It is a complete item that happens to live in a vertical feed, and its length should be whatever completing it requires.
+
+## Frequently Asked Questions
+
+### What is the ideal length for a YouTube Short in seconds?
+
+Fifteen to forty-five seconds covers most Shorts well: long enough to deliver one payoff, short enough that viewers reach the end. The better metric than duration is completion - a Short that viewers watch fully will outperform a longer one of the same topic that loses people halfway.
+
+### Can a YouTube Short be longer than 60 seconds?
+
+Yes. Shorts can run up to three minutes, and anything within that limit stays eligible for the Shorts feed. Longer Shorts are not penalized as a category, but they have to hold attention for the full duration, so the three-minute maximum should be treated as a ceiling rather than a target.
+
+### Do shorter Shorts get more views?
+
+Not automatically. Very short Shorts can be completed easily, but a five-second video with no payoff earns no re-watches and no satisfaction. What helps is ending the moment the idea is complete - which usually lands between fifteen and forty-five seconds rather than at the shortest possible duration.
+
+### Should every Short be under one minute?
+
+No rule requires it. Keep the Short under a minute when the idea delivers its payoff there; let it run longer only when every additional second is part of the payoff rather than setup. If a Short repeatedly needs ninety seconds or more, the idea is probably a long-form video with a strong opening.
+`,
+  },
 ]
 
 
