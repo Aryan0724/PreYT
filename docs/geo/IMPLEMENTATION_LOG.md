@@ -729,3 +729,47 @@ What shipped (`ce4df70`, `lib/blog-data.ts` only): the 7 relatedSlugs additions,
 - Relay reconnect: request indexing for the 5 unknown batch-6 URLs + `/youtube-title-character-counter` (stop on first quota error), then re-read the two mega pages for post-Dec-5 re-crawl.
 - Dec 12-13: first GSC rows for Dec 9-11 - batch-6 first impressions, CTR re-read on the 9 fixed pages.
 - Re-check `/blog` index snippet in the GSC UI once the relay is up (94i/0c at pos 5-7 is the clearest unexplained CTR signal).
+
+---
+
+## 2026-12-11 (session 2): performance-drop diagnosis + batch 7 (4 posts, `362f2d8`)
+
+### 1. "Performance dropping again" - diagnosed: mega-page impression retraction, not a penalty
+
+API data (trusted `date`/`page` dimensions) now runs through Dec 9. Peak vs latest: Dec 6-7 averaged 1,850/day, Dec 9 = 1,325/day (-525). Page-level diff attributes **~86% of the drop to the two mega pages**: `when-is-the-best-time-to-upload-on-youtube` 722->386 (-336) and `can-you-see-who-viewed-your-youtube-video` 472->357 (-114); everything else combined ~-75.
+
+Evidence it is not a penalty or sitewide loss: average position steady 8.0-8.4 all week; `/blog` index 30->48, retention post 50->57, `not-getting-impressions` 35->41 all flat-to-growing; decline started Dec 8, before the Dec 11 commits, and Google has not re-crawled any title-fixed page yet (last crawls Nov 9-29). Mechanism: the pair carried 65% of all site impressions at 0.18-0.19% CTR - Google's impression testing expands on weak engagement and retracts cyclically. The queued Dec 5 title un-truncation (mega pages await re-crawl) is the lever that lets CTR rise so impressions sustain.
+
+Context: even the retracted level (~1,300/day) is 26x the Nov 9 baseline (50/day). Batch-6 diversification already showing: `how-to-change-youtube-title-after-upload` first 17 impressions Dec 9.
+
+**User goal set: 2,000+ impressions/day sustained.**
+
+### 2. Batch-7 topic mining (evidence, not guesses)
+
+Three GSC mining passes over Nov 9 - Dec 9 (`query`+`page`, 902 rows):
+- **A. position 9-40 with impressions** - page-1-bottom/page-2 queries: dominated by the two mega pages and already-covered families (retention, subscribers, content gaps, 2027).
+- **B. tool/non-blog queries** - `preyt` 200i/8c pos 4.3; thumbnail-tester family ~80i at pos 41-99 (tool page weak for its own name - separate issue); `youtube outlier finder` 34i pos 46; `youtube idea generator` 31i pos 32.
+- **C. category/hub landing + deep rank** - no meaningful uncovered demand; hub queries negligible.
+
+Conclusion: **four genuinely uncovered families remained**, all decision/how-to intent with no AI Overview (per batch-6 topic rules). Everything else large is already covered - no padding with invented topics.
+
+### 3. The 4 posts (`362f2d8`, `lib/blog-data.ts` only, +374 lines, 115 -> 119 slugs)
+
+| slug | demand basis | title | desc |
+|---|---|---|---|
+| `should-you-delete-old-youtube-videos` | "should i delete old youtube videos" family (A) | 37 | 149 |
+| `how-to-schedule-a-youtube-video` | "how to schedule a youtube video" family (A) | 45 | 150 |
+| `youtube-shorts-vs-long-form` | "youtube shorts vs long form" family (A) | 46 | 141 |
+| `how-long-should-youtube-shorts-be` | "how long should youtube shorts be" family (A) | 35 | 135 |
+
+Structure rules held: FAQ = last `## Frequently Asked Questions` + 4 `###` (excluded from TOC per site convention), first `[[tool:]]` drives JSON-LD `mentions SoftwareApplication` (verified: channel-audit/title-analyzer/idea-generator/hook-checker respectively in built HTML), titles <=52 data / <=60 live, descriptions <=160 decoded.
+
+Validation script rejected the first merge attempt (bad relatedSlug `should-you-update-old-youtube-titles` -> corrected to `should-you-rewrite-old-youtube-titles`; TOC-vs-H2 convention fix). Nothing written until all checks passed.
+
+Verification: build exit 0; built HTML for all 4 (raw `[[tool:` markers = 0); local server 200s with titles 45/53/54/43 chars; sitemap 156 -> **160 locs** with all 4 present; pushed; only `blog-data.ts` staged, 43 user-WIP entries untouched.
+
+### 4. Next
+
+- After deploy: confirm 4 URLs live, GSC sitemap resubmit.
+- Relay reconnect: request indexing for 5 unknown batch-6 posts + title counter + (quota permitting) the 4 batch-7 posts; stop on first quota error.
+- Dec 12-13: CTR re-read on 9 fixed pages + first batch-7 impressions; mega-page re-crawl watch.
