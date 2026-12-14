@@ -773,3 +773,46 @@ Verification: build exit 0; built HTML for all 4 (raw `[[tool:` markers = 0); lo
 - After deploy: confirm 4 URLs live, GSC sitemap resubmit.
 - Relay reconnect: request indexing for 5 unknown batch-6 posts + title counter + (quota permitting) the 4 batch-7 posts; stop on first quota error.
 - Dec 12-13: CTR re-read on 9 fixed pages + first batch-7 impressions; mega-page re-crawl watch.
+
+
+---
+
+## 2026-12-14 - scheduled check executed; 11 indexing requests confirmed via GSC UI (relay back online)
+
+### 1. Read-only check (API through Dec 12): decline bottomed
+
+Daily impressions (site-wide): Dec 7 1,900 (peak) -> Dec 8 1,521 -> Dec 9 1,306 -> Dec 10 1,130 -> Dec 11 1,116 (floor) -> **Dec 12 1,146 (+30, first uptick)**. Position 8.3/8.3/8.7 across Dec 10-12, inside the 8.0-8.5 baseline band -> **penalty alarm re-test PASS; retraction-not-penalty verdict holds**.
+
+Mega pair, Dec 10-12 window: best-time 878i/2c pos 7.2 (~290/day, still falling from 386 on Dec 9); who-viewed 1,190i/1c pos 8.7 (~397/day, flat vs 357). Pair still ~61% of all impressions. Batch-7: 0 impressions, both sampled URLs "URL is unknown to Google"; sitemap submission still `isPending` (0 errors, Dec 11 22:05Z).
+
+### 2. Relay restored by launching Chrome Profile 4 (browse extension lives there)
+
+Extension was found in `Profile 4` (`mfnicocicmmlkpjnaffgihfjhdgjkdjg` = OpenCode Browse); launching Chrome with `--profile-directory="Profile 4"` reconnected the relay (`paired-offline` -> `connected`) without user action.
+
+### 3. GSC UI "Request indexing": 11/11 confirmations seen, 0 quota errors
+
+Quota had reset since Dec 9. Every row below is a **confirmation dialog I actually saw** ("Indexing requested"), >=60s spacing, URL verified via page text before each click:
+
+| # | URL | batch |
+|---|---|---|
+| 1 | `/blog/when-is-the-best-time-to-upload-on-youtube` | mega |
+| 2 | `/blog/can-you-see-who-viewed-your-youtube-video` | mega |
+| 3 | `/blog/should-you-delete-old-youtube-videos` | b7 |
+| 4 | `/blog/how-to-schedule-a-youtube-video` | b7 (1 transient "Oops! Something went wrong" on first attempt - re-inspected, button still enabled, succeeded on retry) |
+| 5 | `/blog/youtube-shorts-vs-long-form` | b7 |
+| 6 | `/blog/how-long-should-youtube-shorts-be` | b7 |
+| 7 | `/blog/how-to-check-youtube-video-ranking` | b6 |
+| 8 | `/blog/do-youtube-tags-matter` | b6 |
+| 9 | `/blog/youtube-video-upload-checklist` | b6 |
+| 10 | `/blog/how-to-get-youtube-to-recommend-your-video` | b6 |
+| 11 | `/blog/how-to-write-a-youtube-shorts-title` | b6 |
+
+Skipped deliberately: `/blog/how-to-read-youtube-analytics` + `/blog/how-to-change-youtube-title-after-upload` (already indexed, API re-checked first) and `/youtube-title-character-counter` (**now indexed** - was "unknown" on Dec 11, crawled Dec 4; the stale audit line is superseded). Read-only API inspect was used first to target only genuinely-unknown URLs.
+
+### 4. First post-request crawl evidence
+
+URL-inspect after the requests: **best-time `lastCrawlTime` = 2026-12-14T15:47:20Z (same day)** - Google has now fetched the page with the Dec 3/5/11 title+intro+desc fixes, the first crawl since Dec 1. who-viewed still Nov 16 (its re-crawl queued). Both mega pages: verdict PASS, "Submitted and indexed", robots ALLOWED.
+
+### 5. `/blog` index anomaly diagnosed (GSC UI, exact-URL filter)
+
+Exact `https://preyt.integralgroups.in/blog`, 3 months: **200i / 0c / CTR 0% / avg pos 7.8**. All impressions Dec 3-12 (Nov = 0): Dec 7 50 -> Dec 8 34 -> Dec 9 48 -> Dec 10 35 -> Dec 11 19 -> Dec 12 4, i.e. `/blog` is declining with the sitewide retraction, not independently. **Queries are not exposed even in the UI** - the table shows exactly 1 query (`yt channel preview`, 1i) for 200 impressions (privacy threshold on the long tail; this is the same phenomenon as the API query dim). Diagnosis: 0 clicks on 200i at pos 7.8 is within noise at site CTR (0.5% x 200i ~= 1 expected click); no separate `/blog` pathology to fix - it is the sitewide retraction plus unexposable long-tail queries.
