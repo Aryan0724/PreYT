@@ -816,3 +816,49 @@ URL-inspect after the requests: **best-time `lastCrawlTime` = 2026-12-14T15:47:2
 ### 5. `/blog` index anomaly diagnosed (GSC UI, exact-URL filter)
 
 Exact `https://preyt.integralgroups.in/blog`, 3 months: **200i / 0c / CTR 0% / avg pos 7.8**. All impressions Dec 3-12 (Nov = 0): Dec 7 50 -> Dec 8 34 -> Dec 9 48 -> Dec 10 35 -> Dec 11 19 -> Dec 12 4, i.e. `/blog` is declining with the sitewide retraction, not independently. **Queries are not exposed even in the UI** - the table shows exactly 1 query (`yt channel preview`, 1i) for 200 impressions (privacy threshold on the long tail; this is the same phenomenon as the API query dim). Diagnosis: 0 clicks on 200i at pos 7.8 is within noise at site CTR (0.5% x 200i ~= 1 expected click); no separate `/blog` pathology to fix - it is the sitewide retraction plus unexposable long-tail queries.
+---
+
+## 2026-12-16 — Batch 8 published (3 posts), sitemap resubmitted, 8/8 GSC indexing requests
+
+### 1. State check and sitemap resubmit
+
+`main` at `b7fd0da` (unchanged since Dec 14), production live. Sitemap resubmitted via API: **SUBMIT status=204**, lastSubmitted `2026-12-15T19:24:15.808Z`, `isPending: true`, 0 warnings / 0 errors.
+
+### 2. Batch 8 published — `b42454a` (1 file, +262 lines, `lib/blog-data.ts` only)
+
+Three posts for query families proven uncovered by the Dec 16 mining pass (983 rows 90d + 985 rows 180d, same query universe; query dim under-reports ~78% so real demand is ~4.5x the numbers below):
+
+| slug | evidence (query dim) | why uncovered |
+|---|---|---|
+| `youtube-vs-threads` | 74i / pos 5.6 / 0c | zero content mentions of Threads anywhere in the corpus |
+| `best-time-to-go-live-or-premiere-on-youtube` | 24i family (11i pos 8.2 + 7i pos 10.4 + 6i pos 7.3) | mega post has only a format-comparison H2, no live/premiere timing content |
+| `youtube-wrapped-2027` | 15i / pos 9.2 | 2027 growth post ranks for the family but does not answer the intent; seasonal |
+
+Validation script passed all checks (122 unique slugs, titles 43/44ch data + 51/52ch live, descs 132-146ch, 892/901/902 words, FAQ = last H2 with exactly 4 `###`, TOC ids == slugified H2s, tools `topic-volume` / `channel-audit` / `idea-generator` valid in OFFER_TOOLS, all relatedSlugs + internal links resolve, no backticks/`${` in template literals). Build exit 0, `next.config.ts` hash unchanged (WIP untouched). Local 200s on all 3; **live 200s with correct `<title>` + ` | PreYT`**; sitemap 160 -> **163 locs**.
+
+Wrapped facts grounded against official sources before writing: **YouTube Recap 2026 launched Dec 1, 2026** (profile banner + youtube.com/recap; watch-history retention decides eligibility; top-fan badge = viewer's top 5,000 fans; multi-year scrapbook up to 6 years). Rewind confirmed discontinued.
+
+### 3. GSC UI — 8/8 "Indexing requested" confirmations, 0 quota errors
+
+Chrome Profile 4 relaunched (relay was `paired-offline`), browse relay connected. Same known-good flow as Dec 14 (inspect -> wait `Request indexing` -> verify inspected URL -> click with fresh-snapshot retry -> wait for confirmation -> Dismiss), >=60s spacing between requests:
+
+1. `should-you-delete-old-youtube-videos` (straggler)
+2. `how-to-schedule-a-youtube-video` (straggler)
+3. `how-to-check-youtube-video-ranking` (straggler)
+4. `youtube-video-upload-checklist` (straggler)
+5. `how-to-get-youtube-to-recommend-your-video` (straggler)
+6. `youtube-vs-threads` (batch 8)
+7. `best-time-to-go-live-or-premiere-on-youtube` (batch 8)
+8. `youtube-wrapped-2027` (batch 8)
+
+Every one showed the `Indexing requested` dialog before dismissal; no quota / "daily limit" errors occurred. GSC tab closed after.
+
+### 4. Index-state re-read (API inspect, Dec 16)
+
+- batch-7: **2/4 indexed** — `youtube-shorts-vs-long-form` (crawl 2026-12-14T16:00:33Z), `how-long-should-youtube-shorts-be` (16:05:42Z)
+- batch-6: **4/7 indexed** — `do-youtube-tags-matter` (16:04:24Z), `how-to-write-a-youtube-shorts-title` (16:16:25Z) + 2 from Dec 8
+- 5 stragglers were still "URL is unknown to Google" -> covered by the requests above
+
+### 5. Next watch items
+
+Dec 15+: CTR re-read on the 9 fixed pages + best-time after its Dec 14 re-crawl; who-viewed re-crawl; batch-7/8 impressions once the pending sitemap + indexing requests process; track toward 2k impressions/day.
