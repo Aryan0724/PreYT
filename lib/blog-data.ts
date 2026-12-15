@@ -12841,6 +12841,268 @@ Not automatically. Very short Shorts can be completed easily, but a five-second 
 No rule requires it. Keep the Short under a minute when the idea delivers its payoff there; let it run longer only when every additional second is part of the payoff rather than setup. If a Short repeatedly needs ninety seconds or more, the idea is probably a long-form video with a strong opening.
 `,
   },
+  {
+    slug: "youtube-vs-threads",
+    title: "YouTube vs Threads: Where Creators Get Reach",
+    description: "YouTube compounds for years, Threads spikes for days - how the two differ in reach and effort, and the rule for deciding which one gets your time.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-16",
+    updatedAt: "2026-12-16",
+    readTime: "6 min read",
+    author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
+    featuredImage: { url: "/preyt-logo-light.png", alt: "YouTube and Threads compared for creators" },
+    tags: ["Platform Strategy", "Threads", "Video Strategy"],
+    relatedSlugs: ["youtube-shorts-vs-long-form", "how-to-grow-on-youtube-in-2027", "how-to-get-more-views-on-youtube"],
+    keywords: ["youtube vs threads", "threads vs youtube", "should creators post on threads", "youtube and threads for creators"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "youtube-vs-threads-where-creators-get-reach", title: "YouTube vs Threads: Where Creators Get Reach", level: 2 },
+      { id: "what-each-platform-is-actually-for", title: "What Each Platform Is Actually For", level: 2 },
+      { id: "how-reach-works-on-each-one", title: "How Reach Works on Each One", level: 2 },
+      { id: "the-effort-equation", title: "The Effort Equation", level: 2 },
+      { id: "where-your-existing-audience-already-is", title: "Where Your Existing Audience Already Is", level: 2 },
+      { id: "a-decision-rule-for-this-week", title: "A Decision Rule for This Week", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+    ],
+    content: `
+## YouTube vs Threads: Where Creators Get Reach
+
+Neither platform replaces the other. YouTube pays you back in search and suggested traffic that keeps working for years; Threads wins the conversation around your work while it is still news. The honest rule: YouTube is where the video lives, Threads is where the argument about it happens - and Threads only pays off once the video exists.
+
+## What Each Platform Is Actually For
+
+YouTube is a library with an intent engine behind it. People arrive with a question or a habit, the recommendation system matches them to a watch page, and a video you publish this month can still deliver impressions two years from now. Everything about the platform is built around that: thumbnails, watch time, playlists and search.
+
+Threads is a conversation with a fast decay curve. Posts live in a text and image feed of accounts, replies carry most of the reach, and a post that does not land within a day or two is gone. There is no archive effect - nothing you post there keeps earning attention on its own.
+
+## How Reach Works on Each One
+
+On YouTube, reach is served. The system decides how many impressions your packaging earns, then watches how viewers respond. A small channel competes on relevance rather than follower count, which is why videos from unknown creators outperform accounts with huge followings.
+
+On Threads, reach is social. It flows through who follows you, who replies and who amplifies. Existing audience matters more than packaging, and the same idea posted by two accounts can produce completely different results.
+
+## The Effort Equation
+
+A YouTube video costs days and pays back for years. A Threads post costs minutes and pays back for hours. That asymmetry is the whole decision: YouTube is a compounding asset, Threads is a rental.
+
+The trap is treating Threads as free distribution. It is not - it demands daily presence, and text that earns replies is a different skill from video that earns watch time. Creators who post to Threads only when a video ships usually get nothing back, because the feed rewards people who show up between launches.
+
+## Where Your Existing Audience Already Is
+
+Open YouTube Studio and look at traffic sources. If browse features and search are sending most of your impressions, YouTube is already working - the lever is packaging and consistency, not a second platform.
+
+Threads only earns its place when you can point it at something real. Every post should lead back to a video, a playlist or a reason to subscribe. If you cannot link to a finished video this week, you are feeding a feed instead of building a channel. The growth playbook still runs through the library: [how to get more views on YouTube](/blog/how-to-get-more-views-on-youtube) is a question about your catalog, not about your posting frequency elsewhere.
+
+[[tool:topic-volume]]
+
+Check whether the topic you want to argue about on either platform actually has demand before you invest a week of production in it. The volume and gap data tell you whether an audience is waiting or whether you are only writing for yourself.
+
+## A Decision Rule for This Week
+
+Ask two questions in order.
+
+**First: do I have a finished video this week?** If not, neither platform matters - go make it. Distribution conversations are procrastination when the library is empty.
+
+**Second: does this idea survive as text without the video?** If yes, post it on Threads today and link the video when it lands. If no, the idea lives or dies as a video, and a summary of it posted to Threads will earn nothing.
+
+Run that rule for a month. The pattern that emerges - which ideas travel as text and which only work as video - is your actual cross-platform strategy, and it is worth more than any posting schedule. When the pattern points back at format rather than platform, the comparison that matters next is [YouTube Shorts vs long-form](/blog/youtube-shorts-vs-long-form).
+
+## Frequently Asked Questions
+
+### Is Threads good for small YouTube channels?
+
+Threads does not care about your subscriber count, so small channels get the same reach as large ones for the same quality of post. What it does not give you is a built-in audience - nobody is waiting for your posts - so its value for a small channel is entirely in how many Threads readers you convert into subscribers.
+
+### Do links to YouTube videos get reach on Threads?
+
+Links get less distribution than native text or image posts on most social feeds, and Threads is no exception. The pattern that works is a post that stands alone, with the video link as the next step for people who want the full version - not a bare link with a caption.
+
+### Should I post my YouTube videos to Threads automatically?
+
+Automated cross-posting usually produces the worst version of both: a link dump on Threads and no real presence there. Post manually, rewrite the idea for how people read on Threads, and keep the conversation in the replies.
+
+### Which platform pays creators more?
+
+YouTube, by a wide margin and by design: it runs ads against watch time and shares revenue with creators, while Threads has no comparable creator revenue program. Threads earns its keep in attention and relationship, not payments - which is another reason it works best as the place you send people to your YouTube.
+`,
+  },
+  {
+    slug: "best-time-to-go-live-or-premiere-on-youtube",
+    title: "Best Time to Go Live or Premiere on YouTube",
+    description: "Go live when your regular viewers are already online - the same analytics window that picks your upload time picks your stream slot.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-16",
+    updatedAt: "2026-12-16",
+    readTime: "6 min read",
+    author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
+    featuredImage: { url: "/preyt-logo-light.png", alt: "Going live on YouTube at the right time" },
+    tags: ["Live Streaming", "Upload Timing", "Premieres"],
+    relatedSlugs: ["when-is-the-best-time-to-upload-on-youtube", "how-to-schedule-a-youtube-video", "how-to-read-youtube-analytics"],
+    keywords: ["best time to go live on youtube", "what is the best time to go live on youtube", "best time to premiere a youtube video", "when to go live on youtube"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "best-time-to-go-live-or-premiere-on-youtube", title: "Best Time to Go Live or Premiere on YouTube", level: 2 },
+      { id: "why-live-timing-works-differently-from-upload-timing", title: "Why Live Timing Works Differently From Upload Timing", level: 2 },
+      { id: "find-your-window-in-youtube-studio", title: "Find Your Window in YouTube Studio", level: 2 },
+      { id: "scheduling-the-stream-you-cannot-attend-fully", title: "Scheduling the Stream You Cannot Attend Fully", level: 2 },
+      { id: "premieres-follow-the-same-rule", title: "Premieres Follow the Same Rule", level: 2 },
+      { id: "a-weekly-live-slot-that-survives-real-life", title: "A Weekly Live Slot That Survives Real Life", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+    ],
+    content: `
+## Best Time to Go Live or Premiere on YouTube
+
+Go live one to two hours before your typical viewer sits down to watch - the same analytics window that picks your upload time picks your stream slot, with one difference: a stream has no second take. The window has to be right the first time, because an empty live room compounds itself. Low attendance in the first minutes reads as low interest.
+
+## Why Live Timing Works Differently From Upload Timing
+
+An upload is a package that can be re-served for years. A live stream is an event: it is strongest while it runs, and what it leaves behind - the VOD, the clips, the chat log - inherits whatever momentum the first hour built. Miss the window on an upload and the thumbnail gets another impression tomorrow. Miss it on a live stream and the room stays quiet until the next one.
+
+Live also leans harder on notifications. Subscribers who rang the bell are the first bodies in the room, and they arrive in the first minutes. Your slot therefore has to match the time those specific people are free, not the time that is generically best for the platform.
+
+## Find Your Window in YouTube Studio
+
+Open YouTube Studio, go to Analytics, then Audience. The returning-viewer activity chart shows the hours your actual audience is on YouTube, by day. That chart is your answer - it is the reason generic best-time charts cannot pick your slot for you.
+
+Two details matter when you read it.
+
+* **Read the returning viewers line, not the new one.** Live attendance comes from people who already know you. A spike of potential new viewers is worth less in the first five minutes than a flat line of regulars.
+
+* **Match the slot to a commitment you can keep.** If your audience is active Sunday at 8 pm but you cannot reliably be live Sunday at 8 pm, take the second-best window you can actually hold. Consistency of slot beats optimality of slot.
+
+The same chart picks your [best time to upload](/blog/when-is-the-best-time-to-upload-on-youtube) - one audience map, two decisions.
+
+## Scheduling the Stream You Cannot Attend Fully
+
+YouTube lets you schedule a live event in advance: set the title, thumbnail and time, and the watch page exists before you go live, so notifications can fire and viewers can set reminders. The stream still needs you to start it at the planned moment - scheduling removes the setup friction, not the presence.
+
+Treat the scheduled event exactly like an upload. Package it with a thumbnail that reads at small size, and write the description before the room fills rather than after.
+
+## Premieres Follow the Same Rule
+
+A premiere is a scheduled watch page with a countdown and live chat - an upload that plays as an event. Because it behaves like an upload with a fixed start time, it inherits the timing rule completely: schedule it one to two hours before your audience's active window, and it runs while those viewers are free to sit through it.
+
+Premieres are the right choice when you cannot be live. You get the event shape - countdown, chat, simultaneous watching - without needing to perform in real time, which is the same reason [scheduling an upload](/blog/how-to-schedule-a-youtube-video) beats refreshing the page at midnight. They are the wrong choice when the value of the stream is the interaction itself, because a premiere's chat is a side channel, not a conversation with you.
+
+## A Weekly Live Slot That Survives Real Life
+
+Pick one slot, hold it for four weeks, then read the numbers before changing anything: peak concurrent viewers, average view duration, where viewers dropped, and chat activity per stream. One week of data means nothing; a month tells you whether the slot or the format is the problem.
+
+The goal is not the perfect hour. It is a slot your regulars can predict. A room that fills the same way each week is worth more than one spectacular night nobody can plan around.
+
+[[tool:channel-audit]]
+
+Run the channel audit before you commit to a recurring slot. It shows where your channel actually stands on publishing rhythm and audience patterns - the raw material every slot decision is made of.
+
+## Frequently Asked Questions
+
+### Does YouTube notify subscribers when you go live?
+
+Yes - subscribers with notifications turned on get a notice when the stream starts, and the session appears in the subscription feed and on your channel page. Viewers who never rang the bell see it only if the recommendation system pushes it their way, so early attendance from notified regulars is what fills the room.
+
+### Is it better to premiere or go live?
+
+Premiere when you cannot perform live: it gives you the countdown, the watch page and the shared moment without real-time presence. Go live when the value is the interaction - answering, reacting, building with the room. If the video's job is simply to land at a specific time, a plain scheduled upload does the same work without the ceremony.
+
+### How long should a live stream be to get recommended?
+
+There is no duration that triggers recommendation. What matters is how long people stay: a stream that holds its room keeps earning distribution, one that bleeds viewers in the first minutes stops. Stream as long as the content has something left in it, and end before it does.
+
+### Can I change the time of a scheduled premiere?
+
+Yes. Open the video in YouTube Studio and reschedule it before it starts - the watch page and any reminders update to the new time. Changing it after the premiere has begun is not possible; you would end the stream and schedule a new one.
+`,
+  },
+  {
+    slug: "youtube-wrapped-2027",
+    title: "YouTube Wrapped 2027: See Your Year in Review",
+    description: "YouTube's year-in-review is officially called Recap. How to get yours when it lands, the watch-history setting that decides it, and what creators get.",
+    category: "Video Strategy",
+    categorySlug: "video-strategy",
+    publishedAt: "2026-12-16",
+    updatedAt: "2026-12-16",
+    readTime: "6 min read",
+    author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
+    featuredImage: { url: "/preyt-logo-light.png", alt: "YouTube year in review recap" },
+    tags: ["Year in Review", "YouTube Recap", "Creator Trends"],
+    relatedSlugs: ["how-to-read-youtube-analytics", "how-to-grow-on-youtube-in-2027", "how-to-get-more-views-on-youtube"],
+    keywords: ["youtube wrapped 2027", "youtube recap 2027", "youtube year in review", "how to get youtube wrapped"],
+    isPublished: true,
+    tableOfContents: [
+      { id: "youtube-wrapped-2027-see-your-year-in-review", title: "YouTube Wrapped 2027: See Your Year in Review", level: 2 },
+      { id: "youtube-calls-it-recap-not-wrapped", title: "YouTube Calls It Recap, Not Wrapped", level: 2 },
+      { id: "how-to-see-your-recap-when-it-lands", title: "How to See Your Recap When It Lands", level: 2 },
+      { id: "the-watch-history-setting-that-decides-everything", title: "The Watch History Setting That Decides Everything", level: 2 },
+      { id: "what-creators-get-out-of-recap", title: "What Creators Get Out of Recap", level: 2 },
+      { id: "making-your-own-year-in-review-video", title: "Making Your Own Year-in-Review Video", level: 2 },
+      { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
+    ],
+    content: `
+## YouTube Wrapped 2027: See Your Year in Review
+
+YouTube's year-in-review is officially called Recap, and the edition people are waiting for in December 2027 will be Recap 2027 - YouTube Wrapped is the audience's nickname for it, borrowed from Spotify. You will see it inside the YouTube app under your profile, it is built entirely from your own watch history, and whether you get one at all is decided by a settings choice you can fix today.
+
+## YouTube Calls It Recap, Not Wrapped
+
+Recap is YouTube's annual, personalized review of what a signed-in viewer watched during the year - the closest thing YouTube has to Spotify Wrapped. The 2026 edition launched on December 1, 2026 and rolled out globally over the following days, built from up to thirteen cards: the channels you watched most, your daily viewing rhythm, topics, podcasts, music, a trivia card, and a multi-year scrapbook that reaches back as far as six years of history.
+
+There is a creator thread inside it too. Viewers among a channel's top 5,000 fans see that status in their Recap, and when a card naming your channel gets shared, that share is a public recommendation you can respond to.
+
+YouTube Rewind - the old collective year-end video - is gone for good. YouTube's position was that no single video could reflect the whole creator community, and the personalized recap took its place.
+
+## How to See Your Recap When It Lands
+
+On a phone: update the YouTube app, open your profile tab, and look for the banner that says your year's recap is there - it opens the cards directly. On a laptop: go to youtube.com/recap. If the banner is missing, check back over the next few days, because the rollout is staggered, and make sure the app is current before assuming anything is broken.
+
+The recap is built from saved watch history, so it only exists for accounts with enough of it.
+
+## The Watch History Setting That Decides Everything
+
+This is the one technical condition that makes or breaks your Recap: if watch history is set to auto-delete on anything shorter than the full year, YouTube will not have the data, and this year's recap will not appear for you. In the app, set history retention to the longest available option - or turn auto-delete off - before December.
+
+Two more eligibility conditions are worth knowing. The account needs sufficient watch history and must meet YouTube's age requirements, and the recap only covers what your account actually saved - incognito viewing and manually deleted history never make it in.
+
+## What Creators Get Out of Recap
+
+Treat Recap season as a distribution week. Three moves work every year.
+
+* **Reshare the cards that name you.** When a viewer posts a card featuring your channel, it is a fan recommending you to their feed - repost it and thank them by name.
+
+* **Bring back an old video.** The multi-year scrapbook puts viewers in a nostalgic mood, which is exactly when an early video finds a new audience.
+
+* **Plan for the fans who show up.** The viewers who surface in Recap season are your most engaged regulars of the year - the ones to study when you plan January's uploads. Read the underlying numbers in [YouTube Studio analytics](/blog/how-to-read-youtube-analytics) while they are fresh.
+
+## Making Your Own Year-in-Review Video
+
+Creators make their own wrapped-style video every December, and the data is already sitting in YouTube Studio: views, watch time and subscriber change across the year, your top videos, and where your viewers are. Structure it like any other video - a hook with the year's headline number, three or four beats, and a closing question - and publish it in the same window people are thinking about year-end recaps.
+
+For your own viewing habits rather than your channel's, Google Takeout can export your YouTube history as raw data if you want the numbers behind your personal Recap.
+
+[[tool:idea-generator]]
+
+Use the idea generator when you plan your December recap video. It pairs the concept with a thumbnail direction, so the packaging is decided before you film rather than after.
+
+## Frequently Asked Questions
+
+### When does YouTube Wrapped 2027 come out?
+
+Recap has come out in December in every edition so far - the 2026 edition launched on December 1, 2026 - so the edition people call YouTube Wrapped 2027 is expected in December 2027, appearing over the following days rather than everywhere at once.
+
+### Why can't I see my YouTube recap?
+
+Usually watch history: if auto-delete removed the year's viewing, or the account is too new or too light on history, there is nothing to build the cards from. Update the app first, check back during the staggered rollout, and set history retention to its longest option now so next year's recap has data.
+
+### Is YouTube Recap the same as Spotify Wrapped?
+
+Same idea, different data. Spotify Wrapped is built from listening history; YouTube Recap is built from watch history - videos, channels, Shorts, podcasts and music. The formats are similar enough that people use the Wrapped name for both.
+
+### Can creators see who viewed their recap?
+
+No. Recap is viewer-side: you cannot see which individuals opened their cards. What you can see is aggregate behavior in YouTube Studio, plus the public shares - any card naming your channel that gets posted is visible to you the way any mention is, and those are the ones worth responding to.
+`,
+  },
 ]
 
 
