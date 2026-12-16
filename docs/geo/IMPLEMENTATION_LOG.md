@@ -862,3 +862,49 @@ Every one showed the `Indexing requested` dialog before dismissal; no quota / "d
 ### 5. Next watch items
 
 Dec 15+: CTR re-read on the 9 fixed pages + best-time after its Dec 14 re-crawl; who-viewed re-crawl; batch-7/8 impressions once the pending sitemap + indexing requests process; track toward 2k impressions/day.
+
+## 2026-12-17 - AIO answer blocks on both mega posts (`67e2eb9`, `d8f6033`), 2 GSC requests, sitemap resubmitted
+
+### 1. Diagnosis (live SERP, Dec 17)
+
+- **AI Overview present on 6/6 top queries** (3 best-time + 3 who-viewed) and answering the intent in full; PAA 6/6; video results on best-time. Structural zero-click pressure.
+- Best-time: **not in top 12** on all 3 live queries although GSC shows pos 6.9 - check whether intermittent / SERP-vs-GSC gap. Who-viewed: #5/#6 on 2 of 3.
+- **echovox.in is cited in the who-viewed AIO** (first citation on the "can people see" variant); we are cited **0/6**. Other citers: Descript, Lifewire, Buffer, YouTube, Quora.
+- Title rewrite rejected: SERP title renders `... - PreYT`, nothing wrong with it. The lever is snippet capture under the AI Overview, not titles.
+
+### 2. Answer blocks spliced under the H1 (first block of content, before first H2 / TOC)
+
+**Who-viewed** - `can-you-see-who-viewed-your-youtube-video`, commit `67e2eb9`, `updatedAt` 2026-12-05 -> 2026-12-17, **43 words**, leads with "No":
+
+> **No — YouTube does not show who watched your video.** YouTube Studio doesn't reveal individual viewers' identities. You get aggregate numbers instead: views, watch time, demographics like age and geography, your public subscribers list, and a unique-viewer count that includes signed-in and signed-out traffic.
+
+- Replaces the old "**Short answer: No.** ..." lede. Facts: aggregate Studio data; subscribers list = only subscribers who made subscriptions public; unique viewers counts both signed-in and signed-out traffic (support.google.com). Dropped the unverifiable "signed-in vs signed-out breakdown card" claim (no such Studio card found).
+
+**Best-time** - `when-is-the-best-time-to-upload-on-youtube`, commit `d8f6033`, `updatedAt` 2026-12-12 -> 2026-12-17, **44 words**, "no universal time":
+
+> **There is no universal best time to upload on YouTube.** The charts circulating online average other channels' audiences in other countries. Publish shortly before your own audience's active hours; your real window is in YouTube Studio: Analytics, Audience, "When your viewers are on YouTube."
+
+- Replaces the 3-paragraph lede ("Short answer: upload 1-2 hours ..."). "1-2 hours before" is stated 5x in the post but has **no external source** (post's own mechanism only) -> softened to "shortly before" under the evidence rule.
+- No concrete clock window exists in the post or the indexed title (`Best Time to Upload on YouTube (2026): Find Yours | PreYT`; zero `6-9 PM` / `IST` hits repo-wide). Accepted risk: AIO prints concrete times, so a no-window answer may be extracted less often.
+- FAQPage JSON-LD already emitted by template (`app/blog/[slug]/page.tsx` line 611, verified live on both) -> no schema change. Hero TL;DR box now falls back to each post's meta description (both answer-first). Best-time description still says "Upload 1-2 hours ..." - unchanged, not part of this deploy.
+
+### 3. Checks
+
+- Build exit 0 (Compiled successfully), `next.config.ts` hash unchanged (`5A44F34D...`), local 200s, **live 200s**: `<title>` with ` | PreYT`, answer is the first block under the H1, `Updated 2026-12-17` on both.
+
+### 4. GSC (relay connected, no relaunch needed)
+
+- UI: inspect -> verify inspected URL -> `Request indexing` -> **"Indexing requested" dialog seen** for both URLs (`can-you-see-who-viewed-your-youtube-video`, `when-is-the-best-time-to-upload-on-youtube`), >=60s spacing, tabs closed, **0 quota errors**. (who-viewed had a pre-change request earlier today; second request made after the content change. best-time inspected first - still indexed / crawled Dec 14.)
+- **Sitemap resubmitted once after deploy: 204**, `lastSubmitted` `2026-12-16T20:53:35.987Z` (= Dec 17 02:23 IST), 0 warnings, 0 errors, isPending true.
+
+### 5. Baselines for day-3 / day-7 AIO citation checks
+
+- Best-time: **271 impressions/day, CTR 0.22%**.
+- Who-viewed: **402 impressions/day**.
+- AIO citations: **0 of 6** (baseline).
+
+### 6. Next
+
+- **Dec 18**: re-check the 3 best-time SERPs live (not-in-top-12 vs GSC pos 6.9 - intermittent?); pull `analytics 2026-12-15 2026-12-18 date 10`.
+- **Day 3 + day 7**: re-check the 6 queries for AIO citation, then CTR. Success = cited in >=1 of 6 AIOs by day 14; if not, snippet capture is not the lever and backlinks are the only one left.
+- Watch: who-viewed re-crawl (lastCrawl > Nov 16), best-time post-fix CTR, sitemap processing.
