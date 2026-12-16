@@ -2864,7 +2864,7 @@ By shape, not by the average. A steep opening cliff in the first 30 seconds mean
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-07",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-17",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -2892,7 +2892,7 @@ By shape, not by the average. A steep opening cliff in the first 30 seconds mean
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-**Short answer: No.** YouTube does not show individual viewer names or accounts. You can only see subscribers who made their subscriptions public, public comments, and aggregate stats in YouTube Studio Analytics.
+**No — YouTube does not show who watched your video.** YouTube Studio doesn't reveal individual viewers' identities. You get aggregate numbers instead: views, watch time, demographics like age and geography, your public subscribers list, and a unique-viewer count that includes signed-in and signed-out traffic.
 
 ## Can You See Who Viewed Your YouTube Video?
 
