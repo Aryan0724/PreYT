@@ -74,6 +74,10 @@ export function ConnectChannelModal({
         return
       }
 
+      try {
+        localStorage.removeItem("preyt_user_niche")
+        localStorage.removeItem("preyt_user_niche_channel")
+      } catch {}
       setConnectedYouTubeChannel(data.channel)
       setConnectedNow(data.channel)
       setHandleInput("")
@@ -228,12 +232,17 @@ export function ConnectChannelModal({
               <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center shrink-0">
                 <Youtube className="w-4 h-4 fill-red-600" />
               </div>
-              <div className="space-y-0.5 flex-1">
-                <p className="text-xs font-bold text-slate-900">
-                  2. Official Google Read-Only Access
-                </p>
+              <div className="space-y-1 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-xs font-bold text-slate-900">
+                    2. Connect via Google Account
+                  </p>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-800">
+                    Verification Pending
+                  </span>
+                </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Authorizes <code className="text-[10px] bg-slate-100 px-1 rounded">youtube.readonly</code> to automatically pull your verified channel without typing a handle. PreYT cannot edit, upload, or delete videos.
+                  Google is currently reviewing PreYT&apos;s read-only YouTube permission, so Google may show an &ldquo;App hasn&apos;t completed verification&rdquo; screen. Use <strong className="text-slate-700">@Handle Connect above</strong> to sync any public channel immediately without Google OAuth prompts.
                 </p>
               </div>
             </div>
@@ -242,7 +251,7 @@ export function ConnectChannelModal({
               type="button"
               onClick={handleGoogleReadOnlyConnect}
               disabled={oauthLoading}
-              className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               {oauthLoading ? (
                 <>
@@ -251,8 +260,8 @@ export function ConnectChannelModal({
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>Authorize Channel via Google Read-Only</span>
+                  <ShieldCheck className="w-4 h-4 text-slate-600" />
+                  <span>Try Google OAuth (Test Users Only)</span>
                 </>
               )}
             </button>

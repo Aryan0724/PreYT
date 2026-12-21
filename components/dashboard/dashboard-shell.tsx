@@ -58,7 +58,6 @@ const COMMAND_DESTINATIONS = [
   { label: "PreYT AI Hooks Generator", keywords: "ai hooks script ideas", href: "/dashboard/ideas", icon: Sparkles },
   { label: "My Channel Breakdown", keywords: "channel dna benchmark peers winners", href: "/dashboard/channel", icon: Tv },
   { label: "Account & Channel Settings", keywords: "settings niche preferences", href: "/dashboard/settings", icon: SettingsIcon },
-  { label: "Admin Console (CMS, Users, Health)", keywords: "admin cms pricing reviews testimonials users health", href: "/dashboard/admin", icon: ShieldCheck },
 ]
 
 function DashboardShellInner({

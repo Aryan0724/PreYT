@@ -11,6 +11,10 @@ import { ActionAngles } from "@/components/dashboard/action-angles"
 import { SeverityChecklist } from "@/components/dashboard/severity-checklist"
 import { TopicIntelligenceView } from "@/components/dashboard/topic-intelligence-view"
 import { ExpandableEvidence } from "@/components/dashboard/expandable-evidence"
+import { HookStudio } from "@/components/dashboard/hook-studio"
+import { TranscriptPromiseCard } from "@/components/dashboard/transcript-promise-card"
+import { CompetitorBenchmarkCard } from "@/components/dashboard/competitor-benchmark-card"
+import { DescriptionSeoCard } from "@/components/dashboard/description-seo-card"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { ArrowLeft, Loader2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -100,9 +104,37 @@ export default function SavedAnalysisPage() {
         <ActionAngles angles={data.master_report.recommended_angles} />
       )}
 
+      {/* 3.5 Title Alternatives & Thumbnail Fix Playbook */}
+      <HookStudio
+        currentTitle={result.metadata.title || ""}
+        archetypeName={data.archetype?.name || "General Hybrid"}
+        suggestedAngles={data.master_report?.recommended_angles}
+        titleSuggestions={data.master_report?.title_suggestions}
+        thumbnailFixes={data.master_report?.thumbnail_fixes}
+      />
+
+      {data.transcript_promise_audit && (
+        <div id="transcript-audit-section">
+          <TranscriptPromiseCard audit={data.transcript_promise_audit} />
+        </div>
+      )}
+
+      {data.master_report?.competitor_map && (
+        <CompetitorBenchmarkCard
+          competitorMap={data.master_report.competitor_map}
+          draftTitle={result.metadata.title || ""}
+        />
+      )}
+
+      {data.master_report?.description_seo && (
+        <DescriptionSeoCard seo={data.master_report.description_seo} />
+      )}
+
       {/* 4. Topic Intelligence Sparkline */}
       {data.topic_intelligence && (
-        <TopicIntelligenceView topicData={data.topic_intelligence} />
+        <div id="topic-intelligence-section">
+          <TopicIntelligenceView topicData={data.topic_intelligence} />
+        </div>
       )}
 
       {/* 5. Creator Viewpoint Feedback */}
@@ -118,14 +150,17 @@ export default function SavedAnalysisPage() {
         optimizationPlan={data.master_report?.optimization_plan}
       />
 
-      {/* 6. Expandable Technical Evidence Drawer */}
-      <ExpandableEvidence
-        factors={data.factors}
-        strengths={data.strengths}
-        weaknesses={data.weaknesses}
-        channelDna={data.channel_dna}
-        engineVersion={data.engine_version}
-      />
+      {/* 6. Pre-Upload Visual & Phone Screen Check */}
+      <div id="expandable-evidence-section">
+        <ExpandableEvidence
+          title={result.metadata.title || ""}
+          factors={data.factors}
+          strengths={data.strengths}
+          weaknesses={data.weaknesses}
+          channelDna={data.channel_dna}
+          engineVersion={data.engine_version}
+        />
+      </div>
     </div>
   )
 }

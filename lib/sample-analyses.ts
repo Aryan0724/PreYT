@@ -25,10 +25,10 @@ export const SAMPLE_PACKAGES: Record<string, SamplePackageInfo> = {
       metadata: {
         analysis_id: "smp_tech_docker_1793",
         processing_time: 0.12,
-        engine_version: "6.0-RESILIENT-CLOUD"
+        engine_version: "PreYT Studio Audit"
       },
       data: {
-        engine_version: "6.0-RESILIENT-CLOUD",
+        engine_version: "PreYT Studio Audit",
         score: 84,
         tier: "A",
         confidence: "94.2%",
@@ -163,10 +163,10 @@ export const SAMPLE_PACKAGES: Record<string, SamplePackageInfo> = {
       metadata: {
         analysis_id: "smp_fin_cloud_1794",
         processing_time: 0.11,
-        engine_version: "6.0-RESILIENT-CLOUD"
+        engine_version: "PreYT Studio Audit"
       },
       data: {
-        engine_version: "6.0-RESILIENT-CLOUD",
+        engine_version: "PreYT Studio Audit",
         score: 89,
         tier: "S",
         confidence: "95.1%",
@@ -279,10 +279,10 @@ export const SAMPLE_PACKAGES: Record<string, SamplePackageInfo> = {
       metadata: {
         analysis_id: "smp_doc_cable_1795",
         processing_time: 0.14,
-        engine_version: "6.0-RESILIENT-CLOUD"
+        engine_version: "PreYT Studio Audit"
       },
       data: {
-        engine_version: "6.0-RESILIENT-CLOUD",
+        engine_version: "PreYT Studio Audit",
         score: 91,
         tier: "S",
         confidence: "96.4%",

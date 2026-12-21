@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // /blog a 1 MB HTML response and starved crawl budget (Search Console had not
   // recrawled /blog since 2026-08-05). Keep CSS as a cacheable external file.
   experimental: {},
+  // PostHog reverse-proxy: the SDK posts to /ingest so no ad-blocker hostname is needed.
+  skipTrailingSlashRedirect: true,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.pravatar.cc" },
@@ -175,6 +177,22 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        {
+          source: "/ingest/static/:path*",
+          destination: "https://us-assets.i.posthog.com/static/:path*",
+        },
+        {
+          source: "/ingest/:path*",
+          destination: "https://us.i.posthog.com/:path*",
+        },
+      ],
+      fallback: [],
+    };
   },
 };
 

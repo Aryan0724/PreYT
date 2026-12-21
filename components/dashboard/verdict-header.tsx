@@ -88,22 +88,7 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
         </div>
       </div>
 
-      {/* AI Fallback Notice if applicable */}
-      {aiStatus === "fallback" && (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <h5 className="text-xs font-bold text-amber-900">
-              AI interpretation unavailable
-            </h5>
-            <p className="text-xs text-amber-700">
-              Your core thumbnail and title analysis is still complete. We couldn't generate the additional AI interpretation right now.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Summary / Why Statement */}
+      {/* Executive Summary */}
       {masterReport?.summary && (
         <div className="space-y-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -120,13 +105,13 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
         <div className="pt-4">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Packaging Triad Status
+              Audit Pillars Breakdown
             </span>
             <span className="text-[11px] font-mono text-muted-foreground">
-              Click any pillar to inspect forensic evidence
+              Click any pillar to jump to details
             </span>
           </div>
-          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          <div className={`grid gap-3 sm:gap-4 ${verdict.transcript_status ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
             {/* Topic Pillar */}
             <button
               type="button"
@@ -185,7 +170,7 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
                 el?.scrollIntoView({ behavior: "smooth" })
               }}
               className="p-3.5 sm:p-4 rounded-xl bg-muted/30 hover:bg-muted/60 border border-border hover:border-primary/40 space-y-2 text-left transition-all cursor-pointer group"
-              title="Click to inspect OpenCV Visual Factors & Telemetry"
+              title="Click to inspect Thumbnail Contrast & Safe-Zone Checks"
             >
               <div className="flex items-center justify-between">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground block">
@@ -201,6 +186,32 @@ export function VerdictHeader({ score, tier, masterReport, aiStatus }: VerdictHe
                 {verdict.thumbnail_status || "Moderate"}
               </span>
             </button>
+
+            {verdict.transcript_status && (
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("transcript-audit-section")
+                  el?.scrollIntoView({ behavior: "smooth" })
+                }}
+                className="p-3.5 sm:p-4 rounded-xl bg-muted/30 hover:bg-muted/60 border border-border hover:border-primary/40 space-y-2 text-left transition-all cursor-pointer group"
+                title="Click to inspect Transcript & Opening 30s Hook Audit"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground block">
+                    Opening Script
+                  </span>
+                  <ArrowUpRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+                <span
+                  className={`inline-block px-2.5 py-1 rounded-md text-[10px] font-bold border uppercase tracking-wider ${getPillarBadge(
+                    verdict.transcript_status
+                  )}`}
+                >
+                  {verdict.transcript_status}
+                </span>
+              </button>
+            )}
           </div>
         </div>
       )}

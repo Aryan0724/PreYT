@@ -13,7 +13,11 @@ export function OrganizationSchema({
   url = "https://preyt.integralgroups.in",
   logo = "https://preyt.integralgroups.in/preyt-logo-dark.png",
   description = "Pre-upload YouTube packaging checks and creator intelligence tools.",
-  sameAs = ["https://twitter.com/preYTAI"]
+  sameAs = [
+    "https://www.youtube.com/channel/UCbVJJmTga7lv-ZdjDDXf4Zg",
+    "https://www.instagram.com/pre_youtube/",
+    "https://twitter.com/preYTAI",
+  ]
 }: OrganizationSchemaProps) {
   const schema = {
     "@context": "https://schema.org",

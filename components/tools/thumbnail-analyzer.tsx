@@ -153,6 +153,8 @@ export function ThumbnailAnalyzer() {
           recs.push("Balanced luminance profile; visible on both light and dark backgrounds.")
         }
 
+        recs.push("Keep any text overlay to 3–4 punchy words max so it reads clearly at 120px phone width.")
+
         setMetrics({
           overallScore: score,
           luminance: avgLum,

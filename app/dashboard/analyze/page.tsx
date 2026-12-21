@@ -37,6 +37,8 @@ import { HookStudio } from "@/components/dashboard/hook-studio"
 import { OutcomeTracker } from "@/components/dashboard/outcome-tracker"
 import { OriginalityCard } from "@/components/dashboard/originality-card"
 import { TranscriptPromiseCard } from "@/components/dashboard/transcript-promise-card"
+import { CompetitorBenchmarkCard } from "@/components/dashboard/competitor-benchmark-card"
+import { DescriptionSeoCard } from "@/components/dashboard/description-seo-card"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -101,6 +103,8 @@ function AnalyzeContent() {
   // Local preview state for live feed simulation
   const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState<string | null>(null)
   const [analyzedTitle, setAnalyzedTitle] = useState<string>("")
+  const [analyzedCategory, setAnalyzedCategory] = useState<string>("General")
+  const [analyzedRegion, setAnalyzedRegion] = useState<string>("IN")
 
   // Compare mode state
   const [variants, setVariants] = useState<VariantItem[]>([
@@ -124,11 +128,13 @@ function AnalyzeContent() {
     setStatus("ANALYZING")
     setErrorMessage(null)
 
-    // Store preview URL and title for the Feed Simulator
+    // Store preview URL, title, niche, and region for the Feed Simulator
     try {
       const previewUrl = URL.createObjectURL(params.thumbnail)
       setThumbnailPreviewUrl(previewUrl)
       setAnalyzedTitle(params.title)
+      setAnalyzedCategory(params.category || "General")
+      setAnalyzedRegion(params.region || "IN")
     } catch (_) {}
 
     try {
@@ -362,6 +368,8 @@ function AnalyzeContent() {
             thumbnailUrl={thumbnailPreviewUrl || mobileThumbUrl}
             title={mobileTitle || analyzedTitle || "Your Candidate Video Title"}
             channelName={channelName}
+            niche={analyzedCategory}
+            region={analyzedRegion}
             clashRisk={false}
           />
         </div>
@@ -449,26 +457,47 @@ function AnalyzeContent() {
                   thumbnailUrl={thumbnailPreviewUrl}
                   title={analyzedTitle || analysisResult.metadata.title || "Video Packaging"}
                   channelName={analysisResult.data.channel_dna?.channel_title || "Your Channel"}
+                  niche={analyzedCategory}
+                  region={analyzedRegion}
                   clashRisk={analysisResult.data.weaknesses?.some(w => w.toLowerCase().includes("danger zone") || w.toLowerCase().includes("timestamp"))}
                   warnings={analysisResult.data.weaknesses}
                 />
               )}
 
-              {/* 3. 1-Click Alternative High-Converting Title Hooks */}
+              {/* 3. 1-Click Alternative High-Converting Title Hooks & Thumbnail Fix Playbook */}
               <HookStudio
                 currentTitle={analyzedTitle || analysisResult.metadata.title || ""}
                 archetypeName={analysisResult.data.archetype?.name || "General Hybrid"}
                 suggestedAngles={analysisResult.data.master_report?.recommended_angles}
+                titleSuggestions={analysisResult.data.master_report?.title_suggestions}
+                thumbnailFixes={analysisResult.data.master_report?.thumbnail_fixes}
               />
 
               {/* 3.5 Thumbnail-to-Transcript Promise Audit (USP) */}
               {analysisResult.data.transcript_promise_audit && (
-                <TranscriptPromiseCard
-                  audit={analysisResult.data.transcript_promise_audit}
+                <div id="transcript-audit-section">
+                  <TranscriptPromiseCard
+                    audit={analysisResult.data.transcript_promise_audit}
+                  />
+                </div>
+              )}
+
+              {/* 4. Competing YouTube Videos on This Topic */}
+              {analysisResult.data.master_report?.competitor_map && (
+                <CompetitorBenchmarkCard
+                  competitorMap={analysisResult.data.master_report.competitor_map}
+                  draftTitle={analyzedTitle || analysisResult.metadata.title || ""}
                 />
               )}
 
-              {/* 4. Thumbnail Originality & Formula Saturation Check (pHash Intelligence) */}
+              {/* 4.5 YouTube Description SEO & Search Ranking */}
+              {analysisResult.data.master_report?.description_seo && (
+                <DescriptionSeoCard
+                  seo={analysisResult.data.master_report.description_seo}
+                />
+              )}
+
+              {/* 5. Thumbnail Originality & Formula Saturation Check */}
               {analysisResult.data.originality && (
                 <OriginalityCard
                   originality={analysisResult.data.originality}
@@ -518,14 +547,15 @@ function AnalyzeContent() {
                 predictedTier={analysisResult.data.tier}
               />
 
-              {/* 10. Technical Evidence Drawer */}
+              {/* 10. Pre-Upload Visual & Phone Screen Check */}
               <div id="expandable-evidence-section">
                 <ExpandableEvidence
-                factors={analysisResult.data.factors}
-                strengths={analysisResult.data.strengths}
-                weaknesses={analysisResult.data.weaknesses}
-                channelDna={analysisResult.data.channel_dna}
-                engineVersion={analysisResult.data.engine_version}
+                  title={analyzedTitle || analysisResult.metadata.title || ""}
+                  factors={analysisResult.data.factors}
+                  strengths={analysisResult.data.strengths}
+                  weaknesses={analysisResult.data.weaknesses}
+                  channelDna={analysisResult.data.channel_dna}
+                  engineVersion={analysisResult.data.engine_version}
                 />
               </div>
             </div>

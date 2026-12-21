@@ -2,6 +2,16 @@ import { NextResponse } from "next/server"
 import { recordAnalysisSuccess, recordAnalysisFailure } from "@/lib/analysis-telemetry"
 import { getBackendCandidateUrls, getBackendHeaders } from "@/lib/backend-config"
 import { generateResilientPackageAnalysis } from "@/lib/analysis-resilient"
+import {
+  analyzePackagingWithGemini,
+  applyGeminiEnrichmentToReport,
+} from "@/lib/ai-packaging"
+import {
+  containsGenericSlop,
+  generateDescriptionSeo,
+} from "@/lib/packaging-suggestions"
+import { findTopicCompetitors } from "@/lib/topic-competitors"
+import { captureServerEvent } from "@/lib/server/posthog"
 
 export const runtime = "nodejs"
 
@@ -11,7 +21,7 @@ export async function POST(req: Request) {
 
   try {
     formData = await req.formData()
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
       { error: "Invalid form payload. Please provide multipart form data." },
       { status: 400 }
@@ -34,10 +44,26 @@ export async function POST(req: Request) {
   const archetype = String(formData.get("archetype") || "").trim()
   const channelTitle = String(formData.get("channel_title") || "Creator").trim()
 
-  const candidateUrls = getBackendCandidateUrls()
-  let lastError: any = null
+  let thumbnailBuffer: Buffer | undefined
+  const thumbnailMime = thumbnailFile instanceof File ? thumbnailFile.type : undefined
+  if (thumbnailFile instanceof File) {
+    try {
+      const arrayBuffer = await thumbnailFile.arrayBuffer()
+      thumbnailBuffer = Buffer.from(arrayBuffer)
+    } catch {}
+  }
 
-  // Forward headers for tunnel/multi-tenancy
+  // Fetch real YouTube competitors on the exact same topic/category in advance
+  const competitorMap = await findTopicCompetitors({
+    title,
+    niche,
+    region,
+    transcript,
+    limit: 6,
+  }).catch(() => null)
+
+  const candidateUrls = getBackendCandidateUrls()
+
   const extraHeaders: Record<string, string> = { Accept: "application/json" }
   const idemp = req.headers.get("idempotency-key")
   if (idemp) extraHeaders["Idempotency-Key"] = idemp
@@ -58,48 +84,92 @@ export async function POST(req: Request) {
         method: "POST",
         body: formData,
         headers: forwardHeaders,
-        signal: controller.signal
+        signal: controller.signal,
       })
       clearTimeout(timeoutId)
 
       if (response.ok) {
         const payload = await response.json()
-        if (payload.status === "success") {
-          // If transcript was supplied, enrich with Thumbnail-to-Transcript Promise Audit
-          if (transcript && transcript.length > 20 && !payload.data?.transcript_promise_audit) {
-            const auditData = generateResilientPackageAnalysis({ title, niche, region, transcript })
-            if (auditData?.data?.transcript_promise_audit) {
-              payload.data.transcript_promise_audit = auditData.data.transcript_promise_audit
+        if (payload.status === "success" && payload.data) {
+          const cleanFallback = generateResilientPackageAnalysis({
+            title,
+            niche,
+            region,
+            transcript,
+            channelTitle,
+            archetype,
+            thumbnailBuffer,
+            thumbnailMime,
+            competitorMap,
+          })
+
+          // Always ensure transcript audit is evaluated deeply when transcript exists
+          if (transcript && transcript.length > 20 && cleanFallback?.data?.transcript_promise_audit) {
+            payload.data.transcript_promise_audit =
+              payload.data.transcript_promise_audit || cleanFallback.data.transcript_promise_audit
+          }
+
+          // Run Gemini enrichment consistently to deliver engineered titles, transcript critique & SEO description
+          const existingAngles = payload.data?.master_report?.recommended_angles
+          const hasSlop =
+            Array.isArray(existingAngles) &&
+            existingAngles.some((a: any) => containsGenericSlop(String(a?.angle || "")))
+
+          const gemini = await analyzePackagingWithGemini({
+            title,
+            niche,
+            thumbnailBuffer,
+            thumbnailMime,
+            transcript,
+            competitorMap,
+          })
+
+          if (gemini) {
+            applyGeminiEnrichmentToReport(payload, gemini)
+          } else {
+            payload.data.master_report = {
+              ...(payload.data.master_report || {}),
+              summary:
+                transcript.length > 20
+                  ? cleanFallback.data.master_report.summary
+                  : payload.data.master_report?.summary || cleanFallback.data.master_report.summary,
+              primary_bottleneck: cleanFallback.data.master_report.primary_bottleneck,
+              optimization_plan: cleanFallback.data.master_report.optimization_plan,
+              recommended_angles: hasSlop || !existingAngles?.length
+                ? cleanFallback.data.master_report.recommended_angles
+                : existingAngles,
+              title_suggestions: cleanFallback.data.master_report.title_suggestions,
+              thumbnail_fixes: cleanFallback.data.master_report.thumbnail_fixes,
             }
           }
+
+          // Ensure live competitor map & SEO description are always attached
+          payload.data.master_report = {
+            ...(payload.data.master_report || {}),
+            competitor_map: competitorMap || payload.data.master_report?.competitor_map,
+            description_seo:
+              payload.data.master_report?.description_seo ||
+              generateDescriptionSeo({
+                title,
+                niche,
+                transcript,
+                competitors: competitorMap?.competitors,
+              }),
+          }
+          payload.data.engine_version = "PreYT Studio Audit"
+
           const latency = Date.now() - startTime
           recordAnalysisSuccess(latency, payload)
           return NextResponse.json(payload)
         }
-      } else {
-        let errData
-        try {
-          errData = await response.json()
-        } catch (_) {
-          errData = { detail: `Backend at ${baseUrl} returned status ${response.status}` }
-        }
-        lastError = errData
       }
-    } catch (err: any) {
-      lastError = err
+    } catch {
+      // Fall through cleanly to native PreYT analysis
     }
   }
 
-  // 2. Resilient Cloud Fallback:
-  // If external tunnels or local hardware servers are asleep or unreachable,
-  // NEVER show a 503 error to creators. Autonomously execute full multimodal analysis!
+  // 2. Native PreYT Packaging + Transcript + Live Competitor + Gemini Audit
   try {
-    let thumbnailBuffer: Buffer | undefined
-    if (thumbnailFile instanceof File) {
-      const arrayBuffer = await thumbnailFile.arrayBuffer()
-      thumbnailBuffer = Buffer.from(arrayBuffer)
-    }
-
     const resilientResult = generateResilientPackageAnalysis({
       title,
       niche,
@@ -108,19 +178,41 @@ export async function POST(req: Request) {
       channelTitle,
       archetype,
       thumbnailBuffer,
-      thumbnailMime: thumbnailFile instanceof File ? thumbnailFile.type : undefined
+      thumbnailMime,
+      competitorMap,
     })
+
+    const gemini = await analyzePackagingWithGemini({
+      title,
+      niche,
+      thumbnailBuffer,
+      thumbnailMime,
+      transcript,
+      competitorMap,
+    })
+    if (gemini) {
+      applyGeminiEnrichmentToReport(resilientResult, gemini)
+    }
 
     const latency = Date.now() - startTime
     recordAnalysisSuccess(latency, resilientResult)
+    void captureServerEvent(channelTitle || "anonymous", "server_analysis_completed", {
+      niche,
+      region,
+      score: resilientResult?.data?.score,
+      tier: resilientResult?.data?.tier,
+      has_transcript: Boolean(transcript),
+      competitor_count: competitorMap?.competitors?.length || 0,
+      latency_ms: latency,
+    })
     return NextResponse.json(resilientResult)
   } catch (fallbackErr: any) {
-    console.error("[PreYT Resilient Analysis Failure]", fallbackErr)
-    recordAnalysisFailure("Resilient analysis failed", fallbackErr.message)
+    console.error("[PreYT Analysis Failure]", fallbackErr)
+    recordAnalysisFailure("Analysis failed", fallbackErr.message)
     return NextResponse.json(
       {
         error: "Unable to complete video package analysis. Please try again.",
-        detail: fallbackErr.message
+        detail: fallbackErr.message,
       },
       { status: 500 }
     )

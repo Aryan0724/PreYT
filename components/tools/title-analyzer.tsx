@@ -18,6 +18,7 @@ import {
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { generateSmartTitleAlternatives } from "@/lib/packaging-suggestions"
 
 const SAMPLE_TITLES = [
   "Why Most Programmers Are Getting Replaced in 2026",
@@ -99,32 +100,15 @@ export function TitleAnalyzer() {
     return { score, grade }
   }, [length, foundPowerWords, hasNumbers, hasParentheses])
 
-  // Suggested Hook Variations
+  // Suggested Hook Variations (grammar-aware & topic-faithful)
   const suggestions = useMemo(() => {
-    const cleanSubject = words.slice(0, 4).join(" ") || "Your Subject"
-    return [
-      {
-        formula: "The Counter-Intuitive Truth",
-        text: `Why ${cleanSubject} is Actually Failing in 2026`,
-        hookType: "Curiosity Gap"
-      },
-      {
-        formula: "The Warning Archetype",
-        text: `Stop Ignoring ${cleanSubject} (Before It's Too Late)`,
-        hookType: "High Stakes"
-      },
-      {
-        formula: "The Specific Breakdown",
-        text: `I Analyzed ${cleanSubject} for 30 Days (Here's What Happened)`,
-        hookType: "Empirical Proof"
-      },
-      {
-        formula: "The Direct Revelation",
-        text: `The Truth About ${cleanSubject} Nobody Wants to Admit`,
-        hookType: "Contrarian Loop"
-      }
-    ]
-  }, [words])
+    const alts = generateSmartTitleAlternatives(title)
+    return alts.map((item) => ({
+      formula: item.why_it_works,
+      text: item.title,
+      hookType: item.category,
+    }))
+  }, [title])
 
   const copyToClipboard = (text: string, index: number) => {
     navigator.clipboard.writeText(text)

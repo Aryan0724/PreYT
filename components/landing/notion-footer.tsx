@@ -3,6 +3,7 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { Youtube, Instagram } from "lucide-react"
 
 export function NotionFooter() {
   return (
@@ -26,6 +27,28 @@ export function NotionFooter() {
             <p className="text-xs text-[#787774] max-w-xs leading-relaxed">
               The connected packaging workspace for YouTube creators, editors, and digital media teams.
             </p>
+            <div className="flex items-center gap-2.5 pt-1">
+              <a
+                href="https://www.youtube.com/channel/UCbVJJmTga7lv-ZdjDDXf4Zg"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PreYT on YouTube"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E8E7E4] text-xs font-medium text-[#5A5A5A] hover:text-black hover:border-[#CFCBC4] transition-colors"
+              >
+                <Youtube className="w-3.5 h-3.5 text-red-600" />
+                <span>YouTube</span>
+              </a>
+              <a
+                href="https://www.instagram.com/pre_youtube/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PreYT on Instagram"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E8E7E4] text-xs font-medium text-[#5A5A5A] hover:text-black hover:border-[#CFCBC4] transition-colors"
+              >
+                <Instagram className="w-3.5 h-3.5 text-pink-600" />
+                <span>Instagram</span>
+              </a>
+            </div>
             <div className="pt-2 text-[11px] text-[#999999]">
               © {new Date().getFullYear()} PreYT · Integral Groups. All rights reserved.
             </div>

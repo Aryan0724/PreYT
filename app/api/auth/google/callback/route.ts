@@ -84,7 +84,8 @@ export async function GET(req: NextRequest) {
           avatarUrl: item.snippet?.thumbnails?.high?.url || item.snippet?.thumbnails?.default?.url || avatarUrl,
           subscriberCount: Number(item.statistics?.subscriberCount || 0),
           videoCount: Number(item.statistics?.videoCount || 0),
-          totalViews: Number(item.statistics?.viewCount || 0)
+          totalViews: Number(item.statistics?.viewCount || 0),
+          uploadsPlaylistId: item.contentDetails?.relatedPlaylists?.uploads || ""
         }))
         connectedChannel = availableChannels[0]
       } else if (requestedScope === "youtube") {

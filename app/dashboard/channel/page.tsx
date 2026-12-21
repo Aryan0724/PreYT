@@ -26,8 +26,11 @@ import {
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import {
   ChannelWorkingAudit,
+  type AuditCompetitorInsights,
+  type CompetitorChannelItem,
   type PeerOutlierItem,
 } from "@/components/dashboard/channel-working-audit"
+import { detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 
 interface ChannelVideo {
@@ -62,22 +65,18 @@ function formatCompact(num: number | string | undefined): string {
 }
 
 function guessTopicFromChannel(ch: YouTubeChannel | null, videos: ChannelVideo[]): string {
-  const haystack = `${ch?.title || ""} ${ch?.description || ""} ${videos
-    .slice(0, 6)
-    .map((v) => v.title)
-    .join(" ")}`.toLowerCase()
-
-  if (/\b(phone|iphone|laptop|macbook|pixel|samsung|camera|gadget|tech|software|coding|developer|ai|robot)\b/.test(haystack)) {
-    return "Tech"
-  }
-  if (/\b(finance|investing|stocks|crypto|wealth|millionaire|real estate|personal finance)\b/.test(haystack)) {
-    return "Finance"
-  }
-  if (/\b(game|gaming|minecraft|fortnite|valorant|esports)\b/.test(haystack)) return "Gaming"
-  if (/\b(cook|recipe|food|kitchen|chef|bake)\b/.test(haystack)) return "Cooking"
-  if (/\b(fitness|workout|gym|muscle|health|diet)\b/.test(haystack)) return "Fitness"
-  if (/\b(learn|study|science|history|explained|course|productivity)\b/.test(haystack)) return "Education"
-  return "Tech"
+  let savedNiche: string | null = null
+  try {
+    const savedCh = localStorage.getItem("preyt_user_niche_channel")
+    if (!ch || !savedCh || savedCh === (ch.id || ch.handle)) {
+      savedNiche = localStorage.getItem("preyt_user_niche")
+    }
+  } catch {}
+  return detectChannelNiche(
+    ch,
+    videos.map((v) => v.title),
+    savedNiche
+  )
 }
 
 function explainWinningTitle(title: string, ratio: number): string {
@@ -115,8 +114,11 @@ export default function ChannelIntelligencePage() {
   const [loadingVideos, setLoadingVideos] = useState(false)
   const [videoError, setVideoError] = useState<string | null>(null)
 
-  const [peerTopic, setPeerTopic] = useState("Tech")
+  const [peerTopic, setPeerTopic] = useState("Faceless Documentary")
+  const [peerTopicQuery, setPeerTopicQuery] = useState("")
   const [peerOutliers, setPeerOutliers] = useState<PeerOutlierItem[]>([])
+  const [competitorChannels, setCompetitorChannels] = useState<CompetitorChannelItem[]>([])
+  const [peerCompetitorInsights, setPeerCompetitorInsights] = useState<AuditCompetitorInsights | undefined>(undefined)
   const [loadingPeers, setLoadingPeers] = useState(false)
 
   const [quickHandle, setQuickHandle] = useState("")
@@ -125,19 +127,35 @@ export default function ChannelIntelligencePage() {
 
   const [videoTab, setVideoTab] = useState<"winners" | "underperformers">("winners")
 
-  const loadPeerOutliers = useCallback(async (topic: string) => {
-    setLoadingPeers(true)
-    try {
-      const res = await fetch(`/api/creator/outlier?niche=${encodeURIComponent(topic)}&limit=6`)
-      const json = await res.json().catch(() => ({}))
-      const rows = json?.data?.outliers || json?.outliers || []
-      setPeerOutliers(Array.isArray(rows) ? rows : [])
-    } catch {
-      setPeerOutliers([])
-    } finally {
-      setLoadingPeers(false)
-    }
-  }, [])
+  const loadPeerOutliers = useCallback(
+    async (topic: string, topicQuery = "", excludeChannelId = "", region = "US") => {
+      setLoadingPeers(true)
+      try {
+        const params = new URLSearchParams({
+          niche: topic,
+          limit: "9",
+          region: region || "US",
+        })
+        if (topicQuery) params.set("topicQuery", topicQuery)
+        if (excludeChannelId) params.set("excludeChannelId", excludeChannelId)
+
+        const res = await fetch(`/api/creator/outlier?${params.toString()}`)
+        const json = await res.json().catch(() => ({}))
+        const rows = json?.data?.outliers || json?.outliers || []
+        const comps = json?.data?.competitor_channels || []
+        setPeerOutliers(Array.isArray(rows) ? rows : [])
+        setCompetitorChannels(Array.isArray(comps) ? comps : [])
+        setPeerCompetitorInsights(json?.data?.competitor_insights || undefined)
+      } catch {
+        setPeerOutliers([])
+        setCompetitorChannels([])
+        setPeerCompetitorInsights(undefined)
+      } finally {
+        setLoadingPeers(false)
+      }
+    },
+    []
+  )
 
   const loadChannelVideos = useCallback(
     async (targetChannel: YouTubeChannel) => {
@@ -147,7 +165,7 @@ export default function ChannelIntelligencePage() {
         let playlistId = targetChannel.uploadsPlaylistId
         let activeCh = targetChannel
 
-        // If uploadsPlaylistId wasn't stored yet, look it up by handle
+        // If uploadsPlaylistId wasn't stored yet (e.g. legacy cookie or OAuth), look it up
         if (!playlistId && (targetChannel.handle || targetChannel.title)) {
           const resolveRes = await fetch("/api/youtube/connect", {
             method: "POST",
@@ -166,6 +184,11 @@ export default function ChannelIntelligencePage() {
         if (!playlistId) {
           setVideoError("Could not find recent uploads for this channel. Try reconnecting your @handle.")
           setVideos([])
+          const guessedFallback = guessTopicFromChannel(activeCh, [])
+          const topicQ = extractChannelTopicQuery(activeCh, [])
+          setPeerTopic(guessedFallback)
+          setPeerTopicQuery(topicQ)
+          loadPeerOutliers(guessedFallback, topicQ, activeCh.id, activeCh.country || "US")
           return
         }
 
@@ -176,6 +199,11 @@ export default function ChannelIntelligencePage() {
         if (!vidRes.ok || !Array.isArray(vidJson.videos)) {
           setVideoError(vidJson.error || "Could not load recent videos from YouTube right now.")
           setVideos([])
+          const guessedFallback = guessTopicFromChannel(activeCh, [])
+          const topicQ = extractChannelTopicQuery(activeCh, [])
+          setPeerTopic(guessedFallback)
+          setPeerTopicQuery(topicQ)
+          loadPeerOutliers(guessedFallback, topicQ, activeCh.id, activeCh.country || "US")
           return
         }
 
@@ -184,8 +212,13 @@ export default function ChannelIntelligencePage() {
         setAvgViews(vidJson.avgViews || 0)
 
         const guessed = guessTopicFromChannel(activeCh, list)
+        const topicQ = extractChannelTopicQuery(
+          activeCh,
+          list.map((v) => v.title)
+        )
         setPeerTopic(guessed)
-        loadPeerOutliers(guessed)
+        setPeerTopicQuery(topicQ)
+        loadPeerOutliers(guessed, topicQ, activeCh.id, activeCh.country || "US")
       } catch {
         setVideoError("Network error while fetching channel videos.")
       } finally {
@@ -202,7 +235,9 @@ export default function ChannelIntelligencePage() {
       setChannel(ch)
       loadChannelVideos(ch)
     } else {
-      loadPeerOutliers("Tech")
+      const fallbackNiche = guessTopicFromChannel(null, [])
+      setPeerTopic(fallbackNiche)
+      loadPeerOutliers(fallbackNiche)
     }
 
     const onChChange = (e: Event) => {
@@ -234,6 +269,10 @@ export default function ChannelIntelligencePage() {
         setConnectErr(data.error || "Could not find that YouTube handle.")
         return
       }
+      try {
+        localStorage.removeItem("preyt_user_niche")
+        localStorage.removeItem("preyt_user_niche_channel")
+      } catch {}
       setConnectedYouTubeChannel(data.channel)
       setChannel(data.channel)
       setQuickHandle("")
@@ -261,9 +300,23 @@ export default function ChannelIntelligencePage() {
     const sortedHigh = [...videos].sort((a, b) => b.performanceRatio - a.performanceRatio)
     const sortedLow = [...videos].sort((a, b) => a.performanceRatio - b.performanceRatio)
 
+    if (videos.length === 1) {
+      return {
+        winners: sortedHigh,
+        underperformers: [] as ChannelVideo[],
+        avgTopLen: sortedHigh[0].title.length,
+        avgLowLen: 0,
+        topNumbersPct: /\d/.test(sortedHigh[0].title) ? 100 : 0,
+        lowNumbersPct: 0,
+        topQuestionsPct: /\?|\b(why|how|what)\b/i.test(sortedHigh[0].title) ? 100 : 0,
+        lowQuestionsPct: 0,
+      }
+    }
+
     const splitCount = Math.max(1, Math.min(6, Math.floor(videos.length / 2)))
     const winners = sortedHigh.slice(0, splitCount)
-    const underperformers = sortedLow.slice(0, splitCount)
+    const winnerIds = new Set(winners.map((w) => w.videoId))
+    const underperformers = sortedLow.filter((v) => !winnerIds.has(v.videoId)).slice(0, splitCount)
 
     const avgLen = (arr: ChannelVideo[]) =>
       arr.length
@@ -713,12 +766,23 @@ export default function ChannelIntelligencePage() {
       {/* ─── 5. COMPETITORS RIGHT VS WRONG + LIVE BREAKOUT EXAMPLES ─── */}
       <ChannelWorkingAudit
         channelName={channel?.title || "Your Channel"}
+        channelAvgViews={avgViews}
         topicLabel={peerTopic}
+        topicQuery={peerTopicQuery}
         peerOutliers={peerOutliers}
+        competitorChannels={competitorChannels}
+        competitorInsights={peerCompetitorInsights}
         loadingPeers={loadingPeers}
         onSelectTopic={(t) => {
           setPeerTopic(t)
-          loadPeerOutliers(t)
+          setPeerTopicQuery("")
+          try {
+            localStorage.setItem("preyt_user_niche", t)
+            if (channel) {
+              localStorage.setItem("preyt_user_niche_channel", channel.id || channel.handle)
+            }
+          } catch {}
+          loadPeerOutliers(t, "", channel?.id || "", channel?.country || "US")
         }}
         avgTopTitleLen={insights.avgTopLen}
         avgLowTitleLen={insights.avgLowLen}

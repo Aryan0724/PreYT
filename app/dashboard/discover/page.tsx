@@ -18,7 +18,8 @@ import {
   RefreshCw,
   Compass
 } from "lucide-react"
-import { getStoredSession } from "@/lib/api/auth"
+import { getConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
+import { CREATOR_NICHE_OPTIONS, detectChannelNiche } from "@/lib/channel-niche"
 import { fetchRadarTopics, RadarTopicItem } from "@/lib/api/radar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { Card } from "@/components/ui/card"
@@ -29,28 +30,64 @@ function DiscoverContent() {
   const initialTab = (searchParams.get("tab") as "outliers" | "radar" | "ideas") || "outliers"
   const [activeTab, setActiveTab] = useState<"outliers" | "radar" | "ideas">(initialTab)
 
-  const [niche, setNiche] = useState("Technology")
+  const initialNicheParam = searchParams.get("niche")
+  const [niche, setNiche] = useState(initialNicheParam || "Faceless Documentary")
   const [outliers, setOutliers] = useState<any[]>([])
   const [loadingOutliers, setLoadingOutliers] = useState(true)
   const [radarTopics, setRadarTopics] = useState<RadarTopicItem[]>([])
   const [loadingRadar, setLoadingRadar] = useState(true)
 
-  useEffect(() => {
-    const session = getStoredSession()
-    if (session?.user?.niche) {
-      setNiche(session.user.niche)
-    }
-
-    // Fetch Outliers
-    fetch(`/api/creator/outlier?niche=${encodeURIComponent(session?.user?.niche || "tech")}&limit=8`)
+  const fetchOutliersForNiche = (targetNiche: string) => {
+    setLoadingOutliers(true)
+    fetch(`/api/creator/outlier?niche=${encodeURIComponent(targetNiche)}&limit=12`)
       .then((res) => res.json())
       .then((json) => {
         if (json.data?.outliers) {
           setOutliers(json.data.outliers)
+        } else {
+          setOutliers([])
         }
       })
-      .catch(() => {})
+      .catch(() => setOutliers([]))
       .finally(() => setLoadingOutliers(false))
+  }
+
+  useEffect(() => {
+    const session = getStoredSession()
+    const ch = getConnectedYouTubeChannel() || session?.user?.youtube_channel || null
+
+    const initOutliers = async () => {
+      let savedNiche: string | null = initialNicheParam
+      if (!savedNiche) {
+        try {
+          savedNiche = localStorage.getItem("preyt_user_niche")
+        } catch {}
+      }
+      if (!savedNiche && session?.user?.niche) {
+        savedNiche = session.user.niche
+      }
+
+      let videoTitles: string[] = []
+      if (ch?.uploadsPlaylistId && !savedNiche) {
+        try {
+          const vidRes = await fetch(
+            `/api/youtube/videos?playlistId=${encodeURIComponent(ch.uploadsPlaylistId)}&maxResults=8`
+          )
+          const vidJson = await vidRes.json().catch(() => ({}))
+          if (vidRes.ok && Array.isArray(vidJson.videos)) {
+            videoTitles = vidJson.videos
+              .map((v: { title?: string }) => String(v?.title || ""))
+              .filter(Boolean)
+          }
+        } catch {}
+      }
+
+      const detected = detectChannelNiche(ch, videoTitles, savedNiche)
+      setNiche(detected)
+      fetchOutliersForNiche(detected)
+    }
+
+    initOutliers()
 
     // Fetch Radar Topics
     fetchRadarTopics({ limit: 6 })
@@ -123,22 +160,48 @@ function DiscoverContent() {
       {/* ─── TAB 1: NICHE OUTLIERS ─── */}
       {activeTab === "outliers" && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h2 className="text-base font-bold text-neutral-900">
                 Breakthrough Outliers in {niche}
               </h2>
               <p className="text-xs text-neutral-500">
-                Videos outperforming the creator's channel median views by 2x to 10x+.
+                {outliers.length > 0
+                  ? `${outliers.length} distinct creators outperforming channel median views by 2x to 10x+ (1 video per creator).`
+                  : "Videos outperforming the creator's channel median views by 2x to 10x+."}
               </p>
             </div>
-            <Link
-              href="/dashboard/niche"
-              className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1"
-            >
-              <span>Open Dedicated Outlier Studio</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex items-center gap-3">
+              <select
+                aria-label="Select creator niche"
+                value={niche}
+                onChange={(e) => {
+                  const next = e.target.value
+                  setNiche(next)
+                  try {
+                    localStorage.setItem("preyt_user_niche", next)
+                  } catch {}
+                  fetchOutliersForNiche(next)
+                }}
+                className="text-xs font-semibold text-neutral-800 bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-500/30 cursor-pointer"
+              >
+                {(CREATOR_NICHE_OPTIONS.includes(niche as (typeof CREATOR_NICHE_OPTIONS)[number])
+                  ? [...CREATOR_NICHE_OPTIONS]
+                  : [niche, ...CREATOR_NICHE_OPTIONS]
+                ).map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+              <Link
+                href="/dashboard/niche"
+                className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1"
+              >
+                <span>Open Dedicated Outlier Studio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
 
           {loadingOutliers ? (
@@ -149,11 +212,14 @@ function DiscoverContent() {
             </div>
           ) : outliers.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {outliers.slice(0, 8).map((v: any, idx: number) => {
+              {outliers.slice(0, 12).map((v: any, idx: number) => {
                 const multiplier = v.outlier_ratio ?? v.multiplier ?? v.outlierScore ?? 0
                 const thumb = v.thumbnail_url || v.thumbnail
                 const chName = v.channel_name || v.channel || v.channel_title || "YouTube Creator"
                 const vidViews = v.video_views ?? v.views
+                const watchUrl =
+                  v.youtube_url ||
+                  (v.video_id ? `https://www.youtube.com/watch?v=${v.video_id}` : undefined)
                 return (
                   <Card
                     key={v.video_id || v.id || idx}
@@ -192,13 +258,26 @@ function DiscoverContent() {
                         <span className="font-mono text-slate-600">
                           {vidViews ? `${Number(vidViews).toLocaleString()} views` : "Live velocity"}
                         </span>
-                        <Link
-                          href={`/dashboard/analyze?title=${encodeURIComponent(v.title)}`}
-                          className="text-red-600 font-bold hover:underline flex items-center gap-1"
-                        >
-                          <span>Analyze</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </Link>
+                        <div className="flex items-center gap-2">
+                          {watchUrl && (
+                            <a
+                              href={watchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-slate-500 hover:text-slate-800"
+                              title="Watch on YouTube"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          <Link
+                            href={`/dashboard/analyze?title=${encodeURIComponent(v.title)}`}
+                            className="text-red-600 font-bold hover:underline flex items-center gap-1"
+                          >
+                            <span>Analyze</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </Card>

@@ -2,10 +2,12 @@ export interface OutlierVideo {
   video_id: string
   title: string
   channel_name: string
+  channel_id?: string
   channel_avg_views: number
   video_views: number
   outlier_ratio: number
   thumbnail_url: string
+  youtube_url?: string
   published_at: string
   packaging_signals: string[]
 }
@@ -330,6 +332,113 @@ export const NICHE_BENCHMARKS: Record<string, OutlierResult> = {
     top_formats: [
       "Frontier Duel: '[Model A] vs [Model B]: The Uncomfortable Truth'",
       "Multiplier Showcase: 'I Automated My Entire [Task] With [Number] Tools'"
+    ],
+    is_benchmark_intelligence: true
+  },
+
+  "faceless documentary": {
+    niche: "Faceless Documentary",
+    total_scanned: 64,
+    outliers: [
+      {
+        video_id: "doc_out_1",
+        title: "How One Human Trait Survived 100,000 Years",
+        channel_name: "Origin Chronicles",
+        channel_avg_views: 92000,
+        video_views: 1120000,
+        outlier_ratio: 12.2,
+        thumbnail_url: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=640&q=80",
+        published_at: "2026-02-18T14:00:00Z",
+        packaging_signals: ["Mobile-Safe Length (42 chars)", "Time Scale ('100,000 Years')", "Curiosity / Proof Anchor"]
+      },
+      {
+        video_id: "doc_out_2",
+        title: "The Forgotten Discovery That Rewrote Prehistory",
+        channel_name: "Deep Time Studio",
+        channel_avg_views: 110000,
+        video_views: 980000,
+        outlier_ratio: 8.9,
+        thumbnail_url: "https://images.unsplash.com/photo-1507413245164-6160d8298b31?w=640&q=80",
+        published_at: "2026-02-14T11:00:00Z",
+        packaging_signals: ["Mobile-Safe Length (48 chars)", "Mystery Reversal", "Atmospheric Visual Contrast"]
+      },
+      {
+        video_id: "doc_out_3",
+        title: "Why Ancient Hunters Rarely Slept 8 Hours",
+        channel_name: "Anthropology Uncut",
+        channel_avg_views: 68000,
+        video_views: 560000,
+        outlier_ratio: 8.2,
+        thumbnail_url: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=640&q=80",
+        published_at: "2026-02-21T15:00:00Z",
+        packaging_signals: ["Mobile-Safe Length (40 chars)", "Myth Reversal", "Includes Specific Number"]
+      },
+      {
+        video_id: "doc_out_4",
+        title: "What Happened Inside Europe's Darkest Century?",
+        channel_name: "Terra Lore",
+        channel_avg_views: 84000,
+        video_views: 640000,
+        outlier_ratio: 7.6,
+        thumbnail_url: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=640&q=80",
+        published_at: "2026-02-11T17:00:00Z",
+        packaging_signals: ["Question Hook", "Mobile-Safe Length (46 chars)", "High Stakes Mystery"]
+      },
+      {
+        video_id: "doc_out_5",
+        title: "The Evolutionary Reason Curiosity Took Over",
+        channel_name: "Brain & Origins",
+        channel_avg_views: 74000,
+        video_views: 510000,
+        outlier_ratio: 6.9,
+        thumbnail_url: "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=640&q=80",
+        published_at: "2026-02-20T12:00:00Z",
+        packaging_signals: ["Mobile-Safe Length (44 chars)", "Causal Hook", "Minimal Visual Subject"]
+      },
+      {
+        video_id: "doc_out_6",
+        title: "How Fire Secretly Doubled Human Brain Size",
+        channel_name: "Curiosity Atlas",
+        channel_avg_views: 95000,
+        video_views: 610000,
+        outlier_ratio: 6.4,
+        thumbnail_url: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=640&q=80",
+        published_at: "2026-02-09T18:00:00Z",
+        packaging_signals: ["Mobile-Safe Length (42 chars)", "Surprising Cause", "Warm vs Dark Contrast"]
+      },
+      {
+        video_id: "doc_out_7",
+        title: "Did One Volcanic Winter Almost Wipe Us Out?",
+        channel_name: "World Archive TV",
+        channel_avg_views: 130000,
+        video_views: 790000,
+        outlier_ratio: 6.1,
+        thumbnail_url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=640&q=80",
+        published_at: "2026-02-16T09:00:00Z",
+        packaging_signals: ["Question Hook", "Mobile-Safe Length (43 chars)", "Survival Jeopardy"]
+      },
+      {
+        video_id: "doc_out_8",
+        title: "Inside the Oldest Settlement Ever Uncovered",
+        channel_name: "Signal & Past",
+        channel_avg_views: 62000,
+        video_views: 350000,
+        outlier_ratio: 5.6,
+        thumbnail_url: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=640&q=80",
+        published_at: "2026-02-13T16:00:00Z",
+        packaging_signals: ["Mobile-Safe Length (43 chars)", "Superlative Hook", "Clean Composition"]
+      }
+    ],
+    niche_patterns: {
+      formula_types: ["Evolutionary / Causal Mystery", "Myth Reversal Under 48 Chars", "Forgotten Turning Point"],
+      avg_title_length: 44,
+      common_power_words: ["Survived", "Forgotten", "Evolutionary", "Ancient", "Why", "Secretly"],
+      number_usage_pct: 50
+    },
+    top_formats: [
+      "Causal Origin: 'How [Simple Shift] Changed [Human Outcome]'",
+      "Survival Mystery: 'Did [Event] Almost Wipe Us Out?'",
+      "Myth Reversal: 'Why Ancient [Group] Actually [Unexpected Fact]'"
     ],
     is_benchmark_intelligence: true
   }

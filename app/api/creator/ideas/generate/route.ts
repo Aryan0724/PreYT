@@ -355,7 +355,7 @@ ${refSummary}
 Generate 4 genuinely strong, natural-sounding YouTube video titles and 10-second spoken opening hooks tailored specifically to the grammar, subject, and audience of "${topic}".
 
 Strict rules:
-1. NEVER force generic phrases like "Creators", "in 2026", "I Tested for 30 Days", "Speedrun", "No Budget", or hyphenated slugs unless the topic itself is literally about creators or software. Match the natural tone of the subject.
+1. NEVER force generic phrases like "The Complete Guide", "Ultimate Guide", "for Beginners", "Creators", "in 2026", "I Tested for 30 Days", "Speedrun", "No Budget", or hyphenated slugs unless the topic itself is literally about those things. Match the natural tone of the subject.
 2. Keep every title concise and mobile-safe: target 34 to 52 characters (strictly <= 56 characters) so nothing gets cut off on phones.
 3. Return ONLY a valid JSON array of 4 objects with keys: angle, title_concept, hook, why_now, format.`
 
@@ -549,36 +549,36 @@ function buildGrammarCleanFallbackIdeas(
 
   const n1 = pickWithinLimit(
     [
-      leadWord === "how to" ? `How to Master ${noun}` : `How ${noun} Really Works`,
-      `How to Do ${coreNouns} Right`,
-      `${noun}: What Actually Works`,
+      leadWord === "how to" ? `How to Master ${noun}` : `How ${noun} Actually Works`,
+      `${coreNouns}: What Actually Works`,
+      `The Smart Approach to ${coreNouns}`,
     ],
-    `${coreNouns}: Real Guide`
+    `${coreNouns}: What Actually Works`
   )
 
   const n2 = pickWithinLimit(
     [
       `What Nobody Tells You About ${coreNouns}`,
       `What Most People Miss About ${coreNouns}`,
-      `The Honest Truth About ${coreNouns}`,
+      `The Hidden Side of ${coreNouns}`,
     ],
-    `The Truth About ${coreNouns}`
+    `What People Miss About ${coreNouns}`
   )
 
   const n3 = pickWithinLimit(
     [
       `Stop Making These ${coreNouns} Mistakes`,
       `${coreNouns}: Why Most People Get It Wrong`,
-      `Fix Your ${coreNouns} Fast`,
+      `Why ${coreNouns} Is Harder Than It Looks`,
     ],
     `${coreNouns} Mistakes to Avoid`
   )
 
   const n4 = pickWithinLimit(
     [
-      `Simple ${coreNouns} Guide for Beginners`,
       `${coreNouns}: Where to Actually Start`,
-      `The Smart Way to Approach ${coreNouns}`,
+      `How to Approach ${coreNouns} Properly`,
+      `Why ${coreNouns} Matters Right Now`,
     ],
     `How to Start ${coreNouns}`
   )

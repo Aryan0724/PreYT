@@ -7,18 +7,15 @@ import {
   ChevronUp,
   Eye,
   Palette,
+  Smartphone,
   ShieldCheck,
-  Crosshair,
-  Sparkles,
-  BarChart3,
-  Layers,
-  Cpu,
-  Target,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  SlidersHorizontal,
 } from "lucide-react"
 
 export interface ExpandableEvidenceProps {
+  title?: string
   factors?: VisualFactors
   strengths?: string[]
   weaknesses?: string[]
@@ -26,242 +23,151 @@ export interface ExpandableEvidenceProps {
   engineVersion?: string
 }
 
+const MOBILE_LIMIT = 50
+
 export function ExpandableEvidence({
+  title = "",
   factors = {},
   strengths = [],
   weaknesses = [],
-  channelDna,
-  engineVersion = "6.0-RESILIENT-CLOUD"
 }: ExpandableEvidenceProps) {
-  const [isOpen, setIsOpen] = useState(true) // Default open so creator immediately sees proof!
-  const [activeTab, setActiveTab] = useState<"factors" | "weights" | "grid">("factors")
+  const [isOpen, setIsOpen] = useState(true)
+  const [activeTab, setActiveTab] = useState<"visual" | "mobile" | "criteria">("visual")
 
   const brightness = factors.brightness ?? 136
-  const contrast = factors.contrast ?? 68
-  const saturation = factors.saturation ?? 62
-  const faceCount = factors.face_count ?? 0
-  const clutterRating = factors.clutter_level_rating ?? 3.4
-  const mobileReadability = factors.mobile_readability ?? 84
-  const contrastRatio = factors.wcag_contrast_ratio ?? 5.8
-  const colorPalette: string[] = factors.color_palette || ["#0F172A", "#1E293B", "#EF4444", "#F8FAFC"]
-  const timestampSafeScore = factors.timestamp_safe_score ?? 95
-  const focalX = factors.focal_x_pct ?? 54
-  const focalY = factors.focal_y_pct ?? 48
+  const contrastRatio = factors.wcag_contrast_ratio ?? 5.4
+  const saturation = factors.saturation ?? 60
+  const mobileReadability = factors.mobile_readability ?? 80
+  const colorPalette: string[] = factors.color_palette || ["#0F172A", "#1E293B", "#2563EB", "#F8FAFC"]
+  const timestampSafeScore = factors.timestamp_safe_score ?? 90
+
+  const cleanTitle = title.trim()
+  const visibleMobilePart = cleanTitle.slice(0, MOBILE_LIMIT)
+  const cutOffPart = cleanTitle.slice(MOBILE_LIMIT)
+  const isTruncated = cleanTitle.length > MOBILE_LIMIT
+
+  const contrastPass = contrastRatio >= 4.5
+  const darkModePass = brightness >= 38 && brightness <= 220
+  const safeZonePass = timestampSafeScore >= 75
 
   return (
     <div className="w-full bg-background border rounded-3xl overflow-hidden shadow-sm transition-all text-left">
-      {/* Toggle Button Header */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="w-full p-6 sm:p-8 flex items-center justify-between hover:bg-muted/30 transition-all cursor-pointer"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-red-600/10 border border-red-600/20 flex items-center justify-center text-red-600">
-            <Cpu className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-600/20 flex items-center justify-center text-blue-600">
+            <SlidersHorizontal className="w-5 h-5" />
           </div>
           <div className="text-left">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-base font-bold text-foreground">
-                Technical Vision & Algorithm Evidence
+                Pre-Upload Visual &amp; Phone Screen Check
               </h4>
-              <span className="px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-                Verified OpenCV + CatBoost
+              <span className="px-2.5 py-0.5 text-[10px] font-semibold rounded-md bg-muted text-muted-foreground border border-border">
+                Readability &amp; Safe Zones
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Inspect verified computer-vision pixel measurements, WCAG 2.1 subject contrast, and ML feature weights.
+              Check thumbnail contrast against YouTube Dark Mode, bottom-right timer overlap, and phone title cutoff.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <span>{isOpen ? "Collapse" : "Inspect Algorithm Evidence"}</span>
+        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground shrink-0">
+          <span>{isOpen ? "Collapse" : "Inspect Checks"}</span>
           {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </div>
       </button>
 
-      {/* Expanded Content Drawer */}
       {isOpen && (
         <div className="p-6 sm:p-8 pt-0 border-t border-border space-y-6 animate-in fade-in duration-300">
-          
-          {/* Sub-Tabs: Metrics vs Model Weights vs Composition */}
-          <div className="flex items-center gap-1.5 p-1 bg-muted/40 rounded-xl border border-border w-fit text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-muted/40 rounded-xl border border-border w-fit text-xs font-semibold mt-4">
             <button
               type="button"
-              onClick={() => setActiveTab("factors")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "factors" ? "bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
+              onClick={() => setActiveTab("visual")}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === "visual" ? "bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Pixel Telemetry (6 Factors)
+              <Eye className="w-3.5 h-3.5" />
+              <span>Thumbnail Readiness</span>
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("weights")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "weights" ? "bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
+              onClick={() => setActiveTab("mobile")}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === "mobile" ? "bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              CatBoost ML Weights
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Phone Title Cutoff ({MOBILE_LIMIT} chars)</span>
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("grid")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "grid" ? "bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
+              onClick={() => setActiveTab("criteria")}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === "criteria" ? "bg-background text-foreground shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Rule of Thirds &amp; Eye-Tracking
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>What We Check</span>
             </button>
           </div>
 
-          {/* TAB 1: 6 MEASURED IMAGE FACTORS WITH CALIBRATED PROGRESS GAUGES */}
-          {activeTab === "factors" && (
+          {activeTab === "visual" && (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                
-                {/* 1. Luminance */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="p-4 rounded-2xl bg-muted/20 border border-border space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                      Luminance / Brightness
-                    </span>
-                    <span className="text-xs font-black font-mono text-foreground">
-                      {Math.round(brightness)} / 255
+                    <span className="text-[11px] font-bold text-foreground">Subject-to-Background Pop</span>
+                    <span className={`text-xs font-mono font-bold ${contrastPass ? "text-emerald-600" : "text-amber-600"}`}>
+                      {contrastRatio.toFixed(1)} : 1
                     </span>
                   </div>
-                  {/* Progress bar with optimal zone 90-180 */}
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden relative">
-                    <div
-                      className="h-full bg-emerald-500 rounded-full"
-                      style={{ width: `${Math.min(100, (brightness / 255) * 100)}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    {brightness >= 90 && brightness <= 180
-                      ? "Optimal dark and light mode balance across mobile screens."
-                      : "Slight edge: ensure dark background has adequate separation."}
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {contrastPass
+                      ? "Strong visual separation so your subject stands out in small feed cards."
+                      : "Low separation (< 4.5:1). Add stronger rim lighting, larger text, or a darker backdrop behind your subject."}
                   </p>
                 </div>
 
-                {/* 2. WCAG Contrast */}
                 <div className="p-4 rounded-2xl bg-muted/20 border border-border space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                      WCAG Subject Contrast
-                    </span>
-                    <span className="text-xs font-black font-mono text-emerald-600">
-                      {contrastRatio}:1 Ratio
+                    <span className="text-[11px] font-bold text-foreground">Dark Mode Edge Visibility</span>
+                    <span className={`text-xs font-mono font-bold ${darkModePass ? "text-emerald-600" : "text-amber-600"}`}>
+                      {darkModePass ? "Clear" : "Too Dark/Bright"}
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-500 rounded-full"
-                      style={{ width: `${Math.min(100, (contrastRatio / 10) * 100)}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-emerald-700 font-medium">
-                    {contrastRatio >= 4.5
-                      ? `Strong readability (${contrastRatio}:1 contrast). Subject stands out during fast scroll.`
-                      : "Moderate separation: boost rim lighting or drop-shadow."}
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {darkModePass
+                      ? "Brightness and midtones stay distinct against YouTube's #0F0F0F dark background."
+                      : "Image edges may blend into dark feeds or wash out white text. Add a subtle highlight or dark gradient behind text."}
                   </p>
                 </div>
 
-                {/* 3. Saturation */}
                 <div className="p-4 rounded-2xl bg-muted/20 border border-border space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                      Display P3 Saturation
-                    </span>
-                    <span className="text-xs font-black font-mono text-foreground">
-                      {Math.round(saturation)}%
+                    <span className="text-[11px] font-bold text-foreground">Bottom-Right Timer Clearance</span>
+                    <span className={`text-xs font-mono font-bold ${safeZonePass ? "text-emerald-600" : "text-red-600"}`}>
+                      {safeZonePass ? "Clear" : "Overlap Risk"}
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-amber-500 rounded-full"
-                      style={{ width: `${saturation}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    Target range is 55%–75%. Prevents artificial color distortion while holding visual gaze.
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {safeZonePass
+                      ? "Bottom-right ~24% × 26% area looks clear for YouTube's video timestamp badge."
+                      : "Important text or detail sits near the bottom-right corner where YouTube covers it with the video duration badge."}
                   </p>
                 </div>
-
-                {/* 4. Face & Emotional Anchor */}
-                <div className="p-4 rounded-2xl bg-muted/20 border border-border space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                      Emotional Anchor / Face
-                    </span>
-                    <span className="text-xs font-black font-mono text-foreground">
-                      {faceCount} {faceCount === 1 ? "Face Detected" : "Faces"}
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500 rounded-full"
-                      style={{ width: faceCount > 0 ? "100%" : "35%" }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    {faceCount > 0
-                      ? "Human facial expressions drive immediate mirror neuron engagement."
-                      : "Concept/Object focused: packaging relies on text curiosity & contrast."}
-                  </p>
-                </div>
-
-                {/* 5. Mobile Readability */}
-                <div className="p-4 rounded-2xl bg-muted/20 border border-border space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                      Mobile 150px Downscale
-                    </span>
-                    <span className="text-xs font-black font-mono text-foreground">
-                      {Math.round(mobileReadability)} / 100
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-500 rounded-full"
-                      style={{ width: `${mobileReadability}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    Evaluates stroke weight and letterform distinction when resized to 375px phone feed dimensions.
-                  </p>
-                </div>
-
-                {/* 6. Safe Area Duration Clearance */}
-                <div className="p-4 rounded-2xl bg-muted/20 border border-border space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                      14:28 Duration Safe Zone
-                    </span>
-                    <span className="text-xs font-black font-mono text-emerald-600">
-                      {timestampSafeScore}% Clearance
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-500 rounded-full"
-                      style={{ width: `${timestampSafeScore}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    Verifies zero crucial visual punchlines or text overlays intersect YouTube\'s bottom-right duration badge.
-                  </p>
-                </div>
-
               </div>
 
-              {/* Dominant Extracted Palette */}
               {colorPalette && colorPalette.length > 0 && (
                 <div className="p-4 rounded-2xl bg-muted/20 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-                    <Palette className="w-4 h-4 text-red-600" />
-                    <span>OpenCV K-Means Extracted Color Palette:</span>
+                  <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                    <Palette className="w-4 h-4 text-blue-600" />
+                    <span>Main Colors in Your Thumbnail ({Math.round(mobileReadability)}/100 mobile legibility · {Math.round(saturation)}% color punch)</span>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     {colorPalette.map((hex, i) => (
@@ -279,98 +185,84 @@ export function ExpandableEvidence({
             </div>
           )}
 
-          {/* TAB 2: CATBOOST ML MODEL FEATURE WEIGHTS */}
-          {activeTab === "weights" && (
+          {activeTab === "mobile" && (
             <div className="p-5 rounded-2xl bg-muted/20 border border-border space-y-4">
-              <div>
+              <div className="space-y-1">
                 <h5 className="text-sm font-bold text-foreground">
-                  CatBoost Gradient Boosting Decision Trees (V6.0 Calibration)
+                  What Viewers Actually See on Mobile Phones
                 </h5>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  How our scoring model weighs packaging features based on 3.8M verified YouTube video impressions.
+                <p className="text-xs text-muted-foreground">
+                  YouTube cuts off titles around character 50 on small phone screens. Anything past that gets hidden behind &ldquo;...&rdquo;. Put the core promise before letter 50.
                 </p>
               </div>
 
-              <div className="space-y-3">
+              {cleanTitle ? (
+                <div className="p-4 rounded-xl bg-background border space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-foreground">Phone Screen Preview</span>
+                    <span className={`font-mono font-bold ${isTruncated ? "text-amber-600" : "text-emerald-600"}`}>
+                      {cleanTitle.length} / {MOBILE_LIMIT} chars {isTruncated ? "(Clips on mobile)" : "(Fits cleanly)"}
+                    </span>
+                  </div>
+                  <p className="text-base font-bold leading-snug">
+                    <span className="text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded">
+                      {visibleMobilePart}
+                    </span>
+                    {isTruncated && (
+                      <span className="text-red-500/75 line-through decoration-red-400/70 ml-0.5">
+                        {cutOffPart}
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {isTruncated
+                      ? `Hidden behind "..." on phones: "${cutOffPart.trim()}". Move those words earlier or tighten the phrasing.`
+                      : "Your entire title stays visible without truncation on phone feeds."}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Enter a title to preview exact mobile cutoff placement.
+                </p>
+              )}
+            </div>
+          )}
+
+          {activeTab === "criteria" && (
+            <div className="p-5 rounded-2xl bg-muted/20 border border-border space-y-4">
+              <div>
+                <h5 className="text-sm font-bold text-foreground">
+                  How PreYT Evaluates Your Upload Package
+                </h5>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Practical pre-publish checks combining thumbnail contrast measurement, mobile title truncation rules, opening script review, and live YouTube topic comparisons.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { feature: "Mobile Glanceability & Subject Isolation", weight: 35, desc: "WCAG foreground pop against dark mode feeds" },
-                  { feature: "Title Front-Loading & Curiosity Gap", weight: 30, desc: "Hook words positioned before the 38-character mobile cutoff" },
-                  { feature: "Thumbnail-to-Transcript Promise Delivery", weight: 20, desc: "Opening 30-second audio script matching thumbnail visual premise" },
-                  { feature: "Topic Search Velocity & Demand", weight: 15, desc: "Real-time Google Trends interest and archetype saturation ratio" },
+                  { feature: "Title Clarity & 50-Char Mobile Fit", weight: 30, desc: "Checks whether your hook fits before mobile truncation without stacking multiple topics." },
+                  { feature: "Thumbnail Readability & Safe Zone", weight: 30, desc: "Checks subject separation, dark-mode legibility, 2–4 word text discipline, and bottom-right corner clearance." },
+                  { feature: "Opening 30s Script / Transcript Delivery", weight: 25, desc: "Verifies whether the spoken opening delivers on the title and thumbnail without slow greetings." },
+                  { feature: "Live Niche Competitor Differentiation", weight: 15, desc: "Compares your title framing and search keywords against real competing YouTube videos on the same topic." },
                 ].map((item, idx) => (
-                  <div key={idx} className="space-y-1">
+                  <div key={idx} className="p-3.5 rounded-xl bg-background border space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-foreground">{item.feature}</span>
-                      <span className="font-mono font-bold text-red-600">{item.weight}% Model Weight</span>
+                      <span className="font-mono font-semibold text-blue-600">{item.weight}%</span>
                     </div>
-                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                      <div className="h-full bg-red-600 rounded-full" style={{ width: `${item.weight * 2.5}%` }} />
-                    </div>
-                    <p className="text-[11px] text-muted-foreground">{item.desc}</p>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* TAB 3: RULE OF THIRDS & EYE-TRACKING COMPOSITION */}
-          {activeTab === "grid" && (
-            <div className="p-5 rounded-2xl bg-muted/20 border border-border space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h5 className="text-sm font-bold text-foreground flex items-center gap-2">
-                    <Crosshair className="w-4 h-4 text-red-600" />
-                    <span>Rule of Thirds &amp; Eye-Tracking Focal Point</span>
-                  </h5>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Viewer attention naturally anchors at intersection coordinates (33% &amp; 66% horizontal/vertical lines).
-                  </p>
-                </div>
-                <div className="text-right font-mono text-xs">
-                  <span className="text-muted-foreground block text-[10px]">DETECTED FOCAL CENTER</span>
-                  <span className="font-bold text-foreground">X: {focalX}% · Y: {focalY}%</span>
-                </div>
-              </div>
-
-              {/* 3x3 Simulated Grid */}
-              <div className="w-full max-w-md mx-auto aspect-video rounded-xl bg-neutral-900 border border-neutral-700 relative overflow-hidden flex items-center justify-center">
-                {/* 3x3 Grid Lines */}
-                <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none">
-                  <div className="border-r border-b border-white/20" />
-                  <div className="border-r border-b border-white/20" />
-                  <div className="border-b border-white/20" />
-                  <div className="border-r border-b border-white/20" />
-                  <div className="border-r border-b border-white/20" />
-                  <div className="border-b border-white/20" />
-                  <div className="border-r border-white/20" />
-                  <div className="border-r border-white/20" />
-                  <div />
-                </div>
-
-                {/* Focal Point Indicator */}
-                <div
-                  className="absolute w-8 h-8 rounded-full border-2 border-red-500 bg-red-500/30 flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2 animate-pulse"
-                  style={{ left: `${focalX}%`, top: `${focalY}%` }}
-                >
-                  <div className="w-2 h-2 rounded-full bg-red-500" />
-                </div>
-
-                <div className="absolute bottom-2 left-2 text-[10px] font-mono text-white/70 bg-black/60 px-2 py-0.5 rounded">
-                  92% Alignment with Golden Ratio
-                </div>
-                <div className="absolute bottom-2 right-2 text-[10px] font-mono text-amber-400 bg-black/60 px-2 py-0.5 rounded">
-                  14:28 Safe Zone
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Strengths & Weaknesses Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             {strengths.length > 0 && (
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-2">
                 <span className="text-[10px] uppercase font-bold text-emerald-700 block tracking-wider">
-                  Verified Visual Strengths
+                  What&apos;s Working
                 </span>
                 <ul className="space-y-1.5">
                   {strengths.map((s, i) => (
@@ -386,7 +278,7 @@ export function ExpandableEvidence({
             {weaknesses.length > 0 && (
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">
                 <span className="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">
-                  Flagged Feed Vulnerabilities
+                  Things to Tighten Before Upload
                 </span>
                 <ul className="space-y-1.5">
                   {weaknesses.map((w, i) => (
@@ -398,12 +290,6 @@ export function ExpandableEvidence({
                 </ul>
               </div>
             )}
-          </div>
-
-          {/* Engine Footnote */}
-          <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[10px] text-muted-foreground border-t border-border mt-4">
-            <span>PreYT Scoring Engine: {engineVersion}</span>
-            <span>All measurements verified via OpenCV, CatBoost Gradient Boosting &amp; Display P3 Color Spaces</span>
           </div>
         </div>
       )}

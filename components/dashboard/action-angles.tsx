@@ -13,7 +13,16 @@ export interface ActionAnglesProps {
 export function ActionAngles({ angles = [] }: ActionAnglesProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
 
-  if (!angles || angles.length === 0) return null
+  const cleanAngles = (angles || []).filter(
+    (a) =>
+      a?.angle &&
+      !/^(contrarian truth|curiosity gap|proof of concept)$/i.test(a.angle.trim()) &&
+      !/(why most people fail with|the hidden mistake with|i tested this for 30 days)/i.test(
+        `${a.angle} ${a.reason || ""}`
+      )
+  )
+
+  if (cleanAngles.length === 0) return null
 
   const handleCopy = (text: string, index: number) => {
     navigator.clipboard.writeText(text)
@@ -40,7 +49,7 @@ export function ActionAngles({ angles = [] }: ActionAnglesProps) {
       </p>
 
       <div className="grid grid-cols-1 gap-3.5">
-        {angles.map((item, idx) => {
+        {cleanAngles.map((item, idx) => {
           const isCopied = copiedIndex === idx
           return (
             <div

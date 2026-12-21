@@ -14,9 +14,10 @@ export type PillarStatus = "Strong" | "Moderate" | "Weak" | "Unknown"
 export type SeverityLevel = "Critical" | "High" | "Medium" | "Low"
 
 export interface PackagingVerdict {
-  topic_status: PillarStatus
-  title_status: PillarStatus
-  thumbnail_status: PillarStatus
+  topic_status: PillarStatus | string
+  title_status: PillarStatus | string
+  thumbnail_status: PillarStatus | string
+  transcript_status?: PillarStatus | string
   overall_packaging: "High Impact" | "Moderate" | "Weak" | "Imbalanced"
 }
 
@@ -38,6 +39,52 @@ export interface ContentAngle {
   reason: string
 }
 
+export interface TitleSuggestionItem {
+  category: string
+  title: string
+  character_count: number
+  safe_mobile: boolean
+  why_it_works: string
+}
+
+export interface ThumbnailFixGuidance {
+  visual_diagnosis: string
+  thumbnail_text_ideas: string[]
+  how_to_fix: string[]
+  title_patterns_to_use: string[]
+}
+
+export interface DescriptionSeoGuidance {
+  search_hook: string
+  optimized_description: string
+  chapters: string[]
+  target_keywords: string[]
+}
+
+export interface TopicCompetitorVideo {
+  video_id: string
+  title: string
+  channel_name: string
+  channel_avg_views: number
+  video_views: number
+  outlier_ratio: number
+  thumbnail_url: string
+  youtube_url: string
+  published_at: string
+  title_length: number
+  packaging_signals: string[]
+}
+
+export interface TopicCompetitorMap {
+  query_used: string
+  category: string
+  avg_title_length: number
+  pct_with_numbers: number
+  pct_with_questions: number
+  takeaway: string
+  competitors: TopicCompetitorVideo[]
+}
+
 export interface MasterReport {
   summary: string
   packaging_verdict?: PackagingVerdict
@@ -45,6 +92,10 @@ export interface MasterReport {
   diagnosis: Diagnosis
   optimization_plan: OptimizationStep[]
   recommended_angles?: ContentAngle[]
+  title_suggestions?: TitleSuggestionItem[]
+  thumbnail_fixes?: ThumbnailFixGuidance
+  description_seo?: DescriptionSeoGuidance
+  competitor_map?: TopicCompetitorMap
   warnings?: string[]
 }
 

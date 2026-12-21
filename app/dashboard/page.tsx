@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  ExternalLink,
   Flame,
   Plus,
   Sparkles,
@@ -30,6 +31,7 @@ import {
 } from "@/lib/api/analysis"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
+import { CREATOR_NICHE_OPTIONS, detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
 
 interface OutlierItem {
   id?: string
@@ -48,6 +50,31 @@ interface OutlierItem {
   youtube_url?: string
 }
 
+interface CompetitorRightInsight {
+  competitor_channel: string
+  competitor_video_title: string
+  video_id?: string
+  youtube_url?: string
+  views_formatted: string
+  outlier_ratio: number
+  headline: string
+  detail: string
+}
+
+interface CompetitorMistakeInsight {
+  competitor_channel?: string
+  competitor_video_title?: string
+  video_id?: string
+  youtube_url?: string
+  headline: string
+  detail: string
+}
+
+interface CompetitorInsightsData {
+  what_competitors_do_right: CompetitorRightInsight[]
+  mistakes_to_avoid: CompetitorMistakeInsight[]
+}
+
 function formatCompact(num: number | string | undefined): string {
   if (!num) return "0"
   const n = typeof num === "string" ? parseInt(num, 10) : num
@@ -58,56 +85,115 @@ function formatCompact(num: number | string | undefined): string {
   return n.toLocaleString()
 }
 
-const DNA_WORKING_BY_NICHE = [
-  {
-    title: "Put your main hook in the first 50 characters",
-    metric: "Under 50 chars",
-    detail: "YouTube phones cut off long titles around letter 50. Keep the best part up front so nobody misses it.",
-  },
-  {
-    title: "Make your main subject pop off the background",
-    metric: "Easy 0.5s read",
-    detail: "High contrast between your face or object and the background makes viewers stop scrolling in Light & Dark mode.",
-  },
-  {
-    title: "Pay off the title right in the first 30 seconds",
-    metric: "Keep early viewers",
-    detail: "Skip long 'hey guys' intros. Confirm the video's main promise in your first two sentences so viewers stay.",
-  },
-]
-
-const DNA_LEAKS_TO_CHECK = [
-  {
-    title: "Check the bottom-right corner for the time stamp",
-    metric: "Bottom-right covered",
-    detail: "YouTube covers the bottom-right of every thumbnail with the video length (like 14:20). Keep faces and text away from it.",
-    cta: "Check in Packaging Audit",
-    href: "/dashboard/analyze",
-  },
-  {
-    title: "See if your title gets cut off on a phone screen",
-    metric: "Over 55 chars risk",
-    detail: "Preview how your title wraps next to real videos on a phone before you hit publish.",
-    cta: "Open Phone Feed View",
-    href: "/dashboard/analyze?view=mobile",
-  },
-  {
-    title: "Compare two thumbnail + title ideas side-by-side",
-    metric: "2-way check",
-    detail: "Never guess between two designs — test Variant A vs Variant B in seconds before publishing.",
-    cta: "Open A/B Split Lab",
-    href: "/dashboard/analyze?tab=compare",
-  },
-]
-
 function DashboardOverviewContent() {
   const [session, setSession] = useState<AuthSession | null>(null)
   const [channel, setChannel] = useState<YouTubeChannel | null>(null)
+  const [selectedNiche, setSelectedNiche] = useState<string>("Faceless Documentary")
   const [outliers, setOutliers] = useState<OutlierItem[]>([])
+  const [competitorInsights, setCompetitorInsights] = useState<CompetitorInsightsData>({
+    what_competitors_do_right: [],
+    mistakes_to_avoid: [],
+  })
+  const [isLiveOutliers, setIsLiveOutliers] = useState<boolean>(false)
   const [loadingOutliers, setLoadingOutliers] = useState(true)
   const [recentAudits, setRecentAudits] = useState<PersistedAuditRecord[]>([])
   const [dnaTab, setDnaTab] = useState<"working" | "leaks">("working")
   const [setupDismissed, setSetupDismissed] = useState(true)
+
+  const loadNicheIntelligence = (
+    nicheToLoad: string,
+    topicQuery = "",
+    excludeChannelId = "",
+    region = "US"
+  ) => {
+    setLoadingOutliers(true)
+    const params = new URLSearchParams({
+      niche: nicheToLoad,
+      limit: "8",
+      region: region || "US",
+    })
+    if (topicQuery) params.set("topicQuery", topicQuery)
+    if (excludeChannelId) params.set("excludeChannelId", excludeChannelId)
+
+    fetch(`/api/creator/outlier?${params.toString()}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.data?.outliers && Array.isArray(json.data.outliers)) {
+          setOutliers(json.data.outliers.slice(0, 8))
+        } else {
+          setOutliers([])
+        }
+        if (json.data?.competitor_insights) {
+          setCompetitorInsights({
+            what_competitors_do_right: Array.isArray(json.data.competitor_insights.what_competitors_do_right)
+              ? json.data.competitor_insights.what_competitors_do_right
+              : [],
+            mistakes_to_avoid: Array.isArray(json.data.competitor_insights.mistakes_to_avoid)
+              ? json.data.competitor_insights.mistakes_to_avoid
+              : [],
+          })
+        } else {
+          setCompetitorInsights({ what_competitors_do_right: [], mistakes_to_avoid: [] })
+        }
+        setIsLiveOutliers(Boolean(json.data?.is_live_youtube))
+      })
+      .catch(() => {
+        setOutliers([])
+      })
+      .finally(() => setLoadingOutliers(false))
+  }
+
+  const resolveChannelNicheAndLoad = async (
+    targetChannel: YouTubeChannel | null,
+    currentSession: AuthSession | null
+  ) => {
+    let savedNiche: string | null = null
+    try {
+      const savedCh = localStorage.getItem("preyt_user_niche_channel")
+      if (!targetChannel || !savedCh || savedCh === (targetChannel.id || targetChannel.handle)) {
+        savedNiche = localStorage.getItem("preyt_user_niche")
+      }
+    } catch {}
+    if (!savedNiche && currentSession?.user?.niche) {
+      savedNiche = currentSession.user.niche
+    }
+
+    let activeChannel = targetChannel
+    if (activeChannel && !activeChannel.uploadsPlaylistId && (activeChannel.handle || activeChannel.title)) {
+      try {
+        const res = await fetch("/api/youtube/connect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ handle: activeChannel.handle || activeChannel.title }),
+        })
+        const json = await res.json().catch(() => ({}))
+        if (res.ok && json.channel) {
+          activeChannel = json.channel
+          setChannel(activeChannel)
+        }
+      } catch {}
+    }
+
+    let videoTitles: string[] = []
+    if (activeChannel?.uploadsPlaylistId) {
+      try {
+        const vidRes = await fetch(
+          `/api/youtube/videos?playlistId=${encodeURIComponent(activeChannel.uploadsPlaylistId)}&maxResults=10`
+        )
+        const vidJson = await vidRes.json().catch(() => ({}))
+        if (vidRes.ok && Array.isArray(vidJson.videos)) {
+          videoTitles = vidJson.videos
+            .map((v: { title?: string }) => String(v?.title || ""))
+            .filter(Boolean)
+        }
+      } catch {}
+    }
+
+    const detected = detectChannelNiche(activeChannel, videoTitles, savedNiche)
+    const topicQ = extractChannelTopicQuery(activeChannel, videoTitles)
+    setSelectedNiche(detected)
+    loadNicheIntelligence(detected, topicQ, activeChannel?.id || "", activeChannel?.country || "US")
+  }
 
   useEffect(() => {
     const s = getStoredSession()
@@ -120,17 +206,7 @@ function DashboardOverviewContent() {
       document.cookie.includes("preyt_onboarding_done=1")
     setSetupDismissed(doneLocal)
 
-    const niche = s?.user?.niche || "tech"
-
-    fetch(`/api/creator/outlier?niche=${encodeURIComponent(niche)}&limit=4`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.data?.outliers && Array.isArray(json.data.outliers)) {
-          setOutliers(json.data.outliers.slice(0, 4))
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoadingOutliers(false))
+    resolveChannelNicheAndLoad(ch, s)
 
     const userId = s?.user?.id
     try {
@@ -146,10 +222,25 @@ function DashboardOverviewContent() {
     const handleChannelChange = (e: Event) => {
       const detail = (e as CustomEvent).detail as YouTubeChannel | null
       setChannel(detail)
+      try {
+        localStorage.removeItem("preyt_user_niche")
+      } catch {}
+      resolveChannelNicheAndLoad(detail, s)
     }
     window.addEventListener("preyt_channel_changed", handleChannelChange)
     return () => window.removeEventListener("preyt_channel_changed", handleChannelChange)
   }, [])
+
+  const handleNicheChange = (nextNiche: string) => {
+    setSelectedNiche(nextNiche)
+    try {
+      localStorage.setItem("preyt_user_niche", nextNiche)
+      if (channel) {
+        localStorage.setItem("preyt_user_niche_channel", channel.id || channel.handle)
+      }
+    } catch {}
+    loadNicheIntelligence(nextNiche, "", channel?.id || "", channel?.country || "US")
+  }
 
   const dismissSetupStrip = () => {
     setSetupDismissed(true)
@@ -168,9 +259,12 @@ function DashboardOverviewContent() {
     window.dispatchEvent(new CustomEvent("preyt_open_connect_channel"))
   }
 
-  const nicheName = session?.user?.niche
-    ? session.user.niche.charAt(0).toUpperCase() + session.user.niche.slice(1)
-    : "Technology"
+  const nicheName = selectedNiche || "Faceless Documentary"
+  const nicheChoices = CREATOR_NICHE_OPTIONS.includes(nicheName as (typeof CREATOR_NICHE_OPTIONS)[number])
+    ? [...CREATOR_NICHE_OPTIONS]
+    : [nicheName, ...CREATOR_NICHE_OPTIONS]
+  const rightInsights = competitorInsights.what_competitors_do_right
+  const avoidInsights = competitorInsights.mistakes_to_avoid
 
   const avgViewsPerVideo =
     channel?.videoCount && channel?.totalViews && Number(channel.videoCount) > 0
@@ -536,12 +630,16 @@ function DashboardOverviewContent() {
 
       {/* ─── 4. CHANNEL DNA DIAGNOSTIC + BREAKTHROUGH OUTLIERS (Exact Homepage Split) ─── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Channel DNA Working vs Leaks */}
+        {/* Real Competitor Citations: What Winning Competitors Do Right vs Mistakes */}
         <div className="lg:col-span-5 rounded-2xl border border-[#EAEFF4] bg-white p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Your Next Steps to Get More Clicks</h2>
-              <p className="text-xs text-slate-500">Simple checklist before you hit upload</p>
+              <h2 className="text-sm font-bold text-slate-900">
+                What Competitors in {nicheName} Do Right
+              </h2>
+              <p className="text-xs text-slate-500">
+                {isLiveOutliers ? "Live YouTube scan" : "Curated niche benchmark"} · citing real channels &amp; videos
+              </p>
             </div>
             <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
               <button
@@ -553,7 +651,7 @@ function DashboardOverviewContent() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                What Works (3)
+                What Works ({rightInsights.length})
               </button>
               <button
                 type="button"
@@ -564,81 +662,181 @@ function DashboardOverviewContent() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Quick Fixes (3)
+                Mistakes to Avoid ({avoidInsights.length})
               </button>
             </div>
           </div>
 
-          <div className="space-y-2.5">
-            {dnaTab === "working"
-              ? DNA_WORKING_BY_NICHE.map((item) => (
-                  <div
-                    key={item.title}
-                    className="p-3.5 rounded-xl border border-emerald-200/70 bg-emerald-50/40 space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        {item.title}
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200 shrink-0">
-                        {item.metric}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">{item.detail}</p>
-                  </div>
-                ))
-              : DNA_LEAKS_TO_CHECK.map((item) => (
-                  <div
-                    key={item.title}
-                    className="p-3.5 rounded-xl border border-amber-200/80 bg-amber-50/40 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        {item.title}
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-amber-800 bg-white px-2 py-0.5 rounded border border-amber-200 shrink-0">
-                        {item.metric}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">{item.detail}</p>
-                    <Link
-                      href={item.href}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline pt-0.5"
+          {loadingOutliers ? (
+            <div className="space-y-2.5">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-24 rounded-xl bg-slate-100 animate-pulse border border-slate-200"
+                />
+              ))}
+            </div>
+          ) : dnaTab === "working" ? (
+            <div className="space-y-2.5">
+              {rightInsights.length > 0 ? (
+                rightInsights.map((item, idx) => {
+                  const watchUrl =
+                    item.youtube_url ||
+                    (item.video_id ? `https://www.youtube.com/watch?v=${item.video_id}` : undefined)
+                  return (
+                    <div
+                      key={`${item.competitor_channel}-${idx}`}
+                      className="p-3.5 rounded-xl border border-emerald-200/70 bg-emerald-50/40 space-y-1.5"
                     >
-                      <span>{item.cta}</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                ))}
-          </div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-900 flex items-start gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <span>{item.headline}</span>
+                        </span>
+                        <span className="text-[10px] font-mono font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200 shrink-0">
+                          {Number(item.outlier_ratio).toFixed(1)}× · {item.views_formatted}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">{item.detail}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-emerald-200/50 text-[11px]">
+                        <span className="font-semibold text-slate-800 truncate max-w-[230px]">
+                          @{item.competitor_channel} — &ldquo;{item.competitor_video_title}&rdquo;
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {watchUrl && (
+                            <a
+                              href={watchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+                            >
+                              <span>Watch</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          <Link
+                            href={`/dashboard/analyze?title=${encodeURIComponent(item.competitor_video_title)}`}
+                            className="inline-flex items-center gap-1 font-bold text-blue-600 hover:underline"
+                          >
+                            <span>Test Angle</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })
+              ) : (
+                <div className="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500">
+                  Select or refresh a niche to load competitor breakdowns.
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {avoidInsights.length > 0 ? (
+                avoidInsights.map((item, idx) => {
+                  const watchUrl =
+                    item.youtube_url ||
+                    (item.video_id ? `https://www.youtube.com/watch?v=${item.video_id}` : undefined)
+                  return (
+                    <div
+                      key={`${item.headline}-${idx}`}
+                      className="p-3.5 rounded-xl border border-amber-200/80 bg-amber-50/40 space-y-1.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-900 flex items-start gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                          <span>{item.headline}</span>
+                        </span>
+                        {item.competitor_channel && (
+                          <span className="text-[10px] font-semibold text-amber-900 bg-white px-2 py-0.5 rounded border border-amber-200 shrink-0">
+                            vs {item.competitor_channel}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-relaxed">{item.detail}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-amber-200/60 text-[11px]">
+                        {item.competitor_video_title ? (
+                          <span className="text-slate-600 truncate max-w-[230px]">
+                            Example: &ldquo;{item.competitor_video_title}&rdquo;
+                          </span>
+                        ) : (
+                          <span />
+                        )}
+                        <div className="flex items-center gap-2 shrink-0">
+                          {watchUrl && (
+                            <a
+                              href={watchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-amber-800 hover:underline"
+                            >
+                              <span>Compare</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          <Link
+                            href="/dashboard/analyze"
+                            className="inline-flex items-center gap-1 font-bold text-blue-600 hover:underline"
+                          >
+                            <span>Check Packaging</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })
+              ) : (
+                <div className="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500">
+                  No outlier packaging gaps detected for this niche yet.
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Breakthrough Outliers Grid (1of10 / Viewstats visual style) */}
         <div className="lg:col-span-7 rounded-2xl border border-[#EAEFF4] bg-white p-5 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Flame className="w-4 h-4 text-orange-500" />
                 <span>Breakthrough Outliers in {nicheName}</span>
               </h2>
               <p className="text-xs text-slate-500">
-                Videos outperforming channel medians — inspect &amp; test any angle directly.
+                {outliers.length > 0
+                  ? `Showing ${outliers.length} distinct creators outperforming channel medians — 1 video per channel.`
+                  : "Videos outperforming channel medians — inspect & test any angle directly."}
               </p>
             </div>
-            <Link
-              href="/dashboard/discover"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 whitespace-nowrap shrink-0"
-            >
-              <span>All Outliers</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-            </Link>
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Filter outliers by niche"
+                value={nicheName}
+                onChange={(e) => handleNicheChange(e.target.value)}
+                className="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer"
+              >
+                {nicheChoices.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+              <Link
+                href={`/dashboard/discover?niche=${encodeURIComponent(nicheName)}`}
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 whitespace-nowrap shrink-0"
+              >
+                <span>All Outliers</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </Link>
+            </div>
           </div>
 
           {loadingOutliers ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {[1, 2, 3, 4].map((i) => (
+              {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
                   className="h-48 rounded-xl bg-slate-100 animate-pulse border border-[#EAEFF4]"
@@ -652,6 +850,9 @@ function DashboardOverviewContent() {
                 const thumb = video.thumbnail_url || video.thumbnail
                 const chName = video.channel_name || video.channel || video.channel_title || "YouTube Creator"
                 const vidViews = video.video_views ?? video.views
+                const watchUrl =
+                  video.youtube_url ||
+                  (video.video_id ? `https://www.youtube.com/watch?v=${video.video_id}` : undefined)
                 return (
                   <div
                     key={video.video_id || video.id || idx}
@@ -663,6 +864,7 @@ function DashboardOverviewContent() {
                           <img
                             src={thumb}
                             alt={video.title}
+                            referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (
@@ -688,13 +890,26 @@ function DashboardOverviewContent() {
                       <span className="font-mono text-slate-500">
                         {vidViews ? `${formatCompact(vidViews)} views` : "Live traction"}
                       </span>
-                      <Link
-                        href={`/dashboard/analyze?title=${encodeURIComponent(video.title)}`}
-                        className="text-blue-600 font-bold hover:underline flex items-center gap-1"
-                      >
-                        <span>Test Angle</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
+                      <div className="flex items-center gap-2.5">
+                        {watchUrl && (
+                          <a
+                            href={watchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-500 hover:text-slate-900 inline-flex items-center gap-0.5"
+                            title="Watch on YouTube"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                        <Link
+                          href={`/dashboard/analyze?title=${encodeURIComponent(video.title)}`}
+                          className="text-blue-600 font-bold hover:underline flex items-center gap-1"
+                        >
+                          <span>Test Angle</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 )

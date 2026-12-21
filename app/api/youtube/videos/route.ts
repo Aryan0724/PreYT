@@ -56,6 +56,10 @@ export async function GET(req: Request) {
 
     // Extract video IDs for comma-separated batching (Section 5 Quota Optimization)
     const videoIds: string[] = playlistData.items
+      .filter((item: any) => {
+        const t = String(item?.snippet?.title || "").trim()
+        return t !== "Private video" && t !== "Deleted video"
+      })
       .map((item: any) => item.contentDetails?.videoId)
       .filter(Boolean)
 
@@ -87,26 +91,33 @@ export async function GET(req: Request) {
     }
 
     // 3. Build enriched video list (Zero server image caching - direct YouTube CDN URLs)
-    const rawVideos = playlistData.items.map((item: any) => {
-      const videoId = item.contentDetails?.videoId || ""
-      const snippet = item.snippet || {}
-      const stats = statsMap[videoId] || {}
-      return {
-        videoId,
-        title: snippet.title || "Untitled",
-        thumbnailUrl:
-          snippet.thumbnails?.maxres?.url ||
-          snippet.thumbnails?.high?.url ||
-          snippet.thumbnails?.medium?.url ||
-          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-        publishedAt: snippet.publishedAt || "",
-        viewCount: stats.viewCount || 0,
-        likeCount: stats.likeCount || 0,
-      }
-    })
+    const rawVideos = playlistData.items
+      .filter((item: any) => {
+        const t = String(item?.snippet?.title || "").trim()
+        return t !== "Private video" && t !== "Deleted video" && Boolean(item.contentDetails?.videoId)
+      })
+      .map((item: any) => {
+        const videoId = item.contentDetails?.videoId || ""
+        const snippet = item.snippet || {}
+        const stats = statsMap[videoId] || {}
+        return {
+          videoId,
+          title: snippet.title || "Untitled",
+          thumbnailUrl:
+            snippet.thumbnails?.maxres?.url ||
+            snippet.thumbnails?.high?.url ||
+            snippet.thumbnails?.medium?.url ||
+            `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          publishedAt: snippet.publishedAt || "",
+          viewCount: stats.viewCount || 0,
+          likeCount: stats.likeCount || 0,
+        }
+      })
 
-    const avgViews = rawVideos.length > 0
-      ? rawVideos.reduce((sum: number, v: any) => sum + v.viewCount, 0) / rawVideos.length
+    const nonZeroVideos = rawVideos.filter((v: any) => v.viewCount > 0)
+    const avgPool = nonZeroVideos.length >= 2 ? nonZeroVideos : rawVideos
+    const avgViews = avgPool.length > 0
+      ? avgPool.reduce((sum: number, v: any) => sum + v.viewCount, 0) / avgPool.length
       : 0
 
     const videos = rawVideos.map((v: any) => {

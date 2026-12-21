@@ -17,14 +17,20 @@ export function FooterLight() {
             </p>
             <div className="flex gap-3">
               {[
-                { icon: <Youtube className="w-4 h-4" />, href: "#" },
-                { icon: <Twitter className="w-4 h-4" />, href: "#" },
-                { icon: <Linkedin className="w-4 h-4" />, href: "#" },
-                { icon: <Instagram className="w-4 h-4" />, href: "#" }
+                { icon: <Youtube className="w-4 h-4" />, href: "https://www.youtube.com/channel/UCbVJJmTga7lv-ZdjDDXf4Zg", label: "PreYT on YouTube" },
+                { icon: <Instagram className="w-4 h-4" />, href: "https://www.instagram.com/pre_youtube/", label: "PreYT on Instagram" },
+                { icon: <Twitter className="w-4 h-4" />, href: "https://twitter.com/preYTAI", label: "PreYT on X" },
               ].map((item, idx) => (
-                <NextLink key={idx} href={item.href} className="w-7 h-7 rounded border border-zinc-200 bg-white flex items-center justify-center text-zinc-450 hover:text-black hover:border-zinc-300 transition-all shadow-sm">
+                <a
+                  key={idx}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  className="w-7 h-7 rounded border border-zinc-200 bg-white flex items-center justify-center text-zinc-500 hover:text-black hover:border-zinc-300 transition-all shadow-sm"
+                >
                   {item.icon}
-                </NextLink>
+                </a>
               ))}
             </div>
           </div>

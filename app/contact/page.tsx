@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BreadcrumbSchema } from "@/components/seo/json-ld"
-import { Mail, MessageSquare, Twitter, ArrowRight, CheckCircle2, Building, ShieldCheck } from "lucide-react"
+import { Mail, MessageSquare, Twitter, Youtube, Instagram, ArrowRight, CheckCircle2, Building, ShieldCheck } from "lucide-react"
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
@@ -66,6 +66,44 @@ export default function ContactPage() {
                     </div>
                     <div className="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors">
                       contact@integralgroups.in
+                    </div>
+                  </div>
+                </a>
+
+                <a
+                  href="https://www.youtube.com/channel/UCbVJJmTga7lv-ZdjDDXf4Zg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-5 rounded-2xl bg-white border border-neutral-200 shadow-2xs hover:border-red-300 hover:shadow-xs transition-all flex items-center gap-4 group"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors shrink-0">
+                    <Youtube className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-widest">
+                      Official YouTube Channel
+                    </div>
+                    <div className="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors">
+                      PreYT on YouTube
+                    </div>
+                  </div>
+                </a>
+
+                <a
+                  href="https://www.instagram.com/pre_youtube/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-5 rounded-2xl bg-white border border-neutral-200 shadow-2xs hover:border-red-300 hover:shadow-xs transition-all flex items-center gap-4 group"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-600 group-hover:bg-pink-600 group-hover:text-white transition-colors shrink-0">
+                    <Instagram className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-widest">
+                      Instagram Reels &amp; Creator Tips
+                    </div>
+                    <div className="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors">
+                      @pre_youtube
                     </div>
                   </div>
                 </a>

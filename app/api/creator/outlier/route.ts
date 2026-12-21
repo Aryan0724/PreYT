@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { getResilientNicheOutliers } from "@/lib/niche-outliers"
+import { buildOutlierSearchQueries } from "@/lib/channel-niche"
 import {
   fetchProtectedYouTubeApi,
   YOUTUBE_COMPLIANCE_METADATA,
@@ -17,44 +18,154 @@ function parseIsoDurationSeconds(iso: string = ""): number {
     parseInt(m[3] || "0", 10)
 }
 
+function formatCompactViews(num: number): string {
+  if (!num || num <= 0) return "0"
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`
+  if (num >= 1_000) return `${Math.round(num / 1_000)}K`
+  return String(num)
+}
+
 function extractPackagingSignals(title: string): string[] {
   const signals: string[] = []
-  if (title.length <= 50) signals.push(`Mobile-Safe Length (${title.length} chars)`)
+  if (title.length <= 50) signals.push(`Mobile-Safe (${title.length} chars)`)
   else if (title.length > 58) signals.push(`Long Title (${title.length} chars)`)
-  if (/\d/.test(title)) signals.push("Includes Specific Number")
+  if (/\d/.test(title)) signals.push("Specific Number")
   if (title.includes("?")) signals.push("Question Hook")
-  if (/[\(\[\|—–:]/.test(title)) signals.push("Framing Split / Brackets")
-  if (/\b(why|how|secret|mistake|stop|never|best|worst|truth|actually|tested|hours|days)\b/i.test(title)) {
-    signals.push("Curiosity / Proof Anchor")
+  if (/[\(\[\|—–:]/.test(title)) signals.push("Framing Split")
+  if (/\b(why|how|secret|mistake|stop|never|best|worst|truth|actually|tested|hours|days|survived|ancient|forgotten|hidden)\b/i.test(title)) {
+    signals.push("Curiosity / Stakes Hook")
   }
   return signals.slice(0, 3)
 }
 
-async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRatio: number) {
-  const publishedAfter = new Date(Date.now() - 90 * 86400 * 1000).toISOString()
+function buildDynamicCompetitorInsights(
+  nicheName: string,
+  outliers: any[],
+  allScanned: any[],
+  avgTitleLen: number,
+  numberPct: number
+) {
+  const top = outliers.slice(0, 4)
+  const what_competitors_do_right = top.slice(0, 3).map((v) => {
+    const t = String(v.title || "")
+    const ch = String(v.channel_name || "Creator")
+    const ratio = Number(v.outlier_ratio || 1).toFixed(1)
+    const viewsStr = formatCompactViews(Number(v.video_views || 0))
+    const reasons: string[] = []
 
-  // 1. Search popular recent videos in this niche (cached 1h by youtube-api-guard)
+    if (t.length <= 52) {
+      reasons.push(`keeps the title at ${t.length} chars so the full hook fits on phones`)
+    } else {
+      reasons.push(`front-loads the key subject in the first 45 chars`)
+    }
+    if (/\?/.test(t)) {
+      reasons.push("frames the topic as an open curiosity question")
+    } else if (/\d/.test(t)) {
+      reasons.push("uses a concrete number/timeframe for instant credibility")
+    } else if (/\b(why|how|secret|hidden|truth|forgotten|survived|never|untold)\b/i.test(t)) {
+      reasons.push("triggers an immediate information gap rather than a flat label")
+    }
+
+    return {
+      competitor_channel: ch,
+      competitor_video_title: t,
+      video_id: v.video_id,
+      youtube_url: v.youtube_url || `https://www.youtube.com/watch?v=${v.video_id}`,
+      views_formatted: `${viewsStr} views`,
+      outlier_ratio: Number(v.outlier_ratio || 1),
+      headline: `${ch} hit ${ratio}× channel average (${viewsStr} views)`,
+      detail: `On "${t}", ${ch} ${reasons.join(" and ")}.`,
+    }
+  })
+
+  // Find real observed weaknesses/patterns from the scanned pool
+  const longExamples = allScanned.filter((v) => String(v.title || "").length > 56)
+  const weakerLowRatio = [...allScanned]
+    .filter((v) => Number(v.outlier_ratio || 1) < 1.2)
+    .sort((a, b) => Number(a.outlier_ratio || 1) - Number(b.outlier_ratio || 1))
+
+  const mistakes_to_avoid: Array<{
+    competitor_channel?: string
+    competitor_video_title?: string
+    video_id?: string
+    youtube_url?: string
+    headline: string
+    detail: string
+  }> = []
+
+  if (longExamples.length > 0) {
+    const ex = longExamples[0]
+    mistakes_to_avoid.push({
+      competitor_channel: ex.channel_name,
+      competitor_video_title: ex.title,
+      video_id: ex.video_id,
+      youtube_url: ex.youtube_url,
+      headline: `Titles exceeding mobile cutoff (${ex.title.length} chars on ${ex.channel_name})`,
+      detail: `Top ${nicheName} outliers in this scan average ${avgTitleLen} chars. "${ex.title.slice(0, 50)}..." cuts off past char 52 on phones.`,
+    })
+  } else {
+    mistakes_to_avoid.push({
+      headline: `Keep titles near your ${nicheName} outlier benchmark (~${avgTitleLen} chars)`,
+      detail: `Across ${outliers.length} top ${nicheName} outliers (${numberPct}% using specifics), tight single-hook titles consistently outperform multi-clause titles.`,
+    })
+  }
+
+  if (weakerLowRatio.length > 0) {
+    const low = weakerLowRatio[0]
+    mistakes_to_avoid.push({
+      competitor_channel: low.channel_name,
+      competitor_video_title: low.title,
+      video_id: low.video_id,
+      youtube_url: low.youtube_url,
+      headline: `Lower traction (${Number(low.outlier_ratio || 0).toFixed(1)}× avg) on ${low.channel_name}`,
+      detail: `"${low.title}" pulled below ${low.channel_name}'s channel average — weaker curiosity framing compared to breakout peers.`,
+    })
+  } else {
+    mistakes_to_avoid.push({
+      headline: "Repeating the full title inside the thumbnail",
+      detail: `Top ${nicheName} creators pair a 3–4 word visual hook on the thumbnail with a distinct 40–50 char title rather than duplicating words.`,
+    })
+  }
+
+  mistakes_to_avoid.push({
+    headline: "Placing key faces or text in the bottom-right duration zone",
+    detail: "YouTube overlays the video timer (e.g. 16:40) in the bottom-right corner across desktop and mobile feeds.",
+  })
+
+  return {
+    what_competitors_do_right,
+    mistakes_to_avoid,
+  }
+}
+
+async function searchSingleQuery(query: string, region: string) {
+  const publishedAfter = new Date(Date.now() - 180 * 86400 * 1000).toISOString()
+
+  const params: Record<string, string> = {
+    part: "snippet",
+    q: query,
+    type: "video",
+    order: "relevance",
+    publishedAfter,
+    maxResults: "20",
+    relevanceLanguage: "en",
+    fields: "items(id/videoId,snippet(channelId,channelTitle,title,publishedAt,thumbnails))",
+  }
+  if (region && region !== "GLOBAL" && /^[A-Z]{2}$/.test(region)) {
+    params.regionCode = region
+  }
+
   const searchRes = await fetchProtectedYouTubeApi({
     endpoint: "search",
-    params: {
-      part: "snippet",
-      q: nicheQuery,
-      type: "video",
-      order: "viewCount",
-      publishedAfter,
-      maxResults: "16",
-      relevanceLanguage: "en",
-      fields: "items(id/videoId,snippet(channelId,channelTitle,title,publishedAt,thumbnails))",
-    },
+    params,
     costUnits: 100,
     ttlSeconds: 3600,
   })
 
   const searchItems: any[] = searchRes?.data?.items || []
   const videoIds = searchItems.map((i) => i?.id?.videoId).filter(Boolean)
-  if (videoIds.length === 0) return null
+  if (videoIds.length === 0) return []
 
-  // 2. Batch fetch statistics + duration for those videos (1 unit)
   const videosRes = await fetchProtectedYouTubeApi({
     endpoint: "videos",
     params: {
@@ -68,9 +179,8 @@ async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRa
   })
 
   const videoItems: any[] = videosRes?.data?.items || []
-  if (videoItems.length === 0) return null
+  if (videoItems.length === 0) return []
 
-  // Filter out ultra-short Shorts (< 65s) when possible so creators get packaging outliers
   const nonShorts = videoItems.filter((v) => parseIsoDurationSeconds(v?.contentDetails?.duration) >= 65)
   const pool = nonShorts.length >= 4 ? nonShorts : videoItems
 
@@ -78,8 +188,7 @@ async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRa
     new Set(pool.map((v) => v?.snippet?.channelId).filter(Boolean))
   ) as string[]
 
-  // 3. Batch fetch all channels' baseline view counts (1 unit)
-  const channelAvgMap: Record<string, number> = {}
+  const channelMetaMap: Record<string, { avg: number; subs: number }> = {}
   if (channelIds.length > 0) {
     const chRes = await fetchProtectedYouTubeApi({
       endpoint: "channels",
@@ -97,15 +206,19 @@ async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRa
       const videoCount = Math.max(1, parseInt(ch?.statistics?.videoCount || "1", 10))
       const subs = parseInt(ch?.statistics?.subscriberCount || "0", 10)
       const avg = Math.round(totalViews / videoCount)
-      channelAvgMap[ch.id] = Math.max(1500, avg || Math.round(subs * 0.15) || 10000)
+      channelMetaMap[ch.id] = {
+        avg: Math.max(1500, avg || Math.round(subs * 0.15) || 10000),
+        subs,
+      }
     }
   }
 
-  const enriched = pool.map((v) => {
+  return pool.map((v) => {
     const sn = v.snippet || {}
     const st = v.statistics || {}
     const videoViews = parseInt(st.viewCount || "0", 10)
-    const chAvg = channelAvgMap[sn.channelId] || Math.max(5000, Math.round(videoViews / 3))
+    const chMeta = channelMetaMap[sn.channelId]
+    const chAvg = chMeta?.avg || Math.max(5000, Math.round(videoViews / 3))
     const rawRatio = chAvg > 0 ? videoViews / chAvg : 1
     const ratio = Math.round(rawRatio * 10) / 10
     const title = String(sn.title || "Untitled")
@@ -119,9 +232,11 @@ async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRa
       video_id: v.id,
       id: v.id,
       title,
+      channel_id: sn.channelId || "",
       channel_name: sn.channelTitle || "YouTube Creator",
       channel: sn.channelTitle || "YouTube Creator",
       channel_avg_views: chAvg,
+      channel_subscribers: chMeta?.subs || 0,
       video_views: videoViews,
       views: videoViews,
       outlier_ratio: ratio,
@@ -133,11 +248,95 @@ async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRa
       packaging_signals: extractPackagingSignals(title),
     }
   })
+}
 
-  // Sort strictly by true outlier ratio first (or views fallback if tight)
-  const sorted = [...enriched].sort((a, b) => b.outlier_ratio - a.outlier_ratio)
-  const aboveMin = sorted.filter((x) => x.outlier_ratio >= Math.min(minRatio, 2.0))
-  const finalOutliers = (aboveMin.length >= 3 ? aboveMin : sorted).slice(0, limit)
+async function fetchLiveYouTubeOutliers(
+  nicheQuery: string,
+  limit: number,
+  minRatio: number,
+  region = "US",
+  topicQuery = "",
+  excludeChannelId = ""
+) {
+  const queries = buildOutlierSearchQueries(nicheQuery, topicQuery)
+  const isDocNiche = /faceless|documentary/i.test(nicheQuery) && !topicQuery
+  const metaTutorialPattern =
+    /\b(how to (build|make|create|start|automate|monetize)\b.*\b(faceless|channel|youtube)|vidiq|vidrush|ai documentary tutorial|using only claude|monetization guide)\b/i
+
+  const allScanned: any[] = []
+  const seenVideoIds = new Set<string>()
+  const uniqueScannedChannels = new Set<string>()
+
+  for (const q of queries.slice(0, 3)) {
+    const batch = await searchSingleQuery(q, region)
+    for (const item of batch) {
+      if (excludeChannelId && item.channel_id === excludeChannelId) {
+        continue
+      }
+      if (isDocNiche && metaTutorialPattern.test(String(item.title || ""))) {
+        continue
+      }
+      if (!seenVideoIds.has(item.video_id)) {
+        seenVideoIds.add(item.video_id)
+        allScanned.push(item)
+        uniqueScannedChannels.add(String(item.channel_name || "").trim().toLowerCase())
+      }
+    }
+    if (uniqueScannedChannels.size >= limit + 4 && allScanned.length >= limit * 2) break
+  }
+
+  if (allScanned.length === 0) return null
+
+  const sorted = [...allScanned].sort((a, b) => b.outlier_ratio - a.outlier_ratio)
+  const effectiveMin = Math.min(minRatio, 1.4)
+  const aboveMin = sorted.filter((x) => x.outlier_ratio >= effectiveMin)
+  const belowMin = sorted.filter((x) => x.outlier_ratio < effectiveMin)
+
+  // Enforce strict creator diversity (max 1 video per channel), prioritizing true outliers first
+  const diverseOutliers: any[] = []
+  const seenChannels = new Set<string>()
+  const pushIfUniqueChannel = (item: any) => {
+    const chKey = `${item.channel_id || ""}:${String(item.channel_name || "").trim().toLowerCase()}`
+    const nameKey = String(item.channel_name || "").trim().toLowerCase()
+    if (!seenChannels.has(chKey) && !seenChannels.has(nameKey)) {
+      seenChannels.add(chKey)
+      seenChannels.add(nameKey)
+      diverseOutliers.push(item)
+      return true
+    }
+    return false
+  }
+
+  for (const item of aboveMin) {
+    pushIfUniqueChannel(item)
+    if (diverseOutliers.length >= limit) break
+  }
+
+  // Top up with additional distinct live creators from the same topic scan (never unrelated static mocks)
+  if (diverseOutliers.length < limit) {
+    for (const item of belowMin) {
+      pushIfUniqueChannel(item)
+      if (diverseOutliers.length >= limit) break
+    }
+  }
+
+  const finalOutliers = diverseOutliers
+
+  const competitor_channels = finalOutliers.slice(0, 6).map((item) => ({
+    channel_id: item.channel_id || "",
+    channel_name: item.channel_name,
+    subscriber_count: Number(item.channel_subscribers || 0),
+    channel_avg_views: Number(item.channel_avg_views || 0),
+    top_video_id: item.video_id,
+    top_video_title: item.title,
+    top_video_views: Number(item.video_views || 0),
+    outlier_ratio: Number(item.outlier_ratio || 1),
+    title_length: String(item.title || "").length,
+    youtube_url: item.channel_id
+      ? `https://www.youtube.com/channel/${item.channel_id}`
+      : item.youtube_url,
+    video_url: item.youtube_url || `https://www.youtube.com/watch?v=${item.video_id}`,
+  }))
 
   const avgTitleLen =
     finalOutliers.length > 0
@@ -161,21 +360,32 @@ async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRa
     .slice(0, 6)
     .map(([w]) => w)
 
+  const competitor_insights = buildDynamicCompetitorInsights(
+    nicheQuery,
+    finalOutliers,
+    allScanned,
+    avgTitleLen,
+    numberPct
+  )
+
   return {
     niche: nicheQuery,
-    total_scanned: pool.length,
+    topic_query: topicQuery || undefined,
+    total_scanned: allScanned.length,
     outliers: finalOutliers,
+    competitor_channels,
+    competitor_insights,
     niche_patterns: {
       formula_types: [
         "Specific Result + Clear Stakes",
-        "Curiosity Gap Under 55 Chars",
+        "Curiosity Gap Under 52 Chars",
         "Contrarian Comparison",
       ],
       avg_title_length: avgTitleLen,
       common_power_words: commonWords.length > 0 ? commonWords : [nicheQuery.toLowerCase()],
       number_usage_pct: numberPct,
     },
-    top_formats: ["Deep-Dive Explainer", "Side-by-Side Test", "Breakdown Case Study"],
+    top_formats: ["Deep-Dive Explainer", "Mystery Documentary", "Breakdown Case Study"],
     is_live_youtube: true,
     compliance: YOUTUBE_COMPLIANCE_METADATA,
   }
@@ -184,6 +394,9 @@ async function fetchLiveYouTubeOutliers(nicheQuery: string, limit: number, minRa
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const niche = searchParams.get("niche") || searchParams.get("q")
+  const topicQuery = (searchParams.get("topicQuery") || "").trim()
+  const excludeChannelId = (searchParams.get("excludeChannelId") || "").trim()
+  const region = (searchParams.get("region") || "US").toUpperCase()
   const limit = Math.min(parseInt(searchParams.get("limit") || "10", 10), 16)
   const minRatio = parseFloat(searchParams.get("min_ratio") || "2.0")
 
@@ -193,9 +406,16 @@ export async function GET(request: NextRequest) {
 
   const cleanNiche = niche.trim()
 
-  // 1. Live YouTube Data API Outlier Engine (Real videos & computed channel average ratios)
+  // 1. Live YouTube Data API Outlier Engine (Diverse Creators + Competitor Citations)
   try {
-    const liveData = await fetchLiveYouTubeOutliers(cleanNiche, limit, minRatio)
+    const liveData = await fetchLiveYouTubeOutliers(
+      cleanNiche,
+      limit,
+      minRatio,
+      region,
+      topicQuery,
+      excludeChannelId
+    )
     if (liveData && liveData.outliers.length > 0) {
       return NextResponse.json({
         status: "success",
@@ -229,11 +449,22 @@ export async function GET(request: NextRequest) {
     }
   } catch {}
 
-  // 3. Curated benchmark fallback only if both live APIs unavailable
+  // 3. Curated benchmark fallback with dynamic competitor insights
   const benchmarkData = getResilientNicheOutliers(cleanNiche, limit)
+  const competitor_insights = buildDynamicCompetitorInsights(
+    cleanNiche,
+    benchmarkData.outliers,
+    benchmarkData.outliers,
+    benchmarkData.niche_patterns?.avg_title_length || 46,
+    benchmarkData.niche_patterns?.number_usage_pct || 60
+  )
+
   return NextResponse.json({
     status: "success",
-    data: benchmarkData,
+    data: {
+      ...benchmarkData,
+      competitor_insights,
+    },
     source: "preyt_resilient_benchmark_engine",
   })
 }

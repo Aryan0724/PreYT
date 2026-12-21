@@ -80,7 +80,7 @@ export default function FeaturesPage() {
       "Niche Outlier Detection",
       "Creator Radar Topic Momentum",
       "Side-by-Side A/B Variant Testing",
-      "OpenCV Technical Vision Telemetry"
+      "Pre-Upload Readability & Safe-Zone Checks"
     ],
   }
 
@@ -146,7 +146,7 @@ export default function FeaturesPage() {
               <div className="pt-6 flex flex-wrap items-center justify-center gap-y-3 gap-x-6 text-xs text-white/60 font-mono">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>OpenCV Pixel Contrast Telemetry</span>
+                  <span>Contrast &amp; Safe-Zone Telemetry</span>
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -172,7 +172,7 @@ export default function FeaturesPage() {
                   { label: "04. Niche Outliers", href: "#niche-outliers" },
                   { label: "05. Creator Radar", href: "#creator-radar" },
                   { label: "06. A/B Split Lab", href: "#ab-testing" },
-                  { label: "07. OpenCV Forensics", href: "#forensics" },
+                  { label: "07. Visual Safe Zones", href: "#forensics" },
                   { label: "08. Feature Matrix", href: "#comparison" },
                 ].map((item) => (
                   <a
@@ -611,19 +611,19 @@ export default function FeaturesPage() {
               </div>
             </section>
 
-            {/* ─── FEATURE 7: OPENCV TECHNICAL VISION FORENSICS ─── */}
+            {/* ─── FEATURE 7: PRE-UPLOAD VISUAL & MOBILE READINESS ─── */}
             <section id="forensics" className="py-16 sm:py-20 border-b border-white/10 scroll-mt-20">
               <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#16161C] to-[#101014] p-8 sm:p-12 space-y-8">
                 <div className="max-w-3xl space-y-3">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider border border-emerald-500/20">
                     <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>07 / Algorithmic Rigor</span>
+                    <span>07 / Pre-Upload Checks</span>
                   </div>
                   <h2 className="text-2xl sm:text-4xl font-black text-white">
-                    Calibrated OpenCV Pixel Telemetry &amp; CatBoost ML
+                    Thumbnail Contrast, Dark Mode &amp; Safe-Zone Checks
                   </h2>
                   <p className="text-sm text-white/70 leading-relaxed">
-                    Unlike tools relying on shallow keyword counts, PreYT executes deterministic OpenCV computer vision filters to audit edge rim-lighting, background luminance separation, and 3x3 eye-tracking focal coordinates.
+                    Verify subject-to-background contrast, dark-mode edge separation, mobile title cutoff at 50 characters, and bottom-right timestamp clearance before uploading.
                   </p>
                 </div>
 
@@ -679,9 +679,9 @@ export default function FeaturesPage() {
                       { cap: "Live YouTube Mobile Feed Simulator (#0F0F0F)", preyt: true, vidiq: false, tb: false, of10: false },
                       { cap: "Duration Badge Overlap & Danger Zone Check", preyt: true, vidiq: false, tb: false, of10: false },
                       { cap: "10x Niche Outlier Detection", preyt: true, vidiq: false, tb: false, of10: true },
-                      { cap: "OpenCV Calibrated Pixel Contrast Telemetry", preyt: true, vidiq: false, tb: false, of10: false },
+                      { cap: "Thumbnail Contrast & Dark Mode Check", preyt: true, vidiq: false, tb: false, of10: false },
                       { cap: "Side-by-Side Feed Split Tester", preyt: true, vidiq: false, tb: true, of10: false },
-                      { cap: "CatBoost Machine Learning Weights", preyt: true, vidiq: false, tb: false, of10: false },
+                      { cap: "Description SEO & Search Keywords", preyt: true, vidiq: true, tb: false, of10: false },
                     ].map((row, i) => (
                       <tr key={i} className="hover:bg-white/[0.02]">
                         <td className="py-3.5 px-6 font-sans font-semibold text-white/90">{row.cap}</td>
