@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { BrandLogo } from "./BlackHole";
-import { track } from "@/lib/analytics";
 
 export const navItems = [
   { label: "Features", href: "#features" },
   { label: "Resources", href: "#resources" },
+  { label: "How We Do It", href: "#how-we-do-it" },
   { label: "Pricing", href: "#pricing" },
 ];
 
@@ -15,23 +14,21 @@ export function Header({
   activeView,
   onNavigate,
   onOpenAuth,
-  onCheckTitle,
 }: {
   activeView: "home" | "how-we-do-it" | "resources";
   onNavigate: (href: string) => void;
   onOpenAuth: () => void;
-  onCheckTitle?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string>("#features");
 
   useEffect(() => {
-    if (activeView === "resources" || activeView === "how-we-do-it") {
+    if (activeView === "how-we-do-it" || activeView === "resources") {
       return;
     }
 
     const sections = navItems
-      .filter((item) => item.href !== "#resources")
+      .filter((item) => item.href !== "#how-we-do-it" && item.href !== "#resources")
       .map((item) => document.querySelector<HTMLElement>(item.href))
       .filter((el): el is HTMLElement => Boolean(el));
 
@@ -53,17 +50,12 @@ export function Header({
     return () => observer.disconnect();
   }, [activeView]);
 
-  const currentHref = activeView === "resources" ? "#resources" : activeHref;
-
-  function handlePrimaryClick() {
-    setOpen(false);
-    track("cta_click", { location: "nav", label: "check_title" });
-    if (onCheckTitle) {
-      onCheckTitle();
-      return;
-    }
-    onOpenAuth();
-  }
+  const currentHref =
+    activeView === "how-we-do-it"
+      ? "#how-we-do-it"
+      : activeView === "resources"
+        ? "#resources"
+        : activeHref;
 
   return (
     <div className="topbar-sticky-wrap">
@@ -104,46 +96,27 @@ export function Header({
               </a>
             );
           })}
-          <Link
-            href="/login"
-            onClick={() => {
-              setOpen(false);
-              track("cta_click", { location: "nav", label: "log_in" });
-            }}
-            style={{ fontSize: "14px", fontWeight: 500, opacity: 0.85 }}
-          >
-            Log in
-          </Link>
           <button
             type="button"
             className="button button-red mobile-nav-cta"
-            onClick={handlePrimaryClick}
-          >
-            Check title
-          </button>
-        </nav>
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <Link
-            href="/login"
-            className="hidden sm:inline-block"
-            onClick={() => track("cta_click", { location: "nav", label: "log_in" })}
-            style={{
-              fontSize: "14px",
-              fontWeight: 500,
-              color: "#52525b",
-              textDecoration: "none",
+            onClick={() => {
+              setOpen(false);
+              onOpenAuth();
             }}
           >
-            Log in
-          </Link>
-          <button
-            type="button"
-            className="button button-red header-cta"
-            onClick={handlePrimaryClick}
-          >
-            Check title
+            Start Free Check
           </button>
-        </div>
+        </nav>
+        <button
+          type="button"
+          className="button button-red header-cta"
+          onClick={() => {
+            setOpen(false);
+            onOpenAuth();
+          }}
+        >
+          Start Free Check
+        </button>
         <button
           type="button"
           className="menu"

@@ -204,12 +204,10 @@ export function AuthModal({
         </div>
 
         <h3 id="auth-modal-title">
-          {mode === "signup"
-            ? `Create a free account for ${FREE.accountCreditsPerMonth} credits/month.`
-            : "Log in to PreYT"}
+          {mode === "signup" ? "Save your check. It's free." : "Log in to PreYT"}
         </h3>
         <p className="auth-subcopy">
-          Save your title and thumbnail checks. No card required.
+          Free account: {FREE.accountCreditsPerMonth} credits a month. No card.
         </p>
 
         {inAppName && (
@@ -295,7 +293,7 @@ export function AuthModal({
               : otpSent
                 ? "Verify & continue →"
                 : mode === "signup"
-                  ? "Continue"
+                  ? "Continue with email"
                   : "Send login code"}
           </button>
         </form>
