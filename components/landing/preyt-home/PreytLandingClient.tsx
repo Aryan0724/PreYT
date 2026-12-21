@@ -11,6 +11,7 @@ import {
   triggerDirectGoogleLogin,
   type AuthModalTrigger,
 } from "./AuthModal";
+import { FreeTestModal } from "./FreeTestModal";
 import { InAppBrowserBanner, useInAppBrowser } from "@/components/auth/inapp-browser-banner";
 import { track } from "@/lib/analytics";
 import { BlackHole } from "./BlackHole";
@@ -75,6 +76,7 @@ function getViewFromHash(hash: string): PageView {
 export function PreytLandingClient() {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [freeTestOpen, setFreeTestOpen] = useState(false);
   const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("cta");
   const [googlePending, setGooglePending] = useState(false);
   const { app: inAppName } = useInAppBrowser();
@@ -294,7 +296,7 @@ export function PreytLandingClient() {
             <Header
               activeView={view}
               onNavigate={handleNavigate}
-              onOpenAuth={() => openAuth("nav")}
+              onOpenAuth={() => setFreeTestOpen(true)}
             />
 
             <div className="hero-copy">
@@ -313,7 +315,7 @@ export function PreytLandingClient() {
                   className="button button-dark hero-main-cta"
                   onClick={() => {
                     track("cta_click", { location: "hero", label: "test_my_video_free" });
-                    openAuth("cta");
+                    setFreeTestOpen(true);
                   }}
                 >
                   {siteCfg?.heroPrimaryCta || "Test My Video Free"}
@@ -503,6 +505,8 @@ export function PreytLandingClient() {
           </div>
         </div>
       )}
+
+      <FreeTestModal open={freeTestOpen} onClose={() => setFreeTestOpen(false)} />
 
       <AuthModal
         open={authOpen}

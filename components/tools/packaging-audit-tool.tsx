@@ -323,13 +323,17 @@ function PackagingAuditToolInner() {
               </div>
 
               {!result.isSample && (
-                <div className="pt-3 border-t border-neutral-200 flex items-center justify-between">
+                <div className="pt-3 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50/70 border border-red-200 px-4 py-3 mt-2">
+                  <div className="text-xs text-neutral-800">
+                    <strong>Want to save this audit &amp; unlock AI rewrites?</strong>{" "}
+                    <span className="text-neutral-600">Create a free account (150 credits/month).</span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => openToolAuthModal("save_report")}
-                    className="text-xs font-semibold text-neutral-900 underline underline-offset-2 hover:text-red-600 cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer shrink-0"
                   >
-                    Save this report (free account)
+                    Sign up free →
                   </button>
                 </div>
               )}
