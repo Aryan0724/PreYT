@@ -123,7 +123,7 @@ export default function YouTubeThumbnailTesterPage() {
           <div className="space-y-1 text-center md:text-left">
             <h3 className="text-base font-bold text-neutral-950">Want deeper computer-vision forensics on a single thumbnail?</h3>
             <p className="text-xs text-neutral-600">
-              Run your leading variant through our free Thumbnail Analyzer for detailed luminance separation and OpenCV edge metrics.
+              Run your leading variant through our free Thumbnail Analyzer for detailed luminance separation and edge contrast metrics.
             </p>
           </div>
           <Link

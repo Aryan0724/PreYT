@@ -596,7 +596,8 @@ export function generateSmartTitleAlternatives(
     fullClean.length <= 32
       ? fullClean
       : toSmartTitleCase(mergedKw.slice(0, 3).join(" ")) || fullClean
-  const anchor = toSmartTitleCase(mergedKw.slice(0, 2).join(" ") || cleanInput)
+  const anchorThree = toSmartTitleCase(mergedKw.slice(0, 3).join(" ") || cleanInput)
+  const anchor = anchorThree.length <= 26 ? anchorThree : toSmartTitleCase(mergedKw.slice(0, 2).join(" ") || cleanInput)
   const transcriptNumberMatch = (transcript || cleanInput).match(/\b(\d+(?:\.\d+)?%|\$\d+[\d,kmb]*|\d+\s+(?:years?|months?|days?|hours?|minutes?|steps?|ways?|reasons?))\b/i)
   const proofAnchor = transcriptNumberMatch ? toSmartTitleCase(transcriptNumberMatch[1]) : ""
 
@@ -604,26 +605,30 @@ export function generateSmartTitleAlternatives(
     makeSuggestion(
       "Mechanism & Cause",
       fitUnderLimit([
-        `How ${shortTopic} Actually Works`,
+        `How ${shortTopic} Works`,
+        `Why ${shortTopic} Makes the Difference`,
         `The Real Reason Behind ${anchor}`,
       ]),
-      "Signals depth and analytical explanation rather than a generic topic label."
+      "Signals concrete depth and explanation instead of a flat topic label."
     ),
     makeSuggestion(
-      "Stakes & Tradeoffs",
+      "Stakes & Proof",
       fitUnderLimit([
-        proofAnchor ? `${anchor}: What ${proofAnchor} Revealed` : `Why ${shortTopic} Breaks Down`,
-        `Where Most ${anchor} Plans Fail`,
-      ]),
-      "Highlights tangible tradeoffs and evidence so serious viewers click."
+        proofAnchor && shortTopic.length <= 30 ? `${shortTopic} in ${proofAnchor}` : "",
+        proofAnchor && anchor.length <= 28 ? `${anchor}: What ${proofAnchor} Changes` : "",
+        `What Separates Great ${shortTopic}`,
+        `Why Most ${anchor} Falls Short`,
+      ].filter(Boolean)),
+      "Leads with tangible proof or tradeoffs so selective viewers click."
     ),
     makeSuggestion(
       "Mobile-First Tight Cut",
       fitUnderLimit([
-        `${shortTopic}: The Core Breakdown`,
-        `Inside ${shortTopic} (What Matters)`,
+        `Inside ${shortTopic}: What Matters`,
+        `${shortTopic} Without the Guesswork`,
+        `${anchor}: The Practical Breakdown`,
       ]),
-      "Compresses the subject inside the 50-character mobile cutoff."
+      "Keeps the full subject and hook readable inside 50 characters on phones."
     ),
   ]
 }
@@ -765,10 +770,14 @@ export function buildSpecificOptimizationPlan(params: {
 
   // 1. Audit-specific Title Fix
   if (cleanTitle.length > 52) {
+    const cutIdx = cleanTitle.lastIndexOf(" ", 50)
+    const splitAt = cutIdx > 24 ? cutIdx + 1 : 50
+    const visibleLead = cleanTitle.slice(0, splitAt).trim()
+    const hiddenTail = cleanTitle.slice(splitAt).trim()
     steps.push({
       priority: priority++,
-      action: `Trim your ${cleanTitle.length}-character title to under 50 chars so "${cleanTitle.slice(50).trim()}" doesn't vanish on phones.`,
-      rationale: `Mobile feeds cut off after "${cleanTitle.slice(0, 50)}...". Move your primary keyword or outcome before character 50.`,
+      action: `Trim your ${cleanTitle.length}-character title to under 50 chars so "${hiddenTail}" stays visible on phones.`,
+      rationale: `Mobile feeds cut off after "${visibleLead}...". Move your main payoff into the first 50 characters.`,
     })
   } else if (/\w-\s|\w\s-\w|\|/.test(cleanTitle)) {
     steps.push({

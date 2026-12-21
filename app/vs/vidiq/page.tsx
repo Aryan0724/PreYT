@@ -135,7 +135,7 @@ export default function VidIQComparisonPage() {
                   <tr>
                     <td className="p-4 font-medium text-neutral-900">Computer Vision Analysis</td>
                     <td className="p-4 text-neutral-700 font-semibold bg-red-50/30">
-                      Format-native OpenCV (Face crops, color temp, edge complexity, luminance)
+                      Pre-upload contrast, dark-mode separation, and duration safe-zone checks
                     </td>
                     <td className="p-4 text-neutral-600">Generic rule checklist (e.g. &quot;Add cards&quot;, &quot;Add tags&quot;)</td>
                   </tr>

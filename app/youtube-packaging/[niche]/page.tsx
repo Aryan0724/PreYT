@@ -104,7 +104,7 @@ export default async function NichePackagingPage({ params }: PageProps) {
             {niche.headline}
           </h1>
           <p className="text-sm sm:text-base text-neutral-600 leading-relaxed font-normal">
-            {niche.subtitle}. Architectural packaging heuristics, OpenCV computer-vision thresholds, and proven title formulas calibrated for modern YouTube recommendation feeds.
+            {niche.subtitle}. Packaging contrast thresholds, mobile cutoff limits, and proven title formulas calibrated for modern YouTube recommendation feeds.
           </p>
         </div>
 
@@ -142,13 +142,13 @@ export default async function NichePackagingPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* OpenCV Computer Vision Specifications */}
+        {/* Packaging Specifications */}
         <section className="space-y-6 pt-4">
           <div className="space-y-1">
-            <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ COMPUTER VISION FORENSICS ]</div>
-            <h2 className="text-2xl font-bold text-neutral-950">PreYT OpenCV Algorithmic Rules for {niche.name}</h2>
+            <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ PACKAGING BENCHMARKS ]</div>
+            <h2 className="text-2xl font-bold text-neutral-950">PreYT Visual &amp; Title Rules for {niche.name}</h2>
             <p className="text-xs text-neutral-600">
-              Unlike generic tools that apply a flat checklist to every video, PreYT evaluates your packaging against these format-specific computer vision heuristics:
+              Unlike generic tools that apply a flat checklist to every video, PreYT evaluates your packaging against these format-specific readability thresholds:
             </p>
           </div>
 

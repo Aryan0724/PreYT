@@ -35,17 +35,7 @@ export default function DashboardSettingsPage() {
   const [saveSuccess, setSaveSuccess] = useState(false)
 
   const handleConnectYouTube = async () => {
-    try {
-      const res = await fetch("/api/auth/google/url?scope=youtube&redirect=/dashboard/settings")
-      const data = await res.json()
-      if (data.configured && data.url) {
-        window.location.href = data.url
-        return
-      }
-      setGoogleUnavailable(true)
-    } catch {
-      setGoogleUnavailable(true)
-    }
+    window.dispatchEvent(new CustomEvent("preyt_open_connect_channel"))
   }
   
   useEffect(() => {
