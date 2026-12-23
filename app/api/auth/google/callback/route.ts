@@ -152,11 +152,27 @@ export async function GET(req: NextRequest) {
     }
 
     const res = NextResponse.redirect(targetUrl)
-    res.cookies.set("preyt_token", signedJwt, safeCookieOptions(2592000))
-    res.cookies.set("preyt_user_id", resolvedUserId, safeCookieOptions(2592000))
-    res.cookies.set("preyt_onboarding_done", "1", safeCookieOptions(31536000))
+    res.cookies.set("preyt_token", signedJwt, {
+      ...safeCookieOptions(2592000),
+      httpOnly: true,
+      sameSite: "lax",
+    })
+    res.cookies.set("preyt_user_id", resolvedUserId, {
+      ...safeCookieOptions(2592000),
+      httpOnly: true,
+      sameSite: "lax",
+    })
+    res.cookies.set("preyt_onboarding_done", "1", {
+      ...safeCookieOptions(31536000),
+      httpOnly: true,
+      sameSite: "lax",
+    })
     if (connectedChannel?.handle) {
-      res.cookies.set("preyt_yt_channel", encodeURIComponent(connectedChannel.handle), safeCookieOptions(2592000))
+      res.cookies.set("preyt_yt_channel", encodeURIComponent(connectedChannel.handle), {
+        ...safeCookieOptions(2592000),
+        httpOnly: true,
+        sameSite: "lax",
+      })
     }
     return res
   } catch (err: any) {

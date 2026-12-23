@@ -10,6 +10,7 @@ import {
   verifyAdminPin,
 } from "@/lib/server/admin-auth"
 import { parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
+import { requireAuthSession } from "@/lib/server/token-crypto"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -64,8 +65,15 @@ const adminAuthSchema = z.object({
   pin: z.string().trim().min(1, "Master password is required"),
 })
 
-// POST: Verify Master Password with Brute-Force Defense
+// POST: Verify Master Password with Brute-Force Defense (requires authenticated caller session)
 export async function POST(req: NextRequest) {
+  if (!isAuthorizedAdmin(req)) {
+    const callerSession = requireAuthSession(req)
+    if (!callerSession.authenticated) {
+      return callerSession.response
+    }
+  }
+
   try {
     if (!isAdminAuthConfigured()) {
       return NextResponse.json(
@@ -137,7 +145,11 @@ export async function POST(req: NextRequest) {
       message: "Admin security gate unlocked successfully.",
     })
 
-    res.cookies.set(ADMIN_SESSION_COOKIE_NAME, token, safeCookieOptions(ADMIN_SESSION_TTL_SECONDS))
+    res.cookies.set(ADMIN_SESSION_COOKIE_NAME, token, {
+      ...safeCookieOptions(ADMIN_SESSION_TTL_SECONDS),
+      httpOnly: true,
+      sameSite: "lax",
+    })
 
     return res
   } catch (err: unknown) {
@@ -153,6 +165,8 @@ export async function DELETE(req: NextRequest) {
   const res = NextResponse.json({ success: true, message: "Admin session cleared" })
   res.cookies.set(ADMIN_SESSION_COOKIE_NAME, "", {
     ...safeCookieOptions(0),
+    httpOnly: true,
+    sameSite: "lax",
     expires: new Date(0),
   })
   return res

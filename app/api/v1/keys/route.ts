@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server"
+import { z } from "zod"
 import {
   corsOptionsResponse,
   createApiKey,
@@ -7,6 +8,11 @@ import {
   resolveApiCaller,
   revokeApiKey,
 } from "@/lib/server/api-v1-auth"
+import { parseJsonBody } from "@/lib/server/validation"
+
+const createKeySchema = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+})
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -44,8 +50,12 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const body = await req.json().catch(() => ({}))
-  const name = String(body.name || "Agent & Pipeline Key").slice(0, 60)
+  const parsed = await parseJsonBody(req, createKeySchema)
+  if (!parsed.ok) {
+    const errBody = await parsed.response.json().catch(() => ({ error: "Invalid request payload" }))
+    return jsonWithCors(errBody, 400)
+  }
+  const name = parsed.data.name || "Agent & Pipeline Key"
   const { rawKey, record } = createApiKey(caller.userId, name)
 
   return jsonWithCors(

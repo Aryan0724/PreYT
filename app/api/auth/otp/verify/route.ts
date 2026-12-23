@@ -4,7 +4,7 @@ import { verifyOtp } from "@/lib/auth/otp"
 import { recordUserSignup, type RegisteredUserRecord } from "@/lib/server/user-store"
 import { getCreditSnapshot } from "@/lib/server/credits"
 import { signJwt } from "@/lib/server/token-crypto"
-import { checkRateLimit, getClientIpAddress, parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
+import { checkRateLimit, getClientIpAddress, safeCookieOptions } from "@/lib/server/validation"
 import crypto from "crypto"
 
 export const runtime = "nodejs"
@@ -14,13 +14,33 @@ const otpVerifySchema = z.object({
   code: z.string().trim().min(4, "Verification code is required.").max(10),
 })
 
+const consumedOtpNonces = new Set<string>()
+
 export async function POST(req: NextRequest) {
-  const parsed = await parseJsonBody(req, otpVerifySchema)
-  if (!parsed.ok) return parsed.response
+  let rawBody: unknown
+  try {
+    rawBody = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Malformed JSON request body." }, { status: 400 })
+  }
+  const parsed = otpVerifySchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid verification payload." },
+      { status: 400 }
+    )
+  }
 
   try {
     const cleanEmail = parsed.data.email.toLowerCase().trim()
     const code = parsed.data.code
+    const nonceKey = `${cleanEmail}:${code}`
+    if (consumedOtpNonces.has(nonceKey)) {
+      return NextResponse.json(
+        { error: "Verification code already used. Request a new code." },
+        { status: 400 }
+      )
+    }
     const clientIp = getClientIpAddress(req)
     const rate = checkRateLimit(`otp_verify:${clientIp}:${cleanEmail}`, 10, 15 * 60 * 1000)
     if (!rate.allowed) {
@@ -37,6 +57,8 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
+    consumedOtpNonces.add(nonceKey)
+    if (consumedOtpNonces.size > 1000) consumedOtpNonces.clear()
 
     // Code is valid! Issue session for this creator
     const emailPrefix = cleanEmail.split("@")[0]
@@ -102,8 +124,16 @@ export async function POST(req: NextRequest) {
     })
 
     // Set httpOnly secure authentication cookies
-    response.cookies.set("preyt_token", accessToken, safeCookieOptions(2592000))
-    response.cookies.set("preyt_user_id", userId, safeCookieOptions(2592000))
+    response.cookies.set("preyt_token", accessToken, {
+      ...safeCookieOptions(2592000),
+      httpOnly: true,
+      sameSite: "lax",
+    })
+    response.cookies.set("preyt_user_id", userId, {
+      ...safeCookieOptions(2592000),
+      httpOnly: true,
+      sameSite: "lax",
+    })
 
     return response
   } catch (error: unknown) {

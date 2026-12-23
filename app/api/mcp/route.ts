@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { POST as v1AnalyzePost } from "@/app/api/v1/analyze/route"
 import { GET as feedSimGet } from "@/app/api/creator/feed-sim/route"
 import { GET as outlierGet } from "@/app/api/creator/outlier/route"
@@ -110,12 +111,24 @@ function jsonRpcResult(id: string | number | null | undefined, result: unknown) 
   )
 }
 
-function jsonRpcError(id: string | number | null | undefined, code: number, message: string) {
+function jsonRpcError(
+  id: string | number | null | undefined,
+  code: number,
+  message: string,
+  status = 200
+) {
   return NextResponse.json(
     { jsonrpc: "2.0", id: id ?? null, error: { code, message } },
-    { status: 200, headers: API_CORS_HEADERS }
+    { status, headers: API_CORS_HEADERS }
   )
 }
+
+const mcpRpcSchema = z.object({
+  jsonrpc: z.string().optional(),
+  id: z.union([z.string(), z.number(), z.null()]).optional(),
+  method: z.string().trim().min(1, "JSON-RPC method is required"),
+  params: z.record(z.string(), z.unknown()).optional(),
+})
 
 async function executeMcpTool(
   name: string,
@@ -207,16 +220,26 @@ export async function POST(req: NextRequest) {
   const reqOrigin = `${url.protocol}//${url.host}`
   const authHeader = req.headers.get("authorization")
 
-  let body: { id?: string | number | null; method?: string; params?: Record<string, unknown> } | null
+  let rawBody: unknown
   try {
-    body = (await req.json()) as { id?: string | number | null; method?: string; params?: Record<string, unknown> }
+    rawBody = await req.json()
   } catch {
-    return jsonRpcError(null, -32700, "Parse error: invalid JSON")
+    return jsonRpcError(null, -32700, "Parse error: invalid JSON", 400)
   }
 
-  const id = body?.id
-  const method = body?.method
-  const params = body?.params || {}
+  const parsed = mcpRpcSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return jsonRpcError(
+      null,
+      -32600,
+      parsed.error.issues[0]?.message || "Invalid JSON-RPC request",
+      400
+    )
+  }
+
+  const id = parsed.data.id
+  const method = parsed.data.method
+  const params = parsed.data.params || {}
 
   if (method === "initialize") {
     return jsonRpcResult(id, {

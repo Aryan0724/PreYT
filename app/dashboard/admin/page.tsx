@@ -58,6 +58,7 @@ import {
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { getAuthHeaders } from "@/lib/api/auth"
 
 export default function AdminTelemetryPage() {
   // Admin Security State
@@ -262,7 +263,7 @@ export default function AdminTelemetryPage() {
     try {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ pin: adminPin.trim() })
       })
       const data = await res.json()

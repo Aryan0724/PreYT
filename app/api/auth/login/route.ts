@@ -18,8 +18,20 @@ const loginSchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
-  const parsed = await parseJsonBody(req, loginSchema)
-  if (!parsed.ok) return parsed.response
+  let rawBody: unknown
+  try {
+    rawBody = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 })
+  }
+
+  const parsed = loginSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid request payload" },
+      { status: 400 }
+    )
+  }
 
   const { email, password } = parsed.data
   const cleanEmail = email.toLowerCase().trim()
@@ -77,10 +89,18 @@ export async function POST(req: NextRequest) {
       }
       const res = NextResponse.json(data, { status: 200 })
       if (data?.access_token) {
-        res.cookies.set("preyt_token", data.access_token, safeCookieOptions(30 * 86400))
+        res.cookies.set("preyt_token", data.access_token, {
+          ...safeCookieOptions(30 * 86400),
+          httpOnly: true,
+          sameSite: "lax",
+        })
       }
       if (saved?.id || data?.user?.id) {
-        res.cookies.set("preyt_user_id", saved?.id || data.user.id, safeCookieOptions(30 * 86400))
+        res.cookies.set("preyt_user_id", saved?.id || data.user.id, {
+          ...safeCookieOptions(30 * 86400),
+          httpOnly: true,
+          sameSite: "lax",
+        })
       }
       return res
     }
@@ -136,7 +156,15 @@ export async function POST(req: NextRequest) {
   }
 
   const res = NextResponse.json(fallbackSession, { status: 200 })
-  res.cookies.set("preyt_token", accessToken, safeCookieOptions(30 * 86400))
-  res.cookies.set("preyt_user_id", resolvedUserId, safeCookieOptions(30 * 86400))
+  res.cookies.set("preyt_token", accessToken, {
+    ...safeCookieOptions(30 * 86400),
+    httpOnly: true,
+    sameSite: "lax",
+  })
+  res.cookies.set("preyt_user_id", resolvedUserId, {
+    ...safeCookieOptions(30 * 86400),
+    httpOnly: true,
+    sameSite: "lax",
+  })
   return res
 }

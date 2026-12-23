@@ -22,6 +22,8 @@ function clearAllAuthCookies(response: NextResponse): void {
   cookieNames.forEach((name) => {
     response.cookies.set(name, "", {
       ...safeCookieOptions(0),
+      httpOnly: true,
+      sameSite: "lax",
       expires: new Date(0),
     })
   })

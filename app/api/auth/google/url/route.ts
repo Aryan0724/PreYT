@@ -10,7 +10,11 @@ export const revalidate = 0
 export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams
-    const redirectParam = safeRelativeRedirect(searchParams.get("redirect"), "/dashboard")
+    const rawRedirect = safeRelativeRedirect(searchParams.get("redirect"), "/dashboard")
+    const redirectParam =
+      rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+        ? rawRedirect
+        : "/dashboard"
     const scopeParam = searchParams.get("scope") === "youtube" ? "youtube" : "login"
 
     if (scopeParam === "youtube") {

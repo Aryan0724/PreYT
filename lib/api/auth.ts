@@ -97,7 +97,9 @@ export function getStoredSession(): AuthSession | null {
         storeSession(syntheticSession)
         return syntheticSession
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[Auth] Session URL fallback notice:", err instanceof Error ? err.message : err)
+    }
 
     return null
   }
@@ -408,7 +410,9 @@ export function updateUserProfilePreferences(country: string, niche: string): vo
   try {
     document.cookie = `preyt_user_country=${encodeURIComponent(country)}; path=/; max-age=2592000; SameSite=Lax`
     document.cookie = `preyt_user_niche=${encodeURIComponent(niche)}; path=/; max-age=2592000; SameSite=Lax`
-  } catch {}
+  } catch (err) {
+    console.warn("[Auth] Preference cookie notice:", err instanceof Error ? err.message : err)
+  }
 }
 
 export async function logoutUser(redirect = true): Promise<void> {

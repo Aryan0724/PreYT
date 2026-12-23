@@ -106,7 +106,11 @@ export async function POST(req: NextRequest) {
       state: updated
     })
     if (action === "skip" || action === "complete") {
-      res.cookies.set("preyt_onboarding_done", "1", safeCookieOptions(31536000))
+      res.cookies.set("preyt_onboarding_done", "1", {
+        ...safeCookieOptions(31536000),
+        httpOnly: true,
+        sameSite: "lax",
+      })
     }
     return res
   } catch (error: unknown) {

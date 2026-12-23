@@ -121,54 +121,65 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  recordVerifiedPayment({
-    orderId,
-    paymentId,
-    eventId,
-    signatureVerified: true,
-    amount,
-    currency,
-    itemId,
-    email,
-    status: targetStatus,
-    verifiedAt: new Date().toISOString(),
-  })
-
   const catalogItem = getCatalogItem(itemId)
   let updatedUser: RegisteredUserRecord | null = null
 
-  if (email) {
-    // Upsert user record cleanly even when webhook arrives before local DB write
-    let existing = findRegisteredUser(email)
-    if (!existing) {
-      existing = await recordUserSignup({ email, auth_provider: "razorpay" }).catch(() => null)
-    }
+  try {
+    recordVerifiedPayment({
+      orderId,
+      paymentId,
+      eventId,
+      signatureVerified: true,
+      amount,
+      currency,
+      itemId,
+      email,
+      status: targetStatus,
+      verifiedAt: new Date().toISOString(),
+    })
 
-    if (targetStatus === "refunded" || targetStatus === "canceled" || targetStatus === "past_due") {
-      updatedUser = updateRegisteredUser(email, {
-        plan_tier: "free",
-        subscription_status: targetStatus === "past_due" ? "past_due" : "canceled",
-        sub_credits: FREE.accountCreditsPerMonth,
-        admin_notes: `Entitlement revoked (${targetStatus}, ${paymentId})`,
-      })
-    } else if (catalogItem) {
-      const cycleMonth = new Date().toISOString().slice(0, 7)
-      if (catalogItem.kind === "subscription" && catalogItem.planTier) {
+    if (email) {
+      // Upsert user record cleanly even when webhook arrives before local DB write
+      let existing = findRegisteredUser(email)
+      if (!existing) {
+        existing = await recordUserSignup({ email, auth_provider: "razorpay" })
+      }
+
+      if (targetStatus === "refunded" || targetStatus === "canceled" || targetStatus === "past_due") {
         updatedUser = updateRegisteredUser(email, {
-          plan_tier: catalogItem.planTier,
-          subscription_status: "active",
-          sub_credits: catalogItem.credits,
-          credits_cycle_month: cycleMonth,
-          admin_notes: `Razorpay payment verified (${paymentId}) for ${catalogItem.name}`,
+          plan_tier: "free",
+          subscription_status: targetStatus === "past_due" ? "past_due" : "canceled",
+          sub_credits: FREE.accountCreditsPerMonth,
+          admin_notes: `Entitlement revoked (${targetStatus}, ${paymentId})`,
         })
-      } else if (catalogItem.kind === "topup" && catalogItem.credits) {
-        const currentPurchased = existing?.purchased_credits || 0
-        updatedUser = updateRegisteredUser(email, {
-          purchased_credits: currentPurchased + catalogItem.credits,
-          admin_notes: `Razorpay top-up verified (${paymentId}): +${catalogItem.credits} PC (${catalogItem.name})`,
-        })
+      } else if (catalogItem) {
+        const cycleMonth = new Date().toISOString().slice(0, 7)
+        if (catalogItem.kind === "subscription" && catalogItem.planTier) {
+          updatedUser = updateRegisteredUser(email, {
+            plan_tier: catalogItem.planTier,
+            subscription_status: "active",
+            sub_credits: catalogItem.credits,
+            credits_cycle_month: cycleMonth,
+            admin_notes: `Razorpay payment verified (${paymentId}) for ${catalogItem.name}`,
+          })
+        } else if (catalogItem.kind === "topup" && catalogItem.credits) {
+          const currentPurchased = existing?.purchased_credits || 0
+          updatedUser = updateRegisteredUser(email, {
+            purchased_credits: currentPurchased + catalogItem.credits,
+            admin_notes: `Razorpay top-up verified (${paymentId}): +${catalogItem.credits} PC (${catalogItem.name})`,
+          })
+        }
       }
     }
+  } catch (err) {
+    console.error("[Payment Verify Persistence Error]", err)
+    return NextResponse.json(
+      {
+        verified: false,
+        error: "Payment persistence failed; retry required.",
+      },
+      { status: 500 }
+    )
   }
 
   return NextResponse.json(

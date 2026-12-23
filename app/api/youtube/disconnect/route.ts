@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
     // Clear YouTube channel attribution cookie with httpOnly + sameSite
     res.cookies.set("preyt_yt_channel", "", {
       ...safeCookieOptions(0),
+      httpOnly: true,
+      sameSite: "lax",
       expires: new Date(0),
     })
 

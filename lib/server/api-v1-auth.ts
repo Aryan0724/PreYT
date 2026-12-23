@@ -54,7 +54,9 @@ function loadApiKeys(): ApiKeyRecord[] {
           return parsed
         }
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[API Keys] Read fallback notice:", err instanceof Error ? err.message : err)
+    }
   }
   memoryKeys = []
   return []
@@ -67,7 +69,9 @@ function saveApiKeys(records: ApiKeyRecord[]): void {
       const dir = path.dirname(filePath)
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
       fs.writeFileSync(filePath, JSON.stringify(records, null, 2), "utf-8")
-    } catch {}
+    } catch (err) {
+      console.warn("[API Keys] Write fallback notice:", err instanceof Error ? err.message : err)
+    }
   }
 }
 

@@ -15,6 +15,7 @@ import {
   verifyJwt,
 } from "../lib/server/token-crypto"
 import { verifyOtp } from "../lib/auth/otp"
+import { resolveRequestUser } from "../lib/server/credits"
 
 test("safeRelativeRedirect strips external origins and protocol-relative URLs", () => {
   assert.equal(safeRelativeRedirect("https://evil.com/phish"), "/dashboard")
@@ -67,4 +68,17 @@ test("verifyOtp fails cleanly when no code exists or missing valid OTP", () => {
   process.env.JWT_SECRET_KEY = "unit_test_secret_key_for_preyt_2026"
   const result = verifyOtp("nobody@example.com", "123456")
   assert.equal(result.valid, false)
+})
+
+test("resolveRequestUser fails closed on expired or tampered JWT", async () => {
+  process.env.JWT_SECRET_KEY = "unit_test_secret_key_for_preyt_2026"
+  const expired = signJwt({ sub: "usr_expired", email: "expired@example.com" }, -60)
+  const req = new Request("http://localhost:3000/api/creator/credits", {
+    headers: {
+      Authorization: `Bearer ${expired}`,
+      Cookie: "preyt_user_id=usr_forged",
+    },
+  })
+  const resolved = await resolveRequestUser(req)
+  assert.equal(resolved, null)
 })

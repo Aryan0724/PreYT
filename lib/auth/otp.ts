@@ -30,7 +30,7 @@ if (process.env.NODE_ENV !== "production") {
   globalForOtp.preytRateLimitStore = rateLimitStore
 }
 
-const OTP_TTL_MS = 10 * 60 * 1000 // 10 minutes
+export const OTP_TTL_MS = 10 * 60 * 1000 // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000 // 60 seconds
 const MAX_ATTEMPTS = 5
 

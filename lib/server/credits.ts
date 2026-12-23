@@ -162,18 +162,30 @@ export async function resolveRequestUser(
   const cookies = parseCookies(req.headers.get("cookie"))
   const token = bearerToken || (cookies["preyt_token"] ? decodeURIComponent(cookies["preyt_token"]) : "")
   const sessionCookie = cookies["preyt_session_data"] || null
-  const cookieUserId = cookies["preyt_user_id"] ? decodeURIComponent(cookies["preyt_user_id"]) : ""
 
-  let userId: string | null = extractAuthenticatedUserId(token, sessionCookie)
-  let emailHint: string | null = null
-
-  if (token && token.split(".").length === 3) {
-    const verified = verifyJwt(token)
-    if (verified.valid && verified.payload) {
-      if (verified.payload.sub) userId = String(verified.payload.sub)
-      if (verified.payload.email) emailHint = String(verified.payload.email)
+  // Fail closed when a token is provided but expired, revoked, or tampered
+  if (token) {
+    const verifiedId = extractAuthenticatedUserId(token, null)
+    if (!verifiedId) return null
+    let tokenEmail: string | null = null
+    if (token.split(".").length === 3) {
+      const verified = verifyJwt(token)
+      if (!verified.valid || !verified.payload) return null
+      if (verified.payload.email) tokenEmail = String(verified.payload.email)
     }
+    const existing =
+      (tokenEmail ? findRegisteredUser(tokenEmail) : null) ||
+      findRegisteredUser(verifiedId)
+    if (existing) return existing
+    return recordUserSignup({
+      id: verifiedId,
+      email: tokenEmail || `${verifiedId}@creator.preyt.local`,
+      auth_provider: "session",
+    })
   }
+
+  let userId: string | null = extractAuthenticatedUserId(null, sessionCookie)
+  let emailHint: string | null = null
 
   if (!userId && sessionCookie) {
     try {
@@ -182,11 +194,9 @@ export async function resolveRequestUser(
       )
       if (decoded?.user?.id) userId = String(decoded.user.id)
       if (decoded?.user?.email) emailHint = String(decoded.user.email)
-    } catch {}
-  }
-
-  if (!userId && cookieUserId) {
-    userId = cookieUserId
+    } catch (err) {
+      console.warn("[Credits] Invalid session cookie payload:", err instanceof Error ? err.message : err)
+    }
   }
 
   if (!userId && !emailHint) return null
@@ -223,7 +233,9 @@ function loadGuestStore(): Record<string, { day: string; count: number }> {
         guestMemory = parsed
       }
     }
-  } catch {}
+  } catch (err) {
+    console.warn("[Credits] Guest store read note:", err instanceof Error ? err.message : err)
+  }
   return guestMemory
 }
 
@@ -231,7 +243,9 @@ function saveGuestStore(data: Record<string, { day: string; count: number }>) {
   guestMemory = data
   try {
     fs.writeFileSync(GUEST_FILE, JSON.stringify(data), "utf-8")
-  } catch {}
+  } catch (err) {
+    console.warn("[Credits] Guest store write note:", err instanceof Error ? err.message : err)
+  }
 }
 
 function getClientIpHash(req: Request): string {

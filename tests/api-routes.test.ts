@@ -8,6 +8,9 @@ import { POST as createOrderPost } from "../app/api/create-order/route"
 import { POST as loginPost } from "../app/api/auth/login/route"
 import { POST as verifyPaymentPost } from "../app/api/verify-payment/route"
 import { GET as googleUrlGet } from "../app/api/auth/google/url/route"
+import { POST as adminAuthPost } from "../app/api/admin/auth/route"
+import { POST as mcpPost } from "../app/api/mcp/route"
+import { POST as v1AnalyzePost } from "../app/api/v1/analyze/route"
 import { signJwt } from "../lib/server/token-crypto"
 import { resetRateLimit } from "../lib/server/validation"
 
@@ -120,4 +123,33 @@ test("GET /api/auth/google/url rejects unauthenticated youtube scope and strips 
     Buffer.from(urlObj.searchParams.get("state") || "", "base64").toString("utf-8")
   )
   assert.equal(stateDecoded.redirect, "/dashboard")
+})
+
+test("POST /api/admin/auth rejects unauthenticated callers with 401", async () => {
+  process.env.ADMIN_SECRET_KEY = "unit_test_admin_pin_2026"
+  const req = new NextRequest("http://localhost:3000/api/admin/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pin: "unit_test_admin_pin_2026" }),
+  })
+  const res = await adminAuthPost(req)
+  assert.equal(res.status, 401)
+})
+
+test("POST /api/mcp and POST /api/v1/analyze validate bodies with HTTP 400", async () => {
+  const mcpReq = new NextRequest("http://localhost:3000/api/mcp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{invalid-json",
+  })
+  const mcpRes = await mcpPost(mcpReq)
+  assert.equal(mcpRes.status, 400)
+
+  const v1Req = new NextRequest("http://localhost:3000/api/v1/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+  })
+  const v1Res = await v1AnalyzePost(v1Req)
+  assert.equal(v1Res.status, 400)
 })

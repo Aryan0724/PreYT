@@ -115,10 +115,22 @@ export async function POST(req: NextRequest) {
     }
 
     const res = NextResponse.json(session, { status: 200 })
-    res.cookies.set("preyt_token", accessToken, safeCookieOptions(2592000))
-    res.cookies.set("preyt_user_id", userId, safeCookieOptions(2592000))
+    res.cookies.set("preyt_token", accessToken, {
+      ...safeCookieOptions(2592000),
+      httpOnly: true,
+      sameSite: "lax",
+    })
+    res.cookies.set("preyt_user_id", userId, {
+      ...safeCookieOptions(2592000),
+      httpOnly: true,
+      sameSite: "lax",
+    })
     if (ytChannel?.handle) {
-      res.cookies.set("preyt_yt_channel", encodeURIComponent(ytChannel.handle), safeCookieOptions(2592000))
+      res.cookies.set("preyt_yt_channel", encodeURIComponent(ytChannel.handle), {
+        ...safeCookieOptions(2592000),
+        httpOnly: true,
+        sameSite: "lax",
+      })
     }
 
     return res

@@ -35,8 +35,12 @@ function LoginContent() {
   const hasExplicitRedirect =
     rawRedirect.startsWith("/") &&
     !rawRedirect.startsWith("//") &&
+    !rawRedirect.includes("://") &&
     !/^\/[\\]/.test(rawRedirect)
-  const redirectDestination = hasExplicitRedirect ? rawRedirect : "/dashboard"
+  const redirectDestination =
+    hasExplicitRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+      ? rawRedirect
+      : "/dashboard"
 
   const [step, setStep] = useState<AuthStep>("initial")
   const [email, setEmail] = useState("")

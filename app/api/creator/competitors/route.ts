@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import {
   getPlanEntitlements,
   resolveRequestUser,
@@ -8,6 +9,7 @@ import {
   type TrackedCompetitorRecord,
 } from "@/lib/server/user-store"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
+import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -143,6 +145,11 @@ export async function GET(req: NextRequest) {
   })
 }
 
+const addCompetitorSchema = z.object({
+  handle: z.string().trim().max(200).optional(),
+  channel: z.string().trim().max(200).optional(),
+})
+
 export async function POST(req: NextRequest) {
   const user = await resolveRequestUser(req)
   if (!user) {
@@ -152,8 +159,9 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const body = await req.json().catch(() => ({}))
-  const rawHandle = String(body?.handle || body?.channel || "").trim()
+  const parsed = await parseJsonBody(req, addCompetitorSchema)
+  if (!parsed.ok) return parsed.response
+  const rawHandle = String(parsed.data.handle || parsed.data.channel || "").trim()
   if (!rawHandle) {
     return NextResponse.json(
       { error: "Provide a YouTube @handle or channel URL." },

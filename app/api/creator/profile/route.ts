@@ -35,7 +35,9 @@ export async function GET(req: Request) {
           },
         })
       }
-    } catch {}
+    } catch (err) {
+      console.warn("[Creator Profile] Backend sync fallback:", err instanceof Error ? err.message : err)
+    }
 
     if (localUser) {
       return NextResponse.json({
