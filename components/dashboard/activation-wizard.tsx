@@ -259,8 +259,8 @@ export function ActivationWizard({
       setAnalysisResult(result)
       savePersistedAuditRecord(result, userId)
       trackFunnelEvent("audit_completed", {
-        score: result.predictions?.score,
-        tier: result.predictions?.tier,
+        score: result.data?.score,
+        tier: result.data?.tier,
         userId
       })
 
@@ -818,12 +818,12 @@ export function ActivationWizard({
                     </h3>
                   </div>
                   <p className="text-xs text-neutral-500">
-                    Packaging score: <span className="font-bold text-neutral-800">{analysisResult.predictions?.score ?? 76}/100</span> (Predicted {analysisResult.predictions?.tier || "A"} Tier)
+                    Packaging score: <span className="font-bold text-neutral-800">{analysisResult.data?.score ?? 76}/100</span> (Predicted {analysisResult.data?.tier || "A"} Tier)
                   </p>
                 </div>
 
                 <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 font-mono font-bold text-lg flex items-center justify-center border border-emerald-200">
-                  {analysisResult.predictions?.score ?? 76}
+                  {analysisResult.data?.score ?? 76}
                 </div>
               </div>
 
@@ -844,7 +844,7 @@ export function ActivationWizard({
                   <span className="font-mono font-bold text-neutral-600 uppercase text-[10px]">Thumbnail Intelligence</span>
                   <p className="font-bold text-neutral-900 text-xs">Visual Composition &amp; Focus</p>
                   <ul className="text-neutral-500 space-y-1 text-[11px]">
-                    <li>• Contrast Ratio: {analysisResult.visual_diagnostics?.contrast?.rating || "Optimal contrast for dark & light modes"}</li>
+                    <li>• Contrast Ratio: {analysisResult.data?.factors?.contrast ? `${analysisResult.data.factors.contrast}%` : "Optimal contrast for dark & light modes"}</li>
                     <li>• Mobile Safe-Zone: Lower right 14:28 timestamp clear</li>
                   </ul>
                 </div>
@@ -863,7 +863,7 @@ export function ActivationWizard({
                   <span className="font-mono font-bold text-amber-700 uppercase text-[10px]">Recommended Action</span>
                   <p className="font-bold text-neutral-900 text-xs">Immediate Improvement</p>
                   <p className="text-neutral-600 text-[11px] leading-relaxed">
-                    {analysisResult.verdict?.headline || "Keep primary facial subject towards the center-left to prevent 14:28 timestamp occlusion."}
+                    {analysisResult.data?.master_report?.summary || analysisResult.data?.improvements?.[0]?.recommended || "Keep primary facial subject towards the center-left to prevent 14:28 timestamp occlusion."}
                   </p>
                 </div>
               </div>

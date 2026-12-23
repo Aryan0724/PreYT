@@ -23,8 +23,8 @@ export async function GET(req: NextRequest) {
       const data = await res.json()
       return NextResponse.json(data)
     }
-  } catch {
-    // Fall back cleanly when external Python sidecar is idle
+  } catch (err) {
+    console.warn("[creator/radar/summary] Python sidecar unreachable:", err instanceof Error ? err.message : err)
   }
 
   return NextResponse.json({

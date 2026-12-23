@@ -1,34 +1,26 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { sendEmail, getEmailTemplate } from "@/lib/mailer"
+import { parseJsonBody } from "@/lib/server/validation"
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "aryantiwari@integralgroups.in"
 
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name is required.").max(120),
+  email: z.string().trim().email("Valid email is required."),
+  subject: z.string().trim().max(200).optional(),
+  message: z.string().trim().min(10, "Message must be at least 10 characters.").max(5000),
+})
+
 export async function POST(req: NextRequest) {
+  const parsed = await parseJsonBody(req, contactSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json()
-    const { name, email, subject, message } = body
-
-    // Validate
-    if (!name || typeof name !== "string" || !name.trim()) {
-      return NextResponse.json({ error: "Name is required." }, { status: 400 })
-    }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Valid email is required." },
-        { status: 400 }
-      )
-    }
-    if (!message || typeof message !== "string" || message.trim().length < 10) {
-      return NextResponse.json(
-        { error: "Message must be at least 10 characters." },
-        { status: 400 }
-      )
-    }
-
-    const safeSubject =
-      typeof subject === "string" && subject.trim() ? subject.trim() : "General Inquiry"
-    const safeName = name.trim().slice(0, 120)
-    const safeMessage = message.trim().slice(0, 5000)
+    const { name, email, subject, message } = parsed.data
+    const safeSubject = subject || "General Inquiry"
+    const safeName = name.slice(0, 120)
+    const safeMessage = message.slice(0, 5000)
 
     // Build notification email to admin
     const adminHtml = getEmailTemplate(`

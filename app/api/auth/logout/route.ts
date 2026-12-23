@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { extractBearerOrCookieToken, revokeSessionToken } from "@/lib/server/token-crypto"
+import { safeCookieOptions } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
+
+const logoutSchema = z.object({
+  refresh_token: z.string().optional(),
+})
 
 function clearAllAuthCookies(response: NextResponse): void {
   const cookieNames = [
@@ -9,42 +16,58 @@ function clearAllAuthCookies(response: NextResponse): void {
     "preyt_yt_channel",
     "preyt_user_id",
     "preyt_session_data",
-    "preyt_active_channel"
+    "preyt_active_channel",
   ]
 
   cookieNames.forEach((name) => {
     response.cookies.set(name, "", {
-      path: "/",
-      maxAge: 0,
+      ...safeCookieOptions(0),
       expires: new Date(0),
-      sameSite: "lax"
     })
   })
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const backendUrl = getBackendBaseUrl()
-    const body = await req.json().catch(() => ({}))
+    const rawText = await req.text()
+    let body: z.infer<typeof logoutSchema> = {}
+    if (rawText.trim()) {
+      let json: unknown
+      try {
+        json = JSON.parse(rawText)
+      } catch {
+        return NextResponse.json({ error: "Malformed JSON payload" }, { status: 400 })
+      }
+      const parsed = logoutSchema.safeParse(json)
+      if (!parsed.success) {
+        return NextResponse.json({ error: "Invalid logout payload" }, { status: 400 })
+      }
+      body = parsed.data
+    }
 
-    // Attempt backend session revocation without failing if offline
+    const token = extractBearerOrCookieToken(req)
+    if (token) revokeSessionToken(token)
+    if (body.refresh_token) revokeSessionToken(body.refresh_token)
+
+    const backendUrl = getBackendBaseUrl()
     try {
-      if (body?.refresh_token) {
+      if (body.refresh_token) {
         await fetch(`${backendUrl}/auth/logout`, {
           method: "POST",
           headers: getBackendHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(3000)
+          signal: AbortSignal.timeout(3000),
         })
       }
-    } catch {
-      // Non-blocking best effort
+    } catch (err) {
+      console.warn("[auth/logout] Backend revocation skipped:", err instanceof Error ? err.message : err)
     }
 
     const response = NextResponse.json({ success: true, message: "Logged out successfully" })
     clearAllAuthCookies(response)
     return response
-  } catch (err: any) {
+  } catch (err: unknown) {
+    console.warn("[auth/logout] Local fallback logout:", err instanceof Error ? err.message : err)
     const response = NextResponse.json({ success: true, message: "Logged out locally" })
     clearAllAuthCookies(response)
     return response

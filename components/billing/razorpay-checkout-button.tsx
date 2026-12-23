@@ -1,8 +1,9 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useRef, useState } from "react"
 import { CheckCircle2, CreditCard, Loader2, AlertCircle } from "lucide-react"
 import type { RazorpayPlanItemId } from "@/lib/billing/razorpay-plans"
+import { getAuthHeaders } from "@/lib/api/auth"
 
 declare global {
   interface Window {
@@ -120,13 +121,15 @@ export function RazorpayCheckoutButton({
   onError,
 }: RazorpayCheckoutButtonProps) {
   const [loading, setLoading] = useState(false)
+  const submitLockRef = useRef(false)
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error" | "info"
     text: string
   } | null>(null)
 
   const handleCheckout = async () => {
-    if (loading || disabled) return
+    if (submitLockRef.current || loading || disabled) return
+    submitLockRef.current = true
     setLoading(true)
     setStatusMessage(null)
 
@@ -136,13 +139,24 @@ export function RazorpayCheckoutButton({
         throw new Error("Could not load Razorpay Checkout script. Please check your connection.")
       }
 
+      const idempotencyKey =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `ord_${Date.now()}`
+
       const orderRes = await fetch("/api/create-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+          ...getAuthHeaders(),
+        },
         body: JSON.stringify({
           itemId,
           amount: amountPaise,
+          quantity: 1,
           currency,
+          idempotencyKey,
           receipt: `preyt_${itemId || "order"}_${Date.now()}`,
           notes: {
             product: title,
@@ -152,6 +166,9 @@ export function RazorpayCheckoutButton({
       })
 
       const orderData = await orderRes.json().catch(() => ({}))
+      if (orderRes.status === 401) {
+        throw new Error("Please sign in to your PreYT account before upgrading.")
+      }
       if (!orderRes.ok || !orderData?.order_id) {
         throw new Error(orderData?.error || "Unable to initialize payment order.")
       }
@@ -179,6 +196,7 @@ export function RazorpayCheckoutButton({
         },
         modal: {
           ondismiss: () => {
+            submitLockRef.current = false
             setLoading(false)
             setStatusMessage({
               type: "info",
@@ -217,12 +235,14 @@ export function RazorpayCheckoutButton({
             setStatusMessage({ type: "error", text: msg })
             onError?.(msg)
           } finally {
+            submitLockRef.current = false
             setLoading(false)
           }
         },
       })
 
       rzp.on("payment.failed", (failedResp: any) => {
+        submitLockRef.current = false
         const msg =
           failedResp?.error?.description ||
           failedResp?.error?.reason ||
@@ -234,6 +254,7 @@ export function RazorpayCheckoutButton({
 
       rzp.open()
     } catch (err: any) {
+      submitLockRef.current = false
       const msg = err?.message || "Checkout failed to start."
       setLoading(false)
       setStatusMessage({ type: "error", text: msg })

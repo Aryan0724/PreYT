@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { blackHoleSvg } from "./data/blackHoleSvg";
+import {
+  BLACK_HOLE_MASK_D,
+  BLACK_HOLE_MASKED_RINGS,
+  BLACK_HOLE_RAYS,
+  BLACK_HOLE_STREAKERS,
+  BLACK_HOLE_TOP_RINGS,
+} from "./data/blackHoleSvg";
 
 const preytLogoDarkBg = "/landing/preyt-logo-dark-bg.png";
 const preytLogoLightBg = "/landing/preyt-logo-light.png";
@@ -50,11 +56,48 @@ export function BlackHole() {
   return (
     <div className="black-hole" aria-hidden="true">
       <div className="black-hole-glow" />
-      <div
-        className="black-hole-lines"
-        ref={meshRef}
-        dangerouslySetInnerHTML={{ __html: blackHoleSvg }}
-      />
+      <div className="black-hole-lines" ref={meshRef}>
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          width="100%"
+          height="100%"
+          viewBox="867 0 2400 1080"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <g>
+            {BLACK_HOLE_TOP_RINGS.map((d, i) => (
+              <path key={`tr-${i}`} strokeWidth="1" className="cls-1" d={d} />
+            ))}
+            <g mask="url(#mask0_1541_20745)">
+              {BLACK_HOLE_MASKED_RINGS.map((d, i) => (
+                <path key={`mr-${i}`} strokeWidth="1" className="cls-1" d={d} />
+              ))}
+            </g>
+            <mask
+              id="mask0_1541_20745"
+              maskUnits="userSpaceOnUse"
+              x="1643"
+              y="455"
+              width="849"
+              height="225"
+            >
+              <path d={BLACK_HOLE_MASK_D} fill="#D9D9D9" />
+            </mask>
+          </g>
+          <g>
+            {BLACK_HOLE_STREAKERS.map((d, i) => (
+              <path key={`st-${i}`} strokeWidth="2" className="cls-1" d={d} />
+            ))}
+          </g>
+          <g>
+            {BLACK_HOLE_RAYS.map((d, i) => (
+              <path key={`ry-${i}`} strokeWidth="1" className="cls-1" d={d} />
+            ))}
+          </g>
+        </svg>
+      </div>
     </div>
   );
 }

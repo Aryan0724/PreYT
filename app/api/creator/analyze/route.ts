@@ -3,9 +3,13 @@ import { recordAnalysisSuccess, recordAnalysisFailure } from "@/lib/analysis-tel
 import { getBackendCandidateUrls, getBackendHeaders } from "@/lib/backend-config"
 import { generateResilientPackageAnalysis } from "@/lib/analysis-resilient"
 import {
-  analyzePackagingWithGemini,
+  analyzePackagingWithGeminiDetailed,
   applyGeminiEnrichmentToReport,
 } from "@/lib/ai-packaging"
+import {
+  consumeCreditsForRequest,
+  creditErrorResponse,
+} from "@/lib/server/credits"
 import {
   containsGenericSlop,
   generateDescriptionSeo,
@@ -43,6 +47,15 @@ export async function POST(req: Request) {
   const transcript = String(formData.get("transcript") || "").trim()
   const archetype = String(formData.get("archetype") || "").trim()
   const channelTitle = String(formData.get("channel_title") || "Creator").trim()
+  const isSampleRun = formData.get("sample") === "1"
+
+  const creditCheck = await consumeCreditsForRequest(req, "analyze", {
+    allowGuest: true,
+    enforceGuestLimit: !isSampleRun,
+  })
+  if (!creditCheck.ok) {
+    return creditErrorResponse(creditCheck)
+  }
 
   let thumbnailBuffer: Buffer | undefined
   const thumbnailMime = thumbnailFile instanceof File ? thumbnailFile.type : undefined
@@ -50,7 +63,9 @@ export async function POST(req: Request) {
     try {
       const arrayBuffer = await thumbnailFile.arrayBuffer()
       thumbnailBuffer = Buffer.from(arrayBuffer)
-    } catch {}
+    } catch (err) {
+      console.warn("[creator/analyze] Thumbnail buffer read warning:", err)
+    }
   }
 
   // Fetch real YouTube competitors on the exact same topic/category in advance
@@ -115,7 +130,7 @@ export async function POST(req: Request) {
             Array.isArray(existingAngles) &&
             existingAngles.some((a: any) => containsGenericSlop(String(a?.angle || "")))
 
-          const gemini = await analyzePackagingWithGemini({
+          const geminiResult = await analyzePackagingWithGeminiDetailed({
             title,
             niche,
             thumbnailBuffer,
@@ -124,9 +139,15 @@ export async function POST(req: Request) {
             competitorMap,
           })
 
-          if (gemini) {
-            applyGeminiEnrichmentToReport(payload, gemini)
+          if (geminiResult.output) {
+            applyGeminiEnrichmentToReport(payload, geminiResult.output)
           } else {
+            payload.data.ai = {
+              ...(payload.data.ai || {}),
+              status: "fallback",
+              reason: geminiResult.errorReason || "unavailable",
+              ...(geminiResult.httpStatus ? { http_status: geminiResult.httpStatus } : {}),
+            }
             payload.data.master_report = {
               ...(payload.data.master_report || {}),
               summary:
@@ -157,14 +178,19 @@ export async function POST(req: Request) {
               }),
           }
           payload.data.engine_version = "PreYT Studio Audit"
+          if (creditCheck.balance) {
+            payload._credits = creditCheck.balance
+            payload.charged_credits = creditCheck.chargedCredits
+          }
 
           const latency = Date.now() - startTime
           recordAnalysisSuccess(latency, payload)
           return NextResponse.json(payload)
         }
       }
-    } catch {
+    } catch (err) {
       // Fall through cleanly to native PreYT analysis
+      console.warn("[creator/analyze] Primary backend unreachable:", err instanceof Error ? err.message : err)
     }
   }
 
@@ -182,7 +208,7 @@ export async function POST(req: Request) {
       competitorMap,
     })
 
-    const gemini = await analyzePackagingWithGemini({
+    const geminiResult = await analyzePackagingWithGeminiDetailed({
       title,
       niche,
       thumbnailBuffer,
@@ -190,8 +216,19 @@ export async function POST(req: Request) {
       transcript,
       competitorMap,
     })
-    if (gemini) {
-      applyGeminiEnrichmentToReport(resilientResult, gemini)
+    if (geminiResult.output) {
+      applyGeminiEnrichmentToReport(resilientResult, geminiResult.output)
+    } else {
+      resilientResult.data.ai = {
+        status: "fallback",
+        reason: geminiResult.errorReason || "unavailable",
+        ...(geminiResult.httpStatus ? { http_status: geminiResult.httpStatus } : {}),
+      }
+    }
+
+    if (creditCheck.balance) {
+      ;(resilientResult as any)._credits = creditCheck.balance
+      ;(resilientResult as any).charged_credits = creditCheck.chargedCredits
     }
 
     const latency = Date.now() - startTime

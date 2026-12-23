@@ -29,6 +29,7 @@ import {
   YouTubeChannel,
   getConnectedYouTubeChannel,
   getStoredSession,
+  hydrateSessionFromProfile,
   logoutUser,
   storeSession,
 } from "@/lib/api/auth"
@@ -86,33 +87,21 @@ function DashboardShellInner({
   const commandInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    // 1. Hydrate Google OAuth session cookie if present
-    if (typeof document !== "undefined") {
-      const match = document.cookie.match(/preyt_session_data=([^;]+)/)
-      if (match && match[1]) {
-        try {
-          const raw = decodeURIComponent(match[1])
-          const parsed = JSON.parse(atob(raw))
-          storeSession(parsed)
-          if (parsed?.user?.isNew) {
-            trackOnce(`signup_${parsed.user.id}`, "sign_up", {
-              method: "google",
-              ...getUtm(),
-            })
-          } else if (parsed?.user?.id) {
-            trackOnce(`login_${parsed.user.id}`, "login_success", {
-              method: "google",
-            })
-          }
-          document.cookie = "preyt_session_data=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT"
-        } catch (e) {
-          console.warn("[DashboardShell] Session sync error:", e)
+    // 1. Load stored session or hydrate from httpOnly session cookie (e.g. after Google OAuth)
+    const currentSession = getStoredSession()
+    const isOAuthReturn = searchParams?.get("auth") === "google"
+    if (isOAuthReturn || !currentSession?.access_token) {
+      hydrateSessionFromProfile().then((hydrated) => {
+        if (!hydrated) return
+        setSession(hydrated)
+        if (hydrated.user.youtube_channel) setChannel(hydrated.user.youtube_channel)
+        if (isOAuthReturn) {
+          trackOnce(`login_${hydrated.user.id}`, "login_success", { method: "google" })
         }
-      }
+      })
     }
 
-    // 2. Load stored session & connected channel
-    const currentSession = getStoredSession()
+    // 2. Apply local cached session & connected channel
     if (currentSession?.access_token) {
       setSession(currentSession)
       const ch = getConnectedYouTubeChannel() || currentSession.user.youtube_channel || null

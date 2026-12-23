@@ -1,16 +1,24 @@
 import { NextResponse } from "next/server"
 import fs from "fs"
-import path from "path"
+import { z } from "zod"
+import { requireAuthSession } from "@/lib/server/token-crypto"
+import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 
-export async function POST(req: Request) {
-  try {
-    const { handle } = await req.json()
+const lookupSchema = z.object({
+  handle: z.string().trim().min(1, "Missing channel handle.").max(160),
+})
 
-    if (!handle) {
-      return NextResponse.json({ error: "Missing channel handle." }, { status: 400 })
-    }
+export async function POST(req: Request) {
+  const session = requireAuthSession(req)
+  if (!session.authenticated) return session.response
+
+  const parsed = await parseJsonBody(req, lookupSchema)
+  if (!parsed.ok) return parsed.response
+
+  try {
+    const { handle } = parsed.data
 
     let searchHandle = String(handle).trim()
     // Strip URL parts or '@' to get the clean handle/name

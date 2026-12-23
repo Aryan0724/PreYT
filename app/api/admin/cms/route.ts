@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { isAuthorizedAdmin } from "@/lib/server/admin-auth"
+import { z } from "zod"
+import { requireAdminSession } from "@/lib/server/admin-auth"
+import { parseJsonBody } from "@/lib/server/validation"
 import { BLOG_CATEGORIES, BlogPost } from "@/lib/blog-data"
 import {
   CMSPricingTier,
@@ -11,9 +13,23 @@ import {
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
+const cmsMutationSchema = z.object({
+  action: z.enum([
+    "save_article",
+    "toggle_publish",
+    "save_announcement",
+    "save_testimonial",
+    "save_playbook",
+    "save_pricing",
+    "save_site_config",
+  ]),
+  payload: z.unknown(),
+})
+
 export async function GET(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access to CMS" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   const store = readCmsStore()
@@ -32,13 +48,17 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access to CMS" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
+  const parsed = await parseJsonBody(req, cmsMutationSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json()
-    const { action, payload } = body
+    const action = parsed.data.action
+    const payload = parsed.data.payload as any
     const store = readCmsStore()
 
     if (action === "save_article") {
@@ -200,8 +220,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access to CMS" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   try {

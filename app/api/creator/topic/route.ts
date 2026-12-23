@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
+import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
+import { parseJsonBody } from "@/lib/server/validation"
+
+const topicPostSchema = z.object({
+  topic: z.string().trim().optional(),
+  keyword: z.string().trim().optional(),
+  region: z.string().trim().max(10).optional(),
+})
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -277,23 +286,50 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Please enter a keyword or topic." }, { status: 400 })
   }
 
+  let creditExtra: Record<string, any> = {}
+  if (!req.headers.get("x-api-key")) {
+    const creditOutcome = await consumeCreditsForRequest(req, "topic", {
+      allowGuest: true,
+      enforceGuestLimit: false,
+    })
+    if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
+    if (creditOutcome.balance) {
+      creditExtra = { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+    }
+  }
+
   const data = await analyzeTopic(topic, region)
-  return NextResponse.json({ status: "success", data })
+  return NextResponse.json({ status: "success", data, ...creditExtra })
 }
 
 export async function POST(req: NextRequest) {
+  const parsed = await parseJsonBody(req, topicPostSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json()
-    const topic = body?.topic || body?.keyword || ""
-    const region = body?.region || "US"
+    const topic = parsed.data.topic || parsed.data.keyword || ""
+    const region = parsed.data.region || "US"
 
     if (!topic.trim()) {
       return NextResponse.json({ error: "Please enter a keyword or topic." }, { status: 400 })
     }
 
+    let creditExtra: Record<string, any> = {}
+    if (!req.headers.get("x-api-key")) {
+      const creditOutcome = await consumeCreditsForRequest(req, "topic", {
+        allowGuest: true,
+        enforceGuestLimit: false,
+      })
+      if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
+      if (creditOutcome.balance) {
+        creditExtra = { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+      }
+    }
+
     const data = await analyzeTopic(topic, region)
-    return NextResponse.json({ status: "success", data })
-  } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 })
+    return NextResponse.json({ status: "success", data, ...creditExtra })
+  } catch (err) {
+    console.error("[creator/topic] POST error:", err)
+    return NextResponse.json({ error: "Failed to analyze topic" }, { status: 500 })
   }
 }

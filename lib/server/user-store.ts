@@ -4,6 +4,17 @@ import os from "os"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { getAllVisitorEvents } from "@/lib/server/visitor-store"
 
+export type PlanTier = "free" | "pro" | "pro_max" | "agency"
+
+export interface TrackedCompetitorRecord {
+  handle: string
+  title: string
+  id?: string
+  avatarUrl?: string
+  subscriberCount?: number
+  added_at: string
+}
+
 export interface RegisteredUserRecord {
   id: string
   email: string
@@ -13,7 +24,12 @@ export interface RegisteredUserRecord {
   ip_address?: string
   country?: string
   auth_provider?: string
-  plan_tier?: "free" | "pro" | "agency"
+  plan_tier?: PlanTier
+  subscription_status?: "active" | "past_due" | "canceled"
+  sub_credits?: number
+  purchased_credits?: number
+  credits_cycle_month?: string
+  tracked_competitors?: TrackedCompetitorRecord[]
   is_verified?: boolean
   is_new?: boolean
   admin_notes?: string
@@ -328,6 +344,10 @@ export async function recordUserSignup(params: {
       ip_address: params.ip_address || "127.0.0.1",
       country: params.country || "Unknown",
       auth_provider: params.auth_provider || "email",
+      plan_tier: "free",
+      sub_credits: 150,
+      purchased_credits: 0,
+      credits_cycle_month: now.slice(0, 7),
       created_at: now,
       last_login_at: now,
       connected_channel: params.connected_channel ? {
@@ -412,10 +432,27 @@ persistUsers(users)
   return true
 }
 
+export function findRegisteredUser(userEmailOrId?: string | null): RegisteredUserRecord | null {
+  if (!userEmailOrId) return null
+  const clean = userEmailOrId.toLowerCase().trim()
+  if (!clean) return null
+  const users = getAllRegisteredUsers()
+  return (
+    users.find(
+      (u) => u.email.toLowerCase() === clean || u.id.toLowerCase() === clean
+    ) || null
+  )
+}
+
 export function updateRegisteredUser(
   userEmailOrId: string,
   patch: {
-    plan_tier?: "free" | "pro" | "agency"
+    plan_tier?: PlanTier
+    subscription_status?: "active" | "past_due" | "canceled"
+    sub_credits?: number
+    purchased_credits?: number
+    credits_cycle_month?: string
+    tracked_competitors?: TrackedCompetitorRecord[]
     is_verified?: boolean
     admin_notes?: string
     full_name?: string
@@ -423,12 +460,17 @@ export function updateRegisteredUser(
 ): RegisteredUserRecord | null {
   const clean = userEmailOrId.toLowerCase().trim()
   const users = getAllRegisteredUsers()
-  const idx = users.findIndex((u) => u.email.toLowerCase() === clean || u.id === clean)
+  const idx = users.findIndex((u) => u.email.toLowerCase() === clean || u.id.toLowerCase() === clean)
   if (idx === -1) return null
 
   const updated: RegisteredUserRecord = {
     ...users[idx],
     ...(patch.plan_tier ? { plan_tier: patch.plan_tier } : {}),
+    ...(patch.subscription_status ? { subscription_status: patch.subscription_status } : {}),
+    ...(typeof patch.sub_credits === "number" ? { sub_credits: Math.max(0, Math.round(patch.sub_credits)) } : {}),
+    ...(typeof patch.purchased_credits === "number" ? { purchased_credits: Math.max(0, Math.round(patch.purchased_credits)) } : {}),
+    ...(typeof patch.credits_cycle_month === "string" ? { credits_cycle_month: patch.credits_cycle_month } : {}),
+    ...(Array.isArray(patch.tracked_competitors) ? { tracked_competitors: patch.tracked_competitors } : {}),
     ...(typeof patch.is_verified === "boolean" ? { is_verified: patch.is_verified } : {}),
     ...(typeof patch.admin_notes === "string" ? { admin_notes: patch.admin_notes } : {}),
     ...(typeof patch.full_name === "string" && patch.full_name.trim()

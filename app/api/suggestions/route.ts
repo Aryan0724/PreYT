@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getAllSuggestions, saveAllSuggestions, FeatureSuggestion } from "@/lib/suggestions-data"
+import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+
+const createSuggestionSchema = z.object({
+  title: z.string().trim().min(5, "Title must be at least 5 characters long.").max(200),
+  description: z.string().trim().min(15, "Please provide a description of at least 15 characters.").max(3000),
+  category: z.enum(["General", "Transcript & Retention", "Thumbnail Forensics", "Mobile Simulator", "Creator Radar", "A/B Lab"]).optional(),
+  author_name: z.string().trim().max(80).optional(),
+  author_channel: z.string().trim().max(120).optional(),
+  author_email: z.string().trim().max(160).optional(),
+})
 
 export async function GET(req: NextRequest) {
   try {
@@ -44,22 +55,17 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const parsed = await parseJsonBody(req, createSuggestionSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json().catch(() => ({}))
-    const title = (body.title || "").trim()
-    const description = (body.description || "").trim()
+    const body = parsed.data
+    const title = body.title
+    const description = body.description
     const category = body.category || "General"
-    const authorName = (body.author_name || "Creator").trim()
-    const authorChannel = (body.author_channel || "").trim()
-    const authorEmail = (body.author_email || "").trim()
-
-    if (!title || title.length < 5) {
-      return NextResponse.json({ error: "Title must be at least 5 characters long." }, { status: 400 })
-    }
-
-    if (!description || description.length < 15) {
-      return NextResponse.json({ error: "Please provide a description of at least 15 characters." }, { status: 400 })
-    }
+    const authorName = body.author_name || "Creator"
+    const authorChannel = body.author_channel || ""
+    const authorEmail = body.author_email || ""
 
     const current = getAllSuggestions()
 

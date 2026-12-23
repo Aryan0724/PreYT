@@ -34,8 +34,21 @@ const OTP_TTL_MS = 10 * 60 * 1000 // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000 // 60 seconds
 const MAX_ATTEMPTS = 5
 
+function getOtpSecret(): string {
+  const secret = (
+    process.env.OTP_SECRET_KEY ||
+    process.env.JWT_SECRET_KEY ||
+    process.env.GOOGLE_CLIENT_SECRET ||
+    ""
+  ).trim()
+  if (!secret) {
+    throw new Error("Missing JWT_SECRET_KEY / OTP_SECRET_KEY environment variable")
+  }
+  return secret
+}
+
 function hashOtp(email: string, code: string): string {
-  const secret = process.env.JWT_SECRET_KEY || "preyt_otp_secret_key"
+  const secret = getOtpSecret()
   return crypto.createHmac("sha256", secret).update(`${email.toLowerCase()}:${code}`).digest("hex")
 }
 

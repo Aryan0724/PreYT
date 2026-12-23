@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --import ./tests/register-loader.mjs --test tests/*.test.ts"
   },
   "dependencies": {
     "@google-analytics/data": "^6.0.0",
@@ -28,7 +29,8 @@
     "react-dom": "19.2.4",
     "resend": "^6.12.3",
     "tailwind-merge": "^3.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

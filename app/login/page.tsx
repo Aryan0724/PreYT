@@ -32,7 +32,10 @@ function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const rawRedirect = searchParams.get("redirect") || ""
-  const hasExplicitRedirect = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+  const hasExplicitRedirect =
+    rawRedirect.startsWith("/") &&
+    !rawRedirect.startsWith("//") &&
+    !/^\/[\\]/.test(rawRedirect)
   const redirectDestination = hasExplicitRedirect ? rawRedirect : "/dashboard"
 
   const [step, setStep] = useState<AuthStep>("initial")

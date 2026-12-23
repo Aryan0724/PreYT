@@ -324,27 +324,27 @@ function DiscoverContent() {
               <Card key={i} className="p-5 border border-neutral-200 rounded-2xl bg-white space-y-3 hover:border-neutral-300 transition-all shadow-2xs">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-red-50 text-red-700 border border-red-200 font-mono">
-                    {topic.niche || "Trending"}
+                    {topic.category || "Trending"}
                   </span>
                   <span className="text-xs font-mono font-bold text-emerald-600 flex items-center gap-1">
                     <TrendingUp className="w-3.5 h-3.5" />
-                    +{topic.growth_percentage || 45}%
+                    +{Math.round(topic.metrics?.momentum ?? 45)}%
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="text-sm font-bold text-neutral-900">{topic.topic}</h3>
+                  <h3 className="text-sm font-bold text-neutral-900">{topic.canonical_name}</h3>
                   <p className="text-xs text-neutral-500 line-clamp-2">
-                    {topic.description || "Topic velocity increasing across multiple channel publications."}
+                    {topic.why_this_matters || "Topic velocity increasing across multiple channel publications."}
                   </p>
                 </div>
 
                 <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
                   <span className="text-[11px] text-neutral-400 font-mono">
-                    {topic.video_count || 12} videos tracked
+                    {Math.round(topic.metrics?.current_value ?? 12)} demand index
                   </span>
                   <Link
-                    href={`/dashboard/ideas?topic=${encodeURIComponent(topic.topic)}`}
+                    href={`/dashboard/ideas?topic=${encodeURIComponent(topic.canonical_name)}`}
                     className="text-xs font-semibold text-red-600 hover:underline flex items-center gap-1"
                   >
                     <span>Draft Hooks</span>

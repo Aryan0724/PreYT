@@ -1,14 +1,58 @@
+import crypto from "crypto"
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getCatalogItem } from "@/lib/billing/razorpay-plans"
+import { FREE } from "@/lib/plans"
 import {
   getRazorpayCredentials,
+  hasProcessedPaymentEvent,
   recordVerifiedPayment,
   verifyRazorpaySignature,
 } from "@/lib/server/razorpay"
-import { updateRegisteredUser } from "@/lib/server/user-store"
+import {
+  findRegisteredUser,
+  recordUserSignup,
+  updateRegisteredUser,
+  type RegisteredUserRecord,
+} from "@/lib/server/user-store"
+import { getCreditSnapshot } from "@/lib/server/credits"
+import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+
+const verifyPaymentSchema = z.object({
+  razorpay_order_id: z.string().trim().min(1, "razorpay_order_id is required"),
+  razorpay_payment_id: z.string().trim().min(1, "razorpay_payment_id is required"),
+  razorpay_signature: z.string().trim().min(1, "razorpay_signature is required"),
+  event_id: z.string().trim().optional(),
+  event: z.enum(["payment.captured", "refund.created", "subscription.cancelled", "subscription.halted"]).optional(),
+  itemId: z.string().trim().nullable().optional(),
+  email: z.string().trim().email().nullable().optional(),
+  amount: z.number().nonnegative().optional(),
+  currency: z.string().trim().optional(),
+})
+
+function verifyWebhookOrCheckoutSignature({
+  orderId,
+  paymentId,
+  signature,
+  keySecret,
+}: {
+  orderId: string
+  paymentId: string
+  signature: string
+  keySecret: string
+}): boolean {
+  const expected = crypto
+    .createHmac("sha256", keySecret)
+    .update(`${orderId}|${paymentId}`)
+    .digest("hex")
+  const providedBuf = Buffer.from(signature, "utf8")
+  const expectedBuf = Buffer.from(expected, "utf8")
+  if (providedBuf.length !== expectedBuf.length) return false
+  return crypto.timingSafeEqual(providedBuf, expectedBuf) && verifyRazorpaySignature({ orderId, paymentId, signature, keySecret })
+}
 
 export async function POST(req: NextRequest) {
   const creds = getRazorpayCredentials()
@@ -19,28 +63,17 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ verified: false, error: "Invalid JSON payload." }, { status: 400 })
-  }
+  const parsed = await parseJsonBody(req, verifyPaymentSchema)
+  if (!parsed.ok) return parsed.response
+  const body = parsed.data
 
-  const orderId = typeof body.razorpay_order_id === "string" ? body.razorpay_order_id.trim() : ""
-  const paymentId = typeof body.razorpay_payment_id === "string" ? body.razorpay_payment_id.trim() : ""
-  const signature = typeof body.razorpay_signature === "string" ? body.razorpay_signature.trim() : ""
+  const orderId = body.razorpay_order_id
+  const paymentId = body.razorpay_payment_id
+  const signature = body.razorpay_signature
+  const eventId = body.event_id || req.headers.get("x-razorpay-event-id") || null
+  const eventType = body.event || "payment.captured"
 
-  if (!orderId || !paymentId || !signature) {
-    return NextResponse.json(
-      {
-        verified: false,
-        error: "Missing required fields: razorpay_order_id, razorpay_payment_id, razorpay_signature.",
-      },
-      { status: 400 }
-    )
-  }
-
-  const isValid = verifyRazorpaySignature({
+  const isValid = verifyWebhookOrCheckoutSignature({
     orderId,
     paymentId,
     signature,
@@ -57,37 +90,94 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const itemId = typeof body.itemId === "string" ? body.itemId.trim() : null
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : null
-  const amount = typeof body.amount === "number" ? body.amount : undefined
-  const currency = typeof body.currency === "string" ? body.currency.trim().toUpperCase() : "INR"
+  const itemId = body.itemId || null
+  const email = body.email ? body.email.toLowerCase() : null
+  const amount = body.amount
+  const currency = body.currency ? body.currency.toUpperCase() : "INR"
+  const targetStatus =
+    eventType === "refund.created"
+      ? "refunded"
+      : eventType === "subscription.cancelled"
+      ? "canceled"
+      : eventType === "subscription.halted"
+      ? "past_due"
+      : "paid"
+
+  // Idempotent replay check: never double-grant entitlements or credits on duplicate delivery
+  const duplicate = hasProcessedPaymentEvent({ paymentId, eventId, status: targetStatus })
+  if (duplicate) {
+    const existingUser = email ? findRegisteredUser(email) : null
+    return NextResponse.json(
+      {
+        verified: true,
+        idempotent_replay: true,
+        status: duplicate.status,
+        order_id: orderId,
+        payment_id: paymentId,
+        balance: existingUser ? getCreditSnapshot(existingUser) : null,
+        message: "Payment event already processed idempotently.",
+      },
+      { status: 200 }
+    )
+  }
 
   recordVerifiedPayment({
     orderId,
     paymentId,
+    eventId,
     signatureVerified: true,
     amount,
     currency,
     itemId,
     email,
-    status: "paid",
+    status: targetStatus,
     verifiedAt: new Date().toISOString(),
   })
 
   const catalogItem = getCatalogItem(itemId)
-  if (email && catalogItem?.planTier) {
-    updateRegisteredUser(email, {
-      plan_tier: catalogItem.planTier,
-      admin_notes: `Razorpay payment verified (${paymentId}) for ${catalogItem.name}`,
-    })
+  let updatedUser: RegisteredUserRecord | null = null
+
+  if (email) {
+    // Upsert user record cleanly even when webhook arrives before local DB write
+    let existing = findRegisteredUser(email)
+    if (!existing) {
+      existing = await recordUserSignup({ email, auth_provider: "razorpay" }).catch(() => null)
+    }
+
+    if (targetStatus === "refunded" || targetStatus === "canceled" || targetStatus === "past_due") {
+      updatedUser = updateRegisteredUser(email, {
+        plan_tier: "free",
+        subscription_status: targetStatus === "past_due" ? "past_due" : "canceled",
+        sub_credits: FREE.accountCreditsPerMonth,
+        admin_notes: `Entitlement revoked (${targetStatus}, ${paymentId})`,
+      })
+    } else if (catalogItem) {
+      const cycleMonth = new Date().toISOString().slice(0, 7)
+      if (catalogItem.kind === "subscription" && catalogItem.planTier) {
+        updatedUser = updateRegisteredUser(email, {
+          plan_tier: catalogItem.planTier,
+          subscription_status: "active",
+          sub_credits: catalogItem.credits,
+          credits_cycle_month: cycleMonth,
+          admin_notes: `Razorpay payment verified (${paymentId}) for ${catalogItem.name}`,
+        })
+      } else if (catalogItem.kind === "topup" && catalogItem.credits) {
+        const currentPurchased = existing?.purchased_credits || 0
+        updatedUser = updateRegisteredUser(email, {
+          purchased_credits: currentPurchased + catalogItem.credits,
+          admin_notes: `Razorpay top-up verified (${paymentId}): +${catalogItem.credits} PC (${catalogItem.name})`,
+        })
+      }
+    }
   }
 
   return NextResponse.json(
     {
       verified: true,
-      status: "paid",
+      status: targetStatus,
       order_id: orderId,
       payment_id: paymentId,
+      balance: updatedUser ? getCreditSnapshot(updatedUser) : null,
       item: catalogItem
         ? {
             id: catalogItem.id,
@@ -96,7 +186,10 @@ export async function POST(req: NextRequest) {
             planTier: catalogItem.planTier || null,
           }
         : null,
-      message: "Payment verified successfully.",
+      message:
+        targetStatus === "paid"
+          ? "Payment verified successfully."
+          : `Billing event (${targetStatus}) processed and entitlements updated.`,
     },
     { status: 200 }
   )

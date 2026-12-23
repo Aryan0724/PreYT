@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { CheckCircle2, Coins, CreditCard, ShieldCheck, Sparkles, Zap } from "lucide-react"
-import { getStoredSession } from "@/lib/api/auth"
+import { getAuthHeaders, getStoredSession, storeSession } from "@/lib/api/auth"
 import { FREE } from "@/lib/plans"
 import { RAZORPAY_CATALOG, RazorpayPlanItemId } from "@/lib/billing/razorpay-plans"
 import {
@@ -42,17 +42,49 @@ export default function DashboardBillingPage() {
     if (session?.workspace?.plan_tier) {
       setCurrentTier(session.workspace.plan_tier)
       if (session.workspace.plan_tier === "pro") setSubCredits(2000)
-      if (session.workspace.plan_tier === "agency") setSubCredits(5000)
+      if (session.workspace.plan_tier === "agency" || session.workspace.plan_tier === "pro_max") {
+        setSubCredits(5000)
+      }
     }
+
+    fetch("/api/creator/credits", { headers: getAuthHeaders() })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const b = data?.credits
+        if (!b) return
+        setCurrentTier(b.plan_tier || "free")
+        setSubCredits(typeof b.sub_credits === "number" ? b.sub_credits : FREE.accountCreditsPerMonth)
+        setPurchasedCredits(typeof b.purchased_credits === "number" ? b.purchased_credits : 0)
+        if (session) {
+          storeSession({
+            ...session,
+            workspace: {
+              ...session.workspace,
+              plan_tier: b.plan_tier || session.workspace.plan_tier,
+            },
+          })
+        }
+      })
+      .catch(() => {})
   }, [])
 
   const handlePaymentSuccess = (result: VerifiedPaymentResult) => {
     setVerifiedPayments((prev) => [result, ...prev])
+    const session = getStoredSession()
     if (result.item?.id?.startsWith("topup_")) {
       setPurchasedCredits((prev) => prev + (result.item?.credits || 0))
     } else if (result.item?.planTier) {
       setCurrentTier(result.item.planTier)
       setSubCredits(result.item.credits || 2000)
+      if (session) {
+        storeSession({
+          ...session,
+          workspace: {
+            ...session.workspace,
+            plan_tier: result.item.planTier,
+          },
+        })
+      }
     }
   }
 

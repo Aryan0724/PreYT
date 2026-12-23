@@ -1,41 +1,51 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
-import { recordUserSignup } from "@/lib/server/user-store"
+import { findRegisteredUser } from "@/lib/server/user-store"
+import { extractAuthenticatedUserId } from "@/lib/server/token-crypto"
 import { recordLocalVisit } from "@/lib/server/visitor-store"
+import { getClientIpAddress, parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json().catch(() => ({}))
+const telemetryVisitSchema = z.object({
+  visitor_id: z.string().trim().max(120).optional(),
+  path: z.string().trim().max(300).optional(),
+  referrer: z.string().trim().max(500).optional(),
+  user_agent: z.string().trim().max(500).optional(),
+  country: z.string().trim().max(40).optional(),
+  city: z.string().trim().max(120).optional(),
+  region: z.string().trim().max(120).optional(),
+  screen_resolution: z.string().trim().max(40).optional(),
+  user_email: z.string().trim().max(200).nullable().optional(),
+  user_name: z.string().trim().max(120).nullable().optional(),
+})
 
-    // Extract real client IP
-    const forwardedFor = req.headers.get("x-forwarded-for")
-    const realIp = req.headers.get("x-real-ip")
-    const clientIp = forwardedFor ? forwardedFor.split(",")[0].trim() : (realIp || "127.0.0.1")
+export async function POST(req: NextRequest) {
+  const parsed = await parseJsonBody(req, telemetryVisitSchema)
+  if (!parsed.ok) return parsed.response
+
+  try {
+    const body = parsed.data
+    const clientIp = getClientIpAddress(req)
 
     // Extract Geo data from edge headers (Vercel / Cloudflare)
     const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || body.country || "IN"
     const city = req.headers.get("x-vercel-ip-city") || body.city || ""
     const region = req.headers.get("x-vercel-ip-country-region") || body.region || ""
 
-    // Extract User Agent
     const userAgent = req.headers.get("user-agent") || body.user_agent || ""
-
-    // Infer device type
     const isMobile = /mobile|android|iphone|ipad|phone/i.test(userAgent)
     const isTablet = /tablet|ipad/i.test(userAgent)
     const deviceType = isTablet ? "tablet" : isMobile ? "mobile" : "desktop"
 
-    // Simple browser detection
     let browser = "Other"
     if (/chrome|crios/i.test(userAgent) && !/edge|edg/i.test(userAgent)) browser = "Chrome"
     else if (/safari/i.test(userAgent) && !/chrome/i.test(userAgent)) browser = "Safari"
     else if (/firefox|fxios/i.test(userAgent)) browser = "Firefox"
     else if (/edge|edg/i.test(userAgent)) browser = "Edge"
 
-    // Simple OS detection
     let os = "Other"
     if (/windows/i.test(userAgent)) os = "Windows"
     else if (/macintosh|mac os x/i.test(userAgent)) os = "macOS"
@@ -43,33 +53,19 @@ export async function POST(req: NextRequest) {
     else if (/iphone|ipad|ipod/i.test(userAgent)) os = "iOS"
     else if (/linux/i.test(userAgent)) os = "Linux"
 
-    // Check if user is logged in via cookies
-    let userEmail = body.user_email || null
-    let userName = body.user_name || null
-
-    const sessionCookie = req.cookies.get("preyt_session_data")?.value
-    if (sessionCookie && !userEmail) {
-      try {
-        const decoded = JSON.parse(Buffer.from(sessionCookie, "base64").toString("utf-8"))
-        if (decoded.user) {
-          userEmail = decoded.user.email || null
-          userName = decoded.user.full_name || null
-
-          if (userEmail) {
-            recordUserSignup({
-              id: decoded.user.id,
-              email: userEmail,
-              full_name: userName || undefined,
-              avatar_url: decoded.user.avatar_url || undefined,
-              ip_address: clientIp,
-              country: country,
-              connected_channel: decoded.user.youtube_channel
-            }).catch(() => {})
-          }
-        }
-      } catch {
-        // Ignore session parse error
+    // Resolve authenticated identity strictly via signed token cookie (never mint users from telemetry)
+    let userEmail: string | null = null
+    let userName: string | null = null
+    try {
+      const token = req.cookies.get("preyt_token")?.value
+      const uid = extractAuthenticatedUserId(token)
+      if (uid) {
+        const verified = findRegisteredUser(uid)
+        userEmail = verified?.email || null
+        userName = verified?.full_name || null
       }
+    } catch (authErr) {
+      console.warn("[Visitor Telemetry] Token read warning:", authErr)
     }
 
     const payload = {
@@ -89,22 +85,20 @@ export async function POST(req: NextRequest) {
       user_name: userName
     }
 
-    // 1. Immediately record in persistent local/serverless visitor store
     recordLocalVisit(payload)
 
-    // 2. Forward to local PC backend
     const backendUrl = getBackendBaseUrl()
     fetch(`${backendUrl}/admin/record-visit`, {
       method: "POST",
       headers: getBackendHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(payload)
     }).catch(err => {
-      // Backend tunnel might be briefly resetting; non-blocking
       console.warn("[Visitor Telemetry] Backend bridge note:", err.message)
     })
 
     return NextResponse.json({ status: "recorded" })
-  } catch (error: any) {
-    return NextResponse.json({ status: "ignored", error: error.message }, { status: 200 })
+  } catch (error: unknown) {
+    console.error("[Visitor Telemetry] Failure:", error)
+    return NextResponse.json({ error: "Failed to record telemetry" }, { status: 500 })
   }
 }

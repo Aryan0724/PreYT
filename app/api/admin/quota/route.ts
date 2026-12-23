@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { isAuthorizedAdmin } from "@/lib/server/admin-auth"
+import { requireAdminSession } from "@/lib/server/admin-auth"
 import { getDailyQuotaStatus } from "@/lib/server/youtube-api-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized: Admin authentication required" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   const quota = getDailyQuotaStatus()

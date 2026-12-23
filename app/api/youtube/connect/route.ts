@@ -1,8 +1,24 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { requireAuthSession } from "@/lib/server/token-crypto"
+import { findRegisteredUser } from "@/lib/server/user-store"
+import { parseJsonBody } from "@/lib/server/validation"
 import { fetchProtectedYouTubeApi, YOUTUBE_COMPLIANCE_METADATA } from "@/lib/server/youtube-api-guard"
 
 export const runtime = "nodejs"
+
+const connectChannelSchema = z.object({
+  handle: z.string().trim().optional(),
+  channelUrl: z.string().trim().optional(),
+  channel: z.string().trim().optional(),
+  user_id: z.string().trim().optional(),
+  userId: z.string().trim().optional(),
+  user_email: z.string().trim().optional(),
+  email: z.string().trim().optional(),
+  user_name: z.string().trim().optional(),
+  name: z.string().trim().optional(),
+})
 
 export const RECOMMENDED_CHANNELS = [
   { handle: "@MrBeast", title: "MrBeast", category: "Entertainment", avatarUrl: "https://yt3.ggpht.com/nxYrc_1_2f77DoBadyxMTmv7ZpRZapHR5jbuYe7PlPd5cIRJxtNNEYyOC0ZsxaDyJJzXrnJiuDE=s800-c-k-c0x00ffffff-no-rj", subscriberCount: 524000000, subscriberText: "524M" },
@@ -50,10 +66,18 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ recommendations: filtered })
 }
 
-// POST: Lookup channel metadata + sync connection attribution to user in local DB
+// POST: Authenticated channel connect + sync attribution to user in DB
 export async function POST(req: NextRequest) {
+  const session = requireAuthSession(req)
+  if (!session.authenticated) {
+    return session.response
+  }
+
+  const parsed = await parseJsonBody(req, connectChannelSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json()
+    const body = parsed.data
     const rawInput = body.handle || body.channelUrl || body.channel || ""
 
     if (!rawInput) {
@@ -168,25 +192,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. User Attribution: Sync connected channel to local SQLite (backend/storage/preyt.db)
+    // 3. User Attribution: Sync connected channel ONLY for the verified caller
     try {
-      let userId = body.user_id || body.userId
-      let userEmail = body.user_email || body.email
-      let userName = body.user_name || body.name
-
-      if (!userEmail) {
-        const sessionCookie = req.cookies.get("preyt_session_data")?.value
-        if (sessionCookie) {
-          try {
-            const parsed = JSON.parse(Buffer.from(decodeURIComponent(sessionCookie), "base64").toString("utf-8"))
-            if (parsed?.user?.email) {
-              userEmail = parsed.user.email
-              userId = parsed.user.id || userId
-              userName = parsed.user.full_name || userName
-            }
-          } catch {}
-        }
-      }
+      const verifiedUser = findRegisteredUser(session.userId)
+      const userId = verifiedUser?.id || session.userId
+      const userEmail = verifiedUser?.email || body.user_email || body.email
+      const userName = verifiedUser?.full_name || body.user_name || body.name
 
       if (userEmail) {
         const backendUrl = getBackendBaseUrl()
@@ -194,7 +205,7 @@ export async function POST(req: NextRequest) {
           method: "POST",
           headers: getBackendHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
-            user_id: userId || `usr_${Date.now()}`,
+            user_id: userId,
             email: userEmail,
             full_name: userName || "Creator",
             avatar_url: channel.avatarUrl,
@@ -204,8 +215,8 @@ export async function POST(req: NextRequest) {
           console.warn("[PreYT Connect] User attribution sync warning:", err?.message)
         })
       }
-    } catch {
-      // Non-blocking
+    } catch (syncErr) {
+      console.warn("[PreYT Connect] User attribution non-fatal notice:", syncErr)
     }
 
     return NextResponse.json({

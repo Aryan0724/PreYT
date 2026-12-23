@@ -1,16 +1,81 @@
 import crypto from "crypto"
+import fs from "fs"
+import os from "os"
+import path from "path"
+import { NextResponse } from "next/server"
 
 /**
  * lib/server/token-crypto.ts
  *
  * Cryptographic security engine for PreYT.
- * Enforces cryptographic authenticity, tamper-proofing, and expiration checks on all tokens.
+ * Enforces cryptographic authenticity, tamper-proofing, revocation, and expiration checks on all tokens.
  */
 
-const JWT_SECRET =
-  process.env.JWT_SECRET_KEY ||
-  process.env.GOOGLE_CLIENT_SECRET ||
-  "preyt_local_dev_jwt_secret_key_32chars_long_2026"
+function getJwtSecret(): string {
+  const configured = (
+    process.env.JWT_SECRET_KEY ||
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.GOOGLE_CLIENT_SECRET ||
+    ""
+  ).trim()
+  if (configured) return configured
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("JWT_SECRET_KEY environment variable must be configured in production")
+  }
+  return "preyt_dev_only_ephemeral_secret_2026"
+}
+
+const REVOKED_FILE = path.join(os.tmpdir(), "preyt_revoked_tokens.json")
+let revokedCache: Map<string, number> | null = null
+
+function loadRevokedTokens(): Map<string, number> {
+  if (revokedCache) return revokedCache
+  const map = new Map<string, number>()
+  try {
+    if (fs.existsSync(REVOKED_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(REVOKED_FILE, "utf-8"))
+      if (parsed && typeof parsed === "object") {
+        const now = Date.now()
+        for (const [k, exp] of Object.entries(parsed)) {
+          if (typeof exp === "number" && exp > now) {
+            map.set(k, exp)
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("[token-crypto] Failed to load revoked token cache:", err)
+  }
+  revokedCache = map
+  return map
+}
+
+function tokenDigest(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex")
+}
+
+export function revokeSessionToken(token?: string | null, ttlMs: number = 30 * 86400 * 1000): void {
+  if (!token || typeof token !== "string" || !token.trim()) return
+  const map = loadRevokedTokens()
+  map.set(tokenDigest(token.trim()), Date.now() + ttlMs)
+  try {
+    fs.writeFileSync(REVOKED_FILE, JSON.stringify(Object.fromEntries(map.entries())), "utf-8")
+  } catch (err) {
+    console.warn("[token-crypto] Failed to persist token revocation:", err)
+  }
+}
+
+export function isTokenRevoked(token?: string | null): boolean {
+  if (!token || typeof token !== "string") return false
+  const map = loadRevokedTokens()
+  const exp = map.get(tokenDigest(token.trim()))
+  if (!exp) return false
+  if (Date.now() > exp) {
+    map.delete(tokenDigest(token.trim()))
+    return false
+  }
+  return true
+}
 
 /**
  * Creates an HMAC-SHA256 signed JWT.
@@ -27,17 +92,18 @@ export function signJwt(payload: Record<string, any>, expiresInSeconds: number =
   const encodedHeader = Buffer.from(JSON.stringify(header)).toString("base64url")
   const encodedPayload = Buffer.from(JSON.stringify(fullPayload)).toString("base64url")
   const data = `${encodedHeader}.${encodedPayload}`
-  const signature = crypto.createHmac("sha256", JWT_SECRET).update(data).digest("base64url")
+  const signature = crypto.createHmac("sha256", getJwtSecret()).update(data).digest("base64url")
 
   return `${data}.${signature}`
 }
 
 /**
  * Cryptographically verifies an HMAC-SHA256 JWT.
- * Returns payload if authentic, null if forged, tampered, or expired.
+ * Returns payload if authentic, null if forged, tampered, revoked, or expired.
  */
 export function verifyJwt(token: string): { valid: boolean; payload?: any; error?: string } {
   if (!token || typeof token !== "string") return { valid: false, error: "Empty token" }
+  if (isTokenRevoked(token)) return { valid: false, error: "Token has been revoked" }
 
   const parts = token.split(".")
   if (parts.length !== 3) return { valid: false, error: "Malformed JWT structure" }
@@ -46,7 +112,7 @@ export function verifyJwt(token: string): { valid: boolean; payload?: any; error
   const data = `${headerB64}.${payloadB64}`
 
   // 1. Verify cryptographic HMAC-SHA256 signature
-  const expectedSig = crypto.createHmac("sha256", JWT_SECRET).update(data).digest("base64url")
+  const expectedSig = crypto.createHmac("sha256", getJwtSecret()).update(data).digest("base64url")
   const sigBuf = Buffer.from(signature)
   const expectedBuf = Buffer.from(expectedSig)
 
@@ -63,7 +129,8 @@ export function verifyJwt(token: string): { valid: boolean; payload?: any; error
       }
     }
     return { valid: true, payload }
-  } catch {
+  } catch (err) {
+    console.warn("[token-crypto] Malformed JWT payload:", err)
     return { valid: false, error: "Malformed JWT payload" }
   }
 }
@@ -74,17 +141,20 @@ export function verifyJwt(token: string): { valid: boolean; payload?: any; error
  */
 export function signSessionToken(userId: string, timestamp: number = Date.now()): string {
   const message = `${userId}:${timestamp}`
-  const signature = crypto.createHmac("sha256", JWT_SECRET).update(message).digest("hex").slice(0, 16)
+  const signature = crypto.createHmac("sha256", getJwtSecret()).update(message).digest("hex").slice(0, 16)
   return `preyt_sig_${userId}_${timestamp}_${signature}`
 }
 
 /**
  * Cryptographically verifies a signed session token.
- * Rejects forged user IDs, forged timestamps, expired tokens (> 30 days), and forged signatures.
+ * Rejects forged user IDs, forged timestamps, revoked tokens, expired tokens (> 30 days), and forged signatures.
  */
 export function verifySessionToken(token: string): { valid: boolean; userId?: string; error?: string } {
   if (!token || typeof token !== "string" || !token.startsWith("preyt_sig_")) {
     return { valid: false, error: "Not a signed session token" }
+  }
+  if (isTokenRevoked(token)) {
+    return { valid: false, error: "Session token has been revoked" }
   }
 
   const parts = token.split("_")
@@ -106,7 +176,7 @@ export function verifySessionToken(token: string): { valid: boolean; userId?: st
   if (ts > now + 300000) return { valid: false, error: "Future dated token" }
 
   const expectedSig = crypto
-    .createHmac("sha256", JWT_SECRET)
+    .createHmac("sha256", getJwtSecret())
     .update(`${userId}:${ts}`)
     .digest("hex")
     .slice(0, 16)
@@ -123,13 +193,14 @@ export function verifySessionToken(token: string): { valid: boolean; userId?: st
 
 /**
  * Extracts and cryptographically verifies the authenticated userId from token and optional session data.
- * Rejects forged tokens and invalid signatures.
+ * Rejects forged, expired, or revoked tokens.
  */
 export function extractAuthenticatedUserId(
   token?: string | null,
   sessionDataCookie?: string | null
 ): string | null {
   if (!token || typeof token !== "string") return null
+  if (isTokenRevoked(token)) return null
 
   // 1. JWT Verification
   if (token.split(".").length === 3) {
@@ -137,6 +208,7 @@ export function extractAuthenticatedUserId(
     if (verified.valid && verified.payload?.sub) {
       return String(verified.payload.sub)
     }
+    return null
   }
 
   // 2. Cryptographic Session Token Verification
@@ -145,16 +217,19 @@ export function extractAuthenticatedUserId(
     if (verified.valid && verified.userId) {
       return verified.userId
     }
+    return null
   }
 
   // 3. Google OAuth Bearer / PreYT Google Token with Session Data
-  if (sessionDataCookie) {
+  if (token.startsWith("ya29.") && sessionDataCookie) {
     try {
       const decoded = JSON.parse(Buffer.from(decodeURIComponent(sessionDataCookie), "base64").toString("utf-8"))
       if (decoded?.user?.id) {
         return String(decoded.user.id)
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn("[token-crypto] Session data cookie decode error:", err)
+    }
   }
 
   // 4. Structured Fallback Token (preyt_tok_usr_..._timestamp)
@@ -176,6 +251,7 @@ export function extractAuthenticatedUserId(
  */
 export function verifyAnyPreytToken(token?: string | null): boolean {
   if (!token || typeof token !== "string" || token.length < 15) return false
+  if (isTokenRevoked(token)) return false
 
   // 1. Google OAuth Bearer Token
   if (token.startsWith("ya29.") && token.length >= 40) {
@@ -206,4 +282,41 @@ export function verifyAnyPreytToken(token?: string | null): boolean {
   }
 
   return false
+}
+
+export function extractBearerOrCookieToken(req: Request): string {
+  const authHeader = req.headers.get("authorization") || ""
+  if (authHeader.toLowerCase().startsWith("bearer ")) {
+    return authHeader.slice(7).trim()
+  }
+  const cookieHeader = req.headers.get("cookie") || ""
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=")
+    if (idx <= 0) continue
+    if (part.slice(0, idx).trim() === "preyt_token") {
+      try {
+        return decodeURIComponent(part.slice(idx + 1).trim())
+      } catch {
+        return part.slice(idx + 1).trim()
+      }
+    }
+  }
+  return ""
+}
+
+export function requireAuthSession(req: Request):
+  | { authenticated: true; token: string; userId: string }
+  | { authenticated: false; response: NextResponse } {
+  const token = extractBearerOrCookieToken(req)
+  const userId = extractAuthenticatedUserId(token)
+  if (!token || !userId || isTokenRevoked(token)) {
+    return {
+      authenticated: false,
+      response: NextResponse.json(
+        { error: "Authentication required or session expired." },
+        { status: 401 }
+      ),
+    }
+  }
+  return { authenticated: true, token, userId }
 }

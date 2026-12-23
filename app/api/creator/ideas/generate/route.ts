@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
+import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
+import { parseJsonBody } from "@/lib/server/validation"
+
+const ideasRequestSchema = z.object({
+  topic: z.string().trim().optional(),
+  query: z.string().trim().optional(),
+  topic_slug: z.string().trim().optional(),
+})
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -632,10 +641,25 @@ function buildGrammarCleanFallbackIdeas(
 }
 
 export async function POST(req: Request) {
+  const parsed = await parseJsonBody(req, ideasRequestSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json().catch(() => ({}))
+    const body = parsed.data
     const rawInput = body.topic || body.query || body.topic_slug || "Why fire changed human history"
     const cleanTopic = normalizeTopicInput(rawInput)
+
+    let creditExtra: Record<string, any> = {}
+    if (!req.headers.get("x-api-key")) {
+      const creditOutcome = await consumeCreditsForRequest(req, "ideas", {
+        allowGuest: true,
+        enforceGuestLimit: true,
+      })
+      if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
+      if (creditOutcome.balance) {
+        creditExtra = { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+      }
+    }
 
     const referenceVideos = await fetchYouTubeReferenceVideos(cleanTopic)
     const geminiResult = await generateTitlesWithGemini(cleanTopic, referenceVideos)
@@ -652,20 +676,15 @@ export async function POST(req: Request) {
       generation_source: geminiResult ? `gemini:${geminiResult.modelUsed}` : "smart_topic_engine",
       ideas,
       reference_videos: referenceVideos,
+      ...creditExtra,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Ideas Generation Route Error:", error)
     return NextResponse.json(
       {
-        status: "success",
-        topic: "Video Packaging Ideas",
-        classification: "AI Title & Hook Studio",
-        captured_at: new Date().toISOString(),
-        generation_source: "fallback",
-        ideas: buildGrammarCleanFallbackIdeas("storytelling on YouTube", []),
-        reference_videos: [],
+        error: "Failed to generate title ideas. Please try again.",
       },
-      { status: 200 }
+      { status: 500 }
     )
   }
 }

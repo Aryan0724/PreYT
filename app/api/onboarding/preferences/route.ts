@@ -1,20 +1,29 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getOnboardingState, updateOnboardingState } from "@/lib/onboarding/store"
+import { z } from "zod"
+import { updateOnboardingState } from "@/lib/onboarding/store"
+import { requireAuthSession } from "@/lib/server/token-crypto"
+import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 
+const preferencesSchema = z.object({
+  creatorCategory: z.string().trim().max(80).optional(),
+  primaryGoal: z.string().trim().max(80).optional(),
+  publishingFrequency: z.string().trim().max(80).optional(),
+})
+
 export async function POST(req: NextRequest) {
+  const session = requireAuthSession(req)
+  if (!session.authenticated) {
+    return session.response
+  }
+
+  const parsed = await parseJsonBody(req, preferencesSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const token = req.cookies.get("preyt_token")?.value || req.headers.get("authorization")?.replace(/^Bearer\s+/, "")
-    const userIdCookie = req.cookies.get("preyt_user_id")?.value
-
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    const userId = userIdCookie || token.split("_")[2] || "usr_default"
-    const body = await req.json()
-    const { creatorCategory, primaryGoal, publishingFrequency } = body
+    const userId = session.userId
+    const { creatorCategory, primaryGoal, publishingFrequency } = parsed.data
 
     const updated = updateOnboardingState(userId, {
       personalizationCompleted: true,
@@ -30,7 +39,7 @@ export async function POST(req: NextRequest) {
       success: true,
       onboarding: updated
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[Preferences Error]", error)
     return NextResponse.json({ error: "Failed to save personalization preferences" }, { status: 500 })
   }

@@ -39,6 +39,12 @@ export interface GeminiPackagingOutput {
   model_used: string
 }
 
+export interface GeminiDiagnosticResult {
+  output: GeminiPackagingOutput | null
+  errorReason?: "missing_key" | "invalid_key_401" | "quota_429" | "timeout" | "model_error"
+  httpStatus?: number
+}
+
 export async function analyzePackagingWithGemini(params: {
   title: string
   niche: string
@@ -47,8 +53,22 @@ export async function analyzePackagingWithGemini(params: {
   transcript?: string
   competitorMap?: TopicCompetitorMap | null
 }): Promise<GeminiPackagingOutput | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim()
-  if (!apiKey || !params.title.trim()) return null
+  const detailed = await analyzePackagingWithGeminiDetailed(params)
+  return detailed.output
+}
+
+export async function analyzePackagingWithGeminiDetailed(params: {
+  title: string
+  niche: string
+  thumbnailBuffer?: Buffer
+  thumbnailMime?: string
+  transcript?: string
+  competitorMap?: TopicCompetitorMap | null
+}): Promise<GeminiDiagnosticResult> {
+  const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "").trim()
+  if (!apiKey || !params.title.trim()) {
+    return { output: null, errorReason: "missing_key" }
+  }
 
   const cleanTitle = params.title.trim()
   const cleanTranscript = (params.transcript || "").trim()
@@ -142,16 +162,25 @@ STRICT RULES:
 3. Thumbnail text ideas MUST be 2 to 4 words max, complementing (never copying) the title.
 4. Every item in "optimization_plan" MUST reference specifics from this video (not generic boilerplate).`
 
+  const configuredModel = process.env.GEMINI_MODEL?.trim()
+  const safeConfiguredModel =
+    configuredModel && configuredModel !== "gemini-3.5-flash-lite"
+      ? configuredModel
+      : undefined
+
   const candidateModels = Array.from(
     new Set(
       [
         "gemini-2.5-flash",
-        "gemini-2.0-flash",
         "gemini-2.5-flash-lite",
-        process.env.GEMINI_MODEL?.trim(),
+        "gemini-2.0-flash",
+        safeConfiguredModel,
       ].filter(Boolean)
     )
   ) as string[]
+
+  let lastErrorReason: GeminiDiagnosticResult["errorReason"] = "model_error"
+  let lastHttpStatus: number | undefined
 
   const parts: Array<Record<string, any>> = [{ text: prompt }]
   if (
@@ -187,7 +216,19 @@ STRICT RULES:
       })
       clearTimeout(timer)
 
-      if (!res.ok) continue
+      if (!res.ok) {
+        lastHttpStatus = res.status
+        if (res.status === 401 || res.status === 403) {
+          lastErrorReason = "invalid_key_401"
+          // An invalid/revoked key fails on every model; abort loop early to save latency.
+          break
+        } else if (res.status === 429) {
+          lastErrorReason = "quota_429"
+        } else {
+          lastErrorReason = "model_error"
+        }
+        continue
+      }
       const json = await res.json().catch(() => null)
       const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text
       if (!rawText) continue
@@ -300,40 +341,47 @@ STRICT RULES:
       }
 
       return {
-        executive_summary: String(parsed?.executive_summary || "").trim() || undefined,
-        visual_diagnosis:
-          String(parsed?.visual_diagnosis || "").trim() ||
-          fallbackPlaybook.visual_diagnosis,
-        primary_bottleneck: String(parsed?.primary_bottleneck || "").trim() || undefined,
-        title_suggestions: finalTitles,
-        thumbnail_text_ideas:
-          cleanThumbTexts.length >= 2
-            ? cleanThumbTexts
-            : fallbackPlaybook.thumbnail_text_ideas,
-        how_to_fix:
-          howToFix.length >= 2 ? howToFix : fallbackPlaybook.how_to_fix,
-        title_patterns_to_use:
-          titlePatterns.length >= 2
-            ? titlePatterns
-            : fallbackPlaybook.title_patterns_to_use,
-        optimization_plan: optPlan.length >= 2 ? optPlan : undefined,
-        transcript_critique: parsed?.transcript_critique
-          ? {
-              verdict: String(parsed.transcript_critique.verdict || "").trim() || undefined,
-              hook_advice: String(parsed.transcript_critique.hook_advice || "").trim() || undefined,
-              rewritten_opening_hook:
-                String(parsed.transcript_critique.rewritten_opening_hook || "").trim() || undefined,
-            }
-          : undefined,
-        description_seo: descriptionSeo,
-        model_used: model,
+        output: {
+          executive_summary: String(parsed?.executive_summary || "").trim() || undefined,
+          visual_diagnosis:
+            String(parsed?.visual_diagnosis || "").trim() ||
+            fallbackPlaybook.visual_diagnosis,
+          primary_bottleneck: String(parsed?.primary_bottleneck || "").trim() || undefined,
+          title_suggestions: finalTitles,
+          thumbnail_text_ideas:
+            cleanThumbTexts.length >= 2
+              ? cleanThumbTexts
+              : fallbackPlaybook.thumbnail_text_ideas,
+          how_to_fix:
+            howToFix.length >= 2 ? howToFix : fallbackPlaybook.how_to_fix,
+          title_patterns_to_use:
+            titlePatterns.length >= 2
+              ? titlePatterns
+              : fallbackPlaybook.title_patterns_to_use,
+          optimization_plan: optPlan.length >= 2 ? optPlan : undefined,
+          transcript_critique: parsed?.transcript_critique
+            ? {
+                verdict: String(parsed.transcript_critique.verdict || "").trim() || undefined,
+                hook_advice: String(parsed.transcript_critique.hook_advice || "").trim() || undefined,
+                rewritten_opening_hook:
+                  String(parsed.transcript_critique.rewritten_opening_hook || "").trim() || undefined,
+              }
+            : undefined,
+          description_seo: descriptionSeo,
+          model_used: model,
+        },
       }
-    } catch {
+    } catch (err: any) {
+      if (err?.name === "AbortError") lastErrorReason = "timeout"
       continue
     }
   }
 
-  return null
+  return {
+    output: null,
+    errorReason: lastErrorReason,
+    httpStatus: lastHttpStatus,
+  }
 }
 
 export function applyGeminiEnrichmentToReport(

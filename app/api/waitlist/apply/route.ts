@@ -1,10 +1,25 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { parseJsonBody } from "@/lib/server/validation"
+
+const waitlistSchema = z.object({
+  fullName: z.string().trim().min(1, "Full name is required.").max(120),
+  email: z.string().trim().email("Valid email is required."),
+  youtubeChannel: z.string().trim().min(1, "YouTube channel is required.").max(160),
+  niche: z.string().trim().max(80).optional(),
+  country: z.string().trim().max(80).optional(),
+  subscriberCount: z.union([z.string(), z.number()]).optional(),
+  whyJoin: z.string().trim().min(1, "Please tell us why you're joining.").max(1500),
+  consentPublicShowcase: z.boolean().optional(),
+})
 
 export async function POST(req: Request) {
+  const parsed = await parseJsonBody(req, waitlistSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
     const backendUrl = getBackendBaseUrl()
-    const body = await req.json()
     const {
       fullName,
       email,
@@ -14,11 +29,7 @@ export async function POST(req: Request) {
       subscriberCount,
       whyJoin,
       consentPublicShowcase,
-    } = body
-
-    if (!fullName?.trim() || !email?.trim() || !youtubeChannel?.trim() || !whyJoin?.trim()) {
-      return NextResponse.json({ error: "Missing required fields." }, { status: 400 })
-    }
+    } = parsed.data
 
     const payload = {
       full_name: fullName.trim(),

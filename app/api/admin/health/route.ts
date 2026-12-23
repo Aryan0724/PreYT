@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import fs from "fs"
 import path from "path"
-import { isAuthorizedAdmin } from "@/lib/server/admin-auth"
+import { requireAdminSession } from "@/lib/server/admin-auth"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { getCmsStorageMetadata } from "@/lib/server/cms-store"
 import { getAllFeedback } from "@/lib/server/feedback-store"
@@ -73,7 +73,9 @@ async function probePythonBackend() {
           error: null,
         }
       }
-    } catch {}
+    } catch (err) {
+      console.warn(`[admin/health] Probe timeout/unreachable for ${baseUrl}:`, err instanceof Error ? err.message : err)
+    }
   }
 
   return {
@@ -87,14 +89,13 @@ async function probePythonBackend() {
 }
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
-  const [backendProbe, quota] = await Promise.all([
-    probePythonBackend(),
-    Promise.resolve(getDailyQuotaStatus()),
-  ])
+  const backendProbe = await probePythonBackend()
+  const quota = getDailyQuotaStatus()
 
   const backendUrl = backendProbe.url
 

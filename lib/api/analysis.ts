@@ -135,11 +135,11 @@ export function savePersistedAuditRecord(result: AnalysisResult, explicitUserId?
   try {
     const userId = explicitUserId || getActiveUserId()
     const storageKey = `preyt_audits_${userId}`
-    const score = Number(result.predictions?.score ?? result.predictions?.ctr ?? 70)
+    const score = Number(result.data?.score ?? 70)
     
     const record: PersistedAuditRecord = {
       id: result.metadata?.analysis_id || `audit_${Date.now()}`,
-      title: result.metadata?.video_title || "Untitled Video Package",
+      title: result.metadata?.title || "Untitled Video Package",
       score: Math.round(score),
       tier: score >= 85 ? "S" : score >= 75 ? "A" : score >= 60 ? "B" : "C",
       timestamp: Date.now(),
@@ -156,9 +156,11 @@ export function savePersistedAuditRecord(result: AnalysisResult, explicitUserId?
     // 2. Server-side persistence via authenticated history API (fire & forget)
     fetch("/api/creator/history", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
       body: JSON.stringify(record)
-    }).catch(() => {})
+    }).catch((err) => {
+      console.warn("Server history save skipped:", err)
+    })
   } catch (e) {
     console.warn("Could not save audit to storage:", e)
   }
@@ -176,6 +178,7 @@ export function getPersistedAudits(explicitUserId?: string): PersistedAuditRecor
     }
     return []
   } catch (e) {
+    console.warn("Could not read persisted audits:", e)
     return []
   }
 }
@@ -184,7 +187,9 @@ export async function fetchServerAudits(explicitUserId?: string): Promise<Persis
   if (typeof window === "undefined") return []
   try {
     const userId = explicitUserId || getActiveUserId()
-    const res = await fetch("/api/creator/history?limit=10")
+    const res = await fetch("/api/creator/history?limit=10", {
+      headers: getAuthHeaders(),
+    })
     if (res.ok) {
       const data = await res.json()
       if (data.success && Array.isArray(data.audits)) {
@@ -193,6 +198,8 @@ export async function fetchServerAudits(explicitUserId?: string): Promise<Persis
         return data.audits
       }
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn("Server audit history unavailable, using local cache:", err)
+  }
   return getPersistedAudits(explicitUserId)
 }

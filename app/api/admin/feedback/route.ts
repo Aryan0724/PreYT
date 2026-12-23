@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { isAuthorizedAdmin } from "@/lib/server/admin-auth"
+import { z } from "zod"
+import { requireAdminSession } from "@/lib/server/admin-auth"
+import { parseJsonBody } from "@/lib/server/validation"
 import {
   deleteFeedbackById,
   getAllFeedback,
@@ -11,9 +13,16 @@ import {
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
+const patchFeedbackSchema = z.object({
+  id: z.string().trim().min(1, "Missing feedback ID"),
+  status: z.enum(["new", "reviewed", "resolved"]).optional(),
+  admin_notes: z.string().max(2000).optional(),
+})
+
 export async function GET(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   const items = getAllFeedback()
@@ -25,32 +34,32 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
+  const parsed = await parseJsonBody(req, patchFeedbackSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json().catch(() => ({}))
-    const { id, status, admin_notes } = body
-
-    if (!id) {
-      return NextResponse.json({ error: "Missing feedback ID" }, { status: 400 })
-    }
-
+    const { id, status, admin_notes } = parsed.data
     const updated = updateFeedbackEntry(id, { status, admin_notes })
     if (!updated) {
       return NextResponse.json({ error: "Feedback item not found" }, { status: 404 })
     }
 
     return NextResponse.json({ success: true, feedback: updated })
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to update feedback"
+    return NextResponse.json({ success: false, error: msg }, { status: 500 })
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   const { searchParams } = new URL(req.url)

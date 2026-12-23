@@ -2,10 +2,16 @@ import { NextResponse } from "next/server"
 import { recordAnalysisSuccess, recordAnalysisFailure } from "@/lib/analysis-telemetry"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { generateResilientPackageAnalysis } from "@/lib/analysis-resilient"
+import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
+import { requireAuthSession } from "@/lib/server/token-crypto"
 
 export const runtime = "nodejs"
 
 export async function POST(req: Request) {
+  const session = requireAuthSession(req)
+  if (!session.authenticated) {
+    return session.response
+  }
   const startTime = Date.now()
   let formData: FormData | null = null
 
@@ -69,6 +75,14 @@ export async function POST(req: Request) {
     )
   }
 
+  const creditCheck = await consumeCreditsForRequest(req, "compare", {
+    allowGuest: true,
+    enforceGuestLimit: true,
+  })
+  if (!creditCheck.ok) {
+    return creditErrorResponse(creditCheck)
+  }
+
   // 2. Evaluate all variants using the resilient analysis engine
   try {
     const evaluatedVariants: any[] = []
@@ -126,7 +140,10 @@ export async function POST(req: Request) {
       estimated_ctr_lift: ctrDelta > 0 ? `+${ctrDelta}%` : "+0.5%",
       recommendation: `Variant ${winner.variant_index + 1} outperforms runner-up with higher visual glanceability and stronger title hook psychology.`,
       all_variants: evaluatedVariants,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      ...(creditCheck.balance
+        ? { _credits: creditCheck.balance, charged_credits: creditCheck.chargedCredits }
+        : {}),
     }
 
     const latency = Date.now() - startTime

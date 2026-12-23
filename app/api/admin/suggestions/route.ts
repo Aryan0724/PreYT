@@ -1,14 +1,26 @@
 import { NextRequest, NextResponse } from "next/server"
-import { isAuthorizedAdmin } from "@/lib/server/admin-auth"
+import { z } from "zod"
+import { requireAdminSession } from "@/lib/server/admin-auth"
+import { parseJsonBody } from "@/lib/server/validation"
 import { getAllSuggestions, saveAllSuggestions } from "@/lib/suggestions-data"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
+const patchSuggestionSchema = z.object({
+  id: z.string().trim().min(1, "Missing suggestion ID"),
+  status: z.enum(["under_review", "planned", "in_progress", "completed", "rejected"]).optional(),
+  admin_notes: z.string().max(2000).optional(),
+  is_featured: z.boolean().optional(),
+  upvotes: z.number().int().min(0).optional(),
+  downvotes: z.number().int().min(0).optional(),
+})
+
 // GET: Admin suggestions view
 export async function GET(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   const items = getAllSuggestions()
@@ -20,17 +32,16 @@ export async function GET(req: NextRequest) {
 
 // PATCH: Update status, admin notes, upvotes/downvotes, or pin/feature
 export async function PATCH(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
-  try {
-    const body = await req.json().catch(() => ({}))
-    const { id, status, admin_notes, is_featured, upvotes, downvotes } = body
+  const parsed = await parseJsonBody(req, patchSuggestionSchema)
+  if (!parsed.ok) return parsed.response
 
-    if (!id) {
-      return NextResponse.json({ error: "Missing suggestion ID" }, { status: 400 })
-    }
+  try {
+    const { id, status, admin_notes, is_featured, upvotes, downvotes } = parsed.data
 
     const items = getAllSuggestions()
     const target = items.find(s => s.id === id)
@@ -65,15 +76,17 @@ export async function PATCH(req: NextRequest) {
       suggestion: target,
       message: `Suggestion "${target.title}" updated successfully.`
     })
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to update suggestion"
+    return NextResponse.json({ success: false, error: msg }, { status: 500 })
   }
 }
 
 // DELETE: Remove a suggestion or clear all
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   try {

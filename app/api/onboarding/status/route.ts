@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getOnboardingState, updateOnboardingState, OnboardingState } from "@/lib/onboarding/store"
-import { extractAuthenticatedUserId } from "@/lib/server/token-crypto"
+import { extractAuthenticatedUserId, requireAuthSession } from "@/lib/server/token-crypto"
+import { parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+
+const onboardingStatusSchema = z.object({
+  action: z.enum(["skip", "step", "complete"]).optional(),
+  step: z.number().int().min(0).max(20).optional(),
+  objective: z.enum(["improve_video", "find_ideas", "understand_channel"]).optional(),
+  selected_objective: z.enum(["improve_video", "find_ideas", "understand_channel"]).optional(),
+  preferences: z.record(z.string(), z.unknown()).optional(),
+}).passthrough()
 
 function extractUserId(req: NextRequest): string {
   const token = req.cookies.get("preyt_token")?.value || req.headers.get("authorization")?.replace(/^Bearer\s+/, "")
@@ -51,14 +61,17 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const token = req.cookies.get("preyt_token")?.value || req.headers.get("authorization")?.replace(/^Bearer\s+/, "")
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+  const session = requireAuthSession(req)
+  if (!session.authenticated) {
+    return session.response
+  }
 
-    const userId = extractUserId(req)
-    const body = await req.json()
+  const parsed = await parseJsonBody(req, onboardingStatusSchema)
+  if (!parsed.ok) return parsed.response
+
+  try {
+    const userId = session.userId || extractUserId(req)
+    const body = parsed.data
     const { action, step, preferences } = body
     const objective = body.objective || body.selected_objective
 
@@ -80,10 +93,10 @@ export async function POST(req: NextRequest) {
         onboarding_completed: true,
         onboarding_completed_at: new Date().toISOString(),
         personalizationCompleted: true,
-        preferences: preferences || undefined
+        preferences: (preferences as OnboardingState["preferences"]) || undefined
       }
     } else {
-      updates = body
+      updates = body as Partial<OnboardingState>
     }
 
     const updated = updateOnboardingState(userId, updates)
@@ -93,14 +106,10 @@ export async function POST(req: NextRequest) {
       state: updated
     })
     if (action === "skip" || action === "complete") {
-      res.cookies.set("preyt_onboarding_done", "1", {
-        path: "/",
-        maxAge: 31536000,
-        sameSite: "lax",
-      })
+      res.cookies.set("preyt_onboarding_done", "1", safeCookieOptions(31536000))
     }
     return res
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[Onboarding Update Error]", error)
     return NextResponse.json({ error: "Failed to update onboarding state" }, { status: 500 })
   }

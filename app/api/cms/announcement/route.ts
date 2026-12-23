@@ -10,7 +10,8 @@ export async function GET() {
       { announcement: store.announcement },
       { headers: { "Cache-Control": "no-store, max-age=0" } }
     )
-  } catch {
-    return NextResponse.json({ announcement: null }, { status: 200 })
+  } catch (err) {
+    console.error("[cms/announcement] Failed reading CMS announcement:", err)
+    return NextResponse.json({ error: "Failed to load announcement." }, { status: 500 })
   }
 }

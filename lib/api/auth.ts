@@ -92,7 +92,7 @@ export function getStoredSession(): AuthSession | null {
           access_token: token,
           refresh_token: token,
           user: syntheticUser,
-          workspace: { id: "default", name: "Creator Studio", slug: "default", plan_tier: "pro", role: "owner" }
+          workspace: { id: "default", name: "Creator Studio", slug: "default", plan_tier: "free", role: "owner" }
         }
         storeSession(syntheticSession)
         return syntheticSession
@@ -114,9 +114,47 @@ export function getStoredSession(): AuthSession | null {
       user,
       workspace: wsJson
         ? JSON.parse(wsJson)
-        : { id: "default", name: `${user.full_name}'s Workspace`, slug: "default", plan_tier: "pro", role: "owner" }
+        : { id: "default", name: `${user.full_name}'s Workspace`, slug: "default", plan_tier: "free", role: "owner" }
     }
   } catch {
+    return null
+  }
+}
+
+export async function hydrateSessionFromProfile(): Promise<AuthSession | null> {
+  if (typeof window === "undefined") return null
+  try {
+    const res = await fetch("/api/creator/profile", {
+      credentials: "include",
+      cache: "no-store",
+    })
+    if (!res.ok) return null
+    const data = await res.json().catch(() => null)
+    const p = data?.profile
+    if (!p?.id || !p?.email) return null
+    const hydrated: AuthSession = {
+      access_token: "cookie_session",
+      refresh_token: "",
+      user: {
+        id: String(p.id),
+        email: String(p.email),
+        full_name: String(p.full_name || "Creator"),
+        avatar_url: p.avatar_url || "",
+        is_verified: true,
+        youtube_channel: p.connected_channel || undefined,
+      },
+      workspace: {
+        id: `ws_${p.id}`,
+        name: p.connected_channel?.name ? `${p.connected_channel.name} Studio` : `${p.full_name || "Creator"}'s Workspace`,
+        slug: "default",
+        plan_tier: p.plan_tier || "free",
+        role: "owner",
+      },
+    }
+    storeSession(hydrated)
+    return hydrated
+  } catch (err) {
+    console.warn("[Auth] Cookie session hydration error:", err)
     return null
   }
 }
@@ -133,16 +171,6 @@ export function storeSession(session: AuthSession): void {
   }
   if (session.user.youtube_channel) {
     localStorage.setItem(ACTIVE_CHANNEL_KEY, JSON.stringify(session.user.youtube_channel))
-  }
-
-  // Also set cookie for server-side route awareness
-  try {
-    document.cookie = `preyt_token=${session.access_token}; path=/; max-age=2592000; SameSite=Lax`
-    if (session.user.youtube_channel?.handle) {
-      document.cookie = `preyt_yt_channel=${encodeURIComponent(session.user.youtube_channel.handle)}; path=/; max-age=2592000; SameSite=Lax`
-    }
-  } catch {
-    // Ignore cookie errors in non-standard environments
   }
 }
 
@@ -391,8 +419,8 @@ export async function logoutUser(redirect = true): Promise<void> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: session?.refresh_token || "" })
     })
-  } catch {
-    // Non-blocking best-effort remote revocation
+  } catch (err) {
+    console.warn("[Auth] Logout request notice:", err instanceof Error ? err.message : err)
   }
 
   clearSession()

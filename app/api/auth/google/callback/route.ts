@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { google } from "googleapis"
-import { recordUserSignup } from "@/lib/server/user-store"
+import {
+  findRegisteredUser,
+  recordUserSignup,
+  type RegisteredUserRecord,
+} from "@/lib/server/user-store"
+import { signJwt } from "@/lib/server/token-crypto"
+import { safeCookieOptions, safeRelativeRedirect } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -22,14 +28,12 @@ export async function GET(req: NextRequest) {
   if (stateParam) {
     try {
       const parsed = JSON.parse(Buffer.from(stateParam, "base64").toString("utf-8"))
-      if (parsed.redirect && typeof parsed.redirect === "string" && parsed.redirect.startsWith("/")) {
-        redirectTarget = parsed.redirect
-      }
-      if (typeof parsed.scope === "string") {
+      redirectTarget = safeRelativeRedirect(parsed?.redirect, "/dashboard")
+      if (parsed?.scope === "youtube" || parsed?.scope === "login") {
         requestedScope = parsed.scope
       }
-    } catch {
-      // Default to /dashboard
+    } catch (parseErr) {
+      console.warn("[PreYT Google Callback] Invalid OAuth state:", parseErr)
     }
   }
 
@@ -54,14 +58,24 @@ export async function GET(req: NextRequest) {
     const { tokens } = await oauth2Client.getToken(code)
     oauth2Client.setCredentials(tokens)
 
-    // 1. Fetch user profile from Google OAuth
+    // 1. Fetch user profile from Google OAuth and verify email ownership
     const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client })
     const { data: profile } = await oauth2.userinfo.get()
 
-    const email = profile.email || "creator@youtube.com"
+    if (!profile.email || profile.verified_email === false) {
+      return NextResponse.redirect(`${baseUrl}/login?error=${encodeURIComponent("Google account email is not verified.")}`)
+    }
+
+    const email = profile.email.toLowerCase().trim()
     const fullName = profile.name || "YouTube Creator"
     const avatarUrl = profile.picture || ""
     const googleId = profile.id || `gid_${Date.now()}`
+
+    // Prevent account-linking hijacking if an existing Google account ID differs
+    const existingByEmail = findRegisteredUser(email)
+    if (existingByEmail?.google_id && existingByEmail.google_id !== googleId) {
+      return NextResponse.redirect(`${baseUrl}/login?error=${encodeURIComponent("Account identity mismatch for this email.")}`)
+    }
 
     // 2. Fetch authenticated YouTube Channel(s) owned by this Google account
     let connectedChannel: any = null
@@ -101,13 +115,14 @@ export async function GET(req: NextRequest) {
     // 3. Assemble User & Workspace Session
     const userId = `usr_g_${googleId.slice(0, 12)}`
     let isNewUser = false
+    let savedRecord: RegisteredUserRecord | null = null
 
     // Guaranteed persistent user registration across file store & backend database
     try {
       const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || host
       const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
 
-      const savedRecord = await recordUserSignup({
+      savedRecord = await recordUserSignup({
         id: userId,
         email: email,
         full_name: fullName,
@@ -123,47 +138,25 @@ export async function GET(req: NextRequest) {
       console.warn("[PreYT Google Callback] User sync notice:", syncErr?.message)
     }
 
-    const sessionData = {
-      access_token: tokens.access_token || `preyt_g_${userId}_${Date.now()}`,
-      refresh_token: tokens.refresh_token || `preyt_ref_g_${userId}`,
-      token_type: "bearer",
-      expires_in: tokens.expiry_date ? Math.floor((tokens.expiry_date - Date.now()) / 1000) : 3600,
-      user: {
-        id: userId,
-        email: email,
-        full_name: fullName,
-        avatar_url: avatarUrl,
-        is_verified: true,
-        isNew: isNewUser,
-        youtube_channel: connectedChannel || undefined,
-        available_channels: availableChannels.length > 0 ? availableChannels : undefined
-      },
-      workspace: {
-        id: `ws_${userId}`,
-        name: connectedChannel ? `${connectedChannel.title} Studio` : `${fullName}'s Workspace`,
-        slug: `${(connectedChannel?.handle || fullName).replace(/^@/, "").toLowerCase().replace(/[^a-z0-9]/g, "-")}-workspace`,
-        plan_tier: "pro",
-        role: "owner"
-      }
-    }
+    const resolvedUserId = savedRecord?.id || userId
+    const signedJwt = signJwt({ sub: resolvedUserId, email, is_new: isNewUser })
 
-    const encodedSession = Buffer.from(JSON.stringify(sessionData)).toString("base64")
-
-    // Send signed-in creators directly into the Studio dashboard (never loop them through blocking onboarding popups)
+    // Send signed-in creators directly into the Studio dashboard
     let targetUrl = `${baseUrl}${redirectTarget === "/onboarding" ? "/dashboard" : redirectTarget}`
+    const sepAuth = targetUrl.includes("?") ? "&" : "?"
+    targetUrl = `${targetUrl}${sepAuth}auth=google`
     if (requestedScope === "youtube") {
-      const sep = targetUrl.includes("?") ? "&" : "?"
       targetUrl = youtubeConnectError
-        ? `${targetUrl}${sep}yt_error=${encodeURIComponent(youtubeConnectError)}`
-        : `${targetUrl}${sep}yt_connected=1`
+        ? `${targetUrl}&yt_error=${encodeURIComponent(youtubeConnectError)}`
+        : `${targetUrl}&yt_connected=1`
     }
 
     const res = NextResponse.redirect(targetUrl)
-    res.cookies.set("preyt_token", sessionData.access_token, { path: "/", maxAge: 2592000, sameSite: "lax" })
-    res.cookies.set("preyt_session_data", encodedSession, { path: "/", maxAge: 2592000, sameSite: "lax" })
-    res.cookies.set("preyt_onboarding_done", "1", { path: "/", maxAge: 31536000, sameSite: "lax" })
+    res.cookies.set("preyt_token", signedJwt, safeCookieOptions(2592000))
+    res.cookies.set("preyt_user_id", resolvedUserId, safeCookieOptions(2592000))
+    res.cookies.set("preyt_onboarding_done", "1", safeCookieOptions(31536000))
     if (connectedChannel?.handle) {
-      res.cookies.set("preyt_yt_channel", encodeURIComponent(connectedChannel.handle), { path: "/", maxAge: 2592000, sameSite: "lax" })
+      res.cookies.set("preyt_yt_channel", encodeURIComponent(connectedChannel.handle), safeCookieOptions(2592000))
     }
     return res
   } catch (err: any) {

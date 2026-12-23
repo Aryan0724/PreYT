@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { sendEmail, getEmailTemplate } from "@/lib/mailer"
+import { parseJsonBody } from "@/lib/server/validation"
 import { addNewsletterSubscriber } from "@/lib/server/newsletter-store"
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "aryantiwari@integralgroups.in"
@@ -285,25 +287,29 @@ function buildNewsletterWelcome(source: string) {
 
 /* ------------------------------------------------------------------ */
 
+const captureEmailSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address."),
+  source: z.string().trim().max(120).optional(),
+  imageTitle: z.string().trim().max(200).optional(),
+  imageUrl: z.string().trim().optional(),
+  kind: z.enum(["thumbnail", "title", "checklist", "newsletter"]).optional(),
+  results: z.record(z.string(), z.unknown()).optional(),
+})
+
 export async function POST(req: NextRequest) {
+  const parsed = await parseJsonBody(req, captureEmailSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json()
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
-    const source = typeof body.source === "string" ? body.source.slice(0, 120) : "unknown"
+    const body = parsed.data
+    const email = body.email.trim().toLowerCase()
+    const source = (body.source || "unknown").slice(0, 120)
     const imageTitle = str(body.imageTitle, 200)
     const imageUrl =
       typeof body.imageUrl === "string" && /^https:\/\//.test(body.imageUrl) ? body.imageUrl : ""
-    const results: Record<string, unknown> =
-      body.results && typeof body.results === "object" ? body.results : {}
+    const results: Record<string, unknown> = body.results || {}
 
-    const kind: Kind =
-      body.kind === "title" || body.kind === "checklist" || body.kind === "newsletter"
-        ? body.kind
-        : "thumbnail"
-
-    if (!email || !EMAIL_RE.test(email)) {
-      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 })
-    }
+    const kind: Kind = body.kind || "thumbnail"
 
     const report =
       kind === "title"

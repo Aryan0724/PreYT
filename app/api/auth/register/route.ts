@@ -1,20 +1,25 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { recordUserSignup } from "@/lib/server/user-store"
+import { getCreditSnapshot } from "@/lib/server/credits"
 import { signJwt } from "@/lib/server/token-crypto"
+import { getClientIpAddress, parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
+
+const registerSchema = z.object({
+  email: z.string().trim().email("Valid email is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  full_name: z.string().trim().max(120).optional(),
+})
 
 export async function POST(req: NextRequest) {
-  let body: any = {}
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ detail: "Invalid request payload" }, { status: 400 })
-  }
+  const parsed = await parseJsonBody(req, registerSchema)
+  if (!parsed.ok) return parsed.response
 
-  const { email, password, full_name } = body
-  if (!email || !password) {
-    return NextResponse.json({ detail: "Email and password are required" }, { status: 400 })
-  }
+  const { email, password, full_name } = parsed.data
+  const cleanEmail = email.toLowerCase().trim()
+  const clientIp = getClientIpAddress(req)
+  const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
 
   // 1. Try to register with the Python FastAPI backend
   try {
@@ -27,24 +32,38 @@ export async function POST(req: NextRequest) {
       headers: getBackendHeaders({
         "Content-Type": "application/json",
         "User-Agent": req.headers.get("user-agent") || "preyt-frontend",
-        "X-Forwarded-For": req.headers.get("x-forwarded-for") || "127.0.0.1"
+        "X-Forwarded-For": clientIp,
       }),
-      body: JSON.stringify(body),
-      signal: controller.signal
+      body: JSON.stringify({ email: cleanEmail, password, full_name }),
+      signal: controller.signal,
     })
     clearTimeout(timeoutId)
 
     if (response.ok) {
       const data = await response.json()
-      try {
-        await recordUserSignup({
-          id: data.user?.id,
-          email: email,
-          full_name: full_name || data.user?.full_name,
-          auth_provider: "credentials"
-        })
-      } catch {}
-      return NextResponse.json(data, { status: 201 })
+      const saved = await recordUserSignup({
+        id: data.user?.id,
+        email: cleanEmail,
+        full_name: full_name || data.user?.full_name,
+        ip_address: clientIp,
+        country,
+        auth_provider: "credentials",
+      }).catch(() => null)
+      if (saved) {
+        data.workspace = {
+          ...(data.workspace || {}),
+          plan_tier: saved.plan_tier || "free",
+        }
+        data.credits = getCreditSnapshot(saved)
+      }
+      const res = NextResponse.json(data, { status: 201 })
+      if (data?.access_token) {
+        res.cookies.set("preyt_token", data.access_token, safeCookieOptions(30 * 86400))
+      }
+      if (saved?.id || data?.user?.id) {
+        res.cookies.set("preyt_user_id", saved?.id || data.user.id, safeCookieOptions(30 * 86400))
+      }
+      return res
     }
 
     if (response.status === 400 || response.status === 409 || response.status === 429) {
@@ -54,47 +73,51 @@ export async function POST(req: NextRequest) {
         { status: response.status }
       )
     }
-  } catch (err: any) {
-    console.warn("[PreYT Auth] Backend unreachable during register, activating cloud session fallback:", err.message)
+  } catch (err: unknown) {
+    console.warn("[PreYT Auth] Backend unreachable during register, activating cloud session fallback:", err instanceof Error ? err.message : err)
   }
 
   // 2. Resilient Cloud Session Fallback
-  const userId = `usr_${Buffer.from(email).toString("hex").slice(0, 12)}`
-  const displayName = full_name || email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
+  const userId = `usr_${Buffer.from(cleanEmail).toString("hex").slice(0, 12)}`
+  const displayName = full_name || cleanEmail.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
+
+  const saved = await recordUserSignup({
+    id: userId,
+    email: cleanEmail,
+    full_name: displayName,
+    ip_address: clientIp,
+    country,
+    auth_provider: "credentials",
+  }).catch(() => null)
+
+  const resolvedUserId = saved?.id || userId
+  const resolvedTier = saved?.plan_tier || "free"
+  const credits = saved ? getCreditSnapshot(saved) : undefined
+  const accessToken = signJwt({ sub: resolvedUserId, email: cleanEmail })
 
   const fallbackSession = {
-    access_token: signJwt({ sub: userId, email }),
-    refresh_token: signJwt({ sub: userId, email, type: "refresh" }, 30 * 86400),
+    access_token: accessToken,
+    refresh_token: signJwt({ sub: resolvedUserId, email: cleanEmail, type: "refresh" }, 30 * 86400),
     token_type: "bearer",
     expires_in: 86400,
     user: {
-      id: userId,
-      email: email,
+      id: resolvedUserId,
+      email: cleanEmail,
       full_name: displayName,
-      is_verified: true
+      is_verified: true,
     },
     workspace: {
-      id: `ws_${userId}`,
+      id: `ws_${resolvedUserId}`,
       name: `${displayName}'s Workspace`,
       slug: `${displayName.toLowerCase().replace(/\s+/g, "-")}-workspace`,
-      plan_tier: "pro",
-      role: "owner"
-    }
+      plan_tier: resolvedTier,
+      role: "owner",
+    },
+    credits,
   }
 
-  try {
-    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "127.0.0.1"
-    const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
-
-    await recordUserSignup({
-      id: userId,
-      email: email,
-      full_name: displayName,
-      ip_address: clientIp,
-      country: country,
-      auth_provider: "credentials"
-    })
-  } catch {}
-
-  return NextResponse.json(fallbackSession, { status: 201 })
+  const res = NextResponse.json(fallbackSession, { status: 201 })
+  res.cookies.set("preyt_token", accessToken, safeCookieOptions(30 * 86400))
+  res.cookies.set("preyt_user_id", resolvedUserId, safeCookieOptions(30 * 86400))
+  return res
 }

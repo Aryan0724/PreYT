@@ -1,17 +1,30 @@
 import { NextRequest, NextResponse } from "next/server"
-import { isAuthorizedAdmin } from "@/lib/server/admin-auth"
+import { z } from "zod"
+import { requireAdminSession } from "@/lib/server/admin-auth"
+import { parseJsonBody } from "@/lib/server/validation"
 import {
   deleteRegisteredUser,
   getAllRegisteredUsers,
   updateRegisteredUser,
+  type PlanTier,
 } from "@/lib/server/user-store"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
+const patchUserSchema = z.object({
+  email: z.string().trim().optional(),
+  id: z.string().trim().optional(),
+  plan_tier: z.enum(["free", "pro", "pro_max", "agency"]).optional(),
+  is_verified: z.boolean().optional(),
+  admin_notes: z.string().max(1000).optional(),
+  full_name: z.string().trim().min(1).max(120).optional(),
+})
+
 export async function GET(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized admin access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   const users = getAllRegisteredUsers()
@@ -19,19 +32,23 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized admin access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
+  const parsed = await parseJsonBody(req, patchUserSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const body = await req.json()
-    const target = body?.email || body?.id
+    const body = parsed.data
+    const target = body.email || body.id
     if (!target) {
       return NextResponse.json({ error: "User id or email is required" }, { status: 400 })
     }
 
     const updated = updateRegisteredUser(String(target), {
-      plan_tier: body.plan_tier,
+      plan_tier: body.plan_tier as PlanTier | undefined,
       is_verified: body.is_verified,
       admin_notes: body.admin_notes,
       full_name: body.full_name,
@@ -46,14 +63,16 @@ export async function PATCH(req: NextRequest) {
       message: `Updated ${updated.email}`,
       user: updated,
     })
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message || "Failed to update user" }, { status: 500 })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to update user"
+    return NextResponse.json({ error: msg }, { status: 500 })
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json({ error: "Unauthorized admin access" }, { status: 401 })
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   try {

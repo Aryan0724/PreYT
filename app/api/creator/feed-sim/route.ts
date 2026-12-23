@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
 import { extractTopicKeywords, toSmartTitleCase } from "@/lib/packaging-suggestions"
+import {
+  consumeCreditsForRequest,
+  creditErrorResponse,
+  type ConsumeCreditsOutcome,
+} from "@/lib/server/credits"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -229,6 +234,17 @@ export async function GET(request: NextRequest) {
   const region = (searchParams.get("region") || "US").toUpperCase()
   const limit = Math.min(18, Math.max(8, parseInt(searchParams.get("limit") || "14", 10)))
 
+  let creditOutcome: ConsumeCreditsOutcome | null = null
+  if (title.length > 0 && !request.headers.get("x-api-key")) {
+    creditOutcome = await consumeCreditsForRequest(request, "feed_sim", {
+      allowGuest: true,
+      enforceGuestLimit: false,
+    })
+    if (!creditOutcome.ok) {
+      return creditErrorResponse(creditOutcome)
+    }
+  }
+
   const queries = buildQueries(title, niche)
   const pills = buildFeedPills(title, niche)
 
@@ -302,5 +318,8 @@ export async function GET(request: NextRequest) {
       diverseFeed.length > 0
         ? "youtube_data_api_v3_live_feed"
         : "youtube_feed_unavailable",
+    ...(creditOutcome?.ok && creditOutcome.balance
+      ? { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+      : {}),
   })
 }

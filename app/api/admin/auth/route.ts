@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import {
   ADMIN_SESSION_COOKIE_NAME,
   ADMIN_SESSION_TTL_SECONDS,
   isAdminAuthConfigured,
   isAuthorizedAdmin,
+  requireAdminSession,
   signAdminSessionToken,
   verifyAdminPin,
 } from "@/lib/server/admin-auth"
+import { parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -32,6 +35,15 @@ function getClientIp(req: NextRequest): string {
 export async function GET(req: NextRequest) {
   const configured = isAdminAuthConfigured()
   const authorized = isAuthorizedAdmin(req)
+  if (!authorized && !req.cookies.get(ADMIN_SESSION_COOKIE_NAME) && !req.headers.get("authorization") && !req.headers.get("x-admin-key")) {
+    return NextResponse.json({
+      configured,
+      authenticated: false,
+      isLocked: Boolean(failedAttemptsMap.get(getClientIp(req))?.lockoutUntil && (failedAttemptsMap.get(getClientIp(req))!.lockoutUntil > Date.now())),
+      remainingLockoutSec: 0,
+      attemptsRemaining: MAX_FAILED_ATTEMPTS,
+    })
+  }
   const clientIp = getClientIp(req)
   const record = failedAttemptsMap.get(clientIp)
   const now = Date.now()
@@ -47,6 +59,10 @@ export async function GET(req: NextRequest) {
     attemptsRemaining: record ? Math.max(0, MAX_FAILED_ATTEMPTS - record.count) : MAX_FAILED_ATTEMPTS,
   })
 }
+
+const adminAuthSchema = z.object({
+  pin: z.string().trim().min(1, "Master password is required"),
+})
 
 // POST: Verify Master Password with Brute-Force Defense
 export async function POST(req: NextRequest) {
@@ -74,12 +90,9 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const body = await req.json()
-    const pin = body?.pin?.toString().trim()
-
-    if (!pin) {
-      return NextResponse.json({ error: "Master password is required" }, { status: 400 })
-    }
+    const parsed = await parseJsonBody(req, adminAuthSchema)
+    if (!parsed.ok) return parsed.response
+    const pin = parsed.data.pin
 
     if (!verifyAdminPin(pin)) {
       const currentCount = (record?.count || 0) + 1
@@ -124,30 +137,23 @@ export async function POST(req: NextRequest) {
       message: "Admin security gate unlocked successfully.",
     })
 
-    res.cookies.set(ADMIN_SESSION_COOKIE_NAME, token, {
-      path: "/",
-      maxAge: ADMIN_SESSION_TTL_SECONDS,
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-    })
+    res.cookies.set(ADMIN_SESSION_COOKIE_NAME, token, safeCookieOptions(ADMIN_SESSION_TTL_SECONDS))
 
     return res
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to process auth" }, { status: 500 })
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to process auth"
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
 // DELETE: Logout admin session
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  const authCheck = requireAdminSession(req)
+  if (!authCheck.authorized) return authCheck.response
   const res = NextResponse.json({ success: true, message: "Admin session cleared" })
   res.cookies.set(ADMIN_SESSION_COOKIE_NAME, "", {
-    path: "/",
-    maxAge: 0,
+    ...safeCookieOptions(0),
     expires: new Date(0),
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
   })
   return res
 }

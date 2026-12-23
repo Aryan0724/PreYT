@@ -211,8 +211,10 @@ function AnalyzeContent() {
       })
       formData.append("variant_count", String(validVariants.length))
 
+      const { getAuthHeaders } = await import("@/lib/api/auth")
       const res = await fetch("/api/creator/compare", {
         method: "POST",
+        headers: getAuthHeaders(),
         body: formData
       })
       const data = await res.json().catch(() => ({

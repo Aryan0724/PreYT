@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
-import { isAuthorizedAdmin } from "@/lib/server/admin-auth"
+import { requireAdminSession } from "@/lib/server/admin-auth"
 import { getAllRegisteredUsers } from "@/lib/server/user-store"
 import { getVisitorTelemetrySummary } from "@/lib/server/visitor-store"
 
@@ -10,11 +10,9 @@ export const revalidate = 0
 
 export async function GET(req: NextRequest) {
   // Enforce Admin Security
-  if (!isAuthorizedAdmin(req)) {
-    return NextResponse.json(
-      { error: "Unauthorized: Admin authentication required" },
-      { status: 401 }
-    )
+  const adminAuth = requireAdminSession(req)
+  if (!adminAuth.authorized) {
+    return adminAuth.response
   }
 
   const registeredUsers = getAllRegisteredUsers()

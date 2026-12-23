@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
+import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
+
+const outcomeSchema = z.object({
+  actual_views_48h: z.number().nonnegative().optional(),
+  channel_baseline_views: z.number().positive().optional(),
+}).passthrough()
 
 function getBackendUrls(): string[] {
   const custom = process.env.PYTHON_BACKEND_URL
@@ -12,8 +19,11 @@ function getBackendUrls(): string[] {
 }
 
 export async function POST(req: Request) {
+  const parsed = await parseJsonBody(req, outcomeSchema)
+  if (!parsed.ok) return parsed.response
+
   try {
-    const payload = await req.json()
+    const payload = parsed.data
     const candidateUrls = getBackendUrls()
 
     for (const baseUrl of candidateUrls) {
@@ -28,7 +38,9 @@ export async function POST(req: Request) {
           const data = await response.json()
           return NextResponse.json(data)
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn("[creator/outcome] Python outcome sync skipped:", err instanceof Error ? err.message : err)
+      }
     }
 
     // Local deterministic fallback if backend container is offline

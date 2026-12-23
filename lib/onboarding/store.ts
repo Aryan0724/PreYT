@@ -63,8 +63,9 @@ function loadAllStates(): Record<string, OnboardingState> {
         if (raw.trim()) {
           const parsed = JSON.parse(raw)
           if (typeof parsed === "object" && parsed !== null) {
-            memoryMap = parsed
-            return memoryMap
+            const loaded = parsed as Record<string, OnboardingState>
+            memoryMap = loaded
+            return loaded
           }
         }
       }

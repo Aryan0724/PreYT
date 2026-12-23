@@ -6,6 +6,11 @@ import {
   fetchProtectedYouTubeApi,
   YOUTUBE_COMPLIANCE_METADATA,
 } from "@/lib/server/youtube-api-guard"
+import {
+  consumeCreditsForRequest,
+  creditErrorResponse,
+  type ConsumeCreditsOutcome,
+} from "@/lib/server/credits"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -406,6 +411,21 @@ export async function GET(request: NextRequest) {
 
   const cleanNiche = niche.trim()
 
+  let creditOutcome: ConsumeCreditsOutcome | null = null
+  if (topicQuery.trim().length > 0 && !request.headers.get("x-api-key")) {
+    creditOutcome = await consumeCreditsForRequest(request, "outlier", {
+      allowGuest: true,
+      enforceGuestLimit: false,
+    })
+    if (!creditOutcome.ok) {
+      return creditErrorResponse(creditOutcome)
+    }
+  }
+  const creditExtra =
+    creditOutcome?.ok && creditOutcome.balance
+      ? { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+      : {}
+
   // 1. Live YouTube Data API Outlier Engine (Diverse Creators + Competitor Citations)
   try {
     const liveData = await fetchLiveYouTubeOutliers(
@@ -421,6 +441,7 @@ export async function GET(request: NextRequest) {
         status: "success",
         data: liveData,
         source: "youtube_data_api_v3_live",
+        ...creditExtra,
       })
     }
   } catch (ytErr: any) {
@@ -444,10 +465,12 @@ export async function GET(request: NextRequest) {
     if (res.ok) {
       const data = await res.json()
       if (data?.data && Array.isArray(data.data.outliers) && data.data.outliers.length > 0) {
-        return NextResponse.json(data)
+        return NextResponse.json({ ...data, ...creditExtra })
       }
     }
-  } catch {}
+  } catch (err) {
+    console.warn("[creator/outlier] Python fallback unreachable:", err instanceof Error ? err.message : err)
+  }
 
   // 3. Curated benchmark fallback with dynamic competitor insights
   const benchmarkData = getResilientNicheOutliers(cleanNiche, limit)
@@ -466,5 +489,6 @@ export async function GET(request: NextRequest) {
       competitor_insights,
     },
     source: "preyt_resilient_benchmark_engine",
+    ...creditExtra,
   })
 }

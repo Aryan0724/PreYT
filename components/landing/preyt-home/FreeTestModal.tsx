@@ -212,11 +212,9 @@ export function FreeTestModal({
     setTestError(null);
     setRunning(true);
     try {
-      const res = await fetch("/api/youtube/connect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ handle: clean }),
-      });
+      const res = await fetch(
+        `/api/youtube/channel?handle=${encodeURIComponent(clean)}&includeVideos=1`
+      );
       const json = (await res.json()) as {
         success?: boolean;
         error?: string;

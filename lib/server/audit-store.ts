@@ -47,8 +47,9 @@ function loadAllAudits(): Record<string, PersistedAuditRecord[]> {
         if (raw.trim()) {
           const parsed = JSON.parse(raw)
           if (typeof parsed === "object" && parsed !== null) {
-            memoryStore = parsed
-            return memoryStore
+            const loaded = parsed as Record<string, PersistedAuditRecord[]>
+            memoryStore = loaded
+            return loaded
           }
         }
       }

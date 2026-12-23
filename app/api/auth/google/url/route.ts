@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { google } from "googleapis"
+import { requireAuthSession } from "@/lib/server/token-crypto"
+import { safeRelativeRedirect } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -8,8 +10,15 @@ export const revalidate = 0
 export async function GET(req: NextRequest) {
   try {
     const searchParams = req.nextUrl.searchParams
-    const redirectParam = searchParams.get("redirect") || "/dashboard"
-    const scopeParam = searchParams.get("scope") || "login"
+    const redirectParam = safeRelativeRedirect(searchParams.get("redirect"), "/dashboard")
+    const scopeParam = searchParams.get("scope") === "youtube" ? "youtube" : "login"
+
+    if (scopeParam === "youtube") {
+      const auth = requireAuthSession(req)
+      if (!auth.authenticated) {
+        return auth.response
+      }
+    }
 
     const rawClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || ""
     const rawClientSecret = process.env.GOOGLE_CLIENT_SECRET || ""

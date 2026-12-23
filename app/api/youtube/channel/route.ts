@@ -33,6 +33,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
     const rawHandle = searchParams.get("handle") || ""
+    const includeVideos = searchParams.get("includeVideos") === "1"
 
     if (!rawHandle) {
       return NextResponse.json({ error: "Missing channel handle" }, { status: 400 })
@@ -70,12 +71,31 @@ export async function GET(req: Request) {
     const contentDetails = channel.contentDetails || {}
 
     const uploadsPlaylistId = contentDetails.relatedPlaylists?.uploads || null
+    let recentVideos: Array<{ id: string; title: string; publishedAt?: string; thumbnailUrl: string }> = []
+
+    if (includeVideos && uploadsPlaylistId) {
+      try {
+        const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=4&key=${apiKey}`
+        const plRes = await fetch(plUrl, { next: { revalidate: 1800 } })
+        if (plRes.ok) {
+          const plJson = await plRes.json()
+          recentVideos = (plJson?.items || []).map((v: any) => ({
+            id: v?.contentDetails?.videoId || v?.id || "",
+            title: v?.snippet?.title || "Untitled Video",
+            publishedAt: v?.snippet?.publishedAt,
+            thumbnailUrl: v?.snippet?.thumbnails?.high?.url || v?.snippet?.thumbnails?.medium?.url || "",
+          }))
+        }
+      } catch (plErr) {
+        console.warn("[youtube/channel] Recent videos fetch notice:", plErr)
+      }
+    }
 
     return NextResponse.json({
       success: true,
       channel: {
         id: channel.id,
-        handle: handle,
+        handle: snippet.customUrl ? (snippet.customUrl.startsWith("@") ? snippet.customUrl : `@${snippet.customUrl}`) : `@${handle}`,
         title: snippet.title || handle,
         description: (snippet.description || "").slice(0, 200),
         avatarUrl: snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url || snippet.thumbnails?.default?.url || null,
@@ -85,7 +105,8 @@ export async function GET(req: Request) {
         uploadsPlaylistId,
         country: snippet.country || null,
         publishedAt: snippet.publishedAt || null,
-      }
+      },
+      ...(includeVideos ? { recentVideos } : {}),
     })
   } catch (err: any) {
     console.error("YouTube channel route error:", err)

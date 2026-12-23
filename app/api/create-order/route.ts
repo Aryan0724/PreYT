@@ -1,11 +1,34 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { getCatalogItem } from "@/lib/billing/razorpay-plans"
-import { createRazorpayClient, getRazorpayCredentials } from "@/lib/server/razorpay"
+import {
+  createRazorpayClient,
+  getCachedIdempotentOrder,
+  getRazorpayCredentials,
+  saveIdempotentOrder,
+} from "@/lib/server/razorpay"
+import { requireAuthSession } from "@/lib/server/token-crypto"
+import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
+const createOrderSchema = z.object({
+  itemId: z.string().trim().optional(),
+  amount: z.number().finite().positive().max(10_000_000).optional(),
+  quantity: z.number().int().min(1).max(10).default(1),
+  currency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional(),
+  receipt: z.string().trim().max(40).optional(),
+  idempotencyKey: z.string().trim().max(100).optional(),
+  notes: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+})
+
 export async function POST(req: NextRequest) {
+  const sessionCheck = requireAuthSession(req)
+  if (!sessionCheck.authenticated) {
+    return sessionCheck.response
+  }
+
   const creds = getRazorpayCredentials()
   const client = createRazorpayClient()
 
@@ -16,52 +39,58 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON request payload." }, { status: 400 })
+  const parsed = await parseJsonBody(req, createOrderSchema)
+  if (!parsed.ok) return parsed.response
+  const body = parsed.data
+
+  const idempotencyKey = (
+    req.headers.get("idempotency-key") ||
+    body.idempotencyKey ||
+    ""
+  ).trim()
+
+  if (idempotencyKey) {
+    const cached = getCachedIdempotentOrder(`${sessionCheck.userId}:${idempotencyKey}`)
+    if (cached) {
+      return NextResponse.json({ ...cached, idempotent_replay: true }, { status: 200 })
+    }
   }
 
-  const itemId = typeof body.itemId === "string" ? body.itemId.trim() : ""
+  const itemId = body.itemId?.trim() || ""
   const catalogItem = getCatalogItem(itemId)
+  const quantity = body.quantity ?? 1
 
-  // Server-authoritative pricing when itemId matches catalog; otherwise validate numeric paise >= 100
-  const rawAmount = catalogItem ? catalogItem.amountPaise : Number(body.amount)
+  // Server-authoritative pricing when itemId matches catalog; otherwise enforce positive bounds >= 100 paise
+  const rawAmount = catalogItem
+    ? catalogItem.amountPaise * quantity
+    : Number(body.amount || 0) * quantity
   const amount = Math.round(rawAmount)
 
   if (!Number.isFinite(amount) || amount < 100) {
     return NextResponse.json(
-      { error: "Order amount must be at least 100 paise (₹1.00)." },
+      { error: "Order amount must be a positive amount of at least 100 paise (₹1.00)." },
       { status: 400 }
     )
   }
 
   const requestedCurrency =
     catalogItem?.currency ||
-    (typeof body.currency === "string" && body.currency.trim() ? body.currency.trim().toUpperCase() : "INR")
+    (body.currency ? body.currency.toUpperCase() : "INR")
 
-  if (!/^[A-Z]{3}$/.test(requestedCurrency)) {
-    return NextResponse.json({ error: "Invalid currency code." }, { status: 400 })
+  const receipt = (body.receipt || `preyt_${Date.now()}`).slice(0, 40)
+
+  const notes: Record<string, string> = {
+    userId: sessionCheck.userId,
+    quantity: String(quantity),
   }
-
-  const rawReceipt =
-    typeof body.receipt === "string" && body.receipt.trim()
-      ? body.receipt.trim()
-      : `preyt_${Date.now()}`
-  const receipt = rawReceipt.slice(0, 40)
-
-  const notes: Record<string, string> = {}
   if (catalogItem) {
     notes.itemId = catalogItem.id
     notes.itemName = catalogItem.name
-    notes.credits = String(catalogItem.credits)
+    notes.credits = String(catalogItem.credits * quantity)
   }
-  if (body.notes && typeof body.notes === "object" && !Array.isArray(body.notes)) {
+  if (body.notes) {
     for (const [k, v] of Object.entries(body.notes)) {
-      if (typeof v === "string" || typeof v === "number") {
-        notes[k] = String(v).slice(0, 250)
-      }
+      notes[k] = String(v).slice(0, 250)
     }
   }
 
@@ -73,16 +102,18 @@ export async function POST(req: NextRequest) {
       notes,
     })
 
-    return NextResponse.json(
-      {
-        order_id: order.id,
-        amount: order.amount,
-        currency: order.currency,
-        receipt: order.receipt,
-        key_id: creds.keyId,
-      },
-      { status: 200 }
-    )
+    const responsePayload = {
+      order_id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      receipt: order.receipt,
+      key_id: creds.keyId,
+    }
+    if (idempotencyKey) {
+      saveIdempotentOrder(`${sessionCheck.userId}:${idempotencyKey}`, responsePayload)
+    }
+
+    return NextResponse.json(responsePayload, { status: 200 })
   } catch (err: any) {
     const statusCode = Number(err?.statusCode)
     if (statusCode === 401) {

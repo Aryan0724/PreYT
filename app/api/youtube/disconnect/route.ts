@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { updateOnboardingState } from "@/lib/onboarding/store"
-import { purgeUserChannel } from "@/lib/server/user-store"
+import { requireAuthSession } from "@/lib/server/token-crypto"
+import { findRegisteredUser, purgeUserChannel } from "@/lib/server/user-store"
+import { safeCookieOptions } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 
@@ -10,31 +12,29 @@ export const runtime = "nodejs"
  * Immediately deletes stored channel tokens and cached channel metadata upon user revocation.
  */
 export async function POST(req: NextRequest) {
+  const session = requireAuthSession(req)
+  if (!session.authenticated) {
+    return session.response
+  }
+
   try {
-    const token = req.cookies.get("preyt_token")?.value
-    const userId = req.cookies.get("preyt_user_id")?.value || (token ? token.split("_")[2] : null)
+    const userId = session.userId
+    const verifiedUser = findRegisteredUser(userId)
+    const userEmail = verifiedUser?.email
 
-    // Check user email from session cookie if present
-    let userEmail: string | undefined
-    const sessionCookie = req.cookies.get("preyt_session_data")?.value
-    if (sessionCookie) {
-      try {
-        const parsed = JSON.parse(Buffer.from(decodeURIComponent(sessionCookie), "base64").toString("utf-8"))
-        if (parsed?.user?.email) userEmail = parsed.user.email
-      } catch {}
-    }
-
-    if (userId) {
-      updateOnboardingState(userId, {
-        youtubeConnected: false,
-        channelSelected: false,
-        connectedChannel: null
-      })
-      await purgeUserChannel(userId).catch(() => {})
-    }
+    updateOnboardingState(userId, {
+      youtubeConnected: false,
+      channelSelected: false,
+      connectedChannel: null
+    })
+    await purgeUserChannel(userId).catch((err) => {
+      console.warn("[youtube/disconnect] Purge by userId notice:", err)
+    })
 
     if (userEmail) {
-      await purgeUserChannel(userEmail).catch(() => {})
+      await purgeUserChannel(userEmail).catch((err) => {
+        console.warn("[youtube/disconnect] Purge by email notice:", err)
+      })
     }
 
     const res = NextResponse.json({
@@ -43,15 +43,15 @@ export async function POST(req: NextRequest) {
       google_permissions_url: "https://myaccount.google.com/permissions"
     })
 
-    // Clear YouTube channel and session attribution cookies
+    // Clear YouTube channel attribution cookie with httpOnly + sameSite
     res.cookies.set("preyt_yt_channel", "", {
-      path: "/",
-      maxAge: 0,
-      expires: new Date(0)
+      ...safeCookieOptions(0),
+      expires: new Date(0),
     })
 
     return res
-  } catch (error: any) {
+  } catch (error: unknown) {
+    console.error("[youtube/disconnect] Disconnect failure:", error)
     return NextResponse.json({ error: "Failed to disconnect channel." }, { status: 500 })
   }
 }

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
+import { parseJsonBody } from "@/lib/server/validation"
 import { getEmailTemplate, sendEmail } from "@/lib/mailer"
 import {
   addFeedbackEntry,
@@ -52,22 +54,39 @@ function escapeHtml(input: string): string {
     .replace(/"/g, "&quot;")
 }
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json().catch(() => ({}))
+const feedbackSchema = z.object({
+  placement: z.string().trim().optional(),
+  sentiment: z.string().trim().optional(),
+  reasons: z.array(z.string()).optional(),
+  message: z.string().max(2500).optional(),
+  contact_opt_in: z.boolean().optional(),
+  contact_email: z.string().trim().max(160).optional(),
+  channel_handle: z.string().trim().max(80).optional(),
+  author_name: z.string().trim().max(80).optional(),
+  user_id: z.string().trim().max(80).optional(),
+  page_path: z.string().trim().max(140).optional(),
+  context_label: z.string().trim().max(180).optional(),
+})
 
-    const placement: FeedbackPlacement = ALLOWED_PLACEMENTS.has(body.placement)
-      ? body.placement
+export async function POST(req: NextRequest) {
+  const parsed = await parseJsonBody(req, feedbackSchema)
+  if (!parsed.ok) return parsed.response
+
+  try {
+    const body = parsed.data
+
+    const placement: FeedbackPlacement = ALLOWED_PLACEMENTS.has(body.placement as FeedbackPlacement)
+      ? (body.placement as FeedbackPlacement)
       : "topbar_quick"
 
-    const sentiment: FeedbackSentiment = ALLOWED_SENTIMENTS.has(body.sentiment)
-      ? body.sentiment
+    const sentiment: FeedbackSentiment = ALLOWED_SENTIMENTS.has(body.sentiment as FeedbackSentiment)
+      ? (body.sentiment as FeedbackSentiment)
       : "helpful"
 
     const reasons: string[] = Array.isArray(body.reasons)
       ? body.reasons
-          .filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
-          .map((item: string) => item.trim().slice(0, 80))
+          .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+          .map((item) => item.trim().slice(0, 80))
           .slice(0, 8)
       : []
 
