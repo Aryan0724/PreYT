@@ -908,3 +908,40 @@ Dec 15+: CTR re-read on the 9 fixed pages + best-time after its Dec 14 re-crawl;
 - **Dec 18**: re-check the 3 best-time SERPs live (not-in-top-12 vs GSC pos 6.9 - intermittent?); pull `analytics 2026-12-15 2026-12-18 date 10`.
 - **Day 3 + day 7**: re-check the 6 queries for AIO citation, then CTR. Success = cited in >=1 of 6 AIOs by day 14; if not, snippet capture is not the lever and backlinks are the only one left.
 - Watch: who-viewed re-crawl (lastCrawl > Nov 16), best-time post-fix CTR, sitemap processing.
+
+---
+
+## 2026-12-23 - Index audit: 55/117 sitemap posts not indexed, 2 GSC requests then quota, sitemap resubmitted; no new posts
+
+### 1. Full index audit (URL Inspection API, all 121 blog URLs in live sitemap)
+
+- Live sitemap: 163 locs total = 121 blog URLs (117 posts + 4 category pages) + static/tool pages.
+- Index state across the 117 posts: **62 PASS / 54 "URL is unknown to Google" / 1 "Crawled - currently not indexed"** (`why-are-my-youtube-views-dropping`). Categories: 3/4 PASS, `/blog/category/video-strategy` unknown. Net: **55 of 117 sitemap posts are not indexed**.
+- Technical check on all 55 non-indexed posts (55/55 fetched): HTTP 200, no `x-robots-tag`, `<meta name="robots" content="index, follow">`, self-referencing canonical, present in live sitemap, non-empty title. 0 problems - no technical block found.
+- By batch: batch 8 2/3 PASS (`youtube-vs-threads`, `youtube-wrapped-2027`), `best-time-to-go-live-or-premiere-on-youtube` unknown. Batch 7 2/4 PASS (`youtube-shorts-vs-long-form`, `how-long-should-youtube-shorts-be`), `should-you-delete-old-youtube-videos` + `how-to-schedule-a-youtube-video` unknown. Batch 6 (Dec 2-5) mostly unknown (including `how-to-get-more-views-on-youtube`, `how-to-write-a-youtube-title`, `how-to-do-youtube-seo`, `how-to-do-youtube-keyword-research` and all 3 Dec 9 posts).
+- Note: `mobile-viewport-truncation-youtube-titles` is `isPublished: false` in `blog-data.ts`, absent from the sitemap, and 308-redirects to `/blog/youtube-title-cut-off` (expected, not an orphan).
+
+### 2. GSC UI Request indexing: 2 confirmations, then Quota exceeded -> stopped
+
+- Confirmed `Indexing requested` dialog seen (URL verified on page before click, >=60s spacing):
+  1. `/blog/best-time-to-go-live-or-premiere-on-youtube` (batch 8)
+  2. `/blog/should-you-delete-old-youtube-videos` (Dec 11 / batch 7)
+- 3rd URL `/blog/how-to-schedule-a-youtube-video`: clicked Request indexing, waited 95s; page showed `alertdialog "Quota exceeded"` ("Sorry, we couldn't process this request because you've exceeded your daily quota. Please try submitting this again tomorrow."). Dismissed; **no further requests made today**. This URL was NOT confirmed.
+- Note: the Dec 16 requests covered these same stragglers plus batch-8 live/premiere, yet all still show "URL is unknown to Google" - request indexing has not yet produced indexing.
+- Sitemap resubmitted via API once: **204**, `lastSubmitted` `2026-12-23T07:44:50.177Z`, `isPending: true`, 0 warnings / 0 errors.
+
+### 3. Batch 9 not written - no uncovered query family clears the demand bar
+
+- Pulled 180d query-dim data (2026-06-25..2026-12-22, 1,074 queries; indicative mix only) and rescanned against `lib/blog-data.ts` (slug/title + full-corpus token coverage). The large families are all covered (who-viewed, best-time/upload timing, threads, subscribers, retention, CTR, 2027, titles/thumbnails).
+- Remaining "uncovered" candidates are thin or semantically covered: capitalization ("should youtube be capitalized" 13i, capitalize-every-word 8i, ~25i/180d total; existing `youtube-title-all-caps` post); posting-time variants (~54i, same intent as the best-time mega post - a second post would cannibalize); "how to increase subscriptions" 54i (covered by subscriber posts); "how to find search volume on youtube" 23i (covered by `youtube-topic-search-volume`); "thumbnail heatmap tool" 8i / "youtube api compliance audit" 5i (tool/compliance intents, no matching PreYT feature); browse-vs-suggested 11i (covered by `youtube-seo-vs-suggested-browse-algorithm`).
+- Decision: did not pad a batch with covered/thin topics. The bottleneck is getting the 55 existing live posts indexed, not publishing more.
+- Checked for pending drafts/queued posts: `content/queue/` has only `clusters.json` + `legacy-clusters.json` (no post drafts); no unpublished blog drafts besides the redirecting `mobile-viewport-truncation-youtube-titles`.
+
+### 4. Data refresh
+
+- GSC API still through Dec 21: Dec 20 710i / 3c / pos 7.2; Dec 21 696i / 1c / pos 6.9; Dec 22 not yet landed.
+
+### 5. Next
+
+- Dec 24 after quota reset (midnight PT = 13:30 IST): resume GSC UI indexing requests for remaining unknown posts (start with `how-to-schedule-a-youtube-video`, then the Dec 9 posts, batch 6, then high-inbound older posts), >=60s spacing, stop on quota alert, report only confirmed dialogs. One-off automation scheduled 13:45 IST Dec 24.
+- Existing Dec 24 10:00 IST automation remains for the Day-7 AIO citation check + CTR pull.
