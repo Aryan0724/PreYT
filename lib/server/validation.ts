@@ -11,7 +11,8 @@ export async function parseJsonBody<T extends z.ZodTypeAny>(
   let raw: unknown
   try {
     raw = await req.json()
-  } catch {
+  } catch (err) {
+    console.warn("[Validation] Malformed JSON request:", err instanceof Error ? err.message : err)
     return {
       ok: false,
       response: NextResponse.json(
