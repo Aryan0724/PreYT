@@ -926,7 +926,7 @@ Dec 15+: CTR re-read on the 9 fixed pages + best-time after its Dec 14 re-crawl;
 - Confirmed `Indexing requested` dialog seen (URL verified on page before click, >=60s spacing):
   1. `/blog/best-time-to-go-live-or-premiere-on-youtube` (batch 8)
   2. `/blog/should-you-delete-old-youtube-videos` (Dec 11 / batch 7)
-- 3rd URL `/blog/how-to-schedule-a-youtube-video`: clicked Request indexing, waited 95s; page showed `alertdialog "Quota exceeded"` ("Sorry, we couldn't process this request because you've exceeded your daily quota. Please try submitting this again tomorrow."). Dismissed; **no further requests made today**. This URL was NOT confirmed.
+- 3rd URL `/blog/how-to-schedule-a-youtube-video`: clicked Request indexing ~34s after #2 (shorter than the >=60s spacing target - recorded for accuracy), waited 95s; page showed `alertdialog "Quota exceeded"` ("Sorry, we couldn't process this request because you've exceeded your daily quota. Please try submitting this again tomorrow."). Dismissed; **no further requests made today**. This URL was NOT confirmed.
 - Note: the Dec 16 requests covered these same stragglers plus batch-8 live/premiere, yet all still show "URL is unknown to Google" - request indexing has not yet produced indexing.
 - Sitemap resubmitted via API once: **204**, `lastSubmitted` `2026-12-23T07:44:50.177Z`, `isPending: true`, 0 warnings / 0 errors.
 
