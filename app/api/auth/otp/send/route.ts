@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { OTP_TTL_MS, requestOtp } from "@/lib/auth/otp"
+import { OTP_TTL_MS, invalidateExistingOtp, requestOtp } from "@/lib/auth/otp"
 import { checkRateLimit, getClientIpAddress, parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
     }
 
     const expiresAtMs = Date.now() + OTP_TTL_MS
+    invalidateExistingOtp(cleanEmail)
     pendingOtpExpiries.set(cleanEmail, expiresAtMs)
     const expiresAt = new Date(expiresAtMs).toISOString()
     const result = await requestOtp(cleanEmail)

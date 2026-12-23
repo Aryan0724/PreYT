@@ -34,6 +34,10 @@ export const OTP_TTL_MS = 10 * 60 * 1000 // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000 // 60 seconds
 const MAX_ATTEMPTS = 5
 
+export function invalidateExistingOtp(email: string): void {
+  otpStore.delete(email.toLowerCase().trim())
+}
+
 function getOtpSecret(): string {
   const secret = (
     process.env.OTP_SECRET_KEY ||
