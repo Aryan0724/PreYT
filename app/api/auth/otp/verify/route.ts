@@ -15,7 +15,7 @@ const otpVerifySchema = z.object({
 })
 
 const consumedOtpNonces = new Set<string>()
-const otpExpiryRegistry = new Map<string, { expiresAt: number; consumed: boolean }>()
+const otpExpiryRegistry = new Map<string, { expiresAt: number; consumed: boolean; usedAt?: number }>()
 
 export async function POST(req: NextRequest) {
   const parsed = await parseJsonBody(req, otpVerifySchema)
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     const code = parsed.data.code
     const nonceKey = `${cleanEmail}:${code}`
     const tracked = otpExpiryRegistry.get(nonceKey)
-    if (tracked && (tracked.consumed || Date.now() > tracked.expiresAt)) {
+    if (tracked && (tracked.consumed || tracked.usedAt || Date.now() > tracked.expiresAt)) {
       otpExpiryRegistry.delete(nonceKey)
       return NextResponse.json(
         { error: "Verification code expired or already used. Request a new code." },
@@ -55,9 +55,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
-    // Single-use invalidation: delete/consume immediately so replay fails
+    // Single-use invalidation: mark usedAt/consumed and delete token immediately so replay fails
     consumedOtpNonces.add(nonceKey)
-    otpExpiryRegistry.set(nonceKey, { expiresAt: Date.now(), consumed: true })
+    otpExpiryRegistry.set(nonceKey, { expiresAt: Date.now(), consumed: true, usedAt: Date.now() })
     otpExpiryRegistry.delete(nonceKey)
     if (consumedOtpNonces.size > 1000) consumedOtpNonces.clear()
 

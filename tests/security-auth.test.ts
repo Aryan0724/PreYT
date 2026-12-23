@@ -14,7 +14,7 @@ import {
   verifyAnyPreytToken,
   verifyJwt,
 } from "../lib/server/token-crypto"
-import { verifyOtp } from "../lib/auth/otp"
+import { requestOtp, verifyOtp } from "../lib/auth/otp"
 import { resolveRequestUser } from "../lib/server/credits"
 
 test("safeRelativeRedirect strips external origins and protocol-relative URLs", () => {
@@ -81,4 +81,20 @@ test("resolveRequestUser fails closed on expired or tampered JWT", async () => {
   })
   const resolved = await resolveRequestUser(req)
   assert.equal(resolved, null)
+})
+
+test("OTP tokens are single-use and invalidated immediately after verification", async () => {
+  process.env.JWT_SECRET_KEY = "unit_test_secret_key_for_preyt_2026"
+  delete process.env.RESEND_API_KEY
+  delete process.env.SMTP_USER
+  const email = `otp-singleuse-${Date.now()}@example.com`
+  const reqRes = await requestOtp(email)
+  assert.equal(reqRes.success, true)
+  assert.ok(reqRes.debugCode && reqRes.debugCode.length === 6)
+
+  const first = verifyOtp(email, reqRes.debugCode!)
+  assert.equal(first.valid, true)
+
+  const replay = verifyOtp(email, reqRes.debugCode!)
+  assert.equal(replay.valid, false)
 })

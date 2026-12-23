@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
     }
 
     const expiresAtMs = Date.now() + OTP_TTL_MS
+    pendingOtpExpiries.delete(cleanEmail)
     pendingOtpExpiries.set(cleanEmail, expiresAtMs)
     const expiresAt = new Date(expiresAtMs).toISOString()
     const result = await requestOtp(cleanEmail)
