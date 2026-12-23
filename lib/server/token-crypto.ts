@@ -296,7 +296,8 @@ export function extractBearerOrCookieToken(req: Request): string {
     if (part.slice(0, idx).trim() === "preyt_token") {
       try {
         return decodeURIComponent(part.slice(idx + 1).trim())
-      } catch {
+      } catch (err) {
+        console.warn("[Token Crypto] Failed to decode preyt_token cookie:", err instanceof Error ? err.message : err)
         return part.slice(idx + 1).trim()
       }
     }

@@ -118,7 +118,8 @@ export function getStoredSession(): AuthSession | null {
         ? JSON.parse(wsJson)
         : { id: "default", name: `${user.full_name}'s Workspace`, slug: "default", plan_tier: "free", role: "owner" }
     }
-  } catch {
+  } catch (err) {
+    console.warn("[Auth] Stored session parse failed:", err instanceof Error ? err.message : err)
     return null
   }
 }
@@ -195,8 +196,8 @@ export function clearSession(): void {
     }
     
     sessionStorage.clear()
-  } catch {
-    // Ignore storage errors
+  } catch (err) {
+    console.warn("[Auth] Storage cleanup notice:", err instanceof Error ? err.message : err)
   }
 
   // Wiping all authentication and channel cookies thoroughly
@@ -212,8 +213,8 @@ export function clearSession(): void {
     try {
       document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0`
       document.cookie = `${name}=; path=/; domain=${window.location.hostname}; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0`
-    } catch {
-      // Ignore cookie errors
+    } catch (err) {
+      console.warn("[Auth] Cookie clear notice:", err instanceof Error ? err.message : err)
     }
   })
 }
@@ -224,8 +225,8 @@ export function getConnectedYouTubeChannel(): YouTubeChannel | null {
   if (stored) {
     try {
       return JSON.parse(stored)
-    } catch {
-      // Fallback
+    } catch (err) {
+      console.warn("[Auth] Channel cache parse notice:", err instanceof Error ? err.message : err)
     }
   }
   const session = getStoredSession()
@@ -244,8 +245,8 @@ export function setConnectedYouTubeChannel(channel: YouTubeChannel): void {
 
   try {
     document.cookie = `preyt_yt_channel=${encodeURIComponent(channel.handle)}; path=/; max-age=2592000; SameSite=Lax`
-  } catch {
-    // Ignore
+  } catch (err) {
+    console.warn("[Auth] Channel cookie set notice:", err instanceof Error ? err.message : err)
   }
 
   // Trigger custom window event so listening components update instantly
@@ -264,8 +265,8 @@ export function disconnectYouTubeChannel(): void {
 
   try {
     document.cookie = "preyt_yt_channel=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT"
-  } catch {
-    // Ignore
+  } catch (err) {
+    console.warn("[Auth] Channel cookie delete notice:", err instanceof Error ? err.message : err)
   }
 
   window.dispatchEvent(new CustomEvent("preyt_channel_changed", { detail: null }))
@@ -382,7 +383,8 @@ export async function saveOnboardingPreferences(preferences: {
       body: JSON.stringify(preferences)
     })
     return res.ok
-  } catch {
+  } catch (err) {
+    console.warn("[Auth] Onboarding preference save error:", err instanceof Error ? err.message : err)
     return false
   }
 }
@@ -394,7 +396,8 @@ export async function getOnboardingStatus(): Promise<any> {
     })
     if (!res.ok) return null
     return await res.json()
-  } catch {
+  } catch (err) {
+    console.warn("[Auth] Onboarding status fetch failed:", err instanceof Error ? err.message : err)
     return null
   }
 }

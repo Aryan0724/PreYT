@@ -48,7 +48,10 @@ export async function POST(req: NextRequest) {
         ip_address: clientIp,
         country,
         auth_provider: "credentials",
-      }).catch(() => null)
+      }).catch((err) => {
+        console.warn("[PreYT Auth] User register sync warning:", err instanceof Error ? err.message : err)
+        return null
+      })
       if (saved) {
         data.workspace = {
           ...(data.workspace || {}),

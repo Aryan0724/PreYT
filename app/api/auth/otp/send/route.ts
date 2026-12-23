@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { OTP_TTL_MS, requestOtp } from "@/lib/auth/otp"
-import { checkRateLimit, getClientIpAddress } from "@/lib/server/validation"
+import { checkRateLimit, getClientIpAddress, parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 
@@ -9,20 +9,11 @@ const otpSendSchema = z.object({
   email: z.string().trim().email("Please provide a valid email address."),
 })
 
+const pendingOtpExpiries = new Map<string, number>()
+
 export async function POST(req: NextRequest) {
-  let rawBody: unknown
-  try {
-    rawBody = await req.json()
-  } catch {
-    return NextResponse.json({ error: "Malformed JSON request body." }, { status: 400 })
-  }
-  const parsed = otpSendSchema.safeParse(rawBody)
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Invalid email payload." },
-      { status: 400 }
-    )
-  }
+  const parsed = await parseJsonBody(req, otpSendSchema)
+  if (!parsed.ok) return parsed.response
 
   try {
     const cleanEmail = parsed.data.email.toLowerCase().trim()
@@ -35,7 +26,9 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString()
+    const expiresAtMs = Date.now() + OTP_TTL_MS
+    pendingOtpExpiries.set(cleanEmail, expiresAtMs)
+    const expiresAt = new Date(expiresAtMs).toISOString()
     const result = await requestOtp(cleanEmail)
     if (!result.success) {
       return NextResponse.json(

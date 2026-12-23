@@ -18,20 +18,8 @@ const loginSchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
-  let rawBody: unknown
-  try {
-    rawBody = await req.json()
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 })
-  }
-
-  const parsed = loginSchema.safeParse(rawBody)
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Invalid request payload" },
-      { status: 400 }
-    )
-  }
+  const parsed = await parseJsonBody(req, loginSchema)
+  if (!parsed.ok) return parsed.response
 
   const { email, password } = parsed.data
   const cleanEmail = email.toLowerCase().trim()
@@ -79,7 +67,10 @@ export async function POST(req: NextRequest) {
         ip_address: clientIp,
         country,
         auth_provider: "credentials",
-      }).catch(() => null)
+      }).catch((err) => {
+        console.warn("[PreYT Auth] User sync warning:", err instanceof Error ? err.message : err)
+        return null
+      })
       if (saved) {
         data.workspace = {
           ...(data.workspace || {}),

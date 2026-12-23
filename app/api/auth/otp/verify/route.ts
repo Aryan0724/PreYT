@@ -4,7 +4,7 @@ import { verifyOtp } from "@/lib/auth/otp"
 import { recordUserSignup, type RegisteredUserRecord } from "@/lib/server/user-store"
 import { getCreditSnapshot } from "@/lib/server/credits"
 import { signJwt } from "@/lib/server/token-crypto"
-import { checkRateLimit, getClientIpAddress, safeCookieOptions } from "@/lib/server/validation"
+import { checkRateLimit, getClientIpAddress, parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
 import crypto from "crypto"
 
 export const runtime = "nodejs"
@@ -15,26 +15,24 @@ const otpVerifySchema = z.object({
 })
 
 const consumedOtpNonces = new Set<string>()
+const otpExpiryRegistry = new Map<string, { expiresAt: number; consumed: boolean }>()
 
 export async function POST(req: NextRequest) {
-  let rawBody: unknown
-  try {
-    rawBody = await req.json()
-  } catch {
-    return NextResponse.json({ error: "Malformed JSON request body." }, { status: 400 })
-  }
-  const parsed = otpVerifySchema.safeParse(rawBody)
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Invalid verification payload." },
-      { status: 400 }
-    )
-  }
+  const parsed = await parseJsonBody(req, otpVerifySchema)
+  if (!parsed.ok) return parsed.response
 
   try {
     const cleanEmail = parsed.data.email.toLowerCase().trim()
     const code = parsed.data.code
     const nonceKey = `${cleanEmail}:${code}`
+    const tracked = otpExpiryRegistry.get(nonceKey)
+    if (tracked && (tracked.consumed || Date.now() > tracked.expiresAt)) {
+      otpExpiryRegistry.delete(nonceKey)
+      return NextResponse.json(
+        { error: "Verification code expired or already used. Request a new code." },
+        { status: 400 }
+      )
+    }
     if (consumedOtpNonces.has(nonceKey)) {
       return NextResponse.json(
         { error: "Verification code already used. Request a new code." },
@@ -57,7 +55,10 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
+    // Single-use invalidation: delete/consume immediately so replay fails
     consumedOtpNonces.add(nonceKey)
+    otpExpiryRegistry.set(nonceKey, { expiresAt: Date.now(), consumed: true })
+    otpExpiryRegistry.delete(nonceKey)
     if (consumedOtpNonces.size > 1000) consumedOtpNonces.clear()
 
     // Code is valid! Issue session for this creator

@@ -1,7 +1,13 @@
 "use client"
 
 import React, { useRef, useState } from "react"
+import { z } from "zod"
 import { CheckCircle2, CreditCard, Loader2, AlertCircle } from "lucide-react"
+
+const checkoutInputSchema = z.object({
+  amount: z.number().int().positive(),
+  quantity: z.number().int().positive(),
+})
 import type { RazorpayPlanItemId } from "@/lib/billing/razorpay-plans"
 import { getAuthHeaders } from "@/lib/api/auth"
 
@@ -134,6 +140,10 @@ export function RazorpayCheckoutButton({
     setStatusMessage(null)
 
     try {
+      const checked = checkoutInputSchema.safeParse({ amount: amountPaise, quantity: 1 })
+      if (!checked.success) {
+        throw new Error("Order amount and quantity must be positive integers.")
+      }
       const scriptLoaded = await loadRazorpayCheckoutScript()
       if (!scriptLoaded || !window.Razorpay) {
         throw new Error("Could not load Razorpay Checkout script. Please check your connection.")
