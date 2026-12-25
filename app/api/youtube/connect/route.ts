@@ -7,11 +7,13 @@ import { parseJsonBody } from "@/lib/server/validation"
 import { fetchProtectedYouTubeApi, YOUTUBE_COMPLIANCE_METADATA } from "@/lib/server/youtube-api-guard"
 
 export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
 const connectChannelSchema = z.object({
   handle: z.string().trim().optional(),
   channelUrl: z.string().trim().optional(),
   channel: z.string().trim().optional(),
+  forceRefresh: z.boolean().optional(),
   user_id: z.string().trim().optional(),
   userId: z.string().trim().optional(),
   user_email: z.string().trim().optional(),
@@ -79,6 +81,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = parsed.data
     const rawInput = body.handle || body.channelUrl || body.channel || ""
+    const forceRefresh = Boolean(body.forceRefresh)
 
     if (!rawInput) {
       return NextResponse.json({ error: "Missing YouTube channel handle or URL" }, { status: 400 })
@@ -97,7 +100,8 @@ export async function POST(req: NextRequest) {
           fields: "items(id,snippet(title,description,customUrl,thumbnails,country),statistics(subscriberCount,videoCount,viewCount),contentDetails(relatedPlaylists/uploads))"
         },
         costUnits: 1,
-        ttlSeconds: 1800 // 30 min cache
+        ttlSeconds: 180,
+        forceRefresh
       })
       channelData = result.data
     } catch (e: any) {
@@ -129,7 +133,8 @@ export async function POST(req: NextRequest) {
               fields: "items(id,snippet(title,description,customUrl,thumbnails,country),statistics(subscriberCount,videoCount,viewCount),contentDetails(relatedPlaylists/uploads))"
             },
             costUnits: 1,
-            ttlSeconds: 1800
+            ttlSeconds: 180,
+            forceRefresh
           })
           channelData = idResult.data
         }
@@ -176,7 +181,8 @@ export async function POST(req: NextRequest) {
             fields: "items(id,contentDetails/videoId,snippet(title,publishedAt,thumbnails))"
           },
           costUnits: 1,
-          ttlSeconds: 1800
+          ttlSeconds: 60,
+          forceRefresh
         })
 
         if (playlistResult.data.items && Array.isArray(playlistResult.data.items)) {
@@ -224,6 +230,8 @@ export async function POST(req: NextRequest) {
       channel,
       recentVideos,
       compliance: YOUTUBE_COMPLIANCE_METADATA
+    }, {
+      headers: { "Cache-Control": "no-store, max-age=0" }
     })
   } catch (err: any) {
     return NextResponse.json(

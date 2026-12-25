@@ -312,3 +312,53 @@ test("POST /api/admin/auth accepts valid preyt_token cookie when Bearer header h
   const revokedRes = await adminAuthPost(revokedWithValidCookie)
   assert.equal(revokedRes.status, 401)
 })
+
+test("fetchProtectedYouTubeApi bypasses cache when forceRefresh is true", async () => {
+  const { fetchProtectedYouTubeApi } = await import("../lib/server/youtube-api-guard")
+  const prevFetch = globalThis.fetch
+  const prevKey = process.env.YOUTUBE_API_KEY
+  process.env.YOUTUBE_API_KEY = "test_youtube_key"
+  let calls = 0
+  let lastInit: RequestInit | undefined
+  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    calls++
+    lastInit = init
+    return new Response(JSON.stringify({ items: [{ id: `vid_${calls}` }] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    })
+  }) as typeof fetch
+
+  try {
+    const uniquePlaylist = `UU_test_${Date.now()}`
+    const first = await fetchProtectedYouTubeApi({
+      endpoint: "playlistItems",
+      params: { playlistId: uniquePlaylist, part: "snippet" },
+      ttlSeconds: 300,
+    })
+    assert.equal(first.fromCache, false)
+    assert.equal(calls, 1)
+
+    const secondCached = await fetchProtectedYouTubeApi({
+      endpoint: "playlistItems",
+      params: { playlistId: uniquePlaylist, part: "snippet" },
+      ttlSeconds: 300,
+    })
+    assert.equal(secondCached.fromCache, true)
+    assert.equal(calls, 1)
+
+    const forced = await fetchProtectedYouTubeApi({
+      endpoint: "playlistItems",
+      params: { playlistId: uniquePlaylist, part: "snippet" },
+      ttlSeconds: 300,
+      forceRefresh: true,
+    })
+    assert.equal(forced.fromCache, false)
+    assert.equal(calls, 2)
+    assert.equal(lastInit?.cache, "no-store")
+  } finally {
+    globalThis.fetch = prevFetch
+    if (prevKey !== undefined) process.env.YOUTUBE_API_KEY = prevKey
+    else delete process.env.YOUTUBE_API_KEY
+  }
+})

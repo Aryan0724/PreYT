@@ -233,7 +233,7 @@ export function getConnectedYouTubeChannel(): YouTubeChannel | null {
   return session?.user?.youtube_channel || null
 }
 
-export function setConnectedYouTubeChannel(channel: YouTubeChannel): void {
+export function setConnectedYouTubeChannel(channel: YouTubeChannel, options?: { silent?: boolean }): void {
   if (typeof window === "undefined") return
   localStorage.setItem(ACTIVE_CHANNEL_KEY, JSON.stringify(channel))
 
@@ -249,8 +249,53 @@ export function setConnectedYouTubeChannel(channel: YouTubeChannel): void {
     console.warn("[Auth] Channel cookie set notice:", err instanceof Error ? err.message : err)
   }
 
-  // Trigger custom window event so listening components update instantly
-  window.dispatchEvent(new CustomEvent("preyt_channel_changed", { detail: channel }))
+  if (!options?.silent) {
+    // Trigger custom window event so listening components update instantly
+    window.dispatchEvent(new CustomEvent("preyt_channel_changed", { detail: channel }))
+  }
+}
+
+export async function refreshConnectedChannelMetadata(
+  currentChannel: YouTubeChannel,
+  forceRefresh: boolean = false
+): Promise<{
+  channel: YouTubeChannel
+  recentVideos?: Array<{ id: string; title: string; publishedAt?: string; thumbnailUrl: string }>
+} | null> {
+  if (typeof window === "undefined") return null
+  const params = new URLSearchParams({ includeVideos: "1" })
+  if (currentChannel.id && !currentChannel.id.startsWith("mock_")) {
+    params.set("id", currentChannel.id)
+  }
+  if (currentChannel.handle) {
+    params.set("handle", currentChannel.handle)
+  } else if (currentChannel.title && !currentChannel.id) {
+    params.set("handle", currentChannel.title)
+  }
+  if (!params.has("id") && !params.has("handle")) return null
+  if (forceRefresh) params.set("refresh", "1")
+
+  try {
+    const res = await fetch(`/api/youtube/channel?${params.toString()}`, { cache: "no-store" })
+    if (!res.ok) return null
+    const json = await res.json().catch(() => null)
+    if (!json?.channel) return null
+    const fresh = json.channel
+    const merged: YouTubeChannel = {
+      ...currentChannel,
+      ...fresh,
+      uploadsPlaylistId: fresh.uploadsPlaylistId || currentChannel.uploadsPlaylistId,
+      country: fresh.country || currentChannel.country,
+    }
+    setConnectedYouTubeChannel(merged, { silent: true })
+    return {
+      channel: merged,
+      recentVideos: Array.isArray(json.recentVideos) ? json.recentVideos : undefined,
+    }
+  } catch (err) {
+    console.warn("[Auth] Channel refresh notice:", err instanceof Error ? err.message : err)
+    return null
+  }
 }
 
 export function disconnectYouTubeChannel(): void {

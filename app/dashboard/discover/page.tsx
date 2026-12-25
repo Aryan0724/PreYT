@@ -71,7 +71,8 @@ function DiscoverContent() {
       if (ch?.uploadsPlaylistId && !savedNiche) {
         try {
           const vidRes = await fetch(
-            `/api/youtube/videos?playlistId=${encodeURIComponent(ch.uploadsPlaylistId)}&maxResults=8`
+            `/api/youtube/videos?playlistId=${encodeURIComponent(ch.uploadsPlaylistId)}&maxResults=8`,
+            { cache: "no-store" }
           )
           const vidJson = await vidRes.json().catch(() => ({}))
           if (vidRes.ok && Array.isArray(vidJson.videos)) {

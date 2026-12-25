@@ -18,8 +18,10 @@ import {
   Youtube,
 } from "lucide-react"
 import {
+  getAuthHeaders,
   getConnectedYouTubeChannel,
   getStoredSession,
+  refreshConnectedChannelMetadata,
   setConnectedYouTubeChannel,
   type YouTubeChannel,
 } from "@/lib/api/auth"
@@ -125,7 +127,9 @@ export default function ChannelIntelligencePage() {
   const [connecting, setConnecting] = useState(false)
   const [connectErr, setConnectErr] = useState<string | null>(null)
 
-  const [videoTab, setVideoTab] = useState<"winners" | "underperformers">("winners")
+  const [videoTab, setVideoTab] = useState<"latest" | "winners" | "underperformers">("latest")
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
+  const lastAutoSyncRef = React.useRef<number>(0)
 
   const loadPeerOutliers = useCallback(
     async (topic: string, topicQuery = "", excludeChannelId = "", region = "US") => {
@@ -158,27 +162,43 @@ export default function ChannelIntelligencePage() {
   )
 
   const loadChannelVideos = useCallback(
-    async (targetChannel: YouTubeChannel) => {
+    async (targetChannel: YouTubeChannel, forceRefresh = false) => {
       setLoadingVideos(true)
       setVideoError(null)
       try {
         let playlistId = targetChannel.uploadsPlaylistId
         let activeCh = targetChannel
 
-        // If uploadsPlaylistId wasn't stored yet (e.g. legacy cookie or OAuth), look it up
-        if (!playlistId && (targetChannel.handle || targetChannel.title)) {
-          const resolveRes = await fetch("/api/youtube/connect", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ handle: targetChannel.handle || targetChannel.title }),
-          })
-          const resolveJson = await resolveRes.json().catch(() => ({}))
-          if (resolveRes.ok && resolveJson.channel) {
-            activeCh = resolveJson.channel
+        // Refresh channel metadata (subscribers, upload count, views, uploadsPlaylistId)
+        if (forceRefresh || !playlistId) {
+          const refreshed = await refreshConnectedChannelMetadata(targetChannel, forceRefresh)
+          if (refreshed?.channel) {
+            activeCh = refreshed.channel
             playlistId = activeCh.uploadsPlaylistId
-            setConnectedYouTubeChannel(activeCh)
             setChannel(activeCh)
+          } else if (!playlistId && (targetChannel.handle || targetChannel.title)) {
+            const resolveRes = await fetch("/api/youtube/connect", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+              body: JSON.stringify({
+                handle: targetChannel.handle || targetChannel.title,
+                forceRefresh,
+              }),
+            })
+            const resolveJson = await resolveRes.json().catch(() => ({}))
+            if (resolveRes.ok && resolveJson.channel) {
+              activeCh = resolveJson.channel
+              playlistId = activeCh.uploadsPlaylistId
+              setConnectedYouTubeChannel(activeCh, { silent: true })
+              setChannel(activeCh)
+            }
           }
+        } else {
+          // Silently update channel counters in parallel without delaying video load
+          refreshConnectedChannelMetadata(targetChannel, false).then((refreshed) => {
+            if (refreshed?.channel) setChannel(refreshed.channel)
+          })
         }
 
         if (!playlistId) {
@@ -192,9 +212,8 @@ export default function ChannelIntelligencePage() {
           return
         }
 
-        const vidRes = await fetch(
-          `/api/youtube/videos?playlistId=${encodeURIComponent(playlistId)}&maxResults=16`
-        )
+        const vidUrl = `/api/youtube/videos?playlistId=${encodeURIComponent(playlistId)}&maxResults=16${forceRefresh ? "&refresh=1" : ""}`
+        const vidRes = await fetch(vidUrl, { cache: "no-store" })
         const vidJson = await vidRes.json().catch(() => ({}))
         if (!vidRes.ok || !Array.isArray(vidJson.videos)) {
           setVideoError(vidJson.error || "Could not load recent videos from YouTube right now.")
@@ -210,6 +229,8 @@ export default function ChannelIntelligencePage() {
         const list: ChannelVideo[] = vidJson.videos
         setVideos(list)
         setAvgViews(vidJson.avgViews || 0)
+        lastAutoSyncRef.current = Date.now()
+        setLastSyncedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
 
         const guessed = guessTopicFromChannel(activeCh, list)
         const topicQ = extractChannelTopicQuery(
@@ -244,13 +265,27 @@ export default function ChannelIntelligencePage() {
       const next = (e as CustomEvent).detail as YouTubeChannel | null
       setChannel(next)
       if (next) {
-        loadChannelVideos(next)
+        loadChannelVideos(next, true)
       } else {
         setVideos([])
       }
     }
+    const onFocusSync = () => {
+      if (document.visibilityState === "hidden") return
+      if (Date.now() - lastAutoSyncRef.current < 90_000) return
+      const latestCh = getConnectedYouTubeChannel() || getStoredSession()?.user?.youtube_channel || null
+      if (latestCh) {
+        loadChannelVideos(latestCh, true)
+      }
+    }
     window.addEventListener("preyt_channel_changed", onChChange)
-    return () => window.removeEventListener("preyt_channel_changed", onChChange)
+    window.addEventListener("focus", onFocusSync)
+    document.addEventListener("visibilitychange", onFocusSync)
+    return () => {
+      window.removeEventListener("preyt_channel_changed", onChChange)
+      window.removeEventListener("focus", onFocusSync)
+      document.removeEventListener("visibilitychange", onFocusSync)
+    }
   }, [loadChannelVideos, loadPeerOutliers])
 
   const handleQuickConnect = async (override?: string) => {
@@ -261,8 +296,9 @@ export default function ChannelIntelligencePage() {
     try {
       const res = await fetch("/api/youtube/connect", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ handle: q }),
+        credentials: "include",
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        body: JSON.stringify({ handle: q, forceRefresh: true }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.channel) {
@@ -405,12 +441,13 @@ export default function ChannelIntelligencePage() {
             </div>
             <button
               type="button"
-              onClick={() => loadChannelVideos(channel)}
+              onClick={() => loadChannelVideos(channel, true)}
               disabled={loadingVideos}
-              className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer disabled:opacity-50"
-              title="Refresh channel videos"
+              className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              title="Fetch latest uploads and subscriber stats from YouTube"
             >
-              <RefreshCw className={`w-4 h-4 ${loadingVideos ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingVideos ? "animate-spin" : ""}`} />
+              <span>{loadingVideos ? "Syncing..." : lastSyncedAt ? `Refresh (${lastSyncedAt})` : "Refresh"}</span>
             </button>
           </div>
         </div>
@@ -485,7 +522,19 @@ export default function ChannelIntelligencePage() {
               </p>
             </div>
 
-            <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs w-fit">
+            <div className="flex flex-wrap items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs w-fit gap-0.5">
+              <button
+                type="button"
+                onClick={() => setVideoTab("latest")}
+                className={`px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  videoTab === "latest"
+                    ? "bg-white text-blue-700 shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Youtube className="w-3.5 h-3.5" />
+                <span>Latest Uploads ({videos.length})</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setVideoTab("winners")}
@@ -529,8 +578,8 @@ export default function ChannelIntelligencePage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {(videoTab === "winners" ? insights.winners : insights.underperformers).map((v) => {
-                const isWinner = videoTab === "winners"
+              {(videoTab === "latest" ? videos : videoTab === "winners" ? insights.winners : insights.underperformers).map((v) => {
+                const isWinner = videoTab === "winners" || (videoTab === "latest" && v.performanceRatio >= 1.2)
                 return (
                   <div
                     key={v.videoId}

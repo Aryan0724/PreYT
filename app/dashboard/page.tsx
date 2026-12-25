@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import {
   Activity,
@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Flame,
   Plus,
+  RefreshCw,
   Sparkles,
   TrendingUp,
   Tv,
@@ -21,8 +22,11 @@ import {
 import {
   AuthSession,
   YouTubeChannel,
+  getAuthHeaders,
   getConnectedYouTubeChannel,
   getStoredSession,
+  refreshConnectedChannelMetadata,
+  setConnectedYouTubeChannel,
 } from "@/lib/api/auth"
 import {
   PersistedAuditRecord,
@@ -97,8 +101,21 @@ function DashboardOverviewContent() {
   const [isLiveOutliers, setIsLiveOutliers] = useState<boolean>(false)
   const [loadingOutliers, setLoadingOutliers] = useState(true)
   const [recentAudits, setRecentAudits] = useState<PersistedAuditRecord[]>([])
+  const [recentChannelVideos, setRecentChannelVideos] = useState<
+    Array<{
+      videoId: string
+      title: string
+      thumbnailUrl: string
+      viewCountFormatted: string
+      relativeTime: string
+      youtubeUrl: string
+    }>
+  >([])
+  const [syncingChannel, setSyncingChannel] = useState(false)
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
   const [dnaTab, setDnaTab] = useState<"working" | "leaks">("working")
   const [setupDismissed, setSetupDismissed] = useState(true)
+  const lastSyncRef = useRef<number>(0)
 
   const loadNicheIntelligence = (
     nicheToLoad: string,
@@ -145,8 +162,10 @@ function DashboardOverviewContent() {
 
   const resolveChannelNicheAndLoad = async (
     targetChannel: YouTubeChannel | null,
-    currentSession: AuthSession | null
+    currentSession: AuthSession | null,
+    forceRefresh = false
   ) => {
+    setSyncingChannel(Boolean(targetChannel))
     let savedNiche: string | null = null
     try {
       const savedCh = localStorage.getItem("preyt_user_niche_channel")
@@ -159,35 +178,50 @@ function DashboardOverviewContent() {
     }
 
     let activeChannel = targetChannel
-    if (activeChannel && !activeChannel.uploadsPlaylistId && (activeChannel.handle || activeChannel.title)) {
-      try {
-        const res = await fetch("/api/youtube/connect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ handle: activeChannel.handle || activeChannel.title }),
-        })
-        const json = await res.json().catch(() => ({}))
-        if (res.ok && json.channel) {
-          activeChannel = json.channel
-          setChannel(activeChannel)
-        }
-      } catch {}
+    if (activeChannel) {
+      const refreshed = await refreshConnectedChannelMetadata(activeChannel, forceRefresh)
+      if (refreshed?.channel) {
+        activeChannel = refreshed.channel
+        setChannel(activeChannel)
+      } else if (!activeChannel.uploadsPlaylistId && (activeChannel.handle || activeChannel.title)) {
+        try {
+          const res = await fetch("/api/youtube/connect", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+            body: JSON.stringify({ handle: activeChannel.handle || activeChannel.title, forceRefresh }),
+          })
+          const json = await res.json().catch(() => ({}))
+          if (res.ok && json.channel) {
+            activeChannel = json.channel
+            if (activeChannel) setConnectedYouTubeChannel(activeChannel, { silent: true })
+            setChannel(activeChannel)
+          }
+        } catch {}
+      }
     }
 
     let videoTitles: string[] = []
     if (activeChannel?.uploadsPlaylistId) {
       try {
-        const vidRes = await fetch(
-          `/api/youtube/videos?playlistId=${encodeURIComponent(activeChannel.uploadsPlaylistId)}&maxResults=10`
-        )
+        const vidUrl = `/api/youtube/videos?playlistId=${encodeURIComponent(activeChannel.uploadsPlaylistId)}&maxResults=10${forceRefresh ? "&refresh=1" : ""}`
+        const vidRes = await fetch(vidUrl, { cache: "no-store" })
         const vidJson = await vidRes.json().catch(() => ({}))
         if (vidRes.ok && Array.isArray(vidJson.videos)) {
+          setRecentChannelVideos(vidJson.videos.slice(0, 3))
           videoTitles = vidJson.videos
             .map((v: { title?: string }) => String(v?.title || ""))
             .filter(Boolean)
         }
       } catch {}
+    } else {
+      setRecentChannelVideos([])
     }
+    if (activeChannel) {
+      lastSyncRef.current = Date.now()
+      setLastSyncedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
+    }
+    setSyncingChannel(false)
 
     const detected = detectChannelNiche(activeChannel, videoTitles, savedNiche)
     const topicQ = extractChannelTopicQuery(activeChannel, videoTitles)
@@ -225,10 +259,25 @@ function DashboardOverviewContent() {
       try {
         localStorage.removeItem("preyt_user_niche")
       } catch {}
-      resolveChannelNicheAndLoad(detail, s)
+      resolveChannelNicheAndLoad(detail, s, true)
+    }
+    const handleFocusSync = () => {
+      if (document.visibilityState === "hidden") return
+      if (Date.now() - lastSyncRef.current < 90_000) return
+      const latestSession = getStoredSession()
+      const latestCh = getConnectedYouTubeChannel() || latestSession?.user?.youtube_channel || null
+      if (latestCh) {
+        resolveChannelNicheAndLoad(latestCh, latestSession, true)
+      }
     }
     window.addEventListener("preyt_channel_changed", handleChannelChange)
-    return () => window.removeEventListener("preyt_channel_changed", handleChannelChange)
+    window.addEventListener("focus", handleFocusSync)
+    document.addEventListener("visibilitychange", handleFocusSync)
+    return () => {
+      window.removeEventListener("preyt_channel_changed", handleChannelChange)
+      window.removeEventListener("focus", handleFocusSync)
+      document.removeEventListener("visibilitychange", handleFocusSync)
+    }
   }, [])
 
   const handleNicheChange = (nextNiche: string) => {
@@ -545,16 +594,34 @@ function DashboardOverviewContent() {
                 <span>Channel Calibration</span>
               </h2>
               <p className="text-xs text-slate-500">
-                {channel ? "Synced channel telemetry" : "Sync your channel for tailored baselines"}
+                {channel
+                  ? lastSyncedAt
+                    ? `Synced at ${lastSyncedAt}`
+                    : "Synced channel telemetry"
+                  : "Sync your channel for tailored baselines"}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={openChannelConnect}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-[#F8FAFC] hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer"
-            >
-              {channel ? "Switch" : "Connect"}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {channel && (
+                <button
+                  type="button"
+                  onClick={() => resolveChannelNicheAndLoad(channel, session, true)}
+                  disabled={syncingChannel}
+                  title="Refresh latest channel stats and newly uploaded videos"
+                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${syncingChannel ? "animate-spin" : ""}`} />
+                  <span>{syncingChannel ? "Syncing" : "Refresh"}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={openChannelConnect}
+                className="px-2.5 py-1 rounded-lg border border-slate-200 bg-[#F8FAFC] hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer"
+              >
+                {channel ? "Switch" : "Connect"}
+              </button>
+            </div>
           </div>
 
           {channel ? (
@@ -596,6 +663,38 @@ function DashboardOverviewContent() {
                   </p>
                 </div>
               </div>
+
+              {recentChannelVideos.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Latest Uploads
+                  </p>
+                  <div className="space-y-1.5">
+                    {recentChannelVideos.map((v) => (
+                      <a
+                        key={v.videoId}
+                        href={v.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2.5 p-2 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/40 transition-colors"
+                      >
+                        <img
+                          src={v.thumbnailUrl}
+                          alt={v.title}
+                          referrerPolicy="no-referrer"
+                          className="w-14 h-8 rounded-md object-cover bg-slate-100 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold text-slate-900 truncate">{v.title}</p>
+                          <p className="text-[10px] text-slate-500">
+                            {v.viewCountFormatted} views · {v.relativeTime}
+                          </p>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <Link
                 href="/dashboard/channel"

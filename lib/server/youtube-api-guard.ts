@@ -80,13 +80,14 @@ export interface ProtectedFetchOptions {
   params: Record<string, string>
   costUnits?: number
   ttlSeconds?: number
+  forceRefresh?: boolean
   apiKey?: string
 }
 
 export async function fetchProtectedYouTubeApi<T = any>(
   options: ProtectedFetchOptions
 ): Promise<{ data: T; fromCache: boolean; error?: string }> {
-  const { endpoint, params, costUnits = 1, ttlSeconds = 1800 } = options
+  const { endpoint, params, costUnits = 1, ttlSeconds = 1800, forceRefresh = false } = options
   const apiKey = options.apiKey || process.env.YOUTUBE_API_KEY
 
   if (!apiKey) {
@@ -98,9 +99,9 @@ export async function fetchProtectedYouTubeApi<T = any>(
   const queryString = sortedParamKeys.map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join("&")
   const cacheKey = `yt:${endpoint}:${queryString}`
 
-  // 2. Check transient cache
+  // 2. Check transient cache unless caller explicitly requested a live refresh
   const cached = cache.get(cacheKey)
-  if (cached && cached.expiresAt > Date.now()) {
+  if (!forceRefresh && ttlSeconds > 0 && cached && cached.expiresAt > Date.now()) {
     return { data: cached.data as T, fromCache: true }
   }
 
@@ -115,13 +116,16 @@ export async function fetchProtectedYouTubeApi<T = any>(
   while (attempt < maxAttempts) {
     try {
       attempt++
-      const res = await fetch(url, {
+      const fetchInit: RequestInit & { next?: { revalidate: number } } = {
         headers: {
           "Accept": "application/json",
           "User-Agent": "PreYT-Decision-Studio/6.0 (+https://preyt.integralgroups.in/legal/youtube-api-compliance)"
         },
-        next: { revalidate: ttlSeconds }
-      })
+        ...(forceRefresh || ttlSeconds <= 0
+          ? { cache: "no-store" as const }
+          : { next: { revalidate: ttlSeconds } }),
+      }
+      const res = await fetch(url, fetchInit)
 
       // Handle 403 Quota Exceeded or 429 Too Many Requests
       if (res.status === 403 || res.status === 429) {

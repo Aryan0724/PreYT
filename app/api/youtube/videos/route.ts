@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { fetchProtectedYouTubeApi, YOUTUBE_COMPLIANCE_METADATA } from "@/lib/server/youtube-api-guard"
 
 export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+export const revalidate = 0
 
 function formatViewCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
@@ -31,12 +33,14 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)
     const playlistId = searchParams.get("playlistId") || ""
     const maxResults = Math.min(parseInt(searchParams.get("maxResults") || "10", 10), 25)
+    const forceRefresh = searchParams.get("refresh") === "1" || searchParams.get("refresh") === "true"
 
     if (!playlistId) {
       return NextResponse.json({ error: "Missing playlistId" }, { status: 400 })
     }
 
     // 1. Fetch uploads playlist items with Quota & Partial Response Protection (1 Unit)
+    // Short 60s TTL (or live bypass on refresh=1) so newly uploaded videos surface promptly
     const playlistResult = await fetchProtectedYouTubeApi({
       endpoint: "playlistItems",
       params: {
@@ -46,12 +50,16 @@ export async function GET(req: Request) {
         fields: "items(contentDetails/videoId,snippet(title,publishedAt,thumbnails))"
       },
       costUnits: 1,
-      ttlSeconds: 3600 // 1 hour cache
+      ttlSeconds: 60,
+      forceRefresh
     })
 
     const playlistData = playlistResult.data
     if (!playlistData.items || playlistData.items.length === 0) {
-      return NextResponse.json({ success: true, videos: [], compliance: YOUTUBE_COMPLIANCE_METADATA })
+      return NextResponse.json(
+        { success: true, videos: [], compliance: YOUTUBE_COMPLIANCE_METADATA },
+        { headers: { "Cache-Control": "no-store, max-age=0" } }
+      )
     }
 
     // Extract video IDs for comma-separated batching (Section 5 Quota Optimization)
@@ -64,7 +72,10 @@ export async function GET(req: Request) {
       .filter(Boolean)
 
     if (videoIds.length === 0) {
-      return NextResponse.json({ success: true, videos: [], compliance: YOUTUBE_COMPLIANCE_METADATA })
+      return NextResponse.json(
+        { success: true, videos: [], compliance: YOUTUBE_COMPLIANCE_METADATA },
+        { headers: { "Cache-Control": "no-store, max-age=0" } }
+      )
     }
 
     // 2. Batch fetch video statistics (viewCount, likeCount, duration) in ONE call (1 Unit)
@@ -76,7 +87,8 @@ export async function GET(req: Request) {
         fields: "items(id,snippet(title,publishedAt,thumbnails),statistics(viewCount,likeCount,commentCount),contentDetails(duration))"
       },
       costUnits: 1,
-      ttlSeconds: 3600
+      ttlSeconds: 120,
+      forceRefresh
     })
 
     const videosData = videosResult.data
@@ -155,7 +167,10 @@ export async function GET(req: Request) {
       success: true,
       videos,
       avgViews: Math.round(avgViews),
+      refreshed: !playlistResult.fromCache,
       compliance: YOUTUBE_COMPLIANCE_METADATA
+    }, {
+      headers: { "Cache-Control": "no-store, max-age=0" }
     })
   } catch (err: any) {
     console.error("YouTube videos route error:", err)
