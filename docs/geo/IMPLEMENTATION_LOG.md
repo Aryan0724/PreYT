@@ -945,3 +945,69 @@ Dec 15+: CTR re-read on the 9 fixed pages + best-time after its Dec 14 re-crawl;
 
 - Dec 24 after quota reset (midnight PT = 13:30 IST): resume GSC UI indexing requests for remaining unknown posts (start with `how-to-schedule-a-youtube-video`, then the Dec 9 posts, batch 6, then high-inbound older posts), >=60s spacing, stop on quota alert, report only confirmed dialogs. One-off automation scheduled 13:45 IST Dec 24.
 - Existing Dec 24 10:00 IST automation remains for the Day-7 AIO citation check + CTR pull.
+
+---
+
+## 2026-12-25 - Index audit, 11 GSC indexing requests then quota, Day-7/8 AIO citations 0/6, Pages + Crawl stats diagnosis, 44-URL queue automation
+
+Executed Fri Dec 25 2026 (the Dec 24 automation prompts were delivered as messages today).
+
+### 1. Fresh URL Inspection audit (all 121 sitemap blog URLs)
+
+- **66 PASS** (63/117 posts + 3/4 categories), **54 "URL is unknown to Google"** (53 posts + `/blog/category/video-strategy`), **1 "Crawled - currently not indexed"** (`why-are-my-youtube-views-dropping`, last crawl 2026-11-03T15:24:33Z). Not indexed = **54 posts + 1 category = 55 blog URLs**.
+- One post gained indexing since Dec 23: `how-to-improve-youtube-thumbnail-ctr` (last crawl 2026-12-24).
+- Technical check on the non-indexed URLs: HTTP 200, no `x-robots-tag`, `<meta name="robots" content="index, follow">`, self-canonical, present in live sitemap, noindex absent. `robots.txt` 200, allows `/`, declares the sitemap. Sitemap API: 0 warnings / 0 errors, `lastSubmitted 2026-12-23T07:44:50.177Z`, `isPending: true`.
+
+### 2. GSC Request indexing: 11 confirmed, 12th quota alert -> stopped
+
+Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on Google" on page before click):
+1. `how-to-schedule-a-youtube-video`
+2. `how-to-check-youtube-video-ranking`
+3. `youtube-video-upload-checklist`
+4. `how-to-get-youtube-to-recommend-your-video` (1 fresh-snapshot retry after stale ref)
+5. `how-to-write-a-youtube-title`
+6. `how-to-make-a-youtube-thumbnail`
+7. `youtube-video-description-and-tags`
+8. `how-to-do-youtube-seo`
+9. `how-to-write-a-youtube-script` (1 fresh-snapshot retry)
+10. `how-to-do-youtube-niche-research`
+11. `how-to-get-more-views-on-youtube`
+
+- 12th URL `how-to-do-youtube-keyword-research`: clicked, waited 95s, got `alertdialog "Quota exceeded"` ("exceeded your daily quota... try submitting this again tomorrow"). NOT confirmed. Dismissed; stopped immediately.
+- Spacing disclosure: request #3 was clicked ~33s after #2's dismissal (under the >=90s target); all subsequent requests >=109s after the prior dismissal. Tabs closed.
+- Later retry at 16:57 IST (11:27Z) after the nominal PT-midnight reset (08:00Z / 13:30 IST) on rank-1 `is-my-youtube-thumbnail-good`: clicked Request indexing -> still `alertdialog "Quota exceeded"` after 95s wait. Not confirmed; dismissed; stopped. No further clicks. Implies the quota reset is not observable at PT midnight here (UTC-midnight or rolling-24h reset is consistent); next run scheduled Dec 26 13:35 IST.
+
+### 3. Day-7/8 AIO check (live Google, real Chrome, pws=0&hl=en&gl=in, Dec 25 12:13-12:16 IST)
+
+- 6 queries (3 who-viewed, 3 best-time): **AIO present 6/6, PreYT cited 0/6, PreYT absent from organic top-10 and body 6/6**. Same as Dec 17 and Dec 21 baselines.
+- Mega-page GSC metrics (date+page dims, API through Dec 23; Dec 24 not landed):
+  - best-time: Dec 15-23 daily 10,6,8,2,10,7,5,7,5 -> **Dec 18-23 avg 6 i/day, 0 clicks, pos 15.9** (pre-collapse Nov 24-Dec 14: 337 i/day, 0.21% CTR, pos 6.7). lastCrawl Dec 23 10:16Z; PASS/indexed.
+  - who-viewed: Dec 15-23 daily 359,436,189,111,106,108,119 (1 click),141,139 -> **Dec 18-23 avg 121 i/day (127 Dec 20-23), 1 click, 0.14% CTR, pos 9.2** (pre-collapse: 417 i/day, 0.13% CTR, pos 8.3). lastCrawl Dec 24 05:46Z; PASS/indexed.
+  - Sitewide: Dec 20 710i, Dec 21 696i, Dec 22 611i, Dec 23 636i (pos 7.0).
+- Day-14 criterion Dec 31: cited in >=1 of 6 AIOs; currently 0/6 with both pages re-crawled post-edit and unchanged since Dec 17.
+
+### 4. GSC Pages report (last update 21/12/2026) + Crawl stats (last updated 23/12/2026)
+
+- Pages: All known pages 155 -> **Indexed 103 / Not indexed 52 (6 reasons)**:
+  - Crawled - currently not indexed 25: 19 `.../opengraph-image?hash` + `.../twitter-image?hash` asset URLs, `favicon.ico`, `_next/static/media/...woff2`, `sitemap.xml`, `/creators`, `/careers`, `/blog/how-to-test-a-youtube-title` (now PASS), `/blog/why-are-my-youtube-views-dropping`.
+  - Blocked by robots.txt 9: `/dashboard/*`, `/login`, `/signup` (intentional app routes).
+  - Alternative page with proper canonical tag 6: homepage `?ref=`/`?utm_source=` referral variants + `/contact?intent=studio_inquiry` (correctly canonicalised).
+  - Page with redirect 4: `/guides`, `/terms`, `/privacy`, `http://` root.
+  - Not found (404) 7: `/why-are-my-youtube-views-dropping` (root-level, missing `/blog/`), `/about/data`, `/help`, `/dashboard/lab`, `/product`, `/pricing`, `/resources`.
+  - Excluded by noindex 1: `/waitlist`.
+- None of the 54 unknown blog URLs appear in the Not-indexed report (they are unknown to Google at URL level); the Pages report only reflects the 21/12 snapshot.
+- Crawl stats (90d): **1.6k total crawl requests**, 97% 200, 40MB, avg 194ms; **by purpose: Refresh 88% / Discovery 12%**; by file type JS 50%, HTML 23%, Image 17%, CSS 6%; by bot type page-resource-load 57%, smartphone 23%, image 13%, desktop 4%. Host status: no problems in last 90 days.
+- Internal-link audit (blog-data relatedSlugs + in-content `/blog/` links, no dangling refs): inbound-link distribution nearly identical for indexed vs unindexed posts (zero inbound at all: 17/63 indexed vs 15/54 unindexed; zero inbound from indexed posts: 24/63 vs 22/54). Internal linking does not distinguish indexed from unindexed; not the primary lever.
+
+### 5. Queue + automation
+
+- `D:\research\index-queue-remaining.json`: 44 remaining URLs in priority order (ranks 1-10 older high-inbound pages, 11-19 Dec 2-3 batch, 20-41 Nov 22-27 batch + rest, 42-44 stragglers + category). Rank 1 `is-my-youtube-thumbnail-good` was NOT confirmed today (quota alert), so the queue is unchanged.
+- Automation `aut_2acfc6458001tqy1kQU5X2XmiH`: cron `35 13 * * *` Asia/Kolkata, active Dec 26-30 2026, prompt action to this session. Each run: read queue, up to 11 confirmed requests in rank order, verify each URL "URL is not on Google" first, >=95s spacing between clicks, stop immediately on quota alert, update queue file + `index-run-log.json`, close tabs, report. Expected to clear 44 URLs over ~4 runs (Dec 26-29).
+
+### 6. Proposed (awaiting approval, no repo/content changes made)
+
+- 301 redirect `/why-are-my-youtube-views-dropping` -> `/blog/why-are-my-youtube-views-dropping` (the 404 URL was crawled Nov 19; the blog slug is the one "Crawled - currently not indexed" post).
+- Consider blocking generated `opengraph-image` / `twitter-image` routes from Googlebot crawling (robots.txt or X-Robots-Tag) to cut the 19-URL asset crawl waste; trade-off: Google rich-preview/social image fetching. Not applied.
+- Fix or redirect other 404s (`/about/data`, `/help`, `/product`, `/pricing`, `/resources`, `/dashboard/lab`) if they had inbound links; `/creators`, `/careers` crawled Aug 6 still not indexed.
+- Continue daily indexing automation; re-run full audit after Dec 29 to measure newly indexed count.
+
