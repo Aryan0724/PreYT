@@ -297,6 +297,23 @@ export function verifyAnyPreytToken(token?: string | null): boolean {
   return false
 }
 
+export function extractCookieToken(req: Request, cookieName: string = "preyt_token"): string {
+  const cookieHeader = req.headers.get("cookie") || ""
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=")
+    if (idx <= 0) continue
+    if (part.slice(0, idx).trim() === cookieName) {
+      try {
+        return decodeURIComponent(part.slice(idx + 1).trim())
+      } catch (err) {
+        console.warn("[Token Crypto] Failed to decode preyt_token cookie:", err instanceof Error ? err.message : err)
+        return part.slice(idx + 1).trim()
+      }
+    }
+  }
+  return ""
+}
+
 export function extractBearerOrCookieToken(req: Request): string {
   const authHeader = req.headers.get("authorization") || ""
   if (authHeader.toLowerCase().startsWith("bearer ")) {
@@ -310,28 +327,14 @@ export function extractBearerOrCookieToken(req: Request): string {
       return candidate
     }
   }
-  const cookieHeader = req.headers.get("cookie") || ""
-  for (const part of cookieHeader.split(";")) {
-    const idx = part.indexOf("=")
-    if (idx <= 0) continue
-    if (part.slice(0, idx).trim() === "preyt_token") {
-      try {
-        return decodeURIComponent(part.slice(idx + 1).trim())
-      } catch (err) {
-        console.warn("[Token Crypto] Failed to decode preyt_token cookie:", err instanceof Error ? err.message : err)
-        return part.slice(idx + 1).trim()
-      }
-    }
-  }
-  return ""
+  return extractCookieToken(req, "preyt_token")
 }
 
 export function requireAuthSession(req: Request):
   | { authenticated: true; token: string; userId: string }
   | { authenticated: false; response: NextResponse } {
   const token = extractBearerOrCookieToken(req)
-  const userId = extractAuthenticatedUserId(token)
-  if (!token || !userId || isTokenRevoked(token)) {
+  if (token && isTokenRevoked(token)) {
     return {
       authenticated: false,
       response: NextResponse.json(
@@ -340,5 +343,30 @@ export function requireAuthSession(req: Request):
       ),
     }
   }
-  return { authenticated: true, token, userId }
+
+  let verifiedToken = token
+  let userId = extractAuthenticatedUserId(token)
+
+  // If a stale or external Bearer token failed verification, fall back to valid httpOnly preyt_token cookie
+  if (!userId) {
+    const cookieToken = extractCookieToken(req, "preyt_token")
+    if (cookieToken && cookieToken !== token && !isTokenRevoked(cookieToken)) {
+      const cookieUserId = extractAuthenticatedUserId(cookieToken)
+      if (cookieUserId) {
+        verifiedToken = cookieToken
+        userId = cookieUserId
+      }
+    }
+  }
+
+  if (!verifiedToken || !userId || isTokenRevoked(verifiedToken)) {
+    return {
+      authenticated: false,
+      response: NextResponse.json(
+        { error: "Authentication required or session expired." },
+        { status: 401 }
+      ),
+    }
+  }
+  return { authenticated: true, token: verifiedToken, userId }
 }

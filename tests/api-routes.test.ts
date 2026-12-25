@@ -268,3 +268,47 @@ test("POST /api/telemetry/visit and POST /api/v1/ideas reject forged webhook sig
   )
   assert.equal(validTelemetryRes.status, 200)
 })
+
+test("POST /api/admin/auth accepts valid preyt_token cookie when Bearer header holds a stale token, and rejects forged/revoked tokens", async () => {
+  process.env.JWT_SECRET_KEY = "unit_test_secret_key_for_preyt_2026"
+  process.env.ADMIN_SECRET_KEY = "unit_test_admin_pin_2026"
+  const { revokeSessionToken } = await import("../lib/server/token-crypto")
+  const validToken = signJwt({ sub: "usr_admin_tester", email: "admin@preyt.test" }, 3600)
+
+  const staleBearerWithValidCookie = new NextRequest("http://localhost:3000/api/admin/auth", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer stale.external.jwt",
+      Cookie: `preyt_token=${validToken}`,
+    },
+    body: JSON.stringify({ pin: "unit_test_admin_pin_2026" }),
+  })
+  const okRes = await adminAuthPost(staleBearerWithValidCookie)
+  assert.equal(okRes.status, 200)
+
+  const staleBearerWithoutCookie = new NextRequest("http://localhost:3000/api/admin/auth", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer stale.external.jwt",
+    },
+    body: JSON.stringify({ pin: "unit_test_admin_pin_2026" }),
+  })
+  const failRes = await adminAuthPost(staleBearerWithoutCookie)
+  assert.equal(failRes.status, 401)
+
+  const revokedToken = signJwt({ sub: "usr_revoked_tester", email: "revoked@preyt.test" }, 3600)
+  revokeSessionToken(revokedToken)
+  const revokedWithValidCookie = new NextRequest("http://localhost:3000/api/admin/auth", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${revokedToken}`,
+      Cookie: `preyt_token=${validToken}`,
+    },
+    body: JSON.stringify({ pin: "unit_test_admin_pin_2026" }),
+  })
+  const revokedRes = await adminAuthPost(revokedWithValidCookie)
+  assert.equal(revokedRes.status, 401)
+})

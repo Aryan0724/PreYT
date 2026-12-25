@@ -287,6 +287,7 @@ export function getAuthHeaders(): HeadersInit {
 export async function loginUser(email: string, password: string): Promise<AuthSession> {
   const res = await fetch("/api/auth/login", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password })
   })
@@ -310,6 +311,7 @@ export async function loginUser(email: string, password: string): Promise<AuthSe
 export async function registerUser(email: string, password: string, fullName: string): Promise<AuthSession> {
   const res = await fetch("/api/auth/register", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password, full_name: fullName })
   })
@@ -333,6 +335,7 @@ export async function registerUser(email: string, password: string, fullName: st
 export async function sendOtp(email: string): Promise<{ success: boolean; message: string; debugCode?: string; cooldownRemaining?: number }> {
   const res = await fetch("/api/auth/otp/send", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email })
   })
@@ -348,6 +351,7 @@ export async function sendOtp(email: string): Promise<{ success: boolean; messag
 export async function verifyOtpCode(email: string, code: string): Promise<AuthSession> {
   const res = await fetch("/api/auth/otp/verify", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, code })
   })

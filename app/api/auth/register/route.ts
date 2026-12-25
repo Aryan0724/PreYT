@@ -63,21 +63,25 @@ export async function POST(req: NextRequest) {
         }
         data.credits = getCreditSnapshot(saved)
       }
-      const res = NextResponse.json(data, { status: 201 })
+      const resolvedUserId = saved?.id || data?.user?.id || `usr_${Buffer.from(cleanEmail).toString("hex").slice(0, 12)}`
+      const nextAccessToken = signJwt({ sub: resolvedUserId, email: cleanEmail })
       if (data?.access_token) {
-        res.cookies.set("preyt_token", data.access_token, {
-          ...safeCookieOptions(30 * 86400),
-          httpOnly: true,
-          sameSite: "lax",
-        })
+        data.backend_access_token = data.access_token
       }
-      if (saved?.id || data?.user?.id) {
-        res.cookies.set("preyt_user_id", saved?.id || data.user.id, {
-          ...safeCookieOptions(30 * 86400),
-          httpOnly: true,
-          sameSite: "lax",
-        })
-      }
+      data.access_token = nextAccessToken
+      data.refresh_token = signJwt({ sub: resolvedUserId, email: cleanEmail, type: "refresh" }, 30 * 86400)
+
+      const res = NextResponse.json(data, { status: 201 })
+      res.cookies.set("preyt_token", nextAccessToken, {
+        ...safeCookieOptions(30 * 86400),
+        httpOnly: true,
+        sameSite: "lax",
+      })
+      res.cookies.set("preyt_user_id", resolvedUserId, {
+        ...safeCookieOptions(30 * 86400),
+        httpOnly: true,
+        sameSite: "lax",
+      })
       return res
     }
 

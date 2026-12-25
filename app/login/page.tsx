@@ -17,7 +17,7 @@ import {
   ChevronLeft,
   Lock
 } from "lucide-react"
-import { loginUser, getStoredSession, sendOtp, verifyOtpCode, clearSession } from "@/lib/api/auth"
+import { loginUser, getStoredSession, getAuthHeaders, sendOtp, verifyOtpCode, clearSession } from "@/lib/api/auth"
 import { trackFunnelEvent } from "@/lib/analytics/events"
 import { getUtm, track } from "@/lib/analytics"
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
@@ -57,20 +57,45 @@ function LoginContent() {
   useEffect(() => {
     trackFunnelEvent("login_page_viewed")
 
+    const urlError = searchParams.get("error")
+    if (urlError) {
+      setError(urlError)
+    }
+
     if (searchParams.get("logged_out") || searchParams.has("force")) {
       clearSession()
       return
     }
 
     const session = getStoredSession()
-    if (session?.access_token) {
-      if (hasExplicitRedirect) {
-        router.push(redirectDestination)
-      } else if (session.user.country && session.user.niche) {
-        router.push("/dashboard")
-      } else {
-        router.push(redirectDestination)
-      }
+    if (!session?.access_token) return
+
+    let cancelled = false
+    fetch("/api/creator/profile", {
+      cache: "no-store",
+      credentials: "include",
+      headers: getAuthHeaders(),
+    })
+      .then((res) => {
+        if (cancelled) return
+        if (!res.ok) {
+          clearSession()
+          return
+        }
+        if (hasExplicitRedirect) {
+          router.push(redirectDestination)
+        } else if (session.user.country && session.user.niche) {
+          router.push("/dashboard")
+        } else {
+          router.push(redirectDestination)
+        }
+      })
+      .catch(() => {
+        // Keep user on /login if session verification fails
+      })
+
+    return () => {
+      cancelled = true
     }
   }, [router, redirectDestination, hasExplicitRedirect, searchParams])
 

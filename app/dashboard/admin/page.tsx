@@ -58,7 +58,15 @@ import {
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { getAuthHeaders } from "@/lib/api/auth"
+import { clearSession, getAuthHeaders } from "@/lib/api/auth"
+
+function adminFetch(input: RequestInfo | URL, init: RequestInit = {}) {
+  return fetch(input, {
+    credentials: "include",
+    ...init,
+    headers: { ...getAuthHeaders(), ...(init.headers || {}) },
+  })
+}
 
 export default function AdminTelemetryPage() {
   // Admin Security State
@@ -234,14 +242,14 @@ export default function AdminTelemetryPage() {
   const checkAdminAuth = async () => {
     try {
       const [res, profileRes] = await Promise.all([
-        fetch("/api/admin/auth", { cache: "no-store", credentials: "include" }),
-        fetch("/api/creator/profile", {
-          cache: "no-store",
-          credentials: "include",
-          headers: getAuthHeaders(),
-        }).catch(() => null),
+        adminFetch("/api/admin/auth", { cache: "no-store" }),
+        adminFetch("/api/creator/profile", { cache: "no-store" }).catch(() => null),
       ])
-      setHasCreatorSession(Boolean(profileRes && profileRes.ok))
+      const creatorOk = Boolean(profileRes && profileRes.ok)
+      setHasCreatorSession(creatorOk)
+      if (!creatorOk) {
+        clearSession()
+      }
       const data = await res.json()
       setSecurityStatus(data)
       if (data.authenticated) {
@@ -270,10 +278,9 @@ export default function AdminTelemetryPage() {
     setAuthError(null)
 
     try {
-      const res = await fetch("/api/admin/auth", {
+      const res = await adminFetch("/api/admin/auth", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin: adminPin.trim() })
       })
       const data = await res.json()
@@ -287,6 +294,7 @@ export default function AdminTelemetryPage() {
       } else {
         if (res.status === 401 && String(data.error || "").toLowerCase().includes("authentication required")) {
           setHasCreatorSession(false)
+          clearSession()
         }
         setAuthError(data.error || "Incorrect master admin password. Please try again.")
       }
@@ -299,7 +307,7 @@ export default function AdminTelemetryPage() {
 
   const handleLogoutAdmin = async () => {
     try {
-      await fetch("/api/admin/auth", { method: "DELETE", credentials: "include" })
+      await adminFetch("/api/admin/auth", { method: "DELETE" })
     } catch {}
     setIsAdminAuthenticated(false)
     setOverview(null)
@@ -310,9 +318,9 @@ export default function AdminTelemetryPage() {
     setLoading(true)
     try {
       const [resOverview, resHealth, resQuota] = await Promise.all([
-        fetch("/api/admin/overview", { cache: "no-store" }).catch(() => null),
-        fetch("/api/admin/health", { cache: "no-store" }).catch(() => null),
-        fetch("/api/admin/quota", { cache: "no-store" }).catch(() => null)
+        adminFetch("/api/admin/overview", { cache: "no-store" }).catch(() => null),
+        adminFetch("/api/admin/health", { cache: "no-store" }).catch(() => null),
+        adminFetch("/api/admin/quota", { cache: "no-store" }).catch(() => null)
       ])
 
       if (resOverview && resOverview.ok) {
@@ -336,7 +344,7 @@ export default function AdminTelemetryPage() {
   const fetchCmsData = async () => {
     setLoadingCms(true)
     try {
-      const res = await fetch("/api/admin/cms", { cache: "no-store" })
+      const res = await adminFetch("/api/admin/cms", { cache: "no-store" })
       const json = await res.json()
       if (res.ok && json.data) {
         setCmsData(json.data)
@@ -366,7 +374,7 @@ export default function AdminTelemetryPage() {
   const fetchAdminSuggestions = async () => {
     setLoadingSuggestions(true)
     try {
-      const res = await fetch("/api/admin/suggestions", { cache: "no-store" })
+      const res = await adminFetch("/api/admin/suggestions", { cache: "no-store" })
       const json = await res.json()
       if (res.ok && json.suggestions) {
         setAdminSuggestions(json.suggestions)
@@ -381,7 +389,7 @@ export default function AdminTelemetryPage() {
   const handleUpdateSuggestionStatus = async (id: string, newStatus: string, adminNotes?: string) => {
     setUpdatingSuggestionId(id)
     try {
-      const res = await fetch("/api/admin/suggestions", {
+      const res = await adminFetch("/api/admin/suggestions", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus, admin_notes: adminNotes })
@@ -399,7 +407,7 @@ export default function AdminTelemetryPage() {
   const handleDeleteSuggestion = async (id: string) => {
     if (!confirm("Are you sure you want to delete this community suggestion?")) return
     try {
-      const res = await fetch(`/api/admin/suggestions?id=${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`/api/admin/suggestions?id=${encodeURIComponent(id)}`, {
         method: "DELETE"
       })
       if (res.ok) {
@@ -429,7 +437,7 @@ export default function AdminTelemetryPage() {
   const handleClearAllSuggestions = async () => {
     if (!confirm("Are you sure you want to remove all suggestions? The list will be wiped completely clean.")) return
     try {
-      const res = await fetch("/api/admin/suggestions?clear_all=true", { method: "DELETE" })
+      const res = await adminFetch("/api/admin/suggestions?clear_all=true", { method: "DELETE" })
       if (res.ok) {
         setAdminSuggestions([])
       }
@@ -442,7 +450,7 @@ export default function AdminTelemetryPage() {
   const fetchAdminFeedback = async () => {
     setLoadingFeedback(true)
     try {
-      const res = await fetch("/api/admin/feedback", { cache: "no-store" })
+      const res = await adminFetch("/api/admin/feedback", { cache: "no-store" })
       const json = await res.json()
       if (res.ok && json.feedback) {
         setAdminFeedback(json.feedback)
@@ -458,7 +466,7 @@ export default function AdminTelemetryPage() {
   const handleUpdateFeedbackStatus = async (id: string, newStatus: string, adminNotes?: string) => {
     setUpdatingFeedbackId(id)
     try {
-      const res = await fetch("/api/admin/feedback", {
+      const res = await adminFetch("/api/admin/feedback", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus, admin_notes: adminNotes }),
@@ -486,7 +494,7 @@ export default function AdminTelemetryPage() {
   const handleDeleteFeedback = async (id: string) => {
     if (!confirm("Delete this feedback entry?")) return
     try {
-      const res = await fetch(`/api/admin/feedback?id=${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`/api/admin/feedback?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
       })
       if (res.ok) {
@@ -511,7 +519,7 @@ export default function AdminTelemetryPage() {
     e.preventDefault()
     setCmsMessage(null)
     try {
-      const res = await fetch("/api/admin/cms", {
+      const res = await adminFetch("/api/admin/cms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -535,7 +543,7 @@ export default function AdminTelemetryPage() {
   // CMS Actions: Toggle Article Publish
   const handleTogglePublish = async (slug: string) => {
     try {
-      const res = await fetch("/api/admin/cms", {
+      const res = await adminFetch("/api/admin/cms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -553,7 +561,7 @@ export default function AdminTelemetryPage() {
   const handleDeleteArticle = async (slug: string) => {
     if (!confirm(`Are you sure you want to delete article "${slug}"?`)) return
     try {
-      const res = await fetch(`/api/admin/cms?type=article&id=${encodeURIComponent(slug)}`, {
+      const res = await adminFetch(`/api/admin/cms?type=article&id=${encodeURIComponent(slug)}`, {
         method: "DELETE"
       })
       if (res.ok) {
@@ -568,7 +576,7 @@ export default function AdminTelemetryPage() {
     setSavingAnnouncement(true)
     setCmsMessage(null)
     try {
-      const res = await fetch("/api/admin/cms", {
+      const res = await adminFetch("/api/admin/cms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -594,7 +602,7 @@ export default function AdminTelemetryPage() {
   const handleSaveTestimonial = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      const res = await fetch("/api/admin/cms", {
+      const res = await adminFetch("/api/admin/cms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -623,7 +631,7 @@ export default function AdminTelemetryPage() {
   const handleDeleteTestimonial = async (id: string) => {
     if (!confirm("Are you sure you want to delete this testimonial?")) return
     try {
-      const res = await fetch(`/api/admin/cms?type=testimonial&id=${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`/api/admin/cms?type=testimonial&id=${encodeURIComponent(id)}`, {
         method: "DELETE"
       })
       if (res.ok) fetchCmsData()
@@ -650,7 +658,7 @@ export default function AdminTelemetryPage() {
       delete payload.topicQuickTopicsText
       delete payload.hooksQuickTopicsText
 
-      const res = await fetch("/api/admin/cms", {
+      const res = await adminFetch("/api/admin/cms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save_site_config", payload })
@@ -675,7 +683,7 @@ export default function AdminTelemetryPage() {
     setSavingPricing(true)
     setCmsMessage(null)
     try {
-      const res = await fetch("/api/admin/cms", {
+      const res = await adminFetch("/api/admin/cms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -716,7 +724,7 @@ export default function AdminTelemetryPage() {
           .map((s) => s.trim())
           .filter(Boolean),
       }
-      const res = await fetch("/api/admin/cms", {
+      const res = await adminFetch("/api/admin/cms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save_playbook", payload })
@@ -732,7 +740,7 @@ export default function AdminTelemetryPage() {
   const handleDeletePlaybook = async (id: string) => {
     if (!confirm("Delete this packaging playbook?")) return
     try {
-      const res = await fetch(`/api/admin/cms?type=playbook&id=${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`/api/admin/cms?type=playbook&id=${encodeURIComponent(id)}`, {
         method: "DELETE"
       })
       if (res.ok) {
@@ -749,7 +757,7 @@ export default function AdminTelemetryPage() {
   ) => {
     setUpdatingUserId(emailOrId)
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await adminFetch("/api/admin/users", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: emailOrId, ...patch })
@@ -767,7 +775,7 @@ export default function AdminTelemetryPage() {
     if (!confirm(`Remove user ${email} from PreYT registry?`)) return
     setUpdatingUserId(email)
     try {
-      const res = await fetch(`/api/admin/users?email=${encodeURIComponent(email)}`, {
+      const res = await adminFetch(`/api/admin/users?email=${encodeURIComponent(email)}`, {
         method: "DELETE"
       })
       if (res.ok) {
@@ -932,7 +940,7 @@ export default function AdminTelemetryPage() {
                   Admin unlock requires an active signed-in session before verifying your master password.
                 </p>
                 <a
-                  href="/login?redirect=/dashboard/admin"
+                  href="/login?force=1&redirect=/dashboard/admin"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-900 text-white font-semibold hover:bg-amber-950 transition-colors"
                 >
                   Sign in and return here →
@@ -958,9 +966,10 @@ export default function AdminTelemetryPage() {
                   type={showPassword ? "text" : "password"}
                   value={adminPin}
                   onChange={(e) => setAdminPin(e.target.value)}
-                  placeholder="Enter master admin password"
-                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 bg-white pr-10"
-                  autoFocus
+                  disabled={hasCreatorSession === false}
+                  placeholder={hasCreatorSession === false ? "Complete Step 1 sign-in above first" : "Enter master admin password"}
+                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 bg-white pr-10 disabled:bg-neutral-100 disabled:text-neutral-400"
+                  autoFocus={hasCreatorSession !== false}
                 />
               </div>
             </div>
@@ -981,7 +990,7 @@ export default function AdminTelemetryPage() {
 
             <button
               type="submit"
-              disabled={authenticating || !adminPin.trim()}
+              disabled={authenticating || !adminPin.trim() || hasCreatorSession === false}
               className="w-full py-3 px-4 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
             >
               {authenticating ? (
