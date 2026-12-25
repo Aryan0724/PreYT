@@ -1,7 +1,12 @@
 import fs from "fs"
 import path from "path"
 import os from "os"
-import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import {
+  getBackendBaseUrl,
+  getBackendHeaders,
+  isBackendCircuitOpen,
+  markBackendUnreachable,
+} from "@/lib/backend-config"
 import { getAllVisitorEvents } from "@/lib/server/visitor-store"
 
 export type PlanTier = "free" | "pro" | "pro_max" | "agency"
@@ -375,33 +380,36 @@ export async function recordUserSignup(params: {
 persistUsers(existingUsers)
 
   // 2. Non-blocking sync to Python backend database (never stall auth responses)
-  try {
-    const backendUrl = getBackendBaseUrl()
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 1500)
+  if (!isBackendCircuitOpen()) {
+    try {
+      const backendUrl = getBackendBaseUrl()
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 1000)
 
-    void fetch(`${backendUrl}/admin/sync-user`, {
-      method: "POST",
-      headers: getBackendHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        user_id: record.id,
-        email: record.email,
-        full_name: record.full_name,
-        avatar_url: record.avatar_url,
-        google_id: record.google_id,
-        ip_address: record.ip_address,
-        youtube_channel: params.connected_channel
-      }),
-      signal: controller.signal
-    })
-      .catch(err => {
-        console.warn("[User Registry] Python backend sync warning:", err?.message)
+      void fetch(`${backendUrl}/admin/sync-user`, {
+        method: "POST",
+        headers: getBackendHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          user_id: record.id,
+          email: record.email,
+          full_name: record.full_name,
+          avatar_url: record.avatar_url,
+          google_id: record.google_id,
+          ip_address: record.ip_address,
+          youtube_channel: params.connected_channel
+        }),
+        signal: controller.signal
       })
-      .finally(() => {
-        clearTimeout(timer)
-      })
-  } catch (err: any) {
-    // Non-blocking for client response
+        .catch(err => {
+          markBackendUnreachable()
+          console.warn("[User Registry] Python backend sync warning:", err?.message)
+        })
+        .finally(() => {
+          clearTimeout(timer)
+        })
+    } catch (err: any) {
+      // Non-blocking for client response
+    }
   }
 
   return { ...record, is_new: existingIdx < 0 }

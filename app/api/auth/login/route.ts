@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import {
+  getBackendBaseUrl,
+  getBackendHeaders,
+  isBackendCircuitOpen,
+  markBackendUnreachable,
+  resetBackendCircuit,
+} from "@/lib/backend-config"
 import { signJwt } from "@/lib/server/token-crypto"
 import { recordUserSignup } from "@/lib/server/user-store"
 import { getCreditSnapshot } from "@/lib/server/credits"
@@ -52,77 +58,86 @@ export async function POST(req: NextRequest) {
 
   const country = req.headers.get("x-vercel-ip-country") || req.headers.get("cf-ipcountry") || undefined
 
-  // 1. Try to authenticate with the Python FastAPI backend
-  try {
-    const backendUrl = getBackendBaseUrl()
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 1200)
-
-    let response: Response
+  // 1. Try to authenticate with the Python FastAPI backend (short-circuit if tunnel/backend is down)
+  if (!isBackendCircuitOpen()) {
     try {
-      response = await fetch(`${backendUrl}/auth/login`, {
-        method: "POST",
-        headers: getBackendHeaders({
-          "Content-Type": "application/json",
-          "User-Agent": req.headers.get("user-agent") || "preyt-frontend",
-          "X-Forwarded-For": clientIp,
-        }),
-        body: JSON.stringify({ email: cleanEmail, password }),
-        signal: controller.signal,
-      })
-    } finally {
-      clearTimeout(timeoutId)
-    }
+      const backendUrl = getBackendBaseUrl()
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 800)
 
-    if (response.ok) {
-      resetRateLimit(lockoutKey)
-      const data = await response.json()
-      const saved = await recordUserSignup({
-        id: data?.user?.id,
-        email: cleanEmail,
-        full_name: data?.user?.full_name,
-        ip_address: clientIp,
-        country,
-        auth_provider: "credentials",
-      }).catch((err) => {
-        console.warn("[PreYT Auth] User sync warning:", err instanceof Error ? err.message : err)
-        return null
-      })
-      if (saved) {
-        data.workspace = {
-          ...(data.workspace || {}),
-          plan_tier: saved.plan_tier || "free",
+      let response: Response
+      try {
+        response = await fetch(`${backendUrl}/auth/login`, {
+          method: "POST",
+          headers: getBackendHeaders({
+            "Content-Type": "application/json",
+            "User-Agent": req.headers.get("user-agent") || "preyt-frontend",
+            "X-Forwarded-For": clientIp,
+          }),
+          body: JSON.stringify({ email: cleanEmail, password }),
+          signal: controller.signal,
+        })
+      } finally {
+        clearTimeout(timeoutId)
+      }
+
+      if (response.ok) {
+        resetBackendCircuit()
+        resetRateLimit(lockoutKey)
+        const data = await response.json()
+        const saved = await recordUserSignup({
+          id: data?.user?.id,
+          email: cleanEmail,
+          full_name: data?.user?.full_name,
+          ip_address: clientIp,
+          country,
+          auth_provider: "credentials",
+        }).catch((err) => {
+          console.warn("[PreYT Auth] User sync warning:", err instanceof Error ? err.message : err)
+          return null
+        })
+        if (saved) {
+          data.workspace = {
+            ...(data.workspace || {}),
+            plan_tier: saved.plan_tier || "free",
+          }
+          data.credits = getCreditSnapshot(saved)
         }
-        data.credits = getCreditSnapshot(saved)
+        const res = NextResponse.json(data, { status: 200 })
+        if (data?.access_token) {
+          res.cookies.set("preyt_token", data.access_token, {
+            ...safeCookieOptions(30 * 86400),
+            httpOnly: true,
+            sameSite: "lax",
+          })
+        }
+        if (saved?.id || data?.user?.id) {
+          res.cookies.set("preyt_user_id", saved?.id || data.user.id, {
+            ...safeCookieOptions(30 * 86400),
+            httpOnly: true,
+            sameSite: "lax",
+          })
+        }
+        return res
       }
-      const res = NextResponse.json(data, { status: 200 })
-      if (data?.access_token) {
-        res.cookies.set("preyt_token", data.access_token, {
-          ...safeCookieOptions(30 * 86400),
-          httpOnly: true,
-          sameSite: "lax",
-        })
-      }
-      if (saved?.id || data?.user?.id) {
-        res.cookies.set("preyt_user_id", saved?.id || data.user.id, {
-          ...safeCookieOptions(30 * 86400),
-          httpOnly: true,
-          sameSite: "lax",
-        })
-      }
-      return res
-    }
 
-    // If backend explicitly rejected credentials (401/403/422), forward the rejection
-    if (response.status === 401 || response.status === 403) {
-      const data = await response.json().catch(() => ({}))
-      return NextResponse.json(
-        { detail: data.detail || "Invalid email or password." },
-        { status: 401 }
-      )
+      // If backend explicitly rejected credentials (401/403/422), forward the rejection
+      if (response.status === 401 || response.status === 403) {
+        resetBackendCircuit()
+        const data = await response.json().catch(() => ({}))
+        return NextResponse.json(
+          { detail: data.detail || "Invalid email or password." },
+          { status: 401 }
+        )
+      }
+
+      if (response.status >= 500) {
+        markBackendUnreachable()
+      }
+    } catch (err: unknown) {
+      markBackendUnreachable()
+      console.warn("[PreYT Auth] Backend unreachable, activating resilient cloud session fallback:", err instanceof Error ? err.message : err)
     }
-  } catch (err: unknown) {
-    console.warn("[PreYT Auth] Backend unreachable, activating resilient cloud session fallback:", err instanceof Error ? err.message : err)
   }
 
   // 2. Resilient Cloud Session Fallback:

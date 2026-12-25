@@ -58,3 +58,20 @@ export function getBackendHeaders(extra: Record<string, string> = {}): Record<st
     ...extra
   }
 }
+
+const globalForBackendHealth = globalThis as unknown as {
+  __preytBackendCircuitOpenUntil?: number
+}
+
+export function isBackendCircuitOpen(): boolean {
+  const openUntil = globalForBackendHealth.__preytBackendCircuitOpenUntil || 0
+  return Date.now() < openUntil
+}
+
+export function markBackendUnreachable(cooldownMs = 30_000): void {
+  globalForBackendHealth.__preytBackendCircuitOpenUntil = Date.now() + cooldownMs
+}
+
+export function resetBackendCircuit(): void {
+  globalForBackendHealth.__preytBackendCircuitOpenUntil = 0
+}
