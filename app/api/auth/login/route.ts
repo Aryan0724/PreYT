@@ -56,19 +56,23 @@ export async function POST(req: NextRequest) {
   try {
     const backendUrl = getBackendBaseUrl()
     const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 4000)
+    const timeoutId = setTimeout(() => controller.abort(), 1200)
 
-    const response = await fetch(`${backendUrl}/auth/login`, {
-      method: "POST",
-      headers: getBackendHeaders({
-        "Content-Type": "application/json",
-        "User-Agent": req.headers.get("user-agent") || "preyt-frontend",
-        "X-Forwarded-For": clientIp,
-      }),
-      body: JSON.stringify({ email: cleanEmail, password }),
-      signal: controller.signal,
-    })
-    clearTimeout(timeoutId)
+    let response: Response
+    try {
+      response = await fetch(`${backendUrl}/auth/login`, {
+        method: "POST",
+        headers: getBackendHeaders({
+          "Content-Type": "application/json",
+          "User-Agent": req.headers.get("user-agent") || "preyt-frontend",
+          "X-Forwarded-For": clientIp,
+        }),
+        body: JSON.stringify({ email: cleanEmail, password }),
+        signal: controller.signal,
+      })
+    } finally {
+      clearTimeout(timeoutId)
+    }
 
     if (response.ok) {
       resetRateLimit(lockoutKey)

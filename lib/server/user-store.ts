@@ -374,13 +374,13 @@ export async function recordUserSignup(params: {
   // 1. Write to multi-tier persistent store
 persistUsers(existingUsers)
 
-  // 2. Also forward to Python backend database with timeout
+  // 2. Non-blocking sync to Python backend database (never stall auth responses)
   try {
     const backendUrl = getBackendBaseUrl()
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 4000)
+    const timer = setTimeout(() => controller.abort(), 1500)
 
-    await fetch(`${backendUrl}/admin/sync-user`, {
+    void fetch(`${backendUrl}/admin/sync-user`, {
       method: "POST",
       headers: getBackendHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({
@@ -393,10 +393,13 @@ persistUsers(existingUsers)
         youtube_channel: params.connected_channel
       }),
       signal: controller.signal
-    }).catch(err => {
-      console.warn("[User Registry] Python backend sync warning:", err?.message)
     })
-    clearTimeout(timer)
+      .catch(err => {
+        console.warn("[User Registry] Python backend sync warning:", err?.message)
+      })
+      .finally(() => {
+        clearTimeout(timer)
+      })
   } catch (err: any) {
     // Non-blocking for client response
   }
