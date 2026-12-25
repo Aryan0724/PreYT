@@ -300,7 +300,15 @@ export function verifyAnyPreytToken(token?: string | null): boolean {
 export function extractBearerOrCookieToken(req: Request): string {
   const authHeader = req.headers.get("authorization") || ""
   if (authHeader.toLowerCase().startsWith("bearer ")) {
-    return authHeader.slice(7).trim()
+    const candidate = authHeader.slice(7).trim()
+    if (
+      candidate &&
+      candidate !== "cookie_session" &&
+      candidate !== "undefined" &&
+      candidate !== "null"
+    ) {
+      return candidate
+    }
   }
   const cookieHeader = req.headers.get("cookie") || ""
   for (const part of cookieHeader.split(";")) {

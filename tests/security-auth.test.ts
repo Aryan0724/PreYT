@@ -9,6 +9,7 @@ import {
 } from "../lib/server/validation"
 import {
   extractAuthenticatedUserId,
+  requireAuthSession,
   revokeSessionToken,
   signJwt,
   verifyAnyPreytToken,
@@ -97,4 +98,21 @@ test("OTP tokens are single-use and invalidated immediately after verification",
 
   const replay = verifyOtp(email, reqRes.debugCode!)
   assert.equal(replay.valid, false)
+})
+
+test("requireAuthSession falls back to preyt_token cookie when Authorization carries cookie_session placeholder", () => {
+  process.env.JWT_SECRET_KEY = "unit_test_secret_key_for_preyt_2026"
+  const token = signJwt({ sub: "usr_cookie_test", email: "cookie@example.com" }, 3600)
+  const req = new Request("http://localhost:3000/api/admin/auth", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer cookie_session",
+      Cookie: `preyt_token=${encodeURIComponent(token)}`,
+    },
+  })
+  const auth = requireAuthSession(req)
+  assert.equal(auth.authenticated, true)
+  if (auth.authenticated) {
+    assert.equal(auth.userId, "usr_cookie_test")
+  }
 })

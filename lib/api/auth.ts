@@ -275,7 +275,7 @@ export function disconnectYouTubeChannel(): void {
 export function getAuthHeaders(): HeadersInit {
   const session = getStoredSession()
   const headers: Record<string, string> = {}
-  if (session?.access_token) {
+  if (session?.access_token && session.access_token !== "cookie_session") {
     headers["Authorization"] = `Bearer ${session.access_token}`
   }
   if (session?.workspace?.id) {

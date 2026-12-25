@@ -63,6 +63,7 @@ import { getAuthHeaders } from "@/lib/api/auth"
 export default function AdminTelemetryPage() {
   // Admin Security State
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean | null>(null)
+  const [hasCreatorSession, setHasCreatorSession] = useState<boolean | null>(null)
   const [adminPin, setAdminPin] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [authenticating, setAuthenticating] = useState(false)
@@ -232,7 +233,15 @@ export default function AdminTelemetryPage() {
   // Check initial admin authentication status
   const checkAdminAuth = async () => {
     try {
-      const res = await fetch("/api/admin/auth", { cache: "no-store" })
+      const [res, profileRes] = await Promise.all([
+        fetch("/api/admin/auth", { cache: "no-store", credentials: "include" }),
+        fetch("/api/creator/profile", {
+          cache: "no-store",
+          credentials: "include",
+          headers: getAuthHeaders(),
+        }).catch(() => null),
+      ])
+      setHasCreatorSession(Boolean(profileRes && profileRes.ok))
       const data = await res.json()
       setSecurityStatus(data)
       if (data.authenticated) {
@@ -263,6 +272,7 @@ export default function AdminTelemetryPage() {
     try {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ pin: adminPin.trim() })
       })
@@ -275,6 +285,9 @@ export default function AdminTelemetryPage() {
         fetchAdminSuggestions()
         fetchAdminFeedback()
       } else {
+        if (res.status === 401 && String(data.error || "").toLowerCase().includes("authentication required")) {
+          setHasCreatorSession(false)
+        }
         setAuthError(data.error || "Incorrect master admin password. Please try again.")
       }
     } catch (err: any) {
@@ -286,7 +299,7 @@ export default function AdminTelemetryPage() {
 
   const handleLogoutAdmin = async () => {
     try {
-      await fetch("/api/admin/auth", { method: "DELETE" })
+      await fetch("/api/admin/auth", { method: "DELETE", credentials: "include" })
     } catch {}
     setIsAdminAuthenticated(false)
     setOverview(null)
@@ -912,6 +925,20 @@ export default function AdminTelemetryPage() {
           </div>
 
           <form onSubmit={handleUnlockAdmin} className="space-y-4">
+            {hasCreatorSession === false && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-2">
+                <p className="font-semibold">Step 1: Sign in to your PreYT account first</p>
+                <p className="text-amber-800 leading-relaxed">
+                  Admin unlock requires an active signed-in session before verifying your master password.
+                </p>
+                <a
+                  href="/login?redirect=/dashboard/admin"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-900 text-white font-semibold hover:bg-amber-950 transition-colors"
+                >
+                  Sign in and return here →
+                </a>
+              </div>
+            )}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
