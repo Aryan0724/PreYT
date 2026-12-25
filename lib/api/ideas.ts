@@ -1,3 +1,6 @@
+import { getAuthHeaders } from "@/lib/api/auth"
+import { notifyCreditsUpdated } from "@/lib/api/credits-client"
+
 export interface IdeaOutput {
   idea_id: string
   topic: string
@@ -40,7 +43,8 @@ export async function generateIdeas(
 ): Promise<IdeaGenerationResponse> {
   const res = await fetch("/api/creator/ideas/generate", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify({ topic, region }),
   })
 
@@ -49,5 +53,9 @@ export async function generateIdeas(
     throw new Error(error.error || "Failed to generate title ideas")
   }
 
-  return res.json()
+  const data = await res.json()
+  if (data?._credits) {
+    notifyCreditsUpdated(data._credits)
+  }
+  return data
 }

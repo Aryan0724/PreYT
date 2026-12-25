@@ -4,12 +4,18 @@ import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { CheckCircle2, Coins, CreditCard, ShieldCheck, Sparkles, Zap } from "lucide-react"
 import { getAuthHeaders, getStoredSession, storeSession } from "@/lib/api/auth"
+import { notifyCreditsUpdated } from "@/lib/api/credits-client"
 import { FREE } from "@/lib/plans"
-import { RAZORPAY_CATALOG, RazorpayPlanItemId } from "@/lib/billing/razorpay-plans"
+import { RAZORPAY_CATALOG, RazorpayPlanItemId, getRegionalCatalogPricing } from "@/lib/billing/razorpay-plans"
 import {
   RazorpayCheckoutButton,
   VerifiedPaymentResult,
 } from "@/components/billing/razorpay-checkout-button"
+import {
+  CreditCostSchedule,
+  PricingRegionToggle,
+  usePricingRegion,
+} from "@/components/pricing/region-toggle"
 
 const SUB_PLANS: RazorpayPlanItemId[] = [
   "pro_monthly",
@@ -26,6 +32,7 @@ const TOPUPS: RazorpayPlanItemId[] = [
 ]
 
 export default function DashboardBillingPage() {
+  const [region, setRegion] = usePricingRegion()
   const [userEmail, setUserEmail] = useState("")
   const [userName, setUserName] = useState("")
   const [currentTier, setCurrentTier] = useState("free")
@@ -47,7 +54,7 @@ export default function DashboardBillingPage() {
       }
     }
 
-    fetch("/api/creator/credits", { headers: getAuthHeaders() })
+    fetch("/api/creator/credits", { cache: "no-store", credentials: "include", headers: getAuthHeaders() })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         const b = data?.credits
@@ -55,15 +62,7 @@ export default function DashboardBillingPage() {
         setCurrentTier(b.plan_tier || "free")
         setSubCredits(typeof b.sub_credits === "number" ? b.sub_credits : FREE.accountCreditsPerMonth)
         setPurchasedCredits(typeof b.purchased_credits === "number" ? b.purchased_credits : 0)
-        if (session) {
-          storeSession({
-            ...session,
-            workspace: {
-              ...session.workspace,
-              plan_tier: b.plan_tier || session.workspace.plan_tier,
-            },
-          })
-        }
+        notifyCreditsUpdated(b)
       })
       .catch(() => {})
   }, [])
@@ -72,10 +71,18 @@ export default function DashboardBillingPage() {
     setVerifiedPayments((prev) => [result, ...prev])
     const session = getStoredSession()
     if (result.item?.id?.startsWith("topup_")) {
-      setPurchasedCredits((prev) => prev + (result.item?.credits || 0))
+      const nextPurchased = purchasedCredits + (result.item?.credits || 0)
+      setPurchasedCredits(nextPurchased)
+      notifyCreditsUpdated({
+        plan_tier: currentTier,
+        sub_credits: subCredits,
+        purchased_credits: nextPurchased,
+        total_credits: subCredits + nextPurchased,
+      })
     } else if (result.item?.planTier) {
+      const nextSub = result.item.credits || 2000
       setCurrentTier(result.item.planTier)
-      setSubCredits(result.item.credits || 2000)
+      setSubCredits(nextSub)
       if (session) {
         storeSession({
           ...session,
@@ -85,6 +92,14 @@ export default function DashboardBillingPage() {
           },
         })
       }
+      notifyCreditsUpdated({
+        plan_tier: result.item.planTier,
+        plan_name: result.item.planTier === "agency" ? "Pro Max" : "Pro",
+        sub_credits: nextSub,
+        purchased_credits: purchasedCredits,
+        total_credits: nextSub + purchasedCredits,
+        monthly_allowance: nextSub,
+      })
     }
   }
 
@@ -99,12 +114,15 @@ export default function DashboardBillingPage() {
             Manage your subscription tier, PreYT Credit balance, and top-up packs via Razorpay.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">
-          <CreditCard className="w-3.5 h-3.5 text-red-600" />
-          <span>Active Plan:</span>
-          <span className="uppercase font-mono text-red-600">
-            {currentTier === "agency" ? "Pro Max" : currentTier}
-          </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <PricingRegionToggle region={region} onChange={setRegion} />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+            <CreditCard className="w-3.5 h-3.5 text-red-600" />
+            <span>Active Plan:</span>
+            <span className="uppercase font-mono text-red-600">
+              {currentTier === "agency" ? "Pro Max" : currentTier}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -173,6 +191,7 @@ export default function DashboardBillingPage() {
         <div className="grid sm:grid-cols-2 gap-4">
           {SUB_PLANS.map((id) => {
             const plan = RAZORPAY_CATALOG[id]
+            const price = getRegionalCatalogPricing(plan, region)
             return (
               <div
                 key={plan.id}
@@ -181,18 +200,19 @@ export default function DashboardBillingPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-bold text-slate-950">{plan.name}</h3>
-                    <span className="text-lg font-black text-red-600">{plan.displayInr}</span>
+                    <span className="text-lg font-black text-red-600">{price.display}</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">{plan.description}</p>
                 </div>
 
                 <RazorpayCheckoutButton
                   itemId={plan.id}
-                  amountPaise={plan.amountPaise}
-                  currency={plan.currency}
+                  amountPaise={price.amountMinor}
+                  currency={price.currency}
+                  region={region}
                   title={plan.name}
                   description={plan.description}
-                  buttonLabel={`Pay ${plan.displayInr} via Razorpay`}
+                  buttonLabel={`Pay ${price.display} (${price.currency})`}
                   userEmail={userEmail}
                   userName={userName}
                   onSuccess={handlePaymentSuccess}
@@ -214,6 +234,7 @@ export default function DashboardBillingPage() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {TOPUPS.map((id) => {
             const pack = RAZORPAY_CATALOG[id]
+            const price = getRegionalCatalogPricing(pack, region)
             return (
               <div
                 key={pack.id}
@@ -226,16 +247,20 @@ export default function DashboardBillingPage() {
                   <div className="text-xl font-black text-slate-950 mt-1">
                     {pack.credits.toLocaleString()} PC
                   </div>
-                  <div className="text-sm font-bold text-slate-700 mt-0.5">{pack.displayInr}</div>
+                  <div className="text-sm font-bold text-slate-700 mt-0.5">
+                    {price.display}{" "}
+                    <span className="text-[11px] font-mono text-slate-400">({price.currency})</span>
+                  </div>
                 </div>
 
                 <RazorpayCheckoutButton
                   itemId={pack.id}
-                  amountPaise={pack.amountPaise}
-                  currency={pack.currency}
+                  amountPaise={price.amountMinor}
+                  currency={price.currency}
+                  region={region}
                   title={pack.name}
                   description={pack.description}
-                  buttonLabel={`Buy ${pack.displayInr}`}
+                  buttonLabel={`Buy ${price.display}`}
                   userEmail={userEmail}
                   userName={userName}
                   onSuccess={handlePaymentSuccess}
@@ -246,6 +271,8 @@ export default function DashboardBillingPage() {
           })}
         </div>
       </section>
+
+      <CreditCostSchedule compact />
 
       <div className="rounded-2xl border border-[#EAEFF4] bg-white p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
         <span className="inline-flex items-center gap-2">

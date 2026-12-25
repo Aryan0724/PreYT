@@ -212,8 +212,10 @@ function AnalyzeContent() {
       formData.append("variant_count", String(validVariants.length))
 
       const { getAuthHeaders } = await import("@/lib/api/auth")
+      const { notifyCreditsUpdated } = await import("@/lib/api/credits-client")
       const res = await fetch("/api/creator/compare", {
         method: "POST",
+        credentials: "include",
         headers: getAuthHeaders(),
         body: formData
       })
@@ -223,6 +225,9 @@ function AnalyzeContent() {
 
       if (!res.ok) {
         throw new Error(data.detail || data.error || "Comparison failed.")
+      }
+      if (data?._credits) {
+        notifyCreditsUpdated(data._credits)
       }
 
       setCompareResult(data.data || data)

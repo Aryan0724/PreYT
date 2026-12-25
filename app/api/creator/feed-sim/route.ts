@@ -4,6 +4,7 @@ import { extractTopicKeywords, toSmartTitleCase } from "@/lib/packaging-suggesti
 import {
   consumeCreditsForRequest,
   creditErrorResponse,
+  isMasterPipelineRequest,
   type ConsumeCreditsOutcome,
 } from "@/lib/server/credits"
 
@@ -235,7 +236,7 @@ export async function GET(request: NextRequest) {
   const limit = Math.min(18, Math.max(8, parseInt(searchParams.get("limit") || "14", 10)))
 
   let creditOutcome: ConsumeCreditsOutcome | null = null
-  if (title.length > 0 && !request.headers.get("x-api-key")) {
+  if (title.length > 0 && !isMasterPipelineRequest(request)) {
     creditOutcome = await consumeCreditsForRequest(request, "feed_sim", {
       allowGuest: true,
       enforceGuestLimit: false,

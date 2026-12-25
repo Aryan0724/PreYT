@@ -139,6 +139,7 @@ export default function ChannelIntelligencePage() {
           niche: topic,
           limit: "9",
           region: region || "US",
+          passive: "1",
         })
         if (topicQuery) params.set("topicQuery", topicQuery)
         if (excludeChannelId) params.set("excludeChannelId", excludeChannelId)

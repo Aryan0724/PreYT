@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
 
 export const runtime = "nodejs"
@@ -45,6 +46,12 @@ export async function GET(req: NextRequest) {
         { status: 400 }
       )
     }
+
+    const creditOutcome = await consumeCreditsForRequest(req, "rescue", {
+      allowGuest: true,
+      enforceGuestLimit: true,
+    })
+    if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
 
     const plRes = await fetchProtectedYouTubeApi({
       endpoint: "playlistItems",
@@ -140,6 +147,9 @@ export async function GET(req: NextRequest) {
       avg_views: avgViews,
       scanned_videos: rawVideos.length,
       alerts,
+      ...(creditOutcome.balance
+        ? { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+        : {}),
     })
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to evaluate upload rescue status."

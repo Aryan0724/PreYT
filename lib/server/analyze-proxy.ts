@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getBackendCandidateUrls, getBackendHeaders } from "@/lib/backend-config"
+import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
 import { parseJsonBody, rejectUntrustedWebhookSignature } from "@/lib/server/validation"
 
 const metadataJsonSchema = z
@@ -92,6 +93,13 @@ export async function proxyAnalyzeRequest(
     }
   }
 
+  const creditAction = mode === "metadata" ? "title_check" : "thumbnail_check"
+  const creditOutcome = await consumeCreditsForRequest(req, creditAction, {
+    allowGuest: true,
+    enforceGuestLimit: true,
+  })
+  if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
+
   const endpoint = mode === "metadata" ? "analyze-metadata" : "analyze-visual"
   const candidates = getBackendCandidateUrls()
   let lastError = "Analysis backend unreachable"
@@ -110,7 +118,12 @@ export async function proxyAnalyzeRequest(
 
       if (response.ok) {
         const payload = await response.json()
-        return NextResponse.json(payload)
+        return NextResponse.json({
+          ...payload,
+          ...(creditOutcome.balance
+            ? { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+            : {}),
+        })
       }
 
       const errData = await response

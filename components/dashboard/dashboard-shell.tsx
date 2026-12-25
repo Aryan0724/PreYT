@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react"
 import {
   CheckCircle2,
   ChevronDown,
+  Coins,
   Compass,
   GitCompareArrows,
   HelpCircle,
@@ -33,6 +34,11 @@ import {
   logoutUser,
   storeSession,
 } from "@/lib/api/auth"
+import {
+  CREDITS_UPDATED_EVENT,
+  ClientCreditBalance,
+  fetchClientCreditBalance,
+} from "@/lib/api/credits-client"
 import { getPersistedAudits } from "@/lib/api/analysis"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
@@ -73,6 +79,7 @@ function DashboardShellInner({
   const [session, setSession] = useState<AuthSession | null>(null)
   const [channel, setChannel] = useState<YouTubeChannel | null>(null)
   const [latestAuditScore, setLatestAuditScore] = useState<number | null>(null)
+  const [creditBalance, setCreditBalance] = useState<ClientCreditBalance | null>(null)
 
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -159,12 +166,41 @@ function DashboardShellInner({
     document.addEventListener("mousedown", handleClickOutside)
     window.addEventListener("keydown", handleKeyDown)
 
+    fetchClientCreditBalance().then((data) => {
+      if (data?.credits) setCreditBalance(data.credits)
+    })
+    const handleCreditsUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<Partial<ClientCreditBalance>>).detail
+      if (!detail) return
+      setCreditBalance((prev) => ({
+        plan_tier: detail.plan_tier || prev?.plan_tier || "free",
+        plan_name: detail.plan_name || prev?.plan_name || "Free",
+        sub_credits: typeof detail.sub_credits === "number" ? detail.sub_credits : prev?.sub_credits ?? 0,
+        purchased_credits:
+          typeof detail.purchased_credits === "number"
+            ? detail.purchased_credits
+            : prev?.purchased_credits ?? 0,
+        total_credits:
+          typeof detail.total_credits === "number"
+            ? detail.total_credits
+            : prev?.total_credits ?? 0,
+        monthly_allowance:
+          typeof detail.monthly_allowance === "number"
+            ? detail.monthly_allowance
+            : prev?.monthly_allowance ?? 150,
+        max_channels: detail.max_channels ?? prev?.max_channels ?? 1,
+        max_competitors: detail.max_competitors ?? prev?.max_competitors ?? 2,
+      }))
+    }
+    window.addEventListener(CREDITS_UPDATED_EVENT, handleCreditsUpdated)
+
     return () => {
       window.removeEventListener("preyt_channel_changed", handleChannelChange)
       window.removeEventListener("preyt_open_connect_channel", handleOpenConnectEvt)
       window.removeEventListener("preyt_open_feedback", handleOpenFeedbackEvt)
       document.removeEventListener("mousedown", handleClickOutside)
       window.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener(CREDITS_UPDATED_EVENT, handleCreditsUpdated)
     }
   }, [searchParams])
 
@@ -305,6 +341,22 @@ function DashboardShellInner({
               <span className="hidden lg:inline">Feedback</span>
             </button>
 
+            {/* Live PreYT Credits Pill */}
+            <Link
+              href="/dashboard/billing"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
+                creditBalance && creditBalance.total_credits <= 25
+                  ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                  : "border-[#EAEFF4] bg-[#F8FAFC] hover:bg-slate-100 text-slate-800"
+              }`}
+              title="PreYT Credit Balance & Plan Billing"
+            >
+              <Coins className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+              <span className="tabular-nums">
+                {creditBalance ? `${creditBalance.total_credits.toLocaleString()} PC` : "Credits"}
+              </span>
+            </Link>
+
             {/* Primary Cobalt Studio Audit CTA matching Homepage Board */}
             <Link
               href="/dashboard/analyze"
@@ -343,8 +395,9 @@ function DashboardShellInner({
                     <p className="text-[11px] text-slate-500 truncate">
                       {session?.user?.email || "creator@channel.com"}
                     </p>
-                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-100">
-                      PREYT STUDIO PRO
+                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-100 uppercase">
+                      PREYT {(creditBalance?.plan_name || session?.workspace?.plan_tier || "Free").replace("agency", "Pro Max")}
+                      {creditBalance ? ` · ${creditBalance.total_credits.toLocaleString()} PC` : ""}
                     </span>
                   </div>
 

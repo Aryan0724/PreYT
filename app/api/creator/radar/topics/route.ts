@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
 
 const RESILIENT_RADAR_TOPICS = [
@@ -146,9 +147,22 @@ const RESILIENT_RADAR_TOPICS = [
 ]
 
 export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url)
+  const forceScan = searchParams.get("refresh") === "1" || searchParams.get("scan") === "1"
+  let creditExtra: Record<string, any> = {}
+  if (forceScan) {
+    const creditOutcome = await consumeCreditsForRequest(req, "radar", {
+      allowGuest: true,
+      enforceGuestLimit: false,
+    })
+    if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
+    if (creditOutcome.balance) {
+      creditExtra = { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+    }
+  }
+
   try {
     const backendUrl = getBackendBaseUrl()
-    const { searchParams } = new URL(req.url)
     const query = searchParams.toString()
 
     const controller = new AbortController()
@@ -164,7 +178,7 @@ export async function GET(req: NextRequest) {
     if (res.ok) {
       const data = await res.json()
       if (data?.topics && Array.isArray(data.topics) && data.topics.length > 0) {
-        return NextResponse.json(data)
+        return NextResponse.json({ ...data, ...creditExtra })
       }
     }
   } catch (error: any) {
@@ -232,6 +246,7 @@ export async function GET(req: NextRequest) {
         total: liveTopics.length,
         data_available: true,
         source: "youtube_live_chart_radar",
+        ...creditExtra,
       })
     }
   } catch (ytErr: any) {

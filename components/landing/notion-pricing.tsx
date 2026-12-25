@@ -3,14 +3,16 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import { Check, ArrowRight, Sparkles } from "lucide-react"
-import { FREE, PLANS } from "@/lib/plans"
+import { FREE, PLANS, formatPlanAmount } from "@/lib/plans"
+import { PricingRegionToggle, usePricingRegion } from "@/components/pricing/region-toggle"
 
 export function NotionPricing() {
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly")
+  const [region, setRegion] = usePricingRegion()
 
   const tiers = PLANS.map((plan) => ({
     name: plan.name,
-    price: `₹${(billingPeriod === "yearly" ? plan.yearlyInr : plan.priceInr).toLocaleString("en-IN")}`,
+    price: formatPlanAmount(plan, billingPeriod === "yearly" ? "year" : "month", region),
     period: plan.priceInr === 0 ? plan.period : billingPeriod === "yearly" ? "/ year" : `/ ${plan.period}`,
     billed:
       plan.priceInr === 0
@@ -46,31 +48,34 @@ export function NotionPricing() {
             Start completely free. Upgrade when you want unlimited audits, niche outlier trends, and AI title generations.
           </p>
 
-          {/* Billing Switcher (Notion Style) */}
-          <div className="mt-6 inline-flex items-center gap-2 p-1 bg-[#F1F1EF] rounded-xl border border-[#E8E7E4]">
-            <button
-              onClick={() => setBillingPeriod("monthly")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                billingPeriod === "monthly"
-                  ? "bg-white text-[#191919] shadow-xs font-semibold"
-                  : "text-[#787774] hover:text-[#191919]"
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingPeriod("yearly")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
-                billingPeriod === "yearly"
-                  ? "bg-white text-[#191919] shadow-xs font-semibold"
-                  : "text-[#787774] hover:text-[#191919]"
-              }`}
-            >
-              <span>Yearly</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#DEF7EC] text-[#03543F] font-bold">
-                Save 25%
-              </span>
-            </button>
+          {/* Billing + Region Switchers */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="inline-flex items-center gap-2 p-1 bg-[#F1F1EF] rounded-xl border border-[#E8E7E4]">
+              <button
+                onClick={() => setBillingPeriod("monthly")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  billingPeriod === "monthly"
+                    ? "bg-white text-[#191919] shadow-xs font-semibold"
+                    : "text-[#787774] hover:text-[#191919]"
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setBillingPeriod("yearly")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+                  billingPeriod === "yearly"
+                    ? "bg-white text-[#191919] shadow-xs font-semibold"
+                    : "text-[#787774] hover:text-[#191919]"
+                }`}
+              >
+                <span>Yearly</span>
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#DEF7EC] text-[#03543F] font-bold">
+                  Save 25%
+                </span>
+              </button>
+            </div>
+            <PricingRegionToggle region={region} onChange={setRegion} />
           </div>
         </div>
 

@@ -46,6 +46,7 @@ export async function analyzePackage(params: AnalyzePackageParams): Promise<Anal
 
   const response = await fetch("/api/creator/analyze", {
     method: "POST",
+    credentials: "include",
     headers: {
       "Idempotency-Key": idempotencyKey,
       ...authHeaders
@@ -60,7 +61,12 @@ export async function analyzePackage(params: AnalyzePackageParams): Promise<Anal
     throw new Error(errorPayload.error || errorPayload.detail || "Analysis failed")
   }
 
-  const result: AnalysisResult = await response.json()
+  const result: AnalysisResult & { _credits?: any } = await response.json()
+  if (result._credits && typeof window !== "undefined") {
+    import("@/lib/api/credits-client").then(({ notifyCreditsUpdated }) => {
+      notifyCreditsUpdated(result._credits)
+    }).catch(() => {})
+  }
   
   // Persist into session and local storage for deep linking and long-term activity
   if (result.metadata?.analysis_id && typeof window !== "undefined") {
@@ -78,14 +84,22 @@ export async function fetchTopicIntelligence(
 ): Promise<TopicIntelligence> {
   const authHeaders = getAuthHeaders()
   const res = await fetch(`/api/creator/topic?topic=${encodeURIComponent(topic)}&region=${region}&period=${period}`, {
+    credentials: "include",
     headers: authHeaders
   })
 
   if (!res.ok) {
-    throw new Error("Failed to load topic intelligence")
+    const errPayload = await res.json().catch(() => ({}))
+    throw new Error(errPayload.error || "Failed to load topic intelligence")
   }
 
-  return res.json()
+  const json = await res.json()
+  if (json._credits && typeof window !== "undefined") {
+    import("@/lib/api/credits-client").then(({ notifyCreditsUpdated }) => {
+      notifyCreditsUpdated(json._credits)
+    }).catch(() => {})
+  }
+  return json
 }
 
 export function saveAnalysisToSession(result: AnalysisResult): void {

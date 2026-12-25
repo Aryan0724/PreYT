@@ -9,6 +9,11 @@ import {
   jsonWithCors,
   resolveApiCaller,
 } from "@/lib/server/api-v1-auth"
+import {
+  consumeCreditsForRequest,
+  creditErrorResponse,
+  isMasterPipelineRequest,
+} from "@/lib/server/credits"
 import { captureServerEvent } from "@/lib/server/posthog"
 import { parseJsonBody } from "@/lib/server/validation"
 
@@ -149,6 +154,21 @@ export async function POST(req: Request) {
     )
   }
 
+  let creditExtra: Record<string, any> = {}
+  if (!isMasterPipelineRequest(req)) {
+    const creditOutcome = await consumeCreditsForRequest(req, "analyze", {
+      allowGuest: true,
+      enforceGuestLimit: true,
+    })
+    if (!creditOutcome.ok) {
+      const errBody = await creditErrorResponse(creditOutcome).json()
+      return jsonWithCors(errBody, 402)
+    }
+    if (creditOutcome.balance) {
+      creditExtra = { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+    }
+  }
+
   const result = generateResilientPackageAnalysis({
     title,
     niche,
@@ -183,5 +203,6 @@ export async function POST(req: Request) {
     api_version: "v1",
     caller_auth: caller.authType,
     thumbnail_evaluated: Boolean(thumbnailBuffer && thumbnailBuffer.length > 0),
+    ...creditExtra,
   })
 }

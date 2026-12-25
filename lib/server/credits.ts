@@ -3,9 +3,18 @@ import fs from "fs"
 import os from "os"
 import path from "path"
 import { NextResponse } from "next/server"
+import {
+  CREDIT_COSTS,
+  CREDIT_COST_ITEMS,
+  TIER_ENTITLEMENTS,
+  type CreditAction,
+} from "@/lib/credit-costs"
 import { FREE } from "@/lib/plans"
+import { resolveApiCaller } from "@/lib/server/api-v1-auth"
 import {
   extractAuthenticatedUserId,
+  extractCookieToken,
+  isTokenRevoked,
   verifyJwt,
 } from "@/lib/server/token-crypto"
 import {
@@ -16,18 +25,7 @@ import {
   type RegisteredUserRecord,
 } from "@/lib/server/user-store"
 
-export const CREDIT_COSTS = {
-  title_check: 5,
-  feed_sim: 10,
-  outlier: 10,
-  topic: 10,
-  ideas: 15,
-  analyze: 25,
-  compare: 25,
-  deep_research: 75,
-} as const
-
-export type CreditAction = keyof typeof CREDIT_COSTS
+export { CREDIT_COSTS, CREDIT_COST_ITEMS, type CreditAction }
 
 export interface PlanEntitlements {
   tier: PlanTier
@@ -35,6 +33,7 @@ export interface PlanEntitlements {
   monthlyCredits: number
   maxChannels: number
   maxCompetitors: number
+  historyDays: number | null
 }
 
 export function getPlanEntitlements(tier?: string | null): PlanEntitlements {
@@ -42,27 +41,30 @@ export function getPlanEntitlements(tier?: string | null): PlanEntitlements {
   if (normalized === "pro_max" || normalized === "agency") {
     return {
       tier: normalized === "agency" ? "agency" : "pro_max",
-      displayName: "Pro Max",
-      monthlyCredits: 5000,
-      maxChannels: 10,
-      maxCompetitors: 30,
+      displayName: TIER_ENTITLEMENTS.pro_max.displayName,
+      monthlyCredits: TIER_ENTITLEMENTS.pro_max.monthlyCredits,
+      maxChannels: TIER_ENTITLEMENTS.pro_max.maxChannels,
+      maxCompetitors: TIER_ENTITLEMENTS.pro_max.maxCompetitors,
+      historyDays: TIER_ENTITLEMENTS.pro_max.historyDays,
     }
   }
   if (normalized === "pro") {
     return {
       tier: "pro",
-      displayName: "Pro",
-      monthlyCredits: 2000,
-      maxChannels: 3,
-      maxCompetitors: 10,
+      displayName: TIER_ENTITLEMENTS.pro.displayName,
+      monthlyCredits: TIER_ENTITLEMENTS.pro.monthlyCredits,
+      maxChannels: TIER_ENTITLEMENTS.pro.maxChannels,
+      maxCompetitors: TIER_ENTITLEMENTS.pro.maxCompetitors,
+      historyDays: TIER_ENTITLEMENTS.pro.historyDays,
     }
   }
   return {
     tier: "free",
-    displayName: "Free",
-    monthlyCredits: FREE.accountCreditsPerMonth,
-    maxChannels: 1,
-    maxCompetitors: 2,
+    displayName: TIER_ENTITLEMENTS.free.displayName,
+    monthlyCredits: TIER_ENTITLEMENTS.free.monthlyCredits,
+    maxChannels: TIER_ENTITLEMENTS.free.maxChannels,
+    maxCompetitors: TIER_ENTITLEMENTS.free.maxCompetitors,
+    historyDays: TIER_ENTITLEMENTS.free.historyDays,
   }
 }
 
@@ -77,6 +79,7 @@ export interface CreditBalanceSnapshot {
   monthly_allowance: number
   max_channels: number
   max_competitors: number
+  history_days: number | null
   cycle_month: string
 }
 
@@ -148,6 +151,7 @@ export function getCreditSnapshot(user: RegisteredUserRecord): CreditBalanceSnap
     monthly_allowance: ent.monthlyCredits,
     max_channels: ent.maxChannels,
     max_competitors: ent.maxCompetitors,
+    history_days: ent.historyDays,
     cycle_month: cycle,
   }
 }
@@ -156,20 +160,59 @@ export async function resolveRequestUser(
   req: Request
 ): Promise<RegisteredUserRecord | null> {
   const authHeader = req.headers.get("authorization") || ""
-  const bearerToken = authHeader.toLowerCase().startsWith("bearer ")
+  const xApiKey = (req.headers.get("x-api-key") || "").trim()
+  const rawBearer = authHeader.toLowerCase().startsWith("bearer ")
     ? authHeader.slice(7).trim()
     : ""
+  const bearerToken =
+    rawBearer &&
+    rawBearer !== "cookie_session" &&
+    rawBearer !== "undefined" &&
+    rawBearer !== "null"
+      ? rawBearer
+      : ""
+
+  // 1. Resolve API key callers (pk_live_*) cleanly so /api/v1 & MCP deduct from owner credits
+  if (xApiKey.startsWith("pk_live_") || bearerToken.startsWith("pk_live_")) {
+    const caller = resolveApiCaller(req)
+    if (caller.authenticated && caller.authType === "api_key" && caller.userId && caller.userId !== "master_pipeline") {
+      const existing = findRegisteredUser(caller.userId)
+      if (existing) return existing
+      return recordUserSignup({
+        id: caller.userId,
+        email: `${caller.userId}@creator.preyt.local`,
+        auth_provider: "api_key",
+      })
+    }
+    return null
+  }
+
   const cookies = parseCookies(req.headers.get("cookie"))
-  const token = bearerToken || (cookies["preyt_token"] ? decodeURIComponent(cookies["preyt_token"]) : "")
+  const cookieToken = extractCookieToken(req, "preyt_token")
   const sessionCookie = cookies["preyt_session_data"] || null
 
-  // Fail closed when a token is provided but expired, revoked, or tampered
-  if (token) {
-    const verifiedId = extractAuthenticatedUserId(token, null)
+  if (bearerToken && isTokenRevoked(bearerToken)) {
+    return null
+  }
+
+  let activeToken = bearerToken || cookieToken
+  let verifiedId = activeToken ? extractAuthenticatedUserId(activeToken, null) : null
+
+  // Fallback to valid preyt_token cookie if Bearer held a stale/external token
+  if (!verifiedId && cookieToken && cookieToken !== activeToken && !isTokenRevoked(cookieToken)) {
+    const cookieUid = extractAuthenticatedUserId(cookieToken, null)
+    if (cookieUid) {
+      activeToken = cookieToken
+      verifiedId = cookieUid
+    }
+  }
+
+  // Fail closed when a token was provided without a valid verified user ID
+  if (activeToken) {
     if (!verifiedId) return null
     let tokenEmail: string | null = null
-    if (token.split(".").length === 3) {
-      const verified = verifyJwt(token)
+    if (activeToken.split(".").length === 3) {
+      const verified = verifyJwt(activeToken)
       if (!verified.valid || !verified.payload) return null
       if (verified.payload.email) tokenEmail = String(verified.payload.email)
     }
@@ -253,6 +296,13 @@ function getClientIpHash(req: Request): string {
   const real = req.headers.get("x-real-ip")?.trim()
   const raw = fwd || real || "local"
   return crypto.createHash("sha256").update(raw).digest("hex").slice(0, 16)
+}
+
+export function isMasterPipelineRequest(req: Request): boolean {
+  const masterKey = process.env.PREYT_MASTER_API_KEY?.trim()
+  if (!masterKey) return false
+  const candidate = (req.headers.get("x-api-key") || "").trim()
+  return Boolean(candidate && candidate === masterKey)
 }
 
 export async function consumeCreditsForRequest(

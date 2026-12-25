@@ -9,6 +9,7 @@ import {
 import {
   consumeCreditsForRequest,
   creditErrorResponse,
+  isMasterPipelineRequest,
   type ConsumeCreditsOutcome,
 } from "@/lib/server/credits"
 
@@ -410,9 +411,10 @@ export async function GET(request: NextRequest) {
   }
 
   const cleanNiche = niche.trim()
+  const isPassiveDashboardLoad = searchParams.get("passive") === "1"
 
   let creditOutcome: ConsumeCreditsOutcome | null = null
-  if (topicQuery.trim().length > 0 && !request.headers.get("x-api-key")) {
+  if (!isPassiveDashboardLoad && !isMasterPipelineRequest(request)) {
     creditOutcome = await consumeCreditsForRequest(request, "outlier", {
       allowGuest: true,
       enforceGuestLimit: false,

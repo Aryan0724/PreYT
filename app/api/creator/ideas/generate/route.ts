@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
-import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
+import { consumeCreditsForRequest, creditErrorResponse, isMasterPipelineRequest } from "@/lib/server/credits"
 import { parseJsonBody, rejectUntrustedWebhookSignature } from "@/lib/server/validation"
 
 const ideasRequestSchema = z
@@ -660,7 +660,7 @@ export async function POST(req: Request) {
     const cleanTopic = normalizeTopicInput(rawInput)
 
     let creditExtra: Record<string, any> = {}
-    if (!req.headers.get("x-api-key")) {
+    if (!isMasterPipelineRequest(req)) {
       const creditOutcome = await consumeCreditsForRequest(req, "ideas", {
         allowGuest: true,
         enforceGuestLimit: true,

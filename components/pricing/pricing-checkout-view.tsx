@@ -8,11 +8,17 @@ import { FREE } from "@/lib/plans"
 import {
   RAZORPAY_CATALOG,
   RazorpayPlanItemId,
+  getRegionalCatalogPricing,
 } from "@/lib/billing/razorpay-plans"
 import {
   RazorpayCheckoutButton,
   VerifiedPaymentResult,
 } from "@/components/billing/razorpay-checkout-button"
+import {
+  CreditCostSchedule,
+  PricingRegionToggle,
+  usePricingRegion,
+} from "@/components/pricing/region-toggle"
 
 const TOPUP_IDS: RazorpayPlanItemId[] = [
   "topup_starter",
@@ -23,6 +29,7 @@ const TOPUP_IDS: RazorpayPlanItemId[] = [
 
 export function PricingCheckoutView() {
   const [interval, setInterval] = useState<"month" | "year">("month")
+  const [region, setRegion] = usePricingRegion()
   const [userEmail, setUserEmail] = useState<string>("")
   const [userName, setUserName] = useState<string>("")
   const [lastReceipt, setLastReceipt] = useState<VerifiedPaymentResult | null>(null)
@@ -38,6 +45,8 @@ export function PricingCheckoutView() {
   const proItem = interval === "month" ? RAZORPAY_CATALOG.pro_monthly : RAZORPAY_CATALOG.pro_annual
   const proMaxItem =
     interval === "month" ? RAZORPAY_CATALOG.pro_max_monthly : RAZORPAY_CATALOG.pro_max_annual
+  const proPrice = getRegionalCatalogPricing(proItem, region)
+  const proMaxPrice = getRegionalCatalogPricing(proMaxItem, region)
 
   return (
     <div className="space-y-14">
@@ -63,37 +72,42 @@ export function PricingCheckoutView() {
         </div>
       )}
 
-      {/* Billing Interval Switch */}
+      {/* Billing Interval + Regional Currency Switch */}
       <div className="flex flex-col items-center gap-3">
-        <div className="inline-flex items-center p-1 rounded-full bg-white border border-neutral-200 shadow-2xs">
-          <button
-            type="button"
-            onClick={() => setInterval("month")}
-            className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              interval === "month"
-                ? "bg-neutral-950 text-white shadow-xs"
-                : "text-neutral-600 hover:text-neutral-950"
-            }`}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            onClick={() => setInterval("year")}
-            className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
-              interval === "year"
-                ? "bg-neutral-950 text-white shadow-xs"
-                : "text-neutral-600 hover:text-neutral-950"
-            }`}
-          >
-            <span>Annual</span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-mono">
-              2 Months Free
-            </span>
-          </button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="inline-flex items-center p-1 rounded-full bg-white border border-neutral-200 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setInterval("month")}
+              className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                interval === "month"
+                  ? "bg-neutral-950 text-white shadow-xs"
+                  : "text-neutral-600 hover:text-neutral-950"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setInterval("year")}
+              className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
+                interval === "year"
+                  ? "bg-neutral-950 text-white shadow-xs"
+                  : "text-neutral-600 hover:text-neutral-950"
+              }`}
+            >
+              <span>Annual</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-mono">
+                2 Months Free
+              </span>
+            </button>
+          </div>
+          <PricingRegionToggle region={region} onChange={setRegion} />
         </div>
         <p className="text-xs text-neutral-500 font-mono">
-          Localized India pricing (INR) with instant UPI, Cards &amp; Netbanking via Razorpay
+          {region === "IN"
+            ? "India PPP pricing (INR ₹) with instant UPI, Cards & Netbanking via Razorpay"
+            : "US & International pricing (USD $) with global card checkout via Razorpay"}
         </p>
       </div>
 
@@ -116,7 +130,7 @@ export function PricingCheckoutView() {
             </p>
 
             <div className="mt-6 flex items-baseline gap-2">
-              <span className="text-4xl font-black text-neutral-950">₹0</span>
+              <span className="text-4xl font-black text-neutral-950">{region === "IN" ? "₹0" : "$0"}</span>
               <span className="text-xs text-neutral-500 font-mono">forever</span>
             </div>
             <p className="text-xs text-neutral-500 mt-1">Free account</p>
@@ -168,13 +182,17 @@ export function PricingCheckoutView() {
             </p>
 
             <div className="mt-6 flex items-baseline gap-2">
-              <span className="text-4xl font-black text-neutral-950">{proItem.displayInr}</span>
+              <span className="text-4xl font-black text-neutral-950">{proPrice.display}</span>
               <span className="text-xs text-neutral-500 font-mono">
-                / {interval === "month" ? "mo" : "yr"} ({proItem.displayUsd})
+                / {interval === "month" ? "mo" : "yr"} ({proPrice.currency})
               </span>
             </div>
             <p className="text-xs text-neutral-500 mt-1">
-              {interval === "month" ? "Billed monthly · Cancel anytime" : "Billed annually · Save ₹2,598/yr"}
+              {interval === "month"
+                ? "Billed monthly · Cancel anytime"
+                : region === "IN"
+                ? "Billed annually · Save ₹2,598/yr"
+                : "Billed annually · Save $58/yr"}
             </p>
 
             <ul className="mt-6 space-y-2.5 text-sm text-neutral-700">
@@ -197,11 +215,12 @@ export function PricingCheckoutView() {
           <div className="mt-8">
             <RazorpayCheckoutButton
               itemId={proItem.id}
-              amountPaise={proItem.amountPaise}
-              currency={proItem.currency}
+              amountPaise={proPrice.amountMinor}
+              currency={proPrice.currency}
+              region={region}
               title={proItem.name}
               description={proItem.description}
-              buttonLabel={`Pay ${proItem.displayInr} · Upgrade to Pro`}
+              buttonLabel={`Pay ${proPrice.display} · Upgrade to Pro`}
               userEmail={userEmail}
               userName={userName}
               onSuccess={(res) => setLastReceipt(res)}
@@ -227,13 +246,17 @@ export function PricingCheckoutView() {
             </p>
 
             <div className="mt-6 flex items-baseline gap-2">
-              <span className="text-4xl font-black text-white">{proMaxItem.displayInr}</span>
+              <span className="text-4xl font-black text-white">{proMaxPrice.display}</span>
               <span className="text-xs text-neutral-400 font-mono">
-                / {interval === "month" ? "mo" : "yr"} ({proMaxItem.displayUsd})
+                / {interval === "month" ? "mo" : "yr"} ({proMaxPrice.currency})
               </span>
             </div>
             <p className="text-xs text-neutral-400 mt-1">
-              {interval === "month" ? "Billed monthly · Cancel anytime" : "Billed annually · Save ₹4,998/yr"}
+              {interval === "month"
+                ? "Billed monthly · Cancel anytime"
+                : region === "IN"
+                ? "Billed annually · Save ₹4,998/yr"
+                : "Billed annually · Save $118/yr"}
             </p>
 
             <ul className="mt-6 space-y-2.5 text-sm text-neutral-200">
@@ -256,11 +279,12 @@ export function PricingCheckoutView() {
           <div className="mt-8">
             <RazorpayCheckoutButton
               itemId={proMaxItem.id}
-              amountPaise={proMaxItem.amountPaise}
-              currency={proMaxItem.currency}
+              amountPaise={proMaxPrice.amountMinor}
+              currency={proMaxPrice.currency}
+              region={region}
               title={proMaxItem.name}
               description={proMaxItem.description}
-              buttonLabel={`Pay ${proMaxItem.displayInr} · Upgrade to Pro Max`}
+              buttonLabel={`Pay ${proMaxPrice.display} · Upgrade to Pro Max`}
               userEmail={userEmail}
               userName={userName}
               onSuccess={(res) => setLastReceipt(res)}
@@ -290,6 +314,7 @@ export function PricingCheckoutView() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {TOPUP_IDS.map((id) => {
             const pack = RAZORPAY_CATALOG[id]
+            const packPrice = getRegionalCatalogPricing(pack, region)
             return (
               <div
                 key={pack.id}
@@ -303,18 +328,19 @@ export function PricingCheckoutView() {
                     {pack.credits.toLocaleString()} PC
                   </div>
                   <div className="text-sm font-bold text-red-600 mt-0.5">
-                    {pack.displayInr}{" "}
-                    <span className="text-xs font-mono text-neutral-500">({pack.displayUsd})</span>
+                    {packPrice.display}{" "}
+                    <span className="text-xs font-mono text-neutral-500">({packPrice.currency})</span>
                   </div>
                 </div>
 
                 <RazorpayCheckoutButton
                   itemId={pack.id}
-                  amountPaise={pack.amountPaise}
-                  currency={pack.currency}
+                  amountPaise={packPrice.amountMinor}
+                  currency={packPrice.currency}
+                  region={region}
                   title={pack.name}
                   description={pack.description}
-                  buttonLabel={`Buy ${pack.displayInr}`}
+                  buttonLabel={`Buy ${packPrice.display}`}
                   userEmail={userEmail}
                   userName={userName}
                   onSuccess={(res) => setLastReceipt(res)}
@@ -335,6 +361,8 @@ export function PricingCheckoutView() {
           </Link>
         </div>
       </section>
+
+      <CreditCostSchedule />
     </div>
   )
 }

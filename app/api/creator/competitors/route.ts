@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import {
+  consumeCreditsForRequest,
+  creditErrorResponse,
   getPlanEntitlements,
   resolveRequestUser,
 } from "@/lib/server/credits"
@@ -130,7 +132,18 @@ export async function GET(req: NextRequest) {
 
   const ent = getPlanEntitlements(user.plan_tier)
   const tracked = user.tracked_competitors || []
-  const enrich = new URL(req.url).searchParams.get("enrich") !== "0"
+  const searchParams = new URL(req.url).searchParams
+  const enrich = searchParams.get("enrich") !== "0"
+  const forceRefresh = searchParams.get("refresh") === "1"
+
+  let creditExtra: Record<string, any> = {}
+  if (forceRefresh && tracked.length > 0) {
+    const creditOutcome = await consumeCreditsForRequest(req, "competitors", { allowGuest: false })
+    if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
+    if (creditOutcome.balance) {
+      creditExtra = { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+    }
+  }
 
   const items = enrich
     ? await Promise.all(tracked.slice(0, ent.maxCompetitors).map(enrichCompetitorSnapshot))
@@ -142,6 +155,7 @@ export async function GET(req: NextRequest) {
     plan_name: ent.displayName,
     max_competitors: ent.maxCompetitors,
     competitors: items,
+    ...creditExtra,
   })
 }
 
@@ -198,6 +212,9 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  const creditOutcome = await consumeCreditsForRequest(req, "competitors", { allowGuest: false })
+  if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
+
   let resolvedChannel: TrackedCompetitorRecord | null = null
   try {
     const chRes = await fetchProtectedYouTubeApi({
@@ -246,6 +263,9 @@ export async function POST(req: NextRequest) {
     added: enriched,
     max_competitors: ent.maxCompetitors,
     competitors: nextList,
+    ...(creditOutcome.balance
+      ? { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+      : {}),
   })
 }
 

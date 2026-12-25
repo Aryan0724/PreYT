@@ -93,10 +93,16 @@ export function FeedSimulator({
 
       fetch(`/api/creator/feed-sim?${params.toString()}`, {
         cache: "no-store",
+        credentials: "include",
       })
         .then((res) => (res.ok ? res.json() : null))
         .then((json: any) => {
           if (!active) return
+          if (json?._credits) {
+            import("@/lib/api/credits-client").then(({ notifyCreditsUpdated }) => {
+              notifyCreditsUpdated(json._credits)
+            }).catch(() => {})
+          }
           const list = Array.isArray(json?.data?.videos) ? json.data.videos : []
           const shorts = Array.isArray(json?.data?.shorts) ? json.data.shorts : []
           const pills = Array.isArray(json?.data?.pills) ? json.data.pills : DEFAULT_PILLS

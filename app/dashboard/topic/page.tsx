@@ -16,6 +16,8 @@ import {
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
+import { getAuthHeaders } from "@/lib/api/auth"
+import { notifyCreditsUpdated } from "@/lib/api/credits-client"
 
 interface RelatedQueryRow {
   query: string
@@ -94,7 +96,7 @@ export default function TopicIntelligencePage() {
     }
   }, [])
 
-  const searchTopic = async (overrideTopic?: string, overrideRegion?: string) => {
+  const searchTopic = async (overrideTopic?: string, overrideRegion?: string, passive = false) => {
     const q = (overrideTopic ?? keyword).trim()
     const r = overrideRegion ?? region
     if (!q) {
@@ -107,9 +109,16 @@ export default function TopicIntelligencePage() {
     setError(null)
     try {
       const res = await fetch(
-        `/api/creator/topic?q=${encodeURIComponent(q)}&region=${encodeURIComponent(r)}`
+        `/api/creator/topic?q=${encodeURIComponent(q)}&region=${encodeURIComponent(r)}${passive ? "&passive=1" : ""}`,
+        {
+          credentials: "include",
+          headers: getAuthHeaders(),
+        }
       )
       const json = await res.json()
+      if (json?._credits) {
+        notifyCreditsUpdated(json._credits)
+      }
       if (!res.ok || !json.data) {
         throw new Error(json.error || "Could not look up searches for this keyword.")
       }
@@ -122,7 +131,7 @@ export default function TopicIntelligencePage() {
   }
 
   useEffect(() => {
-    searchTopic("AI agents", "US")
+    searchTopic("AI agents", "US", true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

@@ -3,9 +3,12 @@
 import React from "react"
 import Link from "next/link"
 import { CheckCircle2, ArrowRight, Sparkles, ShieldCheck } from "lucide-react"
-import { FREE, PLANS } from "@/lib/plans"
+import { FREE, PLANS, formatPlanAmount } from "@/lib/plans"
+import { PricingRegionToggle, usePricingRegion } from "@/components/pricing/region-toggle"
 
 export function PricingSection() {
+  const [region, setRegion] = usePricingRegion()
+
   return (
     <section className="py-20 md:py-28 bg-neutral-50/70 border-b border-neutral-200" id="pricing">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
@@ -22,6 +25,15 @@ export function PricingSection() {
           <p className="text-base sm:text-lg text-neutral-600 font-normal leading-relaxed">
             Free account includes {FREE.accountCreditsPerMonth} credits/month. Upgrade to Pro or Pro Max when you need more volume.
           </p>
+
+          <div className="pt-2 flex flex-col items-center gap-2">
+            <PricingRegionToggle region={region} onChange={setRegion} />
+            <span className="text-xs font-mono text-neutral-500">
+              {region === "IN"
+                ? "India pricing (INR ₹)"
+                : "US & International pricing (USD $)"}
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch max-w-5xl mx-auto">
@@ -37,7 +49,7 @@ export function PricingSection() {
                   <h3 className="text-2xl font-black text-neutral-950">{plan.name}</h3>
                   <div className="text-right">
                     <span className="text-3xl font-black text-neutral-950 font-mono">
-                      ₹{plan.priceInr.toLocaleString("en-IN")}
+                      {formatPlanAmount(plan, "month", region)}
                     </span>
                     <span className="text-xs text-neutral-500 font-mono block">
                       {plan.priceInr === 0 ? plan.period : `/ ${plan.period}`}

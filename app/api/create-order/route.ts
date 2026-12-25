@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { getCatalogItem } from "@/lib/billing/razorpay-plans"
+import { getCatalogItem, getRegionalCatalogPricing } from "@/lib/billing/razorpay-plans"
+import { detectPricingRegionFromHeaders } from "@/lib/pricing-region"
 import {
   createRazorpayClient,
   getCachedIdempotentOrder,
@@ -18,6 +19,7 @@ const createOrderSchema = z.object({
   amount: z.number().finite().positive().max(10_000_000).optional(),
   quantity: z.number().int().min(1).max(10).default(1),
   currency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional(),
+  region: z.enum(["IN", "US"]).optional(),
   receipt: z.string().trim().max(40).optional(),
   idempotencyKey: z.string().trim().max(100).optional(),
   notes: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
@@ -59,29 +61,41 @@ export async function POST(req: NextRequest) {
   const itemId = body.itemId?.trim() || ""
   const catalogItem = getCatalogItem(itemId)
   const quantity = body.quantity ?? 1
+  const requestedRegion =
+    body.region ||
+    (body.currency?.toUpperCase() === "USD"
+      ? "US"
+      : body.currency?.toUpperCase() === "INR"
+      ? "IN"
+      : detectPricingRegionFromHeaders(req.headers))
+  const regionalPrice = catalogItem
+    ? getRegionalCatalogPricing(catalogItem, requestedRegion)
+    : null
 
-  // Server-authoritative pricing when itemId matches catalog; otherwise enforce positive bounds >= 100 paise
-  const rawAmount = catalogItem
-    ? catalogItem.amountPaise * quantity
+  // Server-authoritative regional pricing (INR paise for India, USD cents for US)
+  const rawAmount = regionalPrice
+    ? regionalPrice.amountMinor * quantity
     : Number(body.amount || 0) * quantity
   const amount = Math.round(rawAmount)
 
   if (!Number.isFinite(amount) || amount < 100) {
     return NextResponse.json(
-      { error: "Order amount must be a positive amount of at least 100 paise (₹1.00)." },
+      { error: "Order amount must be at least 100 minor currency units (₹1.00 / $1.00)." },
       { status: 400 }
     )
   }
 
   const requestedCurrency =
-    catalogItem?.currency ||
-    (body.currency ? body.currency.toUpperCase() : "INR")
+    regionalPrice?.currency ||
+    (body.currency ? body.currency.toUpperCase() : requestedRegion === "US" ? "USD" : "INR")
 
   const receipt = (body.receipt || `preyt_${Date.now()}`).slice(0, 40)
 
   const notes: Record<string, string> = {
     userId: sessionCheck.userId,
     quantity: String(quantity),
+    region: requestedRegion,
+    currency: requestedCurrency,
   }
   if (catalogItem) {
     notes.itemId = catalogItem.id

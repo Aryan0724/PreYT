@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import fs from "fs"
 import { z } from "zod"
 import { requireAuthSession } from "@/lib/server/token-crypto"
+import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
 import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
@@ -16,6 +17,9 @@ export async function POST(req: Request) {
 
   const parsed = await parseJsonBody(req, lookupSchema)
   if (!parsed.ok) return parsed.response
+
+  const creditOutcome = await consumeCreditsForRequest(req, "lookup", { allowGuest: false })
+  if (!creditOutcome.ok) return creditErrorResponse(creditOutcome)
 
   try {
     const { handle } = parsed.data
@@ -99,7 +103,10 @@ export async function POST(req: Request) {
         authority_score: matchedStats.authority_score,
         video_count: matchedStats.video_count || 10,
         category_consistency: matchedStats.category_consistency || 1.0,
-      }
+      },
+      ...(creditOutcome.balance
+        ? { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+        : {}),
     })
   } catch (err: any) {
     console.error("Channel Lookup API Error:", err)

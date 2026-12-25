@@ -99,6 +99,7 @@ interface RazorpayCheckoutButtonProps {
   itemId?: RazorpayPlanItemId
   amountPaise: number
   currency?: string
+  region?: "IN" | "US"
   title: string
   description: string
   buttonLabel: string
@@ -115,6 +116,7 @@ export function RazorpayCheckoutButton({
   itemId,
   amountPaise,
   currency = "INR",
+  region,
   title,
   description,
   buttonLabel,
@@ -166,6 +168,7 @@ export function RazorpayCheckoutButton({
           amount: amountPaise,
           quantity: 1,
           currency,
+          ...(region ? { region } : {}),
           idempotencyKey,
           receipt: `preyt_${itemId || "order"}_${Date.now()}`,
           notes: {

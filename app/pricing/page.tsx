@@ -12,14 +12,14 @@ export const metadata: Metadata = {
     absolute: "Pricing | PreYT",
   },
   description:
-    `PreYT plans: Free (${FREE.noLoginChecks} checks without an account, ${FREE.accountCreditsPerMonth} credits/month), Pro (₹1,299/month), and Pro Max (₹2,499/month).`,
+    `PreYT plans: Free (${FREE.noLoginChecks} checks without an account, ${FREE.accountCreditsPerMonth} credits/month), Pro (₹1,299/mo India · $29/mo US), and Pro Max (₹2,499/mo India · $59/mo US).`,
   alternates: {
     canonical: "https://preyt.integralgroups.in/pricing",
   },
   openGraph: {
     title: "Pricing | PreYT",
     description:
-      `PreYT plans: Free (${FREE.accountCreditsPerMonth} credits/month), Pro (₹1,299/month), and Pro Max (₹2,499/month).`,
+      `PreYT plans: Free (${FREE.accountCreditsPerMonth} credits/month), Pro (₹1,299/mo India · $29/mo US), and Pro Max (₹2,499/mo India · $59/mo US).`,
     url: "https://preyt.integralgroups.in/pricing",
     siteName: "PreYT",
     type: "website",
@@ -35,7 +35,7 @@ const PRICING_FAQS = [
   {
     question: "What happens if I run out of monthly credits?",
     answer:
-      "You can purchase non-expiring 12-month Credit Top-Up packs (Starter ₹449 / 500 PC up to Ultimate ₹3,499 / 6,000 PC) anytime without upgrading your plan. Monthly subscription credits are always consumed before purchased credits.",
+      "You can purchase non-expiring 12-month Credit Top-Up packs (India: ₹449 / 500 PC up to ₹3,499 / 6,000 PC; US & International: $9 / 500 PC up to $79 / 6,000 PC) anytime without upgrading your plan. Monthly subscription credits are always consumed before purchased credits.",
   },
   {
     question: "Do I need a YouTube channel connected to use PreYT?",

@@ -49,6 +49,11 @@ export interface RegisteredUserRecord {
     videos?: number
     avatar?: string
   } | null
+  connected_channels?: Array<{
+    id: string
+    handle: string
+    name: string
+  }>
 }
 
 const STORAGE_DIR = path.join(process.cwd(), "backend", "storage")
@@ -472,6 +477,8 @@ export function updateRegisteredUser(
     purchased_credits?: number
     credits_cycle_month?: string
     tracked_competitors?: TrackedCompetitorRecord[]
+    connected_channel?: RegisteredUserRecord["connected_channel"]
+    connected_channels?: RegisteredUserRecord["connected_channels"]
     is_verified?: boolean
     admin_notes?: string
     full_name?: string
@@ -490,6 +497,8 @@ export function updateRegisteredUser(
     ...(typeof patch.purchased_credits === "number" ? { purchased_credits: Math.max(0, Math.round(patch.purchased_credits)) } : {}),
     ...(typeof patch.credits_cycle_month === "string" ? { credits_cycle_month: patch.credits_cycle_month } : {}),
     ...(Array.isArray(patch.tracked_competitors) ? { tracked_competitors: patch.tracked_competitors } : {}),
+    ...(patch.connected_channel !== undefined ? { connected_channel: patch.connected_channel } : {}),
+    ...(Array.isArray(patch.connected_channels) ? { connected_channels: patch.connected_channels } : {}),
     ...(typeof patch.is_verified === "boolean" ? { is_verified: patch.is_verified } : {}),
     ...(typeof patch.admin_notes === "string" ? { admin_notes: patch.admin_notes } : {}),
     ...(typeof patch.full_name === "string" && patch.full_name.trim()

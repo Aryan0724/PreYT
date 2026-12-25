@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { getUserAudits, recordUserAudit, PersistedAuditRecord } from "@/lib/server/audit-store"
+import { getUserAudits, recordUserAudit, type PersistedAuditRecord } from "@/lib/server/audit-store"
+import { getPlanEntitlements, resolveRequestUser } from "@/lib/server/credits"
 import { extractAuthenticatedUserId } from "@/lib/server/token-crypto"
 import { parseJsonBody } from "@/lib/server/validation"
 
@@ -39,12 +40,21 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url)
   const limit = Math.min(parseInt(searchParams.get("limit") || "10", 10), 50)
+  const user = await resolveRequestUser(req)
+  const ent = getPlanEntitlements(user?.plan_tier)
 
-  const audits = getUserAudits(userId, limit)
+  let audits = getUserAudits(userId, limit)
+  if (ent.historyDays !== null) {
+    const cutoff = Date.now() - ent.historyDays * 86_400_000
+    audits = audits.filter((a) => !a.timestamp || a.timestamp >= cutoff)
+  }
+
   return NextResponse.json({
     success: true,
     userId,
-    audits
+    plan_tier: ent.tier,
+    history_days: ent.historyDays,
+    audits,
   })
 }
 

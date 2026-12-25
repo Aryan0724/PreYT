@@ -18,7 +18,8 @@ import {
   RefreshCw,
   Compass
 } from "lucide-react"
-import { getConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
+import { getAuthHeaders, getConnectedYouTubeChannel, getStoredSession } from "@/lib/api/auth"
+import { notifyCreditsUpdated } from "@/lib/api/credits-client"
 import { CREATOR_NICHE_OPTIONS, detectChannelNiche } from "@/lib/channel-niche"
 import { fetchRadarTopics, RadarTopicItem } from "@/lib/api/radar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
@@ -37,11 +38,20 @@ function DiscoverContent() {
   const [radarTopics, setRadarTopics] = useState<RadarTopicItem[]>([])
   const [loadingRadar, setLoadingRadar] = useState(true)
 
-  const fetchOutliersForNiche = (targetNiche: string) => {
+  const fetchOutliersForNiche = (targetNiche: string, passive = false) => {
     setLoadingOutliers(true)
-    fetch(`/api/creator/outlier?niche=${encodeURIComponent(targetNiche)}&limit=12`)
+    fetch(
+      `/api/creator/outlier?niche=${encodeURIComponent(targetNiche)}&limit=12${passive ? "&passive=1" : ""}`,
+      {
+        credentials: "include",
+        headers: getAuthHeaders(),
+      }
+    )
       .then((res) => res.json())
       .then((json) => {
+        if (json?._credits) {
+          notifyCreditsUpdated(json._credits)
+        }
         if (json.data?.outliers) {
           setOutliers(json.data.outliers)
         } else {
@@ -85,7 +95,7 @@ function DiscoverContent() {
 
       const detected = detectChannelNiche(ch, videoTitles, savedNiche)
       setNiche(detected)
-      fetchOutliersForNiche(detected)
+      fetchOutliersForNiche(detected, true)
     }
 
     initOutliers()

@@ -15,7 +15,10 @@ export async function OPTIONS() {
 
 export async function GET(request: NextRequest) {
   const caller = resolveApiCaller(request)
-  const res = await outlierGet(request)
+  const sanitizedUrl = new URL(request.url)
+  sanitizedUrl.searchParams.delete("passive")
+  const forwarded = new NextRequest(sanitizedUrl.toString(), { headers: request.headers })
+  const res = await outlierGet(forwarded)
   const data = await res.json().catch(() => ({ error: "Outlier lookup failed" }))
   return jsonWithCors(
     { ...data, api_version: "v1", caller_auth: caller.authType },

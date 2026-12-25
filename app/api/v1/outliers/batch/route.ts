@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
 import { corsOptionsResponse, jsonWithCors } from "@/lib/server/api-v1-auth"
+import { consumeCreditsForRequest, creditErrorResponse, isMasterPipelineRequest } from "@/lib/server/credits"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -23,6 +24,21 @@ export async function GET(request: NextRequest) {
 
   if (ids.length === 0) {
     return jsonWithCors({ status: "success", items: {} })
+  }
+
+  let creditExtra: Record<string, any> = {}
+  if (!isMasterPipelineRequest(request)) {
+    const creditOutcome = await consumeCreditsForRequest(request, "deep_research", {
+      allowGuest: true,
+      enforceGuestLimit: true,
+    })
+    if (!creditOutcome.ok) {
+      const errBody = await creditErrorResponse(creditOutcome).json()
+      return jsonWithCors(errBody, 402)
+    }
+    if (creditOutcome.balance) {
+      creditExtra = { _credits: creditOutcome.balance, charged_credits: creditOutcome.chargedCredits }
+    }
   }
 
   try {
@@ -82,7 +98,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    return jsonWithCors({ status: "success", items })
+    return jsonWithCors({ status: "success", items, ...creditExtra })
   } catch (err: any) {
     return jsonWithCors({
       status: "fallback",

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
+import { getPlanEntitlements } from "@/lib/server/credits"
 import { requireAuthSession } from "@/lib/server/token-crypto"
-import { findRegisteredUser } from "@/lib/server/user-store"
+import { findRegisteredUser, updateRegisteredUser } from "@/lib/server/user-store"
 import { parseJsonBody } from "@/lib/server/validation"
 import { fetchProtectedYouTubeApi, YOUTUBE_COMPLIANCE_METADATA } from "@/lib/server/youtube-api-guard"
 
@@ -14,6 +15,7 @@ const connectChannelSchema = z.object({
   channelUrl: z.string().trim().optional(),
   channel: z.string().trim().optional(),
   forceRefresh: z.boolean().optional(),
+  add_channel: z.boolean().optional(),
   user_id: z.string().trim().optional(),
   userId: z.string().trim().optional(),
   user_email: z.string().trim().optional(),
@@ -198,12 +200,53 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. User Attribution: Sync connected channel ONLY for the verified caller
+    // 3. Enforce maxChannels entitlement & sync connected channel for verified caller
+    let maxChannelsAllowed = 1
     try {
       const verifiedUser = findRegisteredUser(session.userId)
       const userId = verifiedUser?.id || session.userId
       const userEmail = verifiedUser?.email || body.user_email || body.email
       const userName = verifiedUser?.full_name || body.user_name || body.name
+      const ent = getPlanEntitlements(verifiedUser?.plan_tier)
+      maxChannelsAllowed = ent.maxChannels
+
+      const existingChannels = verifiedUser?.connected_channels || []
+      const alreadyConnected = existingChannels.some(
+        (c) => c.id === channel.id || c.handle.toLowerCase() === channel.handle.toLowerCase()
+      )
+      if (body.add_channel && !alreadyConnected && existingChannels.length >= ent.maxChannels) {
+        return NextResponse.json(
+          {
+            error: `Channel limit reached (${existingChannels.length}/${ent.maxChannels} on ${ent.displayName}). Upgrade to Pro for 3 channels or Pro Max for 10.`,
+            code: "CHANNEL_LIMIT_REACHED",
+            max_channels: ent.maxChannels,
+            upgrade_url: "/dashboard/billing",
+          },
+          { status: 402 }
+        )
+      }
+
+      if (verifiedUser) {
+        const nextEntry = { id: channel.id, handle: channel.handle, name: channel.title }
+        const mergedChannels = alreadyConnected
+          ? existingChannels.map((c) => (c.id === channel.id ? nextEntry : c))
+          : body.add_channel
+          ? [nextEntry, ...existingChannels].slice(0, ent.maxChannels)
+          : [nextEntry, ...existingChannels.filter((c) => c.id !== channel.id)].slice(0, ent.maxChannels)
+
+        updateRegisteredUser(verifiedUser.email || verifiedUser.id, {
+          connected_channels: mergedChannels,
+          connected_channel: {
+            id: channel.id,
+            name: channel.title,
+            handle: channel.handle,
+            subscribers: channel.subscriberCount,
+            views: channel.totalViews,
+            videos: channel.videoCount,
+            avatar: channel.avatarUrl,
+          },
+        })
+      }
 
       if (userEmail) {
         const backendUrl = getBackendBaseUrl()
@@ -228,6 +271,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       channel,
+      max_channels: maxChannelsAllowed,
       recentVideos,
       compliance: YOUTUBE_COMPLIANCE_METADATA
     }, {

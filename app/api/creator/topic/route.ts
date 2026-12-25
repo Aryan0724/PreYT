@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
-import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
+import { consumeCreditsForRequest, creditErrorResponse, isMasterPipelineRequest } from "@/lib/server/credits"
 import { parseJsonBody } from "@/lib/server/validation"
 
 const topicPostSchema = z.object({
@@ -281,13 +281,14 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const topic = searchParams.get("q") || searchParams.get("topic") || ""
   const region = searchParams.get("region") || "US"
+  const isPassive = searchParams.get("passive") === "1"
 
   if (!topic.trim()) {
     return NextResponse.json({ error: "Please enter a keyword or topic." }, { status: 400 })
   }
 
   let creditExtra: Record<string, any> = {}
-  if (!req.headers.get("x-api-key")) {
+  if (!isPassive && !isMasterPipelineRequest(req)) {
     const creditOutcome = await consumeCreditsForRequest(req, "topic", {
       allowGuest: true,
       enforceGuestLimit: false,
@@ -315,7 +316,7 @@ export async function POST(req: NextRequest) {
     }
 
     let creditExtra: Record<string, any> = {}
-    if (!req.headers.get("x-api-key")) {
+    if (!isMasterPipelineRequest(req)) {
       const creditOutcome = await consumeCreditsForRequest(req, "topic", {
         allowGuest: true,
         enforceGuestLimit: false,
