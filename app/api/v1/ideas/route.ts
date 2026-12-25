@@ -4,6 +4,7 @@ import {
   jsonWithCors,
   resolveApiCaller,
 } from "@/lib/server/api-v1-auth"
+import { rejectUntrustedWebhookSignature } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -13,6 +14,10 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: Request) {
+  const sigRejection = rejectUntrustedWebhookSignature(req)
+  if (sigRejection) {
+    return jsonWithCors({ error: "Invalid or unsupported webhook signature." }, 401)
+  }
   const caller = resolveApiCaller(req)
   const res = await ideasPost(req)
   const data = await res.json().catch(() => ({ error: "Idea generation failed" }))

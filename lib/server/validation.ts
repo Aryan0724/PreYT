@@ -1,13 +1,60 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
+const SIGNATURE_HEADER_NAMES = [
+  "x-razorpay-signature",
+  "stripe-signature",
+  "x-webhook-signature",
+  "x-hub-signature",
+  "x-hub-signature-256",
+  "svix-signature",
+  "x-signature",
+  "webhook-signature",
+] as const
+
+export function rejectUntrustedWebhookSignature(
+  req: Request,
+  body?: unknown
+): NextResponse | null {
+  const hasSigHeader = SIGNATURE_HEADER_NAMES.some((h) =>
+    Boolean(req.headers.get(h)?.trim())
+  )
+  const rec =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null
+  const hasWebhookBodySig = Boolean(
+    rec &&
+      (typeof rec.razorpay_signature === "string" ||
+        typeof rec.stripe_signature === "string" ||
+        typeof rec.webhook_signature === "string" ||
+        (typeof rec.signature === "string" &&
+          ("event" in rec || "payload" in rec || "data" in rec)))
+  )
+  if (hasSigHeader || hasWebhookBodySig) {
+    return NextResponse.json(
+      { error: "Invalid or unsupported webhook signature." },
+      { status: 401 }
+    )
+  }
+  return null
+}
+
 export async function parseJsonBody<T extends z.ZodTypeAny>(
   req: Request,
-  schema: T
+  schema: T,
+  options?: { allowWebhookSignature?: boolean }
 ): Promise<
   | { ok: true; data: z.infer<T> }
   | { ok: false; response: NextResponse }
 > {
+  if (!options?.allowWebhookSignature) {
+    const sigRejection = rejectUntrustedWebhookSignature(req)
+    if (sigRejection) {
+      return { ok: false, response: sigRejection }
+    }
+  }
+
   let raw: unknown
   try {
     raw = await req.json()
@@ -19,6 +66,13 @@ export async function parseJsonBody<T extends z.ZodTypeAny>(
         { error: "Malformed JSON request payload." },
         { status: 400 }
       ),
+    }
+  }
+
+  if (!options?.allowWebhookSignature) {
+    const bodySigRejection = rejectUntrustedWebhookSignature(req, raw)
+    if (bodySigRejection) {
+      return { ok: false, response: bodySigRejection }
     }
   }
 

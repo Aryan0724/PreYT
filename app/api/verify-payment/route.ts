@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const parsed = await parseJsonBody(req, verifyPaymentSchema)
+  const parsed = await parseJsonBody(req, verifyPaymentSchema, { allowWebhookSignature: true })
   if (!parsed.ok) return parsed.response
   const body = parsed.data
 

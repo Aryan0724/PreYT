@@ -32,32 +32,38 @@ function getClientIp(req: NextRequest): string {
   )
 }
 
-// GET: Check current admin authentication status
+// GET: Check current admin authentication status (requires active admin session; returns 401 when unauthenticated)
 export async function GET(req: NextRequest) {
   const configured = isAdminAuthConfigured()
   const authorized = isAuthorizedAdmin(req)
-  if (!authorized && !req.cookies.get(ADMIN_SESSION_COOKIE_NAME) && !req.headers.get("authorization") && !req.headers.get("x-admin-key")) {
-    return NextResponse.json({
-      configured,
-      authenticated: false,
-      isLocked: Boolean(failedAttemptsMap.get(getClientIp(req))?.lockoutUntil && (failedAttemptsMap.get(getClientIp(req))!.lockoutUntil > Date.now())),
-      remainingLockoutSec: 0,
-      attemptsRemaining: MAX_FAILED_ATTEMPTS,
-    })
-  }
   const clientIp = getClientIp(req)
   const record = failedAttemptsMap.get(clientIp)
   const now = Date.now()
 
   const isLocked = Boolean(record && record.lockoutUntil > now)
   const remainingLockoutSec = isLocked ? Math.ceil((record!.lockoutUntil - now) / 1000) : 0
+  const attemptsRemaining = record ? Math.max(0, MAX_FAILED_ATTEMPTS - record.count) : MAX_FAILED_ATTEMPTS
+
+  if (!authorized) {
+    return NextResponse.json(
+      {
+        error: "Unauthorized: Admin authentication required",
+        configured,
+        authenticated: false,
+        isLocked,
+        remainingLockoutSec,
+        attemptsRemaining,
+      },
+      { status: 401 }
+    )
+  }
 
   return NextResponse.json({
     configured,
-    authenticated: authorized,
+    authenticated: true,
     isLocked,
     remainingLockoutSec,
-    attemptsRemaining: record ? Math.max(0, MAX_FAILED_ATTEMPTS - record.count) : MAX_FAILED_ATTEMPTS,
+    attemptsRemaining,
   })
 }
 

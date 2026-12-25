@@ -2,13 +2,20 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
 import { consumeCreditsForRequest, creditErrorResponse } from "@/lib/server/credits"
-import { parseJsonBody } from "@/lib/server/validation"
+import { parseJsonBody, rejectUntrustedWebhookSignature } from "@/lib/server/validation"
 
-const ideasRequestSchema = z.object({
-  topic: z.string().trim().optional(),
-  query: z.string().trim().optional(),
-  topic_slug: z.string().trim().optional(),
-})
+const ideasRequestSchema = z
+  .object({
+    topic: z.string().trim().max(250).optional(),
+    query: z.string().trim().max(250).optional(),
+    topic_slug: z.string().trim().max(250).optional(),
+    region: z.string().trim().max(12).optional(),
+  })
+  .strict()
+  .refine(
+    (data) => Boolean((data.topic || data.query || data.topic_slug || "").trim()),
+    { message: "Provide a non-empty 'topic', 'query', or 'topic_slug'." }
+  )
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -641,6 +648,9 @@ function buildGrammarCleanFallbackIdeas(
 }
 
 export async function POST(req: Request) {
+  const sigRejection = rejectUntrustedWebhookSignature(req)
+  if (sigRejection) return sigRejection
+
   const parsed = await parseJsonBody(req, ideasRequestSchema)
   if (!parsed.ok) return parsed.response
 

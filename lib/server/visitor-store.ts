@@ -65,7 +65,7 @@ export function getAllVisitorEvents(): VisitorRecord[] {
 }
 
 export function recordLocalVisit(record: Omit<VisitorRecord, "id" | "created_at"> & { id?: number | string; created_at?: string }): VisitorRecord {
-  const visits = getAllVisitorEvents()
+  const visits = [...getAllVisitorEvents()]
   const now = record.created_at || new Date().toISOString()
   const newVisit: VisitorRecord = {
     ...record,
@@ -74,23 +74,26 @@ export function recordLocalVisit(record: Omit<VisitorRecord, "id" | "created_at"
   }
 
   visits.unshift(newVisit)
-  memoryVisits = visits
-
-  // Limit to most recent 250 in storage
   if (visits.length > 250) {
     visits.length = 250
   }
+  memoryVisits = visits
 
+  const serialized = JSON.stringify(visits, null, 2)
   const targetPath = getWritablePath()
   try {
-    fs.writeFileSync(targetPath, JSON.stringify(visits, null, 2), "utf-8")
+    const tmpFile = `${targetPath}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`
+    fs.writeFileSync(tmpFile, serialized, "utf-8")
+    fs.renameSync(tmpFile, targetPath)
   } catch (err) {
     console.warn(`[VisitorStore] Failed to write to ${targetPath}:`, err)
   }
 
   try {
     if (targetPath !== TMP_VISITORS_FILE) {
-      fs.writeFileSync(TMP_VISITORS_FILE, JSON.stringify(visits, null, 2), "utf-8")
+      const tmpBackup = `${TMP_VISITORS_FILE}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`
+      fs.writeFileSync(tmpBackup, serialized, "utf-8")
+      fs.renameSync(tmpBackup, TMP_VISITORS_FILE)
     }
   } catch {
     // Non-fatal

@@ -8,9 +8,13 @@ import { POST as createOrderPost } from "../app/api/create-order/route"
 import { POST as loginPost } from "../app/api/auth/login/route"
 import { POST as verifyPaymentPost } from "../app/api/verify-payment/route"
 import { GET as googleUrlGet } from "../app/api/auth/google/url/route"
-import { POST as adminAuthPost } from "../app/api/admin/auth/route"
+import { GET as adminAuthGet, POST as adminAuthPost } from "../app/api/admin/auth/route"
 import { POST as mcpPost } from "../app/api/mcp/route"
 import { POST as v1AnalyzePost } from "../app/api/v1/analyze/route"
+import { POST as analyzeMetadataPost } from "../app/api/creator/analyze-metadata/route"
+import { POST as analyzeVisualPost } from "../app/api/creator/analyze-visual/route"
+import { POST as telemetryVisitPost } from "../app/api/telemetry/visit/route"
+import { POST as v1IdeasPost } from "../app/api/v1/ideas/route"
 import { signJwt } from "../lib/server/token-crypto"
 import { resetRateLimit } from "../lib/server/validation"
 
@@ -152,4 +156,115 @@ test("POST /api/mcp and POST /api/v1/analyze validate bodies with HTTP 400", asy
   })
   const v1Res = await v1AnalyzePost(v1Req)
   assert.equal(v1Res.status, 400)
+})
+
+test("GET /api/admin/auth rejects anonymous callers with 401 and allows admin key", async () => {
+  process.env.ADMIN_SECRET_KEY = "unit_test_admin_pin_2026"
+  const anonReq = new NextRequest("http://localhost:3000/api/admin/auth")
+  const anonRes = await adminAuthGet(anonReq)
+  assert.equal(anonRes.status, 401)
+  const anonBody = await anonRes.json()
+  assert.equal(anonBody.authenticated, false)
+
+  const authReq = new NextRequest("http://localhost:3000/api/admin/auth", {
+    headers: { "x-admin-key": "unit_test_admin_pin_2026" },
+  })
+  const authRes = await adminAuthGet(authReq)
+  assert.equal(authRes.status, 200)
+  const authBody = await authRes.json()
+  assert.equal(authBody.authenticated, true)
+})
+
+test("POST /api/auth/login handles concurrent requests without HTTP 500 even without JWT_SECRET_KEY", async () => {
+  const prevJwt = process.env.JWT_SECRET_KEY
+  const prevAdmin = process.env.ADMIN_SESSION_SECRET
+  const prevGoogle = process.env.GOOGLE_CLIENT_SECRET
+  delete process.env.JWT_SECRET_KEY
+  delete process.env.ADMIN_SESSION_SECRET
+  delete process.env.GOOGLE_CLIENT_SECRET
+
+  try {
+    const email = `concurrent-${Date.now()}@example.com`
+    resetRateLimit(`login:127.0.0.1:${email}`)
+    const makeReq = () =>
+      new NextRequest("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password: "TestPassword123!" }),
+      })
+
+    const [r1, r2] = await Promise.all([loginPost(makeReq()), loginPost(makeReq())])
+    assert.ok(r1.status < 500, `Expected < 500, got ${r1.status}`)
+    assert.ok(r2.status < 500, `Expected < 500, got ${r2.status}`)
+  } finally {
+    if (prevJwt !== undefined) process.env.JWT_SECRET_KEY = prevJwt
+    if (prevAdmin !== undefined) process.env.ADMIN_SESSION_SECRET = prevAdmin
+    if (prevGoogle !== undefined) process.env.GOOGLE_CLIENT_SECRET = prevGoogle
+  }
+})
+
+test("POST /api/creator/analyze-metadata and analyze-visual reject empty and malformed JSON with HTTP 400", async () => {
+  for (const handler of [analyzeMetadataPost, analyzeVisualPost]) {
+    const emptyRes = await handler(
+      new Request("http://localhost:3000/api/creator/analyze-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      })
+    )
+    assert.equal(emptyRes.status, 400)
+
+    const badJsonRes = await handler(
+      new Request("http://localhost:3000/api/creator/analyze-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{invalid-json",
+      })
+    )
+    assert.equal(badJsonRes.status, 400)
+  }
+})
+
+test("POST /api/telemetry/visit and POST /api/v1/ideas reject forged webhook signatures with 401 and allow valid telemetry", async () => {
+  const telemetrySigRes = await telemetryVisitPost(
+    new NextRequest("http://localhost:3000/api/telemetry/visit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-razorpay-signature": "forged_sig",
+      },
+      body: JSON.stringify({ event: "payment.captured", path: "/" }),
+    })
+  )
+  assert.equal(telemetrySigRes.status, 401)
+
+  const ideasSigRes = await v1IdeasPost(
+    new Request("http://localhost:3000/api/v1/ideas", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "stripe-signature": "t=123,v1=forged",
+      },
+      body: JSON.stringify({ event: "invoice.paid" }),
+    })
+  )
+  assert.equal(ideasSigRes.status, 401)
+
+  const ideasEmptyRes = await v1IdeasPost(
+    new Request("http://localhost:3000/api/v1/ideas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    })
+  )
+  assert.equal(ideasEmptyRes.status, 400)
+
+  const validTelemetryRes = await telemetryVisitPost(
+    new NextRequest("http://localhost:3000/api/telemetry/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitor_id: "vis_test_1", path: "/pricing" }),
+    })
+  )
+  assert.equal(validTelemetryRes.status, 200)
 })

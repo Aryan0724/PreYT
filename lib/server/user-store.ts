@@ -99,15 +99,23 @@ function getWritableFilePath(): string {
   }
 }
 
+function writeJsonFileAtomic(filePath: string, payload: string): void {
+  const dir = path.dirname(filePath)
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true })
+  }
+  const tmpFile = `${filePath}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`
+  fs.writeFileSync(tmpFile, payload, "utf-8")
+  fs.renameSync(tmpFile, filePath)
+}
+
 function persistUsers(users: RegisteredUserRecord[]): void {
-  memoryUsers = users
+  const snapshot = [...users]
+  memoryUsers = snapshot
+  const serialized = JSON.stringify(snapshot, null, 2)
   const targetPath = getWritableFilePath()
   try {
-    const dir = path.dirname(targetPath)
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true })
-    }
-    fs.writeFileSync(targetPath, JSON.stringify(users, null, 2), "utf-8")
+    writeJsonFileAtomic(targetPath, serialized)
   } catch (err: any) {
     console.warn("[User Registry] Persistent write error:", err?.message)
   }
@@ -115,7 +123,7 @@ function persistUsers(users: RegisteredUserRecord[]): void {
   // Backup to /tmp if target is local file
   try {
     if (targetPath !== TMP_STORAGE_FILE) {
-      fs.writeFileSync(TMP_STORAGE_FILE, JSON.stringify(users, null, 2), "utf-8")
+      writeJsonFileAtomic(TMP_STORAGE_FILE, serialized)
     }
   } catch {}
 }
@@ -317,7 +325,7 @@ export async function recordUserSignup(params: {
   const cleanEmail = params.email.toLowerCase().trim()
   const now = new Date().toISOString()
 
-  const existingUsers = getAllRegisteredUsers()
+  const existingUsers = [...getAllRegisteredUsers()]
   const existingIdx = existingUsers.findIndex(u => u.email.toLowerCase() === cleanEmail)
 
   let record: RegisteredUserRecord

@@ -122,53 +122,64 @@ export async function POST(req: NextRequest) {
   }
 
   // 2. Resilient Cloud Session Fallback:
-  const userId = `usr_${Buffer.from(cleanEmail).toString("hex").slice(0, 12)}`
-  const cleanName = cleanEmail.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
-  const saved = await recordUserSignup({
-    id: userId,
-    email: cleanEmail,
-    full_name: cleanName || "Creator",
-    ip_address: clientIp,
-    country,
-    auth_provider: "credentials",
-  }).catch(() => null)
-
-  const resolvedUserId = saved?.id || userId
-  const resolvedTier = saved?.plan_tier || "free"
-  const credits = saved ? getCreditSnapshot(saved) : undefined
-  const accessToken = signJwt({ sub: resolvedUserId, email: cleanEmail })
-
-  const fallbackSession = {
-    access_token: accessToken,
-    refresh_token: signJwt({ sub: resolvedUserId, email: cleanEmail, type: "refresh" }, 30 * 86400),
-    token_type: "bearer",
-    expires_in: 86400,
-    user: {
-      id: resolvedUserId,
+  try {
+    const userId = `usr_${Buffer.from(cleanEmail).toString("hex").slice(0, 12)}`
+    const cleanName = cleanEmail.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
+    const saved = await recordUserSignup({
+      id: userId,
       email: cleanEmail,
-      full_name: saved?.full_name || cleanName || "Creator",
-      is_verified: true,
-    },
-    workspace: {
-      id: `ws_${resolvedUserId}`,
-      name: `${saved?.full_name || cleanName || "Creator"}'s Workspace`,
-      slug: `${cleanName.toLowerCase().replace(/\s+/g, "-")}-workspace`,
-      plan_tier: resolvedTier,
-      role: "owner",
-    },
-    credits,
-  }
+      full_name: cleanName || "Creator",
+      ip_address: clientIp,
+      country,
+      auth_provider: "credentials",
+    }).catch((err) => {
+      console.warn("[PreYT Auth] Fallback user sync warning:", err instanceof Error ? err.message : err)
+      return null
+    })
 
-  const res = NextResponse.json(fallbackSession, { status: 200 })
-  res.cookies.set("preyt_token", accessToken, {
-    ...safeCookieOptions(30 * 86400),
-    httpOnly: true,
-    sameSite: "lax",
-  })
-  res.cookies.set("preyt_user_id", resolvedUserId, {
-    ...safeCookieOptions(30 * 86400),
-    httpOnly: true,
-    sameSite: "lax",
-  })
-  return res
+    const resolvedUserId = saved?.id || userId
+    const resolvedTier = saved?.plan_tier || "free"
+    const credits = saved ? getCreditSnapshot(saved) : undefined
+    const accessToken = signJwt({ sub: resolvedUserId, email: cleanEmail })
+
+    const fallbackSession = {
+      access_token: accessToken,
+      refresh_token: signJwt({ sub: resolvedUserId, email: cleanEmail, type: "refresh" }, 30 * 86400),
+      token_type: "bearer",
+      expires_in: 86400,
+      user: {
+        id: resolvedUserId,
+        email: cleanEmail,
+        full_name: saved?.full_name || cleanName || "Creator",
+        is_verified: true,
+      },
+      workspace: {
+        id: `ws_${resolvedUserId}`,
+        name: `${saved?.full_name || cleanName || "Creator"}'s Workspace`,
+        slug: `${cleanName.toLowerCase().replace(/\s+/g, "-")}-workspace`,
+        plan_tier: resolvedTier,
+        role: "owner",
+      },
+      credits,
+    }
+
+    const res = NextResponse.json(fallbackSession, { status: 200 })
+    res.cookies.set("preyt_token", accessToken, {
+      ...safeCookieOptions(30 * 86400),
+      httpOnly: true,
+      sameSite: "lax",
+    })
+    res.cookies.set("preyt_user_id", resolvedUserId, {
+      ...safeCookieOptions(30 * 86400),
+      httpOnly: true,
+      sameSite: "lax",
+    })
+    return res
+  } catch (fallbackErr: unknown) {
+    console.error("[PreYT Auth] Unexpected login fallback error:", fallbackErr)
+    return NextResponse.json(
+      { error: "Unable to process login request right now." },
+      { status: 503 }
+    )
+  }
 }

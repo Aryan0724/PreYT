@@ -4,25 +4,33 @@ import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { findRegisteredUser } from "@/lib/server/user-store"
 import { extractAuthenticatedUserId } from "@/lib/server/token-crypto"
 import { recordLocalVisit } from "@/lib/server/visitor-store"
-import { getClientIpAddress, parseJsonBody } from "@/lib/server/validation"
+import { getClientIpAddress, parseJsonBody, rejectUntrustedWebhookSignature } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const telemetryVisitSchema = z.object({
-  visitor_id: z.string().trim().max(120).optional(),
-  path: z.string().trim().max(300).optional(),
-  referrer: z.string().trim().max(500).optional(),
-  user_agent: z.string().trim().max(500).optional(),
-  country: z.string().trim().max(40).optional(),
-  city: z.string().trim().max(120).optional(),
-  region: z.string().trim().max(120).optional(),
-  screen_resolution: z.string().trim().max(40).optional(),
-  user_email: z.string().trim().max(200).nullable().optional(),
-  user_name: z.string().trim().max(120).nullable().optional(),
-})
+const telemetryVisitSchema = z
+  .object({
+    visitor_id: z.string().trim().min(1).max(120).optional(),
+    path: z.string().trim().min(1).max(300).optional(),
+    referrer: z.string().trim().max(500).optional(),
+    user_agent: z.string().trim().max(500).optional(),
+    country: z.string().trim().max(40).optional(),
+    city: z.string().trim().max(120).optional(),
+    region: z.string().trim().max(120).optional(),
+    screen_resolution: z.string().trim().max(40).optional(),
+    user_email: z.string().trim().max(200).nullable().optional(),
+    user_name: z.string().trim().max(120).nullable().optional(),
+  })
+  .strict()
+  .refine((data) => Boolean(data.visitor_id || data.path), {
+    message: "Telemetry payload requires 'path' or 'visitor_id'.",
+  })
 
 export async function POST(req: NextRequest) {
+  const sigRejection = rejectUntrustedWebhookSignature(req)
+  if (sigRejection) return sigRejection
+
   const parsed = await parseJsonBody(req, telemetryVisitSchema)
   if (!parsed.ok) return parsed.response
 

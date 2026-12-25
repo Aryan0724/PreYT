@@ -11,7 +11,12 @@ import { NextResponse } from "next/server"
  * Enforces cryptographic authenticity, tamper-proofing, revocation, and expiration checks on all tokens.
  */
 
-function getJwtSecret(): string {
+const globalForJwt = globalThis as unknown as {
+  __preytEphemeralJwtSecret?: string
+  __preytJwtWarned?: boolean
+}
+
+export function getRuntimeSigningSecret(): string {
   const configured = (
     process.env.JWT_SECRET_KEY ||
     process.env.ADMIN_SESSION_SECRET ||
@@ -19,10 +24,18 @@ function getJwtSecret(): string {
     ""
   ).trim()
   if (configured) return configured
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("JWT_SECRET_KEY environment variable must be configured in production")
+  if (!globalForJwt.__preytEphemeralJwtSecret) {
+    globalForJwt.__preytEphemeralJwtSecret = crypto.randomBytes(32).toString("hex")
+    if (!globalForJwt.__preytJwtWarned) {
+      globalForJwt.__preytJwtWarned = true
+      console.warn("[token-crypto] JWT_SECRET_KEY not configured; using ephemeral per-process CSPRNG signing key.")
+    }
   }
-  return "preyt_dev_only_ephemeral_secret_2026"
+  return globalForJwt.__preytEphemeralJwtSecret
+}
+
+function getJwtSecret(): string {
+  return getRuntimeSigningSecret()
 }
 
 const REVOKED_FILE = path.join(os.tmpdir(), "preyt_revoked_tokens.json")

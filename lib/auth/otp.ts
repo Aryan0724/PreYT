@@ -7,6 +7,7 @@
 
 import crypto from "crypto"
 import { sendEmail, getEmailTemplate } from "@/lib/mailer"
+import { getRuntimeSigningSecret } from "@/lib/server/token-crypto"
 
 interface OtpEntry {
   hash: string
@@ -39,16 +40,9 @@ export function invalidateExistingOtp(email: string): void {
 }
 
 function getOtpSecret(): string {
-  const secret = (
-    process.env.OTP_SECRET_KEY ||
-    process.env.JWT_SECRET_KEY ||
-    process.env.GOOGLE_CLIENT_SECRET ||
-    ""
-  ).trim()
-  if (!secret) {
-    throw new Error("Missing JWT_SECRET_KEY / OTP_SECRET_KEY environment variable")
-  }
-  return secret
+  const secret = process.env.OTP_SECRET_KEY?.trim()
+  if (secret) return secret
+  return getRuntimeSigningSecret()
 }
 
 function hashOtp(email: string, code: string): string {
