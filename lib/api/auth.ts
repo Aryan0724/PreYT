@@ -52,6 +52,25 @@ const USER_KEY = "preyt_user"
 const ACTIVE_WORKSPACE_KEY = "preyt_active_workspace"
 const ACTIVE_CHANNEL_KEY = "preyt_active_channel"
 
+export function normalizeYouTubeChannel(raw: any): YouTubeChannel | undefined {
+  if (!raw || typeof raw !== "object") return undefined
+  const handle = String(raw.handle || "").trim()
+  const title = String(raw.title || raw.name || handle || "").trim()
+  if (!raw.id && !handle && !title) return undefined
+  return {
+    id: String(raw.id || handle || title),
+    title: title || handle || "YouTube Channel",
+    handle: handle || (title ? `@${title.toLowerCase().replace(/\s+/g, "")}` : ""),
+    description: typeof raw.description === "string" ? raw.description : undefined,
+    avatarUrl: String(raw.avatarUrl || raw.avatar || ""),
+    subscriberCount: raw.subscriberCount ?? raw.subscribers ?? 0,
+    videoCount: raw.videoCount ?? raw.videos ?? 0,
+    totalViews: raw.totalViews ?? raw.views ?? 0,
+    uploadsPlaylistId: raw.uploadsPlaylistId ? String(raw.uploadsPlaylistId) : undefined,
+    country: raw.country ? String(raw.country) : undefined,
+  }
+}
+
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null
   let accessToken = localStorage.getItem(ACCESS_TOKEN_KEY)
@@ -107,7 +126,9 @@ export function getStoredSession(): AuthSession | null {
   try {
     const user: AuthUser = JSON.parse(userJson)
     if (!user.youtube_channel && channelJson) {
-      user.youtube_channel = JSON.parse(channelJson)
+      user.youtube_channel = normalizeYouTubeChannel(JSON.parse(channelJson))
+    } else if (user.youtube_channel) {
+      user.youtube_channel = normalizeYouTubeChannel(user.youtube_channel)
     }
 
     return {
@@ -135,6 +156,7 @@ export async function hydrateSessionFromProfile(): Promise<AuthSession | null> {
     const data = await res.json().catch(() => null)
     const p = data?.profile
     if (!p?.id || !p?.email) return null
+    const normalizedChannel = normalizeYouTubeChannel(p.connected_channel)
     const hydrated: AuthSession = {
       access_token: "cookie_session",
       refresh_token: "",
@@ -144,11 +166,11 @@ export async function hydrateSessionFromProfile(): Promise<AuthSession | null> {
         full_name: String(p.full_name || "Creator"),
         avatar_url: p.avatar_url || "",
         is_verified: true,
-        youtube_channel: p.connected_channel || undefined,
+        youtube_channel: normalizedChannel,
       },
       workspace: {
         id: `ws_${p.id}`,
-        name: p.connected_channel?.name ? `${p.connected_channel.name} Studio` : `${p.full_name || "Creator"}'s Workspace`,
+        name: normalizedChannel?.title ? `${normalizedChannel.title} Studio` : `${p.full_name || "Creator"}'s Workspace`,
         slug: "default",
         plan_tier: p.plan_tier || "free",
         role: "owner",
@@ -224,7 +246,7 @@ export function getConnectedYouTubeChannel(): YouTubeChannel | null {
   const stored = localStorage.getItem(ACTIVE_CHANNEL_KEY)
   if (stored) {
     try {
-      return JSON.parse(stored)
+      return normalizeYouTubeChannel(JSON.parse(stored)) || null
     } catch (err) {
       console.warn("[Auth] Channel cache parse notice:", err instanceof Error ? err.message : err)
     }

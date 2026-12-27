@@ -44,10 +44,13 @@ export interface RegisteredUserRecord {
     id?: string
     name: string
     handle: string
+    description?: string
     subscribers?: number
     views?: number
     videos?: number
     avatar?: string
+    uploadsPlaylistId?: string
+    country?: string
   } | null
   connected_channels?: Array<{
     id: string
@@ -321,6 +324,27 @@ export function getAllRegisteredUsers(): RegisteredUserRecord[] {
   return merged
 }
 
+function normalizeConnectedChannel(
+  raw: any
+): RegisteredUserRecord["connected_channel"] {
+  if (!raw || typeof raw !== "object") return null
+  const handle = String(raw.handle || "").trim()
+  const name = String(raw.title || raw.name || handle || "YouTube Channel").trim()
+  if (!handle && !raw.id && !name) return null
+  return {
+    id: raw.id ? String(raw.id) : undefined,
+    name,
+    handle,
+    description: typeof raw.description === "string" ? raw.description : undefined,
+    subscribers: Number(raw.subscriberCount ?? raw.subscribers ?? 0) || 0,
+    views: Number(raw.totalViews ?? raw.views ?? 0) || 0,
+    videos: Number(raw.videoCount ?? raw.videos ?? 0) || 0,
+    avatar: String(raw.avatarUrl || raw.avatar || ""),
+    uploadsPlaylistId: raw.uploadsPlaylistId ? String(raw.uploadsPlaylistId) : undefined,
+    country: raw.country ? String(raw.country) : undefined,
+  }
+}
+
 export async function recordUserSignup(params: {
   id?: string
   email: string
@@ -337,6 +361,7 @@ export async function recordUserSignup(params: {
 
   const existingUsers = [...getAllRegisteredUsers()]
   const existingIdx = existingUsers.findIndex(u => u.email.toLowerCase() === cleanEmail)
+  const normalizedChannel = normalizeConnectedChannel(params.connected_channel)
 
   let record: RegisteredUserRecord
 
@@ -346,10 +371,11 @@ export async function recordUserSignup(params: {
       ...existing,
       full_name: params.full_name || existing.full_name,
       avatar_url: params.avatar_url || existing.avatar_url,
+      google_id: existing.google_id || params.google_id || undefined,
       ip_address: params.ip_address || existing.ip_address,
       country: params.country || existing.country,
       last_login_at: now,
-      connected_channel: params.connected_channel || existing.connected_channel
+      connected_channel: normalizedChannel || existing.connected_channel
     }
     existingUsers[existingIdx] = record
   } else {
@@ -368,15 +394,7 @@ export async function recordUserSignup(params: {
       credits_cycle_month: now.slice(0, 7),
       created_at: now,
       last_login_at: now,
-      connected_channel: params.connected_channel ? {
-        id: params.connected_channel.id,
-        name: params.connected_channel.title || params.connected_channel.name,
-        handle: params.connected_channel.handle,
-        subscribers: params.connected_channel.subscriberCount || params.connected_channel.subscribers,
-        views: params.connected_channel.totalViews || params.connected_channel.views,
-        videos: params.connected_channel.videoCount || params.connected_channel.videos,
-        avatar: params.connected_channel.avatarUrl || params.connected_channel.avatar
-      } : null
+      connected_channel: normalizedChannel
     }
     existingUsers.unshift(record)
   }

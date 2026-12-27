@@ -31,6 +31,7 @@ export async function GET(req: Request) {
           success: true,
           profile: {
             ...data,
+            connected_channel: data.connected_channel || localUser?.connected_channel || null,
             ...(localUser ? { plan_tier: localUser.plan_tier || "free", credits: getCreditSnapshot(localUser) } : {}),
           },
         })

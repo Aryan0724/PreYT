@@ -32,6 +32,7 @@ import {
   getStoredSession,
   hydrateSessionFromProfile,
   logoutUser,
+  setConnectedYouTubeChannel,
   storeSession,
 } from "@/lib/api/auth"
 import {
@@ -97,11 +98,15 @@ function DashboardShellInner({
     // 1. Load stored session or hydrate from httpOnly session cookie (e.g. after Google OAuth)
     const currentSession = getStoredSession()
     const isOAuthReturn = searchParams?.get("auth") === "google"
-    if (isOAuthReturn || !currentSession?.access_token) {
+    const ytOkParam = searchParams?.get("yt_connected")
+    if (isOAuthReturn || ytOkParam === "1" || !currentSession?.access_token) {
       hydrateSessionFromProfile().then((hydrated) => {
         if (!hydrated) return
         setSession(hydrated)
-        if (hydrated.user.youtube_channel) setChannel(hydrated.user.youtube_channel)
+        if (hydrated.user.youtube_channel) {
+          setChannel(hydrated.user.youtube_channel)
+          setConnectedYouTubeChannel(hydrated.user.youtube_channel)
+        }
         if (isOAuthReturn) {
           trackOnce(`login_${hydrated.user.id}`, "login_success", { method: "google" })
         }

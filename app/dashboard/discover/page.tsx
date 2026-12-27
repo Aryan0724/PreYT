@@ -23,6 +23,7 @@ import { notifyCreditsUpdated } from "@/lib/api/credits-client"
 import { CREATOR_NICHE_OPTIONS, detectChannelNiche } from "@/lib/channel-niche"
 import { fetchRadarTopics, RadarTopicItem } from "@/lib/api/radar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
+import { OutlierTeardownModal, type OutlierTeardownTarget } from "@/components/dashboard/outlier-teardown-modal"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
@@ -37,6 +38,7 @@ function DiscoverContent() {
   const [loadingOutliers, setLoadingOutliers] = useState(true)
   const [radarTopics, setRadarTopics] = useState<RadarTopicItem[]>([])
   const [loadingRadar, setLoadingRadar] = useState(true)
+  const [activeOutlier, setActiveOutlier] = useState<OutlierTeardownTarget | null>(null)
 
   const fetchOutliersForNiche = (targetNiche: string, passive = false) => {
     setLoadingOutliers(true)
@@ -281,13 +283,19 @@ function DiscoverContent() {
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           )}
-                          <Link
-                            href={`/dashboard/analyze?title=${encodeURIComponent(v.title)}`}
-                            className="text-red-600 font-bold hover:underline flex items-center gap-1"
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveOutlier({
+                                ...v,
+                                video_views: Number(vidViews || 0) || undefined,
+                              })
+                            }
+                            className="text-red-600 font-bold hover:underline flex items-center gap-1 cursor-pointer"
                           >
-                            <span>Analyze</span>
+                            <span>Test Angle</span>
                             <ArrowRight className="w-3 h-3" />
-                          </Link>
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -422,6 +430,13 @@ function DiscoverContent() {
         placement="discover_hub"
         contextLabel={`Discover tab: ${activeTab} (${niche})`}
         compact
+      />
+
+      <OutlierTeardownModal
+        outlier={activeOutlier}
+        niche={niche}
+        peerOutliers={outliers}
+        onClose={() => setActiveOutlier(null)}
       />
     </div>
   )

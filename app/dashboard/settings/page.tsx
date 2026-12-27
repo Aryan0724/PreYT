@@ -248,7 +248,7 @@ export default function DashboardSettingsPage() {
                         <Image src={channel.avatarUrl} alt={channel.title} fill className="object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center font-bold text-lg text-red-600 bg-red-50">
-                          {channel.title.charAt(0)}
+                          {(channel.title || channel.handle || "Y").charAt(0).toUpperCase()}
                         </div>
                       )}
                     </div>

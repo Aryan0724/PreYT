@@ -6,6 +6,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  Bookmark,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -14,6 +15,7 @@ import {
   Plus,
   RefreshCw,
   Sparkles,
+  Trash2,
   TrendingUp,
   Tv,
   X,
@@ -35,7 +37,10 @@ import {
 } from "@/lib/api/analysis"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
+import { AngleInsightDrawer, type CompetitorInsightTarget } from "@/components/dashboard/angle-insight-drawer"
+import { OutlierTeardownModal, type OutlierTeardownTarget } from "@/components/dashboard/outlier-teardown-modal"
 import { CREATOR_NICHE_OPTIONS, detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
+import { getSavedAngles, removeSavedAngle, SAVED_ANGLES_EVENT, type SavedAngleItem } from "@/lib/saved-angles"
 
 interface OutlierItem {
   id?: string
@@ -115,7 +120,23 @@ function DashboardOverviewContent() {
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
   const [dnaTab, setDnaTab] = useState<"working" | "leaks">("working")
   const [setupDismissed, setSetupDismissed] = useState(true)
+  const [activeAngleTarget, setActiveAngleTarget] = useState<CompetitorInsightTarget | null>(null)
+  const [activeOutlierTarget, setActiveOutlierTarget] = useState<OutlierTeardownTarget | null>(null)
+  const [savedAngles, setSavedAngles] = useState<SavedAngleItem[]>([])
   const lastSyncRef = useRef<number>(0)
+
+  const angleScopeId = session?.user?.id || channel?.id || "guest"
+
+  useEffect(() => {
+    setSavedAngles(getSavedAngles(angleScopeId))
+    const onSavedChange = (e: Event) => {
+      const next = (e as CustomEvent<SavedAngleItem[]>).detail
+      if (Array.isArray(next)) setSavedAngles(next)
+      else setSavedAngles(getSavedAngles(angleScopeId))
+    }
+    window.addEventListener(SAVED_ANGLES_EVENT, onSavedChange)
+    return () => window.removeEventListener(SAVED_ANGLES_EVENT, onSavedChange)
+  }, [angleScopeId])
 
   const loadNicheIntelligence = (
     nicheToLoad: string,
@@ -814,13 +835,26 @@ function DashboardOverviewContent() {
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           )}
-                          <Link
-                            href={`/dashboard/analyze?title=${encodeURIComponent(item.competitor_video_title)}`}
-                            className="inline-flex items-center gap-1 font-bold text-blue-600 hover:underline"
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveAngleTarget({
+                                mode: "working",
+                                headline: item.headline,
+                                detail: item.detail,
+                                competitor_channel: item.competitor_channel,
+                                competitor_video_title: item.competitor_video_title,
+                                video_id: item.video_id,
+                                youtube_url: item.youtube_url,
+                                outlier_ratio: item.outlier_ratio,
+                                views_formatted: item.views_formatted,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 font-bold text-blue-600 hover:underline cursor-pointer"
                           >
                             <span>Test Angle</span>
                             <ArrowRight className="w-3 h-3" />
-                          </Link>
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -876,13 +910,24 @@ function DashboardOverviewContent() {
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           )}
-                          <Link
-                            href="/dashboard/analyze"
-                            className="inline-flex items-center gap-1 font-bold text-blue-600 hover:underline"
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveAngleTarget({
+                                mode: "avoid",
+                                headline: item.headline,
+                                detail: item.detail,
+                                competitor_channel: item.competitor_channel || "competitor",
+                                competitor_video_title: item.competitor_video_title || item.headline,
+                                video_id: item.video_id,
+                                youtube_url: item.youtube_url,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 font-bold text-blue-600 hover:underline cursor-pointer"
                           >
-                            <span>Check Packaging</span>
+                            <span>See Fix</span>
                             <ArrowRight className="w-3 h-3" />
-                          </Link>
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -1002,13 +1047,19 @@ function DashboardOverviewContent() {
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         )}
-                        <Link
-                          href={`/dashboard/analyze?title=${encodeURIComponent(video.title)}`}
-                          className="text-blue-600 font-bold hover:underline flex items-center gap-1"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveOutlierTarget({
+                              ...video,
+                              video_views: Number(vidViews || 0) || undefined,
+                            })
+                          }
+                          className="text-blue-600 font-bold hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <span>Test Angle</span>
                           <ArrowRight className="w-3 h-3" />
-                        </Link>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -1031,11 +1082,87 @@ function DashboardOverviewContent() {
         </div>
       </section>
 
+      {/* ─── 4b. SAVED ANGLES SWIPE FILE ─── */}
+      {savedAngles.length > 0 && (
+        <section className="rounded-2xl border border-[#EAEFF4] bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <Bookmark className="w-4 h-4 text-blue-600" />
+                <span>Saved Angles Swipe File ({savedAngles.length})</span>
+              </h2>
+              <p className="text-xs text-slate-500">
+                Bookmarked titles and hooks ready to audit or A/B test when you record.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {savedAngles.slice(0, 6).map((ang) => (
+              <div
+                key={ang.id}
+                className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex flex-col justify-between gap-2"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="font-semibold text-slate-500 truncate">{ang.niche}</span>
+                    {ang.outlierRatio ? (
+                      <span className="font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
+                        {ang.outlierRatio.toFixed(1)}× ref
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-xs font-bold text-slate-900 leading-snug">{ang.title}</p>
+                  {ang.thumbText && (
+                    <span className="inline-block px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono font-bold text-[9px]">
+                      {ang.thumbText}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setSavedAngles(removeSavedAngle(ang.id, angleScopeId))}
+                    className="text-slate-400 hover:text-rose-600 inline-flex items-center gap-1 cursor-pointer"
+                    title="Remove saved angle"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Remove</span>
+                  </button>
+                  <Link
+                    href={`/dashboard/analyze?title=${encodeURIComponent(ang.title)}`}
+                    className="text-blue-600 font-bold hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Audit Angle</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ─── 5. SUBTLE IN-WORKSPACE VIEWPOINT FEEDBACK ─── */}
       <CreatorFeedbackPrompt
         placement="overview_pulse"
         contextLabel={channel?.handle || `${nicheName} workspace`}
         compact
+      />
+
+      {/* Interactive Competitor Insight Drawer & Outlier Teardown Studio */}
+      <AngleInsightDrawer
+        target={activeAngleTarget}
+        niche={nicheName}
+        onClose={() => setActiveAngleTarget(null)}
+      />
+      <OutlierTeardownModal
+        outlier={activeOutlierTarget}
+        niche={nicheName}
+        peerOutliers={outliers.map((o) => ({
+          ...o,
+          video_views: Number(o.video_views ?? o.views ?? 0) || undefined,
+        }))}
+        onClose={() => setActiveOutlierTarget(null)}
       />
     </div>
   )
