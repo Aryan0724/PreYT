@@ -1029,3 +1029,46 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - **Live SERP check "youtube thumbnail tester" (gl=in, pws=0, Dec 25 ~19:10 IST)**: AI Overview present (recommends testmythumbnails / ThumbnailPeak), page 1 = testmythumbnails.com, ThumbnailPeak, unmiss.com, Mediacube, CreatiCalc, Thumbmagic...; PreYT not on page 1. Tool head terms are crowded + AIO-covered; need differentiation/authority, not just on-page.
 - **Strategy read**: broad Q&A content is the wrong engine (AIO answers it; mega pages 0.12-0.20% CTR; threads 0c on 1,971i). Best existing signals = 2027/forward-dated cluster (1.5-4.4% CTR), diagnosis/tactical pages, brand query, one cited AIO source. Levers: finish indexing (automation), approve 3 technical fixes, pick click-first targets (SERP-verified per query), deepen 2-3 tool landing pages (start with feed-preview), owner-led links/entity. No repo/content changes made from this analysis. Scripts: `D:\research\clicks-reality-dec25.js`, `page-query-detail-dec25.js`, `tool-pages-index-dec25.js`.
 
+## 2026-12-27 - Indexing audit: 11 more posts indexed (77/121 PASS); GSC request attempt at 09:40 IST hits quota, scheduled 13:35 IST run still due
+
+### 1. Indexing audit (URL Inspection API, all 121 sitemap blog URLs)
+
+- `node inspect-all.js` (09:39 IST; snapshot `2026-12-27T04:09:21Z`): **77 PASS** (74/117 posts + 3/4 categories; up from 66 PASS on Dec 25, **+11**), **43 "URL is unknown to Google"** (42 posts + category `/blog/category/video-strategy`), **1 "Crawled - currently not indexed"** (`why-are-my-youtube-views-dropping`, last crawl 2026-11-03T15:24:33Z, unchanged). 44 blog URLs not indexed = 43 posts + 1 category.
+- **11 newly indexed since Dec 25** (all `Submitted and indexed`):
+  - 6 of the 11 Dec 25 requests: `how-to-write-a-youtube-title` (lastCrawl 2026-12-25T06:47:55Z), `how-to-make-a-youtube-thumbnail` (06:50:24Z), `how-to-do-youtube-seo` (06:55:04Z), `how-to-write-a-youtube-script` (07:03:03Z), `how-to-do-youtube-niche-research` (07:11:22Z), `how-to-get-more-views-on-youtube` (07:17:28Z).
+  - 4 of the 5 Dec 26 requests: `is-my-youtube-thumbnail-good` (lastCrawl 2026-12-26T10:52:17Z), `youtube-thumbnail-contrast` (10:54:51Z), `what-is-the-best-youtube-title-length` (10:56:53Z), `youtube-title-cut-off` (11:06:03Z).
+  - 1 queued URL: `how-to-check-your-youtube-thumbnail` (lastCrawl 2026-12-26T05:13:55Z; currently rank 11 in the queue).
+- **Requested but still unknown** (no lastCrawl): 5 from Dec 25 — `how-to-schedule-a-youtube-video`, `how-to-check-youtube-video-ranking`, `youtube-video-upload-checklist`, `how-to-get-youtube-to-recommend-your-video`, `youtube-video-description-and-tags`; 1 from Dec 26 — `why-is-my-youtube-video-flopping`. These were removed from the queue as confirmed on their request days; not re-queued.
+- Queue reconciliation: rank 11 `how-to-check-your-youtube-thumbnail` is PASS in the API but was **not** UI-verified as `URL is on Google` in this run, so it was not passed to `--already` and remains in the queue; the next run should verify it in GSC UI and remove it without clicking.
+- **Tool pages**: Dec 25 state was 11/12 PASS with `/youtube-title-length-checker` and `/tools` unknown. Today a full re-inspection did not complete (network failure `getaddrinfo ENOTFOUND oauth2.googleapis.com` at the OAuth token call). One single inspection succeeded: `/youtube-title-length-checker` is still "URL is unknown to Google". `/tools` was not re-checked today.
+
+### 2. GSC Request indexing (working-session attempt 09:40 IST) - quota alert, 0 confirmed
+
+- Entered queue rank 1 `https://preyt.integralgroups.in/blog/youtube-thumbnail-size-and-safe-zones` in the GSC URL Inspection box (preyt property, tab 31292749); result state `URL is not on Google`, no quota warning at inspection (2026-12-27T04:10:10Z).
+- Clicked `Request indexing` at 2026-12-27T04:10:19Z (09:40:19 IST); waited 95 s; page showed `Quota exceeded` - "Sorry, we couldn't process this request because you've exceeded your daily quota. Please try submitting this again tomorrow." **Not confirmed.** Per quota rule: dismissed the alert (verified text gone by 04:12:31Z), stopped immediately, no retry.
+- Tab closed; `tools.browse.tabs` list after close was empty (no tabs left open; no concurrent-activity anomaly).
+- Recorded with `record-index-run.js --quota-hit true` (dry-run first): `index-run-log.json` entry 2 = `{ranAt: 2026-12-27T04:15:12.371Z, confirmed: [], alreadyIndexed: [], quotaHit: true, remaining: 39}`. Queue unchanged: 39 URLs, rank 1 still `youtube-thumbnail-size-and-safe-zones`.
+- Timing: 04:10Z = 20:10 PST Dec 26, still inside the Dec 26 Pacific day; the Dec 26 run's 5 confirmations ended in a quota alert, so quota was still exhausted this morning. The scheduled automation is still due at **13:35 IST (08:05Z, just after 00:00 PST Dec 27)**; whether quota returns then is unverified (the Dec 25 retry at 16:57 IST after the PT boundary still hit quota, so no assumption is recorded).
+
+### 3. GSC trend and weekly scoreboard (data through 2026-12-25; Dec 26-27 not yet in API)
+
+- `gsc-analytics.js --start 2026-12-20 --end 2026-12-27 --dims date`: last landed date **2026-12-25**. Daily impressions/clicks/position: Dec 20 710/3/7.2; Dec 21 696/1/6.9; Dec 22 611/1/8.1; Dec 23 636/3/7.0; Dec 24 545/1/7.3; Dec 25 441/1/7.0. Window totals 3,639 impressions, 10 clicks, 0.27% CTR, pos 7.2.
+- `seo-scoreboard.js` written to `D:\research\seo-scoreboard.json` (generated 2026-12-27T04:15:13Z; 28d window 2026-11-28..2026-12-25 vs 2026-10-31..2026-11-27):
+  - Non-brand clicks **90 vs 32** (+58, +181.3%); total clicks **97 vs 39**; pages with clicks **31 vs 16** (of 109 pages with impressions); brand query clicks 7 vs 7 (query-dim, directional); index coverage **77/121 PASS (63.6%)**, snapshot 2026-12-27T04:09:21Z; referring domains not pulled (manual GSC Links).
+  - Diagnostic only: 28d impressions 30,702 vs 7,410 (+314.3%); CTR 0.32% vs 0.53%; avg pos 8.2 vs 10.0. 7d clicks 11 vs 15; 7d impressions 4,470 vs 6,707. 90d 159 clicks on 38,409 impressions (0.41% CTR), 39 pages with clicks.
+  - (The Dec 26 test read 28d ending Dec 24: non-brand 92 vs 29, total 102 vs 33 - different window, not directly comparable.)
+  - Top pages by 28d clicks: best-time 15c/6,908i (0.22%, pos 6.8); how-to-grow-on-youtube-in-2027 9c/657i (1.37%, pos 7.3); who-viewed 8c/9,273i (0.09%, pos 8.5); `/` 7c/87i (8.05%); why-is-my-youtube-video-not-getting-impressions 6c/866i (0.69%); youtube-wrapped-2027 6c/231i (2.60%); youtube-thumbnail-design-trends-2027 6c/159i (3.77%); youtube-shorts-strategy-2027 5c/113i (4.42%).
+
+### 4. Sitemap API, queue, automation
+
+- Sitemap API (`gsc-client.js sitemaps`): `https://preyt.integralgroups.in/sitemap.xml`, lastSubmitted 2026-12-23T07:44:50.177Z, isPending true, warnings 0, errors 0.
+- Queue `D:\research\index-queue-remaining.json`: 39 remaining; rank 1 `youtube-thumbnail-size-and-safe-zones` (unknown), rank 2 `youtube-thumbnail-blurry-on-mobile` (unknown), rank 3 `why-are-my-youtube-views-dropping` (crawled-not-indexed), rank 11 `how-to-check-your-youtube-thumbnail` (PASS; UI verification pending).
+- Automation `aut_2acfc6458001tqy1kQU5X2XmiH` ("GSC indexing run - remaining queue (daily 13:35 IST)"): active, cron `35 13 * * *` Asia/Kolkata, expires 2026-12-30T23:59:59+05:30, nextDueAt 2026-12-27T13:35:00+05:30, lastRunAt 2026-12-26T16:20:37+05:30 (outcome late), runCount 1.
+
+### 5. Watch items / next
+
+- Scheduled run today at 13:35 IST (08:05Z) - the first run after the Dec 27 Pacific-time day boundary; up to 11 confirmed in rank order; on quota alert dismiss + stop. If quota is available, expect rank 11 to be removed as already-indexed after UI verification.
+- AIO Day-14 check for the 6 mega queries remains due **Dec 31** (last check Dec 25: AIO 6/6, PreYT cited 0/6). No SERP checks run today.
+- No content/code changes made; written files: this log, `D:\research\seo-scoreboard.json`, `D:\research\index-run-log.json` (queue unchanged).
+- Automation expires Dec 30; if the queue remains, a replacement needs the user's go-ahead.
+
