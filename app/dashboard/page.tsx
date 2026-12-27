@@ -39,8 +39,17 @@ import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { AngleInsightDrawer, type CompetitorInsightTarget } from "@/components/dashboard/angle-insight-drawer"
 import { OutlierTeardownModal, type OutlierTeardownTarget } from "@/components/dashboard/outlier-teardown-modal"
+import { RescueQueueCard } from "@/components/dashboard/rescue-queue-card"
 import { CREATOR_NICHE_OPTIONS, detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
-import { getSavedAngles, removeSavedAngle, SAVED_ANGLES_EVENT, type SavedAngleItem } from "@/lib/saved-angles"
+import {
+  getSavedAngles,
+  removeSavedAngle,
+  SAVED_ANGLES_EVENT,
+  syncSavedAnglesFromServer,
+  updateSavedAngleStatus,
+  type SavedAngleItem,
+  type SavedAngleStatus,
+} from "@/lib/saved-angles"
 
 interface OutlierItem {
   id?: string
@@ -129,6 +138,9 @@ function DashboardOverviewContent() {
 
   useEffect(() => {
     setSavedAngles(getSavedAngles(angleScopeId))
+    syncSavedAnglesFromServer(angleScopeId).then((synced) => {
+      if (Array.isArray(synced)) setSavedAngles(synced)
+    })
     const onSavedChange = (e: Event) => {
       const next = (e as CustomEvent<SavedAngleItem[]>).detail
       if (Array.isArray(next)) setSavedAngles(next)
@@ -1082,6 +1094,9 @@ function DashboardOverviewContent() {
         </div>
       </section>
 
+      {/* ─── 4a. BACK-CATALOG RESCUE QUEUE ─── */}
+      <RescueQueueCard channel={channel} />
+
       {/* ─── 4b. SAVED ANGLES SWIPE FILE ─── */}
       {savedAngles.length > 0 && (
         <section className="rounded-2xl border border-[#EAEFF4] bg-white p-5 space-y-3">
@@ -1092,7 +1107,7 @@ function DashboardOverviewContent() {
                 <span>Saved Angles Swipe File ({savedAngles.length})</span>
               </h2>
               <p className="text-xs text-slate-500">
-                Bookmarked titles and hooks ready to audit or A/B test when you record.
+                Synced across sessions — track each angle from Idea to Published Winner.
               </p>
             </div>
           </div>
@@ -1104,7 +1119,26 @@ function DashboardOverviewContent() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-[10px]">
-                    <span className="font-semibold text-slate-500 truncate">{ang.niche}</span>
+                    <select
+                      aria-label="Angle status"
+                      value={ang.status || "idea"}
+                      onChange={(e) =>
+                        setSavedAngles(
+                          updateSavedAngleStatus(
+                            ang.id,
+                            e.target.value as SavedAngleStatus,
+                            angleScopeId
+                          )
+                        )
+                      }
+                      className="font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-slate-200 bg-white text-slate-700 cursor-pointer"
+                    >
+                      <option value="idea">Idea</option>
+                      <option value="scripted">Scripted</option>
+                      <option value="audited">Audited</option>
+                      <option value="published">Published</option>
+                      <option value="winner">Winner</option>
+                    </select>
                     {ang.outlierRatio ? (
                       <span className="font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
                         {ang.outlierRatio.toFixed(1)}× ref

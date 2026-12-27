@@ -76,7 +76,7 @@ export function getDailyQuotaStatus(): DailyQuotaTracker & { limit: number; rema
 }
 
 export interface ProtectedFetchOptions {
-  endpoint: "channels" | "videos" | "playlistItems" | "search"
+  endpoint: "channels" | "videos" | "playlistItems" | "search" | "commentThreads"
   params: Record<string, string>
   costUnits?: number
   ttlSeconds?: number

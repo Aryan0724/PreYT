@@ -13,10 +13,12 @@ import {
   GitCompareArrows,
   LayoutGrid,
   Loader2,
+  MessageSquareText,
   Monitor,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Timer,
   UserPlus,
   X,
 } from "lucide-react"
@@ -90,6 +92,8 @@ export function OutlierTeardownModal({
   const [trackState, setTrackState] = useState<"idle" | "loading" | "tracked" | "error">("idle")
   const [trackMsg, setTrackMsg] = useState<string | null>(null)
   const [liveCount, setLiveCount] = useState<number | null>(null)
+  const [xrayData, setXrayData] = useState<any | null>(null)
+  const [loadingXray, setLoadingXray] = useState(false)
 
   const session = useMemo(() => (typeof window !== "undefined" ? getStoredSession() : null), [outlier])
   const connectedChannel = useMemo(
@@ -200,6 +204,33 @@ export function OutlierTeardownModal({
       cancelled = true
     }
   }, [outlier?.video_id, outlier?.title, niche])
+
+  // Load real X-Ray + Comment-Gap Miner insights for this outlier
+  useEffect(() => {
+    if (!outlier?.video_id) {
+      setXrayData(null)
+      return
+    }
+    let cancelled = false
+    setLoadingXray(true)
+    fetch(
+      `/api/creator/video-xray?videoId=${encodeURIComponent(outlier.video_id)}&niche=${encodeURIComponent(niche)}`,
+      { credentials: "include", headers: getAuthHeaders() }
+    )
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled && json?.xray) setXrayData(json.xray)
+      })
+      .catch(() => {
+        if (!cancelled) setXrayData(null)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingXray(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [outlier?.video_id, niche])
 
   if (!outlier) return null
 
@@ -696,6 +727,87 @@ export function OutlierTeardownModal({
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* Section 3: Viewer Comment-Gaps & Video X-Ray (Chapters, VPH, Questions) */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <MessageSquareText className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Video X-Ray &amp; Viewer Comment Gaps</span>
+              </h3>
+              {xrayData?.metrics?.viewsPerHour ? (
+                <div className="flex items-center gap-2 text-[10px] font-mono font-bold">
+                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                    {Number(xrayData.metrics.viewsPerHour).toLocaleString()} views/hr
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    {xrayData.metrics.engagementRate}% eng.
+                  </span>
+                  {xrayData.scriptDiagnostic?.hookLandsAtFormatted && (
+                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center gap-1">
+                      <Timer className="w-2.5 h-2.5" />
+                      Hook lands {xrayData.scriptDiagnostic.hookLandsAtFormatted}
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+
+            {loadingXray ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="h-24 rounded-xl bg-slate-100 animate-pulse" />
+                <div className="h-24 rounded-xl bg-slate-100 animate-pulse" />
+              </div>
+            ) : !xrayData ? (
+              <p className="text-xs text-slate-500">
+                Open this video in YouTube with the PreYT extension for full live transcript &amp; hook timing diagnostics.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Unanswered Viewer Questions (Next Video Ideas)
+                  </p>
+                  {xrayData.commentInsights?.viewerQuestions?.length > 0 ? (
+                    <div className="space-y-1.5">
+                      {xrayData.commentInsights.viewerQuestions.slice(0, 4).map((q: any, i: number) => (
+                        <div key={i} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700 space-y-1">
+                          <p className="leading-snug">&ldquo;{q.text}&rdquo;</p>
+                          <p className="text-[10px] text-slate-400 font-mono">
+                            {q.author} · {q.likes} likes
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                      No top-question comments surfaced yet — use the Angles Sandbox above to test a fresh curiosity gap.
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Structure &amp; Chapter Pacing
+                  </p>
+                  <div className="space-y-1.5">
+                    {(xrayData.chapters?.length > 0
+                      ? xrayData.chapters.slice(0, 6)
+                      : xrayData.scriptDiagnostic?.structure || []
+                    ).map((ch: any, i: number) => (
+                      <div key={i} className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px]">
+                        <span className="font-mono font-bold text-blue-700 shrink-0">{ch.time}</span>
+                        <span className="text-slate-700 truncate flex-1">{ch.label}</span>
+                        {ch.role && (
+                          <span className="text-[9px] font-bold uppercase text-slate-400 shrink-0">{ch.role}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </div>

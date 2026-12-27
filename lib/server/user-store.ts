@@ -20,6 +20,23 @@ export interface TrackedCompetitorRecord {
   added_at: string
 }
 
+export interface SavedAngleRecord {
+  id: string
+  title: string
+  thumbText?: string
+  hook10s?: string
+  sourceTitle?: string
+  sourceChannel?: string
+  sourceVideoId?: string
+  sourceThumbUrl?: string
+  outlierRatio?: number
+  niche: string
+  folder?: string
+  status?: "idea" | "scripted" | "audited" | "published" | "winner"
+  notes?: string
+  savedAt: string
+}
+
 export interface RegisteredUserRecord {
   id: string
   email: string
@@ -35,6 +52,7 @@ export interface RegisteredUserRecord {
   purchased_credits?: number
   credits_cycle_month?: string
   tracked_competitors?: TrackedCompetitorRecord[]
+  saved_angles?: SavedAngleRecord[]
   is_verified?: boolean
   is_new?: boolean
   admin_notes?: string
@@ -495,6 +513,7 @@ export function updateRegisteredUser(
     purchased_credits?: number
     credits_cycle_month?: string
     tracked_competitors?: TrackedCompetitorRecord[]
+    saved_angles?: SavedAngleRecord[]
     connected_channel?: RegisteredUserRecord["connected_channel"]
     connected_channels?: RegisteredUserRecord["connected_channels"]
     is_verified?: boolean
@@ -515,6 +534,7 @@ export function updateRegisteredUser(
     ...(typeof patch.purchased_credits === "number" ? { purchased_credits: Math.max(0, Math.round(patch.purchased_credits)) } : {}),
     ...(typeof patch.credits_cycle_month === "string" ? { credits_cycle_month: patch.credits_cycle_month } : {}),
     ...(Array.isArray(patch.tracked_competitors) ? { tracked_competitors: patch.tracked_competitors } : {}),
+    ...(Array.isArray(patch.saved_angles) ? { saved_angles: patch.saved_angles } : {}),
     ...(patch.connected_channel !== undefined ? { connected_channel: patch.connected_channel } : {}),
     ...(Array.isArray(patch.connected_channels) ? { connected_channels: patch.connected_channels } : {}),
     ...(typeof patch.is_verified === "boolean" ? { is_verified: patch.is_verified } : {}),
