@@ -13,7 +13,7 @@ import { getCreditSnapshot } from "@/lib/server/credits"
 import {
   checkRateLimit,
   getClientIpAddress,
-  parseJsonBody,
+  rejectUntrustedWebhookSignature,
   resetRateLimit,
   safeCookieOptions,
 } from "@/lib/server/validation"
@@ -24,8 +24,27 @@ const loginSchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
-  const parsed = await parseJsonBody(req, loginSchema)
-  if (!parsed.ok) return parsed.response
+  const sigRejection = rejectUntrustedWebhookSignature(req)
+  if (sigRejection) return sigRejection
+
+  let rawBody: unknown
+  try {
+    rawBody = await req.json()
+  } catch (err) {
+    console.warn("[Login] Malformed JSON payload:", err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 })
+  }
+
+  const bodySigRejection = rejectUntrustedWebhookSignature(req, rawBody)
+  if (bodySigRejection) return bodySigRejection
+
+  const parsed = loginSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid request payload" },
+      { status: 400 }
+    )
+  }
 
   const { email, password } = parsed.data
   const cleanEmail = email.toLowerCase().trim()
@@ -127,7 +146,7 @@ export async function POST(req: NextRequest) {
       }
     } catch (err: unknown) {
       markBackendUnreachable()
-      console.warn("[PreYT Auth] Backend unreachable, activating resilient cloud session fallback:", err instanceof Error ? err.message : err)
+      console.warn("[PreYT Auth] Backend unreachable, verifying against local scrypt credentials:", err instanceof Error ? err.message : err)
     }
   }
 
