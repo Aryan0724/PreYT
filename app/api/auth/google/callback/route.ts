@@ -3,8 +3,11 @@ import { google } from "googleapis"
 import {
   findRegisteredUser,
   recordUserSignup,
+  updateRegisteredUser,
   type RegisteredUserRecord,
 } from "@/lib/server/user-store"
+import { encryptOAuthToken } from "@/lib/server/studio-reach-store"
+import { ensureChannelReachReportingJob } from "@/lib/server/youtube-reporting"
 import { signJwt } from "@/lib/server/token-crypto"
 import { safeCookieOptions, safeRelativeRedirect } from "@/lib/server/validation"
 
@@ -140,6 +143,32 @@ export async function GET(req: NextRequest) {
 
     const resolvedUserId = savedRecord?.id || userId
     const signedJwt = signJwt({ sub: resolvedUserId, email, is_new: isNewUser })
+
+    // If connecting YouTube channel, encrypt refresh token & start daily channel_reach_basic_a1 Reporting API job
+    if (requestedScope === "youtube" && (tokens.refresh_token || connectedChannel)) {
+      try {
+        const patch: {
+          google_refresh_token_enc?: string
+          reporting_job_id?: string
+        } = {}
+        if (tokens.refresh_token) {
+          patch.google_refresh_token_enc = encryptOAuthToken(tokens.refresh_token)
+        }
+        if (connectedChannel) {
+          const jobResult = await ensureChannelReachReportingJob(oauth2Client)
+          if (jobResult.jobId) {
+            patch.reporting_job_id = jobResult.jobId
+          } else if (jobResult.error) {
+            console.warn("[PreYT Google Callback] Reporting API job note:", jobResult.error)
+          }
+        }
+        if (Object.keys(patch).length > 0) {
+          updateRegisteredUser(email || resolvedUserId, patch)
+        }
+      } catch (repErr: any) {
+        console.warn("[PreYT Google Callback] Reporting setup notice:", repErr?.message)
+      }
+    }
 
     // Send signed-in creators directly into the Studio dashboard
     let targetUrl = `${baseUrl}${redirectTarget === "/onboarding" ? "/dashboard" : redirectTarget}`

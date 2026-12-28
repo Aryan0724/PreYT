@@ -53,6 +53,11 @@ export interface RegisteredUserRecord {
   credits_cycle_month?: string
   tracked_competitors?: TrackedCompetitorRecord[]
   saved_angles?: SavedAngleRecord[]
+  studio_reach_metrics?: Array<Record<string, unknown>>
+  studio_reach_updated_at?: string
+  reporting_job_id?: string
+  reporting_last_synced_at?: string
+  google_refresh_token_enc?: string
   is_verified?: boolean
   is_new?: boolean
   admin_notes?: string
@@ -514,6 +519,11 @@ export function updateRegisteredUser(
     credits_cycle_month?: string
     tracked_competitors?: TrackedCompetitorRecord[]
     saved_angles?: SavedAngleRecord[]
+    studio_reach_metrics?: Array<Record<string, unknown>>
+    studio_reach_updated_at?: string
+    reporting_job_id?: string
+    reporting_last_synced_at?: string
+    google_refresh_token_enc?: string
     connected_channel?: RegisteredUserRecord["connected_channel"]
     connected_channels?: RegisteredUserRecord["connected_channels"]
     is_verified?: boolean
@@ -535,6 +545,11 @@ export function updateRegisteredUser(
     ...(typeof patch.credits_cycle_month === "string" ? { credits_cycle_month: patch.credits_cycle_month } : {}),
     ...(Array.isArray(patch.tracked_competitors) ? { tracked_competitors: patch.tracked_competitors } : {}),
     ...(Array.isArray(patch.saved_angles) ? { saved_angles: patch.saved_angles } : {}),
+    ...(Array.isArray(patch.studio_reach_metrics) ? { studio_reach_metrics: patch.studio_reach_metrics } : {}),
+    ...(typeof patch.studio_reach_updated_at === "string" ? { studio_reach_updated_at: patch.studio_reach_updated_at } : {}),
+    ...(typeof patch.reporting_job_id === "string" ? { reporting_job_id: patch.reporting_job_id } : {}),
+    ...(typeof patch.reporting_last_synced_at === "string" ? { reporting_last_synced_at: patch.reporting_last_synced_at } : {}),
+    ...(typeof patch.google_refresh_token_enc === "string" ? { google_refresh_token_enc: patch.google_refresh_token_enc } : {}),
     ...(patch.connected_channel !== undefined ? { connected_channel: patch.connected_channel } : {}),
     ...(Array.isArray(patch.connected_channels) ? { connected_channels: patch.connected_channels } : {}),
     ...(typeof patch.is_verified === "boolean" ? { is_verified: patch.is_verified } : {}),

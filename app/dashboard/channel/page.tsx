@@ -34,6 +34,7 @@ import {
 } from "@/components/dashboard/channel-working-audit"
 import { detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
+import { StudioReachPanel } from "@/components/dashboard/studio-reach-panel"
 
 interface ChannelVideo {
   videoId: string
@@ -508,6 +509,9 @@ export default function ChannelIntelligencePage() {
           </div>
         </div>
       )}
+
+      {/* ─── 2b. REAL CTR & IMPRESSIONS STUDIO (CSV + Reporting API) ─── */}
+      <StudioReachPanel />
 
       {/* ─── 3. WHICH VIDEOS PERFORMED BEST VS UNDERPERFORMED ─── */}
       {channel && (

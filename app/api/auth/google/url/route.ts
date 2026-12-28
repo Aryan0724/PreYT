@@ -63,11 +63,16 @@ export async function GET(req: NextRequest) {
       redirectUri
     )
 
-    // Keep base sign-in non-sensitive; include youtube.readonly explicitly when connecting a YouTube channel
+    // Keep base sign-in non-sensitive; include youtube.readonly + yt-analytics.readonly explicitly when connecting a YouTube channel
     const scopes = [
       "https://www.googleapis.com/auth/userinfo.profile",
       "https://www.googleapis.com/auth/userinfo.email",
-      ...(scopeParam === "youtube" ? ["https://www.googleapis.com/auth/youtube.readonly"] : []),
+      ...(scopeParam === "youtube"
+        ? [
+            "https://www.googleapis.com/auth/youtube.readonly",
+            "https://www.googleapis.com/auth/yt-analytics.readonly",
+          ]
+        : []),
     ]
 
     const statePayload = Buffer.from(
