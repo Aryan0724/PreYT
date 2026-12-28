@@ -12,6 +12,8 @@ import {
   type AuthModalTrigger,
 } from "./AuthModal";
 import { FreeTestModal } from "./FreeTestModal";
+import { McpConnectModal } from "./McpConnectModal";
+import { PluginShowcaseSection } from "./PluginShowcaseSection";
 import { InAppBrowserBanner, useInAppBrowser } from "@/components/auth/inapp-browser-banner";
 import { track } from "@/lib/analytics";
 import { BlackHole } from "./BlackHole";
@@ -77,6 +79,7 @@ export function PreytLandingClient() {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [freeTestOpen, setFreeTestOpen] = useState(false);
+  const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("cta");
   const [googlePending, setGooglePending] = useState(false);
   const { app: inAppName } = useInAppBrowser();
@@ -314,11 +317,11 @@ export function PreytLandingClient() {
                   type="button"
                   className="button button-dark hero-main-cta"
                   onClick={() => {
-                    track("cta_click", { location: "hero", label: "test_my_video_free" });
-                    setFreeTestOpen(true);
+                    track("cta_click", { location: "hero", label: "connect_preyt_mcp" });
+                    setMcpModalOpen(true);
                   }}
                 >
-                  {siteCfg?.heroPrimaryCta || "Test My Video Free"}
+                  Connect PreYT MCP
                 </button>
                 {!inAppName && (
                   <button
@@ -442,6 +445,7 @@ export function PreytLandingClient() {
                 onOpenHowWeDoIt={() => handleNavigate("#how-we-do-it")}
               />
             </div>
+            <PluginShowcaseSection onOpenMcpModal={() => setMcpModalOpen(true)} />
             <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" }}>
               <PricingSection
                 onOpenAuth={() => openAuth("cta")}
@@ -507,6 +511,12 @@ export function PreytLandingClient() {
       )}
 
       <FreeTestModal open={freeTestOpen} onClose={() => setFreeTestOpen(false)} />
+
+      <McpConnectModal
+        open={mcpModalOpen}
+        onClose={() => setMcpModalOpen(false)}
+        onOpenWebChecker={() => setFreeTestOpen(true)}
+      />
 
       <AuthModal
         open={authOpen}

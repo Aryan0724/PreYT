@@ -7,7 +7,7 @@ import { FaqSchema } from "@/components/seo/json-ld"
 const faqs = [
   {
     question: "Do I need to connect my YouTube channel or grant channel permissions?",
-    answer: "No. PreYT operates entirely without requiring sensitive channel permissions, passwords, or OAuth management access. You can audit titles, test thumbnails, and inspect competitor patterns 100% privately before you ever upload to YouTube."
+    answer: "You can run quick checks with just a title, thumbnail, or public @handle — no password required. For tailored Channel Calibration and baseline-adjusted outlier scoring, you can optionally connect your channel via official read-only Google OAuth."
   },
   {
     question: "How does PreYT evaluate packaging before a video is published?",

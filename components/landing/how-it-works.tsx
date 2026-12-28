@@ -10,7 +10,7 @@ const STEPS = [
     tag: "ANALYSE",
     title: "Input Title & Thumbnail Draft",
     description:
-      "Enter your working title and upload your thumbnail draft before you record. No channel permissions, passwords, or OAuth connection required.",
+      "Enter your working title and upload your thumbnail draft before you record — or connect your channel via read-only Google OAuth for calibrated baselines.",
     detail: "Evaluates mobile 54-char boundary, safe zones, and file formats (PNG, JPG, WebP)."
   },
   {

@@ -227,7 +227,7 @@ export function InteractivePreview() {
           {/* Workbench Footer Action */}
           <div className="bg-neutral-50 border-t border-neutral-200 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <span className="text-neutral-500 font-mono">
-              DIRECT YOUTUBE DATA API INTEGRATION • NO EXTENSIONS REQUIRED
+              DIRECT YOUTUBE DATA API • CHROME EXTENSION + CLAUDE/CHATGPT MCP
             </span>
             <Link
               href="/dashboard/analyze"

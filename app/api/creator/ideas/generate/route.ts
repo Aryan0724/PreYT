@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
+import { callGeminiJson } from "@/lib/server/gemini-json"
 import { consumeCreditsForRequest, creditErrorResponse, isMasterPipelineRequest } from "@/lib/server/credits"
 import { parseJsonBody, rejectUntrustedWebhookSignature } from "@/lib/server/validation"
 
@@ -39,6 +40,7 @@ interface GeneratedTitleIdea {
   topic: string
   angle: string
   title_concept: string
+  thumbnail_text?: string
   format: string
   audience: string
   hook: string
@@ -349,84 +351,110 @@ async function generateTitlesWithGemini(
   topic: string,
   references: ReferenceVideoItem[]
 ): Promise<{ ideas: GeneratedTitleIdea[]; modelUsed: string } | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim()
-  if (!apiKey) return null
+  const winners = references
+    .filter((r) => r.performance_status === "good" || r.performance_ratio >= 1.5)
+    .slice(0, 5)
+  const losers = references
+    .filter((r) => r.performance_status === "bad" || r.performance_ratio < 0.9)
+    .slice(0, 4)
 
-  const refSummary =
-    references.length > 0
-      ? references
-          .slice(0, 6)
-          .map(
-            (r) =>
-              `- "${r.title}" (${formatCompact(r.video_views)} views, ${r.performance_ratio}x channel avg -> ${r.performance_status})`
-          )
+  const winnerBlock =
+    winners.length > 0
+      ? winners
+          .map((r) => `- "${r.title}" (${formatCompact(r.video_views)} views, ${r.performance_ratio.toFixed(1)}× avg)`)
           .join("\n")
-      : "No existing YouTube examples loaded."
+      : references.length > 0
+      ? references
+          .slice(0, 5)
+          .map((r) => `- "${r.title}" (${formatCompact(r.video_views)} views, ${r.performance_ratio.toFixed(1)}× avg)`)
+          .join("\n")
+      : "(No live winners loaded yet)"
 
-  const prompt = `You are a YouTube packaging editor helping a creator pick video titles and opening hooks for the topic: "${topic}".
+  const loserBlock =
+    losers.length > 0
+      ? losers
+          .map((r) => `- "${r.title}" (${formatCompact(r.video_views)} views, ${r.performance_ratio.toFixed(2)}× avg)`)
+          .join("\n")
+      : "(None)"
 
-Existing YouTube videos on this topic:
-${refSummary}
+  const prompt = `You are a world-class YouTube title & packaging strategist (trained on Veritasium, Johnny Harris, MagnatesMedia, MKBHD, and Fireship).
+Write 4 GENUINELY CLICKABLE, human-sounding titles for a video about: "${topic}".
 
-Generate 4 genuinely strong, natural-sounding YouTube video titles and 10-second spoken opening hooks tailored specifically to the grammar, subject, and audience of "${topic}".
+LIVE YOUTUBE WINNERS ON THIS TOPIC (study their rhythm & tension — do NOT copy them):
+${winnerBlock}
 
-Strict rules:
-1. NEVER force generic phrases like "The Complete Guide", "Ultimate Guide", "for Beginners", "Creators", "in 2026", "I Tested for 30 Days", "Speedrun", "No Budget", or hyphenated slugs unless the topic itself is literally about those things. Match the natural tone of the subject.
-2. Keep every title concise and mobile-safe: target 34 to 52 characters (strictly <= 56 characters) so nothing gets cut off on phones.
-3. Return ONLY a valid JSON array of 4 objects with keys: angle, title_concept, hook, why_now, format.`
+LIVE UNDERPERFORMERS ON THIS TOPIC (avoid these weak patterns):
+${loserBlock}
 
-  const candidateModels = Array.from(
-    new Set([process.env.GEMINI_MODEL?.trim(), "gemini-2.5-flash", "gemini-2.0-flash"].filter(Boolean))
-  ) as string[]
+What separates a GREAT title from garbage:
+- BAD (boring/AI-slop): "The Complete Guide to Early Humans", "How Fire Changed History: An Overview", "Understanding ADHD in 2026", "Why Fire Matters"
+- GOOD (sharp, concrete, instant tension): "Humans Shouldn't Have Survived This", "The 1 Mistake That Wiped Out 90% of Rome", "Your Brain Was Built for a Different World", "We Found What Really Killed the Mammoth"
 
-  for (const model of candidateModels) {
-    try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        model
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`
+Hard rules:
+1. Write 4 COMPLETELY DIFFERENT psychological angles (never repeat the same opening word or sentence template):
+   - #1 Counter-Intuitive Truth (flip a belief the viewer holds)
+   - #2 Direct Tension / Stakes (what went wrong, broke, or almost failed)
+   - #3 Concrete Proof / Number (specific constraint, clue, or real number)
+   - #4 Open Curiosity Gap (one specific unanswered question viewers must click to resolve)
+2. Every title_concept MUST be 26 to 52 characters (strictly <= 52 chars so mobile feeds never cut it off).
+3. NO colons followed by subtitles, NO pipe characters (|), NO emojis, NO "Guide", "Explained", "For Beginners", "in 2026", "30 Days", or clickbait ALL CAPS.
+4. For each title, include thumbnail_text: 2 to 4 BOLD WORDS that add tension and NEVER duplicate the title verbatim.
+5. For each title, hook MUST be the exact speakable first 10-15 seconds a creator reads aloud on camera (no meta instructions like "start with a question").
 
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.75,
-            responseMimeType: "application/json",
-          },
-        }),
-        signal: AbortSignal.timeout(8000),
-      })
-
-      if (!res.ok) continue
-
-      const payload = await res.json()
-      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text
-      if (!rawText) continue
-
-      const parsed = JSON.parse(rawText)
-      const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.ideas) ? parsed.ideas : null
-      if (!list || list.length === 0) continue
-
-      const mapped: GeneratedTitleIdea[] = list.slice(0, 4).map((item: any, idx: number) => ({
-        idea_id: `gemini_${Date.now()}_${idx + 1}`,
-        topic,
-        angle: String(item.angle || "Curiosity Angle").trim(),
-        title_concept: String(item.title_concept || topic).replace(/^["']|["']$/g, "").trim(),
-        format: String(item.format || "Story Breakdown").trim(),
-        audience: "Viewers searching or browsing this topic",
-        hook: String(item.hook || "").trim(),
-        why_now: String(item.why_now || "").trim(),
-        evidence: "Grounded in live YouTube search results",
-      }))
-
-      return { ideas: mapped, modelUsed: model }
-    } catch {
-      continue
+Return ONLY valid JSON:
+{
+  "ideas": [
+    {
+      "angle": "Counter-Intuitive Truth",
+      "title_concept": "sharp title <= 52 chars",
+      "thumbnail_text": "2-4 BOLD WORDS",
+      "hook": "Exact spoken 10-15 second opening line.",
+      "why_now": "1 concrete sentence referencing why this beats the underperformers above.",
+      "format": "Documentary / Explainer / Case Study / Challenge"
     }
+  ]
+}`
+
+  const ai = await callGeminiJson<{ ideas?: Array<Record<string, unknown>> }>({
+    prompt,
+    temperature: 0.72,
+    timeoutMs: 14000,
+  })
+
+  if (!ai.ok || !Array.isArray(ai.data?.ideas) || ai.data.ideas.length === 0) {
+    return null
   }
 
-  return null
+  const mapped: GeneratedTitleIdea[] = ai.data.ideas.slice(0, 4).map((item, idx) => {
+    const rawTitle = String(item.title_concept || topic)
+      .replace(/^["']|["']$/g, "")
+      .replace(/\s*\|.*$/, "")
+      .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
+      .trim()
+    const safeTitle = rawTitle.length <= 52 ? rawTitle : rawTitle.slice(0, 52).replace(/\s+\S*$/, "").trim()
+    return {
+      idea_id: `gemini_${Date.now()}_${idx + 1}`,
+      topic,
+      angle: String(item.angle || "Packaging Angle").trim(),
+      title_concept: safeTitle,
+      thumbnail_text: String(item.thumbnail_text || "")
+        .split(/\s+/)
+        .slice(0, 4)
+        .join(" ")
+        .toUpperCase()
+        .trim(),
+      format: String(item.format || "Story Breakdown").trim(),
+      audience: "Viewers browsing & searching this topic",
+      hook: String(item.hook || "").trim(),
+      why_now: String(item.why_now || "").trim(),
+      evidence:
+        winners.length > 0
+          ? `Modeled against ${winners.length} live winner(s) vs ${losers.length} weak upload(s)`
+          : "Crafted with Gemini packaging model",
+    }
+  })
+
+  return { ideas: mapped, modelUsed: ai.model }
 }
 
 function pickWithinLimit(candidates: string[], fallback: string): string {
