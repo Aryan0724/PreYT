@@ -1,0 +1,1112 @@
+import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
+import crypto from "crypto"
+import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
+import { callGeminiJson } from "@/lib/server/gemini-json"
+import { detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
+import {
+  buildTopicGapComparisons,
+  computeDimensionScorecard,
+  computeMomentum,
+  computeUploadCadence,
+  deriveCreatorArchetype,
+  enrichVideos,
+  formatChannelAge,
+  formatCompact,
+  formatDuration,
+  mean,
+  median,
+  parseChannelIdentifier,
+  parseIsoDurationSeconds,
+  round,
+} from "@/lib/creator-intelligence/scoring"
+import {
+  REPORT_TTL_MS,
+  getInFlightAnalysis,
+  getPublicCreatorReport,
+  normalizeReportSlug,
+  savePublicCreatorReport,
+  setInFlightAnalysis,
+} from "@/lib/server/creator-intelligence-store"
+import type {
+  ActionPlanWeek,
+  BottleneckItem,
+  CompetitorOutperformanceItem,
+  CompetitorProfile,
+  CreatorIntelligenceReport,
+  OpportunityIdea,
+} from "@/lib/creator-intelligence/types"
+
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+export const maxDuration = 60
+
+const requestSchema = z.object({
+  input: z.string().trim().min(2, "Enter a YouTube channel handle, username, or URL.").max(240),
+  refresh: z.boolean().optional().default(false),
+})
+
+interface AiSynthesisPayload {
+  secondary_niches?: string[]
+  channel_dna?: {
+    dominant_themes?: string[]
+    emotional_triggers?: string[]
+    winning_formats?: string[]
+    winning_title_patterns?: string[]
+    winning_thumbnail_patterns?: string[]
+    audience_appeal?: string
+    content_personality?: string
+    strongest_publishing_format?: string
+  }
+  strengths?: string[]
+  weaknesses?: string[]
+  priorities?: string[]
+  surprise_insight?: string
+  why_competitors_outperform?: Array<{
+    title?: string
+    evidence?: string
+    competitor_name?: string
+    metric_comparison?: string
+    confidence?: "high" | "medium"
+  }>
+  competitor_winning_strategies?: string[]
+  how_to_beat_competitors?: string[]
+  positioning_summary?: string
+  breakout_reasons?: Array<{ videoId?: string; reasons?: string[] }>
+  underperform_reasons?: Array<{ videoId?: string; reasons?: string[] }>
+  opportunities?: Array<{
+    title?: string
+    thumbnail_concept?: string
+    thumb_text?: string
+    opening_hook?: string
+    recommended_format?: string
+    why_it_fits?: string
+    evidence?: string
+    opportunity_score?: number
+  }>
+  bottlenecks?: Array<{
+    title?: string
+    severity?: "critical" | "high" | "medium"
+    evidence?: string
+    why_it_matters?: string
+    solution?: string
+  }>
+  action_plan?: {
+    recommended_cadence?: string
+    weeks?: Array<{
+      week?: number
+      theme?: string
+      goal?: string
+      tasks?: string[]
+      experiments?: string[]
+      kpis?: string[]
+    }>
+  }
+  share_card?: {
+    headline_strength?: string
+    headline_weakness?: string
+    surprise_insight?: string
+    competitor_position?: string
+    top_opportunity?: string
+  }
+}
+
+async function resolveTargetChannel(rawInput: string) {
+  const parsed = parseChannelIdentifier(rawInput)
+  if (!parsed.value) throw new Error("Please enter a valid YouTube handle, channel ID, or URL.")
+
+  const tryFetch = async (params: Record<string, string>) => {
+    const res = await fetchProtectedYouTubeApi({
+      endpoint: "channels",
+      params: {
+        part: "snippet,statistics,contentDetails,brandingSettings",
+        ...params,
+      },
+      costUnits: 1,
+      ttlSeconds: 3600,
+    })
+    return res.data?.items?.[0] || null
+  }
+
+  let channel: any = null
+  if (parsed.type === "channelId") {
+    channel = await tryFetch({ id: parsed.value })
+  } else if (parsed.type === "handle") {
+    channel = await tryFetch({ forHandle: parsed.value })
+    if (!channel) {
+      channel = await tryFetch({ forUsername: parsed.value }).catch(() => null)
+    }
+  }
+
+  // Fallback: YouTube channel search for bare usernames/names
+  if (!channel) {
+    const searchRes = await fetchProtectedYouTubeApi({
+      endpoint: "search",
+      params: {
+        part: "snippet",
+        type: "channel",
+        q: parsed.value,
+        maxResults: "1",
+        fields: "items(id/channelId,snippet/channelId)",
+      },
+      costUnits: 100,
+      ttlSeconds: 3600,
+    })
+    const foundId =
+      searchRes.data?.items?.[0]?.id?.channelId ||
+      searchRes.data?.items?.[0]?.snippet?.channelId
+    if (foundId) {
+      channel = await tryFetch({ id: foundId })
+    }
+  }
+
+  if (!channel) {
+    return null
+  }
+  return channel
+}
+
+async function fetchChannelRecentVideos(uploadsPlaylistId: string, maxResults = 36) {
+  if (!uploadsPlaylistId) return []
+  const plRes = await fetchProtectedYouTubeApi({
+    endpoint: "playlistItems",
+    params: {
+      part: "snippet,contentDetails",
+      playlistId: uploadsPlaylistId,
+      maxResults: String(Math.min(50, maxResults)),
+      fields: "items(contentDetails/videoId,snippet(title,publishedAt,thumbnails))",
+    },
+    costUnits: 1,
+    ttlSeconds: 1800,
+  })
+
+  const ids: string[] = (plRes.data?.items || [])
+    .filter((it: any) => {
+      const t = String(it?.snippet?.title || "")
+      return t !== "Private video" && t !== "Deleted video" && Boolean(it?.contentDetails?.videoId)
+    })
+    .map((it: any) => String(it.contentDetails.videoId))
+
+  if (ids.length === 0) return []
+
+  const vidRes = await fetchProtectedYouTubeApi({
+    endpoint: "videos",
+    params: {
+      part: "snippet,statistics,contentDetails",
+      id: ids.slice(0, 50).join(","),
+      fields:
+        "items(id,snippet(title,description,publishedAt,thumbnails),statistics(viewCount,likeCount,commentCount),contentDetails(duration))",
+    },
+    costUnits: 1,
+    ttlSeconds: 1800,
+  })
+
+  return (vidRes.data?.items || []).map((v: any) => ({
+    videoId: String(v.id),
+    title: String(v.snippet?.title || "Untitled"),
+    description: String(v.snippet?.description || "").slice(0, 500),
+    thumbnailUrl:
+      v.snippet?.thumbnails?.maxres?.url ||
+      v.snippet?.thumbnails?.standard?.url ||
+      v.snippet?.thumbnails?.high?.url ||
+      v.snippet?.thumbnails?.medium?.url ||
+      `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+    publishedAt: String(v.snippet?.publishedAt || ""),
+    durationSeconds: parseIsoDurationSeconds(v.contentDetails?.duration || ""),
+    views: parseInt(v.statistics?.viewCount || "0", 10),
+    likes: parseInt(v.statistics?.likeCount || "0", 10),
+    comments: parseInt(v.statistics?.commentCount || "0", 10),
+  }))
+}
+
+async function discoverComparableCompetitors(params: {
+  targetChannelId: string
+  targetSubs: number
+  primaryNiche: string
+  topicQuery: string
+  targetTitleTokens: Set<string>
+}): Promise<CompetitorProfile[]> {
+  const { targetChannelId, targetSubs, primaryNiche, topicQuery, targetTitleTokens } = params
+  const safeTargetSubs = Math.max(500, targetSubs)
+
+  const searchQuery =
+    topicQuery && topicQuery.split(/\s+/).length >= 2
+      ? `${topicQuery} ${primaryNiche.split("&")[0].trim()}`
+      : primaryNiche
+
+  const searchRes = await fetchProtectedYouTubeApi({
+    endpoint: "search",
+    params: {
+      part: "snippet",
+      type: "video",
+      q: searchQuery.slice(0, 80),
+      order: "relevance",
+      maxResults: "25",
+      relevanceLanguage: "en",
+      fields: "items(snippet(channelId,channelTitle,title))",
+    },
+    costUnits: 100,
+    ttlSeconds: 3600,
+  }).catch(() => null)
+
+  const candidateHits = new Map<string, { count: number; titles: string[] }>()
+  for (const item of searchRes?.data?.items || []) {
+    const cid = String(item?.snippet?.channelId || "")
+    if (!cid || cid === targetChannelId) continue
+    const prev = candidateHits.get(cid) || { count: 0, titles: [] }
+    prev.count += 1
+    prev.titles.push(String(item?.snippet?.title || ""))
+    candidateHits.set(cid, prev)
+  }
+
+  const candidateIds = Array.from(candidateHits.keys()).slice(0, 18)
+  if (candidateIds.length === 0) return []
+
+  const chRes = await fetchProtectedYouTubeApi({
+    endpoint: "channels",
+    params: {
+      part: "snippet,statistics,contentDetails",
+      id: candidateIds.join(","),
+      fields:
+        "items(id,snippet(title,customUrl,description,thumbnails),statistics(subscriberCount,viewCount,videoCount),contentDetails(relatedPlaylists/uploads))",
+    },
+    costUnits: 1,
+    ttlSeconds: 3600,
+  }).catch(() => null)
+
+  // Score candidates on TOPIC OVERLAP + SIZE PROXIMITY (avoid picking mega-channels 50× bigger!)
+  const rankedCandidates = (chRes?.data?.items || [])
+    .map((ch: any) => {
+      const subs = parseInt(ch?.statistics?.subscriberCount || "0", 10)
+      if (subs < 100) return null
+      const sizeRatio = subs / safeTargetSubs
+      // Penalize mega channels (>15x) or ultra-tiny (<0.05x)
+      const logDist = Math.abs(Math.log10(Math.max(0.01, sizeRatio)))
+      const sizeScore = Math.max(0, 100 - logDist * 45)
+      const hit = candidateHits.get(ch.id)
+      const overlapCount = (hit?.titles || [])
+        .join(" ")
+        .toLowerCase()
+        .split(/\W+/)
+        .filter((w) => targetTitleTokens.has(w)).length
+      const relevanceScore = sizeScore * 0.6 + Math.min(40, overlapCount * 8) + Math.min(15, (hit?.count || 0) * 5)
+      return { ch, subs, sizeRatio, relevanceScore, overlapCount }
+    })
+    .filter((x: any): x is { ch: any; subs: number; sizeRatio: number; relevanceScore: number; overlapCount: number } => Boolean(x))
+    .sort((a: { relevanceScore: number }, b: { relevanceScore: number }) => b.relevanceScore - a.relevanceScore)
+    .slice(0, 4)
+
+  const profiles = await Promise.all(
+    rankedCandidates.map(async ({ ch, subs, sizeRatio, overlapCount }: { ch: any; subs: number; sizeRatio: number; overlapCount: number }): Promise<CompetitorProfile | null> => {
+      const uploadsId = ch?.contentDetails?.relatedPlaylists?.uploads
+      if (!uploadsId) return null
+      try {
+        const rawVids = await fetchChannelRecentVideos(uploadsId, 16)
+        if (rawVids.length === 0) return null
+        const enriched = enrichVideos(rawVids)
+        const views = enriched.filter((v) => v.views > 0).map((v) => v.views)
+        const med = Math.round(median(views))
+        const avg = Math.round(mean(views))
+        const cadence = computeUploadCadence(enriched.map((v) => v.publishedAt))
+        const momentum = computeMomentum(enriched)
+        const shortsCount = enriched.filter((v) => v.format === "short").length
+        const breakouts = enriched.filter((v) => v.performanceMultiple >= 2.0)
+
+        const tokenFreq = new Map<string, number>()
+        const structFreq = new Map<string, number>()
+        for (const v of enriched) {
+          for (const t of new Set(v.topicTokens)) tokenFreq.set(t, (tokenFreq.get(t) || 0) + 1)
+          structFreq.set(v.titleStructure, (structFreq.get(v.titleStructure) || 0) + 1)
+        }
+        const topTopics = Array.from(tokenFreq.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([t]) => t)
+        const topTitlePatterns = Array.from(structFreq.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([s]) => s)
+
+        const best = [...enriched].sort((a, b) => b.performanceMultiple - a.performanceMultiple)[0]
+        const handle = String(ch.snippet?.customUrl || ch.snippet?.title || "")
+          .replace(/^@/, "")
+          .trim()
+
+        const sizeNote =
+          sizeRatio >= 0.3 && sizeRatio <= 3.5
+            ? "Comparable channel size"
+            : sizeRatio > 3.5
+            ? `${round(sizeRatio, 1)}× larger (normalized per sub)`
+            : `${round(1 / Math.max(0.01, sizeRatio), 1)}× smaller emerging peer`
+
+        return {
+          channelId: String(ch.id),
+          title: String(ch.snippet?.title || "Creator"),
+          handle: `@${handle}`,
+          avatarUrl:
+            ch.snippet?.thumbnails?.high?.url ||
+            ch.snippet?.thumbnails?.medium?.url ||
+            ch.snippet?.thumbnails?.default?.url ||
+            "",
+          subscriberCount: subs,
+          totalViews: parseInt(ch.statistics?.viewCount || "0", 10),
+          videoCount: parseInt(ch.statistics?.videoCount || "0", 10),
+          primaryNiche: detectChannelNiche(
+            { title: ch.snippet?.title, description: ch.snippet?.description, handle },
+            enriched.map((v) => v.title),
+            primaryNiche
+          ),
+          sizeRatioVsTarget: round(sizeRatio, 2),
+          relevanceReason: `${sizeNote}${overlapCount > 0 ? ` · ${overlapCount} overlapping topic terms` : " · same niche search audience"}`,
+          uploadsAnalyzed: enriched.length,
+          uploadsPerMonth: cadence.uploadsPerMonth,
+          medianViews: med,
+          avgViews: avg,
+          medianViewsPerSub: round(med / Math.max(100, subs), 3),
+          recentMedianViews: momentum.recentMedian,
+          breakoutRate: round((breakouts.length / Math.max(1, enriched.length)) * 100, 1),
+          engagementRate: round(mean(enriched.filter((v) => v.views >= 50).map((v) => v.engagementRate)), 2),
+          avgTitleLength: Math.round(mean(enriched.map((v) => v.titleLength))),
+          shortsSharePct: Math.round((shortsCount / Math.max(1, enriched.length)) * 100),
+          consistencyScore:
+            cadence.consistencyCv !== null
+              ? Math.round(Math.max(0, Math.min(100, 100 - cadence.consistencyCv * 48)))
+              : 50,
+          topTopics,
+          topTitlePatterns,
+          topVideo: best
+            ? {
+                videoId: best.videoId,
+                title: best.title,
+                thumbnailUrl: best.thumbnailUrl,
+                views: best.views,
+                multiple: best.performanceMultiple,
+                format: best.format,
+              }
+            : null,
+          sampleVideos: enriched.map((v) => ({
+            videoId: v.videoId,
+            title: v.title,
+            views: v.views,
+            publishedAt: v.publishedAt,
+            ageDays: v.ageDays,
+            format: v.format,
+            topicTokens: v.topicTokens,
+          })),
+        }
+      } catch {
+        return null
+      }
+    })
+  )
+
+  return profiles.filter((p): p is CompetitorProfile => Boolean(p))
+}
+
+async function runFullAnalysis(
+  rawInput: string,
+  emit: (step: number, label: string) => void
+): Promise<CreatorIntelligenceReport> {
+  emit(1, "Analyzing channel identity...")
+  const channel = await resolveTargetChannel(rawInput)
+  if (!channel) {
+    throw new Error("NOT_FOUND: No public YouTube channel found for that handle or URL.")
+  }
+
+  const sn = channel.snippet || {}
+  const st = channel.statistics || {}
+  const branding = channel.brandingSettings?.image || {}
+  const uploadsPlaylistId = channel.contentDetails?.relatedPlaylists?.uploads || ""
+  const channelId = String(channel.id)
+  const title = String(sn.title || "YouTube Creator")
+  const rawHandle = String(sn.customUrl || title).replace(/^@/, "").trim()
+  const handle = `@${rawHandle}`
+  const subscriberCount = parseInt(st.subscriberCount || "0", 10)
+  const totalViews = parseInt(st.viewCount || "0", 10)
+  const totalVideos = parseInt(st.videoCount || "0", 10)
+  const createdAt = String(sn.publishedAt || "")
+  const age = formatChannelAge(createdAt)
+
+  emit(2, "Studying upload patterns...")
+  const rawVideos = await fetchChannelRecentVideos(uploadsPlaylistId, 36)
+  const videos = enrichVideos(rawVideos)
+
+  const longVideos = videos.filter((v) => v.format === "long")
+  const shortVideos = videos.filter((v) => v.format === "short")
+  const longShare = videos.length > 0 ? Math.round((longVideos.length / videos.length) * 100) : 100
+  const shortShare = videos.length > 0 ? 100 - longShare : 0
+  const longMedian = longVideos.length > 0 ? Math.round(median(longVideos.map((v) => v.views))) : null
+  const shortMedian = shortVideos.length > 0 ? Math.round(median(shortVideos.map((v) => v.views))) : null
+  const durations = (longVideos.length >= 3 ? longVideos : videos)
+    .map((v) => v.durationSeconds)
+    .filter((d) => d > 0)
+  const typicalDurationSec = Math.round(median(durations))
+
+  const cadence = computeUploadCadence(videos.map((v) => v.publishedAt))
+  const allViews = videos.filter((v) => v.views > 0).map((v) => v.views)
+  const avgViews = Math.round(mean(allViews))
+  const medViews = Math.round(median(allViews))
+
+  emit(3, "Evaluating content performance...")
+  const primaryNiche = detectChannelNiche(
+    { title, description: sn.description, handle: rawHandle },
+    videos.map((v) => v.title)
+  )
+  const topicQuery = extractChannelTopicQuery(
+    { title, description: sn.description, handle: rawHandle },
+    videos.map((v) => v.title)
+  )
+  const momentum = computeMomentum(videos)
+
+  const sortedByMult = [...videos].sort((a, b) => b.performanceMultiple - a.performanceMultiple)
+  const breakoutVideos = sortedByMult
+    .filter((v) => v.performanceMultiple >= 1.6)
+    .slice(0, 5)
+  if (breakoutVideos.length === 0 && sortedByMult.length > 0) {
+    breakoutVideos.push(...sortedByMult.slice(0, 2))
+  }
+  const breakoutIds = new Set(breakoutVideos.map((b) => b.videoId))
+  const underperformingVideos = [...videos]
+    .filter((v) => !breakoutIds.has(v.videoId) && v.ageDays >= 3)
+    .sort((a, b) => a.performanceMultiple - b.performanceMultiple)
+    .slice(0, 4)
+
+  emit(4, "Analyzing titles and thumbnail signals...")
+  const targetTitleTokens = new Set(videos.flatMap((v) => v.topicTokens))
+
+  emit(5, "Mapping competitor strategies...")
+  const competitors = await discoverComparableCompetitors({
+    targetChannelId: channelId,
+    targetSubs: subscriberCount,
+    primaryNiche,
+    topicQuery,
+    targetTitleTokens,
+  })
+
+  emit(6, "Finding growth opportunities...")
+  const topicComparisons = buildTopicGapComparisons(videos, subscriberCount, competitors)
+
+  const scorecard = computeDimensionScorecard({
+    videos,
+    subscriberCount,
+    uploadsPerMonth: cadence.uploadsPerMonth,
+    consistencyCv: cadence.consistencyCv,
+    longFormSharePct: longShare,
+    shortsSharePct: shortShare,
+    momentum,
+    competitors,
+  })
+
+  const archetype = deriveCreatorArchetype({
+    videos,
+    primaryNiche,
+    uploadsPerMonth: cadence.uploadsPerMonth,
+    avgEngagementRate: scorecard.metrics.avgEngagementRate,
+    breakoutFrequencyPct: scorecard.metrics.breakoutFrequencyPct,
+    shortsSharePct: shortShare,
+    typicalDurationSec,
+  })
+
+  emit(7, "Generating your Creator Report Card...")
+
+  const sortedDims = [...scorecard.dimensions].sort((a, b) => b.score - a.score)
+  const strongestDim = sortedDims[0]
+  const weakestDim = sortedDims[sortedDims.length - 1]
+
+  // Strict grounded AI synthesis (LLM NEVER invents numbers — receives deterministic ground truth)
+  const compSummary =
+    competitors
+      .map(
+        (c) =>
+          `- ${c.title} (${formatCompact(c.subscriberCount)} subs, ${c.relevanceReason}): median ${formatCompact(c.medianViews)} views (${round(c.medianViewsPerSub * 100, 1)}% V/S), ${c.uploadsPerMonth}/mo cadence, ${c.breakoutRate}% breakout rate, ${c.avgTitleLength}c avg title, top topics: [${c.topTopics.join(", ")}], top video: "${c.topVideo?.title || "N/A"}" (${formatCompact(c.topVideo?.views || 0)} views)`
+      )
+      .join("\n") || "(No comparable competitors returned)"
+
+  const breakoutSummary = breakoutVideos
+    .map(
+      (b) =>
+        `- [${b.videoId}] "${b.title}" (${formatCompact(b.views)} views, ${b.performanceMultiple}× median, ${b.format}, ${b.durationFormatted}, ${b.ageDays}d old)`
+    )
+    .join("\n")
+
+  const underSummary = underperformingVideos
+    .map(
+      (u) =>
+        `- [${u.videoId}] "${u.title}" (${formatCompact(u.views)} views, ${u.performanceMultiple}× median, ${u.titleLength}c, ${u.format})`
+    )
+    .join("\n")
+
+  const gapSummary =
+    topicComparisons
+      .map((g) => `- ${g.topic} (${g.verdict}): ${g.evidence}`)
+      .join("\n") || "(No clear topic overlaps found)"
+
+  const prompt = `You are a blunt, world-class YouTube strategist generating a personalized Creator Intelligence Report Card for "${title}" (${handle}).
+
+CRITICAL INTEGRITY RULES:
+1. NEVER invent view counts, CTR, retention, or revenue numbers. Only cite the exact numbers provided below.
+2. NEVER write generic fluff ("make better thumbnails", "post consistently", "use a strong hook", "Complete Guide", "Ultimate Guide", "in 2026", "for Beginners").
+3. Every insight, bottleneck, and competitive comparison must reference ACTUAL titles, topics, or exact numbers from the data below.
+4. Clearly distinguish correlation from causation.
+5. Suggested video titles MUST be <= 52 characters, specific, human-sounding, and original (do NOT copy competitors verbatim).
+6. Thumbnail text MUST be 2-4 bold words that complement (never duplicate) the title.
+
+OBSERVED CHANNEL DATA:
+- Name: ${title} (${handle}) | Age: ${age.label} | Primary Niche: ${primaryNiche}
+- Subscribers: ${subscriberCount.toLocaleString()} | Total Views: ${totalViews.toLocaleString()} | Total Videos: ${totalVideos}
+- Uploads Analyzed: ${videos.length} (${longShare}% long-form, ${shortShare}% Shorts)
+- Typical Video Length: ${formatDuration(typicalDurationSec)} | Cadence: ${cadence.uploadsPerMonth} uploads/mo
+- Median Views: ${medViews.toLocaleString()} | Avg Views: ${avgViews.toLocaleString()} | Views/Subs: ${round(scorecard.metrics.viewsPerSubRatio * 100, 1)}%
+- Engagement: ${scorecard.metrics.avgEngagementRate}% | Likes/1K: ${scorecard.metrics.avgLikesPer1kViews} | Comments/1K: ${scorecard.metrics.avgCommentsPer1kViews}
+- Momentum: ${momentum.trendDirection}${momentum.momentumPct !== null ? ` (${momentum.momentumPct}% vs older uploads)` : ""}
+- Creator Archetype: ${archetype.name}
+- Overall Score: ${scorecard.overallScore}/100 (${scorecard.grade})
+- Strongest Dimension: ${strongestDim.label} (${strongestDim.score}/100)
+- Weakest Dimension: ${weakestDim.label} (${weakestDim.score}/100)
+- Title Stats: ${scorecard.metrics.mobileSafePct}% mobile-safe (<=52c), avg ${scorecard.metrics.avgTitleLength}c
+
+BREAKOUT VIDEOS:
+${breakoutSummary || "(none)"}
+
+UNDERPERFORMING VIDEOS:
+${underSummary || "(none)"}
+
+COMPARABLE COMPETITORS (normalized per subscriber):
+${compSummary}
+
+TOPIC-CLUSTER COMPARISONS:
+${gapSummary}
+
+Return ONLY valid JSON matching this exact structure:
+{
+  "secondary_niches": ["niche 1", "niche 2"],
+  "channel_dna": {
+    "dominant_themes": ["theme 1", "theme 2", "theme 3"],
+    "emotional_triggers": ["trigger 1", "trigger 2", "trigger 3"],
+    "winning_formats": ["format 1", "format 2"],
+    "winning_title_patterns": ["specific pattern seen in winners", "second pattern"],
+    "winning_thumbnail_patterns": ["recommended visual differentiation based on niche"],
+    "audience_appeal": "1 crisp sentence describing who watches and why.",
+    "content_personality": "1 crisp sentence describing their voice/positioning.",
+    "strongest_publishing_format": "long-form / Shorts / hybrid with brief reason"
+  },
+  "strengths": ["specific data-backed strength 1", "strength 2", "strength 3"],
+  "weaknesses": ["specific data-backed weakness 1", "weakness 2", "weakness 3"],
+  "priorities": ["priority 1", "priority 2", "priority 3"],
+  "surprise_insight": "1 genuinely surprising, non-obvious pattern noticed in the real numbers (max 22 words).",
+  "why_competitors_outperform": [
+    {
+      "title": "short sharp advantage headline",
+      "evidence": "exact numbers comparing target vs named competitor on similar topic or format",
+      "competitor_name": "actual competitor name",
+      "metric_comparison": "e.g. 42K vs 11K median",
+      "confidence": "high"
+    }
+  ],
+  "competitor_winning_strategies": ["strategy 1 citing real peer", "strategy 2", "strategy 3"],
+  "how_to_beat_competitors": ["differentiated action 1", "action 2", "action 3", "action 4"],
+  "positioning_summary": "1 sharp sentence on where this creator sits vs peers (good for share card).",
+  "breakout_reasons": [{ "videoId": "exact videoId", "reasons": ["possible correlation reason 1", "reason 2"] }],
+  "underperform_reasons": [{ "videoId": "exact videoId", "reasons": ["possible weakness 1", "weakness 2"] }],
+  "opportunities": [
+    {
+      "title": "original mobile-safe title <= 52 chars",
+      "thumbnail_concept": "specific visual composition (respect bottom-right 24x26% duration zone)",
+      "thumb_text": "2-4 BOLD WORDS",
+      "opening_hook": "exact speakable 10-15 second opening script",
+      "recommended_format": "e.g. 12-min experiment / breakdown",
+      "why_it_fits": "1 crisp sentence tying to channel winners",
+      "evidence": "1 sentence citing real breakout/gap signal",
+      "opportunity_score": 84
+    }
+  ],
+  "bottlenecks": [
+    {
+      "title": "bottleneck name",
+      "severity": "critical",
+      "evidence": "exact observed evidence from data",
+      "why_it_matters": "1 sentence on impact",
+      "solution": "concrete specific fix"
+    }
+  ],
+  "action_plan": {
+    "recommended_cadence": "realistic upload frequency grounded in current cadence",
+    "weeks": [
+      { "week": 1, "theme": "Packaging & Topic Strategy", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] },
+      { "week": 2, "theme": "Content Format Experiments", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] },
+      { "week": 3, "theme": "Competitor Gap Exploitation", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] },
+      { "week": 4, "theme": "Performance Review & Iteration", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] }
+    ]
+  },
+  "share_card": {
+    "headline_strength": "max 9 words",
+    "headline_weakness": "max 9 words",
+    "surprise_insight": "max 14 words",
+    "competitor_position": "max 12 words",
+    "top_opportunity": "max 12 words"
+  }
+}`
+
+  const ai = await callGeminiJson<AiSynthesisPayload>({
+    prompt,
+    temperature: 0.45,
+    timeoutMs: 20000,
+  })
+
+  const aiData = ai.ok ? ai.data : null
+  const breakoutReasonMap = new Map<string, string[]>()
+  for (const item of aiData?.breakout_reasons || []) {
+    if (item?.videoId && Array.isArray(item.reasons)) {
+      breakoutReasonMap.set(item.videoId, item.reasons.slice(0, 3).map(String))
+    }
+  }
+  const underReasonMap = new Map<string, string[]>()
+  for (const item of aiData?.underperform_reasons || []) {
+    if (item?.videoId && Array.isArray(item.reasons)) {
+      underReasonMap.set(item.videoId, item.reasons.slice(0, 3).map(String))
+    }
+  }
+
+  const enrichedBreakouts = breakoutVideos.map((v) => ({
+    ...v,
+    reasons:
+      breakoutReasonMap.get(v.videoId) || [
+        `Correlates with ${v.titleStructure.toLowerCase()} framing and ${v.isMobileSafe ? "mobile-safe title length" : "front-loaded topic terms"}.`,
+        `Reached ${v.performanceMultiple}× this channel's typical upload (correlation, not proven causation).`,
+      ],
+  }))
+
+  const enrichedUnder = underperformingVideos.map((v) => ({
+    ...v,
+    reasons:
+      underReasonMap.get(v.videoId) || [
+        v.isMobileSafe
+          ? `Lower relative velocity (${v.performanceMultiple}× median) — topic or visual contrast may have lagged winners.`
+          : `Title length (${v.titleLength} chars) risks mobile cutoff around char 50–52.`,
+      ],
+  }))
+
+  const whyOutperforming: CompetitorOutperformanceItem[] =
+    Array.isArray(aiData?.why_competitors_outperform) && aiData!.why_competitors_outperform.length > 0
+      ? aiData!.why_competitors_outperform.slice(0, 4).map((x) => ({
+          title: String(x.title || "Competitive Advantage"),
+          evidence: String(x.evidence || ""),
+          competitorName: String(x.competitor_name || competitors[0]?.title || "Peer"),
+          metricComparison: String(x.metric_comparison || ""),
+          confidence: x.confidence === "high" ? "high" : "medium",
+        }))
+      : topicComparisons
+          .filter((g) => g.verdict !== "target_edge")
+          .slice(0, 3)
+          .map((g) => ({
+            title:
+              g.verdict === "untapped_gap"
+                ? `Untapped topic cluster: "${g.topic}"`
+                : `Stronger traction on "${g.topic}"`,
+            evidence: g.evidence,
+            competitorName: g.competitorChannels[0] || "Comparable peers",
+            metricComparison:
+              g.targetMedianViews !== null
+                ? `${formatCompact(g.competitorMedianViews)} vs ${formatCompact(g.targetMedianViews)} median`
+                : `${formatCompact(g.competitorMedianViews)} median`,
+            confidence: g.competitorVideoCount >= 3 ? "high" : "medium",
+          }))
+
+  const bottlenecks: BottleneckItem[] =
+    Array.isArray(aiData?.bottlenecks) && aiData!.bottlenecks.length > 0
+      ? aiData!.bottlenecks.slice(0, 3).map((b, i) => ({
+          title: String(b.title || `Bottleneck #${i + 1}`),
+          severity: b.severity === "critical" || b.severity === "high" ? b.severity : "medium",
+          evidence: String(b.evidence || ""),
+          whyItMatters: String(b.why_it_matters || ""),
+          solution: String(b.solution || ""),
+        }))
+      : [
+          {
+            title: `${weakestDim.label} drag (${weakestDim.score}/100)`,
+            severity: weakestDim.score < 50 ? "critical" : "high",
+            evidence: weakestDim.summary,
+            whyItMatters: `Lowest scoring dimension out of 8 measurable pillars.`,
+            solution: `Prioritize improving ${weakestDim.label.toLowerCase()} across your next 4 uploads.`,
+          },
+        ]
+
+  const opportunities: OpportunityIdea[] =
+    Array.isArray(aiData?.opportunities) && aiData!.opportunities.length > 0
+      ? aiData!.opportunities.slice(0, 5).map((o, idx) => ({
+          title: String(o.title || `Opportunity #${idx + 1}`).slice(0, 52),
+          thumbnailConcept: String(o.thumbnail_concept || "High-contrast focal subject with clean bottom-right duration zone."),
+          thumbText: String(o.thumb_text || "WATCH THIS")
+            .split(/\s+/)
+            .slice(0, 4)
+            .join(" ")
+            .toUpperCase(),
+          openingHook: String(o.opening_hook || ""),
+          recommendedFormat: String(o.recommended_format || (longShare >= 50 ? "Long-form breakdown" : "High-retention Short")),
+          whyItFits: String(o.why_it_fits || ""),
+          evidence: String(o.evidence || "Derived from peer gaps & breakout patterns."),
+          opportunityScore: Math.max(50, Math.min(96, Math.round(Number(o.opportunity_score || 78)))),
+        }))
+      : topicComparisons.slice(0, 3).map((g, i) => ({
+          title: `Why ${g.topic} Changes Everything`,
+          thumbnailConcept: `Single focal subject centered left, uncluttered bottom-right duration zone (~24% × 26%).`,
+          thumbText: `${g.topic.toUpperCase().slice(0, 12)} PROOF`,
+          openingHook: `"Most creators miss the real lever behind ${g.topic} — here's the exact breakdown."`,
+          recommendedFormat: longShare >= 50 ? "Long-form breakdown" : "Short",
+          whyItFits: `Targets an active ${primaryNiche} topic gap without copying peers verbatim.`,
+          evidence: g.evidence,
+          opportunityScore: 76 - i * 4,
+        }))
+
+  const defaultWeeks: ActionPlanWeek[] = [
+    {
+      week: 1,
+      theme: "Packaging & Topic Strategy",
+      goal: "Tighten title clarity under 52 chars and align with proven breakout clusters.",
+      tasks: ["Audit your next 2 titles for mobile cutoff.", "Draft 3 thumbnail concepts keeping bottom-right corner clear."],
+      experiments: ["Test one tension/curiosity framing vs your usual title style."],
+      kpis: ["Mobile-safe titles ≥ 80%", "Early 24h velocity vs median"],
+    },
+    {
+      week: 2,
+      theme: "Content Format Experiments",
+      goal: "Double down on your highest-performing format and duration band.",
+      tasks: ["Produce 1 video modeled on your top breakout structure.", "Tighten opening 15 seconds to verify the title promise immediately."],
+      experiments: ["Compare opening pacing against your top breakout video."],
+      kpis: ["Engagement rate vs channel avg", "Comments per 1K views"],
+    },
+    {
+      week: 3,
+      theme: "Competitor Gap Exploitation",
+      goal: "Capture high-performing topic clusters peers own or overlook.",
+      tasks: ["Script 1 video targeting a top untapped topic gap.", "Differentiate thumbnail color contrast from peer feeds."],
+      experiments: ["Publish one contrarian/evidence-backed take on a rising niche theme."],
+      kpis: ["Views/subscriber ratio vs peers", "7-day multiple vs median"],
+    },
+    {
+      week: 4,
+      theme: "Performance Review & Iteration",
+      goal: "Review real Studio CTR/AVD data and lock in winning pillars.",
+      tasks: ["Export YouTube Studio CSV into PreYT to diagnose CTR vs AVD.", "Repackage your 2 lowest-ratio uploads from this month."],
+      experiments: ["Swap title + thumbnail on 1 underperformer with strong retention."],
+      kpis: ["Median views trend", "Number of ≥2× breakouts"],
+    },
+  ]
+
+  const actionWeeks: ActionPlanWeek[] =
+    Array.isArray(aiData?.action_plan?.weeks) && aiData!.action_plan!.weeks.length === 4
+      ? aiData!.action_plan!.weeks.map((w, idx) => ({
+          week: idx + 1,
+          theme: String(w.theme || defaultWeeks[idx].theme),
+          goal: String(w.goal || defaultWeeks[idx].goal),
+          tasks: Array.isArray(w.tasks) ? w.tasks.slice(0, 4).map(String) : defaultWeeks[idx].tasks,
+          experiments: Array.isArray(w.experiments) ? w.experiments.slice(0, 3).map(String) : defaultWeeks[idx].experiments,
+          kpis: Array.isArray(w.kpis) ? w.kpis.slice(0, 3).map(String) : defaultWeeks[idx].kpis,
+        }))
+      : defaultWeeks
+
+  const dominantTopics = Array.from(
+    videos.reduce((acc, v) => {
+      for (const t of new Set(v.topicTokens)) acc.set(t, (acc.get(t) || 0) + 1)
+      return acc
+    }, new Map<string, number>()).entries()
+  )
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([t]) => t)
+
+  const reportSlug = normalizeReportSlug(rawHandle || title)
+  const reportId = `ci_${reportSlug}_${crypto.randomBytes(3).toString("hex")}`
+  const nowIso = new Date().toISOString()
+  const freshUntil = new Date(Date.now() + REPORT_TTL_MS).toISOString()
+
+  const confidence: CreatorIntelligenceReport["confidence"] =
+    videos.length >= 16 && competitors.length >= 2
+      ? "high"
+      : videos.length >= 6
+      ? "medium"
+      : "low"
+
+  const surpriseText =
+    aiData?.surprise_insight ||
+    (breakoutVideos[0]
+      ? `Top breakout hit ${breakoutVideos[0].performanceMultiple}× median views using "${breakoutVideos[0].titleStructure}" framing.`
+      : `${scorecard.metrics.mobileSafePct}% of recent titles fit cleanly inside the 52-char mobile feed window.`)
+
+  const positioningText =
+    aiData?.positioning_summary ||
+    (competitors.length > 0
+      ? `Ranked #${scorecard.metrics.targetPositionRank} of ${competitors.length + 1} comparable peers on normalized views per subscriber.`
+      : `Baseline established across ${videos.length} recent uploads.`)
+
+  const report: CreatorIntelligenceReport = {
+    id: reportId,
+    slug: reportSlug,
+    generatedAt: nowIso,
+    dataFreshUntil: freshUntil,
+    aiPowered: ai.ok,
+    aiStatusNote: ai.ok ? null : "Deep narrative synthesis is temporarily unavailable; all scores, benchmarks, and competitor metrics are live from YouTube.",
+    confidence,
+    confidenceNote:
+      videos.length < 10
+        ? `Only ${videos.length} public upload(s) found — score confidence is lower than channels with 16+ uploads.`
+        : competitors.length < 2
+        ? "Few closely sized peers returned for this niche query; competitor benchmarks may be partial."
+        : null,
+    privateMetricsNote:
+      "Impressions, CTR, AVD, retention, and traffic sources are private YouTube Analytics metrics and are never estimated here. Connect YouTube Studio CSV inside PreYT Dashboard to inspect them.",
+    identity: {
+      channelId,
+      title,
+      handle,
+      customUrl: String(sn.customUrl || ""),
+      description: String(sn.description || "").slice(0, 600),
+      avatarUrl:
+        sn.thumbnails?.high?.url ||
+        sn.thumbnails?.medium?.url ||
+        sn.thumbnails?.default?.url ||
+        "",
+      bannerUrl: branding?.bannerExternalUrl || null,
+      country: sn.country || null,
+      createdAt,
+      channelAgeLabel: age.label,
+      channelAgeDays: age.days,
+      subscriberCount,
+      totalViews,
+      totalVideos,
+      uploadsAnalyzed: videos.length,
+      primaryNiche,
+      secondaryNiches: aiData?.secondary_niches?.slice(0, 3).map(String) || [],
+      uploadsPerMonth: cadence.uploadsPerMonth,
+      avgUploadGapDays: cadence.avgGapDays,
+      avgViews,
+      medianViews: medViews,
+      longFormCount: longVideos.length,
+      shortsCount: shortVideos.length,
+      longFormSharePct: longShare,
+      shortsSharePct: shortShare,
+      longFormMedianViews: longMedian,
+      shortsMedianViews: shortMedian,
+      typicalDurationSeconds: typicalDurationSec,
+      typicalDurationFormatted: formatDuration(typicalDurationSec),
+    },
+    archetype,
+    scorecard: {
+      overallScore: scorecard.overallScore,
+      grade: scorecard.grade,
+      dimensions: scorecard.dimensions,
+      strengths: aiData?.strengths?.slice(0, 4).map(String) || [
+        `${strongestDim.label}: ${strongestDim.summary}`,
+        `${breakoutVideos.length} breakout video(s) beating 1.6× channel median.`,
+      ],
+      weaknesses: aiData?.weaknesses?.slice(0, 4).map(String) || [
+        `${weakestDim.label}: ${weakestDim.summary}`,
+        ...(scorecard.metrics.mobileSafePct < 60
+          ? [`Only ${scorecard.metrics.mobileSafePct}% of titles fit under 52 chars on mobile feeds.`]
+          : []),
+      ],
+      priorities: aiData?.priorities?.slice(0, 4).map(String) || [
+        `Lift ${weakestDim.label} from ${weakestDim.score}/100 across next 4 uploads.`,
+        opportunities[0] ? `Test opportunity: "${opportunities[0].title}"` : "Double down on breakout topic clusters.",
+      ],
+      surpriseInsight: surpriseText,
+    },
+    channelDna: {
+      dominantThemes: aiData?.channel_dna?.dominant_themes?.slice(0, 5).map(String) || dominantTopics.slice(0, 4),
+      emotionalTriggers: aiData?.channel_dna?.emotional_triggers?.slice(0, 4).map(String) || ["Curiosity", "Specificity", "Contrast"],
+      winningFormats: aiData?.channel_dna?.winning_formats?.slice(0, 4).map(String) || [longShare >= 50 ? "Long-form Deep Dive" : "High-Velocity Shorts"],
+      winningTitlePatterns:
+        aiData?.channel_dna?.winning_title_patterns?.slice(0, 4).map(String) ||
+        Array.from(new Set(breakoutVideos.map((b) => b.titleStructure))).slice(0, 3),
+      winningThumbnailPatterns:
+        aiData?.channel_dna?.winning_thumbnail_patterns?.slice(0, 4).map(String) || [
+          "High contrast focal subject separated from dark feed chrome",
+          "2–4 word complementary overlay text away from bottom-right duration pill",
+        ],
+      mostSuccessfulTopics: dominantTopics,
+      audienceAppeal:
+        aiData?.channel_dna?.audience_appeal ||
+        `Viewers seeking ${primaryNiche.toLowerCase()} content with clear payoff and focused themes.`,
+      contentPersonality:
+        aiData?.channel_dna?.content_personality ||
+        `${archetype.name}: ${archetype.tagline}`,
+      typicalVideoLength: formatDuration(typicalDurationSec),
+      strongestPublishingFormat:
+        aiData?.channel_dna?.strongest_publishing_format ||
+        (longShare >= 65
+          ? "Long-form primary (≥65% of uploads)"
+          : shortShare >= 65
+          ? "Shorts-led velocity (≥65% of uploads)"
+          : "Hybrid long-form + Shorts mix"),
+      thumbnailSummary:
+        "Live browser-side pixel CV scans contrast, brightness, edge hierarchy, and bottom-right duration safe-zone clutter when opened in the report. CTR is never guessed.",
+      radarAxes: scorecard.dimensions.map((d) => ({
+        label: d.shortLabel,
+        score: d.score,
+      })),
+    },
+    performance: {
+      videos,
+      breakoutVideos: enrichedBreakouts,
+      underperformingVideos: enrichedUnder,
+      trendDirection: momentum.trendDirection,
+      recentMedianViews: momentum.recentMedian,
+      historicalMedianViews: momentum.historicalMedian,
+      momentumPct: momentum.momentumPct,
+      breakoutFrequencyPct: scorecard.metrics.breakoutFrequencyPct,
+      avgEngagementRate: scorecard.metrics.avgEngagementRate,
+      avgLikesPer1kViews: scorecard.metrics.avgLikesPer1kViews,
+      avgCommentsPer1kViews: scorecard.metrics.avgCommentsPer1kViews,
+      viewsPerSubRatio: scorecard.metrics.viewsPerSubRatio,
+      consistencyCv: cadence.consistencyCv,
+      titleDiversityScore: scorecard.metrics.titleDiversityScore,
+      mobileSafePct: scorecard.metrics.mobileSafePct,
+      avgTitleLength: scorecard.metrics.avgTitleLength,
+    },
+    competitors: {
+      list: competitors,
+      selectionCriteria:
+        "Selected via overlapping niche search queries and weighted for comparable subscriber tier (normalizing views/subscriber so mega-channels don't skew benchmarks).",
+      targetPositionRank: scorecard.metrics.targetPositionRank,
+      totalCompared: competitors.length + 1,
+      targetNormalizedViewsPerSub: scorecard.metrics.targetNormalizedViewsPerSub,
+      peerMedianViewsPerSub: scorecard.metrics.peerMedianViewsPerSub,
+      topicComparisons,
+      whyOutperforming,
+      winningStrategies: aiData?.competitor_winning_strategies?.slice(0, 4).map(String) || [],
+      howToBeatThem: aiData?.how_to_beat_competitors?.slice(0, 5).map(String) || [],
+      positioningSummary: positioningText,
+    },
+    opportunities,
+    bottlenecks,
+    actionPlan: {
+      recommendedCadence:
+        aiData?.action_plan?.recommended_cadence ||
+        `${Math.max(1, Math.min(12, Math.round(cadence.uploadsPerMonth || 4)))} uploads/month (sustainable consistency)`,
+      weeks: actionWeeks,
+      disclaimer:
+        "Action plan recommendations are strategic experiments grounded in observed public signals — not guarantees of views, subscriber growth, or viral reach.",
+    },
+    shareCard: {
+      headlineStrength:
+        aiData?.share_card?.headline_strength || `${strongestDim.label} (${strongestDim.score}/100)`,
+      headlineWeakness:
+        aiData?.share_card?.headline_weakness || `${weakestDim.label} (${weakestDim.score}/100)`,
+      surpriseInsight: aiData?.share_card?.surprise_insight || surpriseText.slice(0, 95),
+      competitorPosition: aiData?.share_card?.competitor_position || positioningText.slice(0, 85),
+      topOpportunity:
+        aiData?.share_card?.top_opportunity ||
+        (opportunities[0]?.title ? `Test: "${opportunities[0].title}"` : "Sharpen mobile-safe title hooks"),
+    },
+  }
+
+  savePublicCreatorReport(report)
+  return report
+}
+
+export async function POST(req: NextRequest) {
+  const body = await req.json().catch(() => null)
+  const parsed = requestSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Enter a valid YouTube channel handle or URL." },
+      { status: 400 }
+    )
+  }
+
+  const { input, refresh } = parsed.data
+  const parsedId = parseChannelIdentifier(input)
+  const cacheSlug = normalizeReportSlug(parsedId.value || input)
+
+  // Fast cache check (24h fresh public reports protect YouTube quota!)
+  if (!refresh) {
+    const cached = getPublicCreatorReport(cacheSlug, false)
+    if (cached) {
+      const encoder = new TextEncoder()
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify({
+                type: "progress",
+                step: 7,
+                totalSteps: 7,
+                label: "Loaded fresh cached report...",
+              }) + "\n"
+            )
+          )
+          controller.enqueue(
+            encoder.encode(JSON.stringify({ type: "complete", report: cached, fromCache: true }) + "\n")
+          )
+          controller.close()
+        },
+      })
+      return new NextResponse(stream, {
+        headers: {
+          "Content-Type": "application/x-ndjson; charset=utf-8",
+          "Cache-Control": "no-store, max-age=0",
+        },
+      })
+    }
+  }
+
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (payload: Record<string, unknown>) => {
+        try {
+          controller.enqueue(encoder.encode(JSON.stringify(payload) + "\n"))
+        } catch {}
+      }
+
+      try {
+        const existingFlight = getInFlightAnalysis(cacheSlug)
+        let report: CreatorIntelligenceReport
+        if (existingFlight && !refresh) {
+          send({ type: "progress", step: 4, totalSteps: 7, label: "Joining in-progress analysis..." })
+          report = await existingFlight
+        } else {
+          const promise = runFullAnalysis(input, (step, label) => {
+            send({ type: "progress", step, totalSteps: 7, label })
+          })
+          setInFlightAnalysis(cacheSlug, promise)
+          report = await promise
+        }
+
+        send({ type: "complete", report, fromCache: false })
+      } catch (err: any) {
+        const msg = String(err?.message || "Failed to analyze channel.")
+        const isNotFound = msg.startsWith("NOT_FOUND:")
+        const isQuota = /quota/i.test(msg)
+        // Fall back to stale cached report if YouTube quota hit
+        if (isQuota) {
+          const stale = getPublicCreatorReport(cacheSlug, true)
+          if (stale) {
+            send({ type: "complete", report: stale, fromCache: true, staleWarning: "Served recent cached report due to API quota limits." })
+            controller.close()
+            return
+          }
+        }
+        send({
+          type: "error",
+          status: isNotFound ? 404 : isQuota ? 429 : 500,
+          error: isNotFound
+            ? msg.replace("NOT_FOUND:", "").trim()
+            : isQuota
+            ? "YouTube API quota limit reached temporarily. Please try again shortly."
+            : "Could not complete channel analysis right now. Please double-check the handle and retry.",
+        })
+      } finally {
+        controller.close()
+      }
+    },
+  })
+
+  return new NextResponse(stream, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-store, max-age=0",
+      "X-Accel-Buffering": "no",
+    },
+  })
+}

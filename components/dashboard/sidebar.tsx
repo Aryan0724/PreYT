@@ -120,6 +120,14 @@ export function Sidebar({
         pathname.startsWith("/dashboard/radar") ||
         pathname.startsWith("/dashboard/niche"),
     },
+    {
+      id: "creator-intelligence",
+      icon: Youtube,
+      label: "Creator Report Card",
+      href: "/creator-intelligence",
+      badge: "NEW",
+      isActive: pathname.startsWith("/creator-intelligence"),
+    },
   ]
 
   const aiNav = [
