@@ -2576,11 +2576,11 @@ Extremely approximately. Daily-view curves escalate early and taper on a power-l
   {
     slug: "when-is-the-best-time-to-upload-on-youtube",
     title: "Best Time to Upload on YouTube (2026): Find Yours",
-    description: "Upload 1-2 hours before your audience is most active. Find your exact window in YouTube Studio in 2 minutes - and why generic charts cannot answer it for you.",
+    description: "No universal best time to upload on YouTube — your window is in YouTube Studio. Find yours in 2 minutes, plus why generic charts fail.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-05",
-    updatedAt: "2026-12-17",
+    updatedAt: "2026-12-28",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -2856,11 +2856,11 @@ By shape, not by the average. A steep opening cliff in the first 30 seconds mean
   {
     slug: "can-you-see-who-viewed-your-youtube-video",
     title: "Can You See Who Viewed Your YouTube Video? No",
-    description: "YouTube does not show individual viewers. Here is what YouTube Studio does show, and how to use it to improve your next upload.",
+    description: "No — YouTube does not show individual viewers. See what Studio actually reveals (aggregates, sources, demographics) and what to do instead.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-07",
-    updatedAt: "2026-12-17",
+    updatedAt: "2026-12-28",
     readTime: "5 min read",
     author: {
       name: "PreYT Research Team",
@@ -13014,11 +13014,11 @@ Yes. Open the video in YouTube Studio and reschedule it before it starts - the w
   {
     slug: "youtube-wrapped-2027",
     title: "YouTube Wrapped 2027: See Your Year in Review",
-    description: "YouTube's year-in-review is officially called Recap. How to get yours when it lands, the watch-history setting that decides it, and what creators get.",
+    description: "YouTube Wrapped 2027 is officially Recap. How to get your year-in-review now, the watch-history setting that decides it, and what creators see.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-12-16",
-    updatedAt: "2026-12-16",
+    updatedAt: "2026-12-28",
     readTime: "6 min read",
     author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
     featuredImage: { url: "/preyt-logo-light.png", alt: "YouTube year in review recap" },

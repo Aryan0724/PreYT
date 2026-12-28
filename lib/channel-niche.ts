@@ -93,7 +93,7 @@ export function detectChannelNiche(
     const rules: Array<{ niche: string; pattern: RegExp }> = [
       {
         niche: "AI & Productivity",
-        pattern: /\b(ai agent|ai tool|llm|chatgpt|claude|gemini|automation|productivity|notion|workflow|saas|startup|indie hacker|no-code)\b/i,
+        pattern: /\b(ai agent|ai agents|ai tool|ai tools|ai model|ai models|llm|llms|openai|anthropic|deepseek|chatgpt|claude|gemini|gpt-\d|neural network|machine learning|automation|productivity|notion|workflow|saas|startup|indie hacker|no-code)\b/i,
       },
       {
         niche: "Gaming",

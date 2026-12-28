@@ -196,9 +196,10 @@ interface CardPeerRow {
 
 interface CardIdeaRow {
   title: string
-  thumbText: string
+  badgeText: string
   format: string
-  score: number
+  metricValue: string
+  metricLabel: string
 }
 
 interface CardAdvantageRow {
@@ -235,6 +236,7 @@ interface CardRenderData {
   // Page 2 Playbook Data
   peers: CardPeerRow[]
   advantages: CardAdvantageRow[]
+  ideasMode: "angles" | "breakouts"
   ideas: CardIdeaRow[]
   winningStrategies: string[]
   recommendedCadence: string
@@ -279,7 +281,7 @@ async function fetchQuickPeersForFallback(params: {
       if (!cid || cid === targetChannelId) continue
       if (
         !targetIsClips &&
-        /\b(clips|highlights|reaction|daily dose|news desk|60 minutes|msnbc|ms now|cnn|fox news|bbc news|nbc news|cbs news|abc news|cnbc|bloomberg|reuters)\b/i.test(ct)
+        /\b(clips|highlights|reaction|daily dose|news desk|60 minutes|msnbc|ms now|cnn|fox news|bbc news|nbc news|cbs news|abc news|cnbc|bloomberg|reuters|simplilearn|edureka|coursera|udemy|great learning|intellipaat)\b/i.test(ct)
       ) continue
       const prev = seen.get(cid) || []
       prev.push(String(item?.snippet?.title || ""))
@@ -311,7 +313,7 @@ async function fetchQuickPeersForFallback(params: {
       })
       .filter((x: any): x is { ch: any; subs: number; sizeRatio: number; score: number } => Boolean(x))
       .sort((a: { score: number }, b: { score: number }) => b.score - a.score)
-      .slice(0, 3)
+      .slice(0, 6)
 
     const out = await Promise.all(
       ranked.map(async ({ ch, subs, sizeRatio }: { ch: any; subs: number; sizeRatio: number }): Promise<CompetitorProfile | null> => {
@@ -346,6 +348,7 @@ async function fetchQuickPeersForFallback(params: {
         )
         if (!enriched.length) return null
         const med = Math.round(median(enriched.filter((v) => v.views > 0).map((v) => v.views)))
+        if (med <= 0 || med / Math.max(100, subs) < 0.002) return null
         const cad = computeUploadCadence(enriched.map((v) => v.publishedAt))
         const best = [...enriched].sort((a, b) => b.performanceMultiple - a.performanceMultiple)[0]
         return {
@@ -379,13 +382,13 @@ async function fetchQuickPeersForFallback(params: {
         }
       })
     )
-    return out.filter((x): x is CompetitorProfile => Boolean(x))
+    return out.filter((x): x is CompetitorProfile => Boolean(x)).slice(0, 3)
   } catch {
     return []
   }
 }
 
-async function buildLiveFallbackCardData(rawId: string, page: CardPage): Promise<CardRenderData | null> {
+async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData | null> {
   const handle = extractHandleCandidate(rawId)
   if (!handle || handle.length < 2) return null
 
@@ -466,17 +469,15 @@ async function buildLiveFallbackCardData(rawId: string, page: CardPage): Promise
       enriched.map((v) => v.title)
     )
 
-    const peersRaw =
-      page === 2
-        ? await fetchQuickPeersForFallback({
-            targetChannelId: String(ch.id),
-            targetTitle: String(sn.title || handle),
-            targetSubs: subs,
-            primaryNiche,
-            topicQuery,
-            targetVideos: enriched,
-          })
-        : []
+    // Fetch comparable peers on BOTH Page 1 & Page 2 so scores & tiers match identically
+    const peersRaw = await fetchQuickPeersForFallback({
+      targetChannelId: String(ch.id),
+      targetTitle: String(sn.title || handle),
+      targetSubs: subs,
+      primaryNiche,
+      topicQuery,
+      targetVideos: enriched,
+    })
 
     const gaps = peersRaw.length ? buildTopicGapComparisons(enriched, subs, peersRaw) : []
 
@@ -521,26 +522,94 @@ async function buildLiveFallbackCardData(rawId: string, page: CardPage): Promise
     const dateLabel = new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }).toUpperCase()
     const code = String(ch.id || handle).slice(-4).toUpperCase()
 
-    const fallbackIdeas: CardIdeaRow[] = (gaps.length ? gaps : topTopics.map((topic) => ({ topic, verdict: "untapped_gap" as const, competitorMedianViews: medViews, evidence: "" })))
+    // Real peer breakout videos (zero synthetic Mad-Libs titles on cold fallback)
+    const peerBreakouts: CardIdeaRow[] = peersRaw
+      .filter((p) => Boolean(p.topVideo?.title))
+      .sort((a, b) => (b.topVideo?.multiple || 0) - (a.topVideo?.multiple || 0))
       .slice(0, 3)
-      .map((g, i) => ({
-        title: `What Nobody Shows About ${g.topic.charAt(0).toUpperCase() + g.topic.slice(1)}`.slice(0, 52),
-        thumbText: `${g.topic.toUpperCase().slice(0, 10)} TRUTH`,
-        format: longShare >= 50 ? "Long-form" : "Short",
-        score: Math.max(70, 86 - i * 4),
+      .map((p) => ({
+        title: String(p.topVideo!.title),
+        badgeText: `${p.title.toUpperCase()} · ${formatCompact(p.topVideo!.views)} VIEWS`,
+        format: p.topVideo!.format === "short" ? "Short" : "Long-form",
+        metricValue: `${p.topVideo!.multiple}×`,
+        metricLabel: "VS PEER MED",
       }))
+
+    const fallbackIdeas: CardIdeaRow[] =
+      peerBreakouts.length > 0
+        ? peerBreakouts
+        : [...enriched]
+            .sort((a, b) => b.performanceMultiple - a.performanceMultiple)
+            .slice(0, 3)
+            .map((v) => ({
+              title: v.title,
+              badgeText: `YOUR BREAKOUT · ${formatCompact(v.views)} VIEWS`,
+              format: v.format === "short" ? "Short" : "Long-form",
+              metricValue: `${v.performanceMultiple}×`,
+              metricLabel: "VS MEDIAN",
+            }))
+
+    const peerMedCadence = peersRaw.length
+      ? round(median(peersRaw.map((p) => p.uploadsPerMonth)), 1)
+      : cadence.uploadsPerMonth
+    const peerAvgBreakout = peersRaw.length
+      ? round(median(peersRaw.map((p) => p.breakoutRate)), 0)
+      : scorecard.metrics.breakoutFrequencyPct
+    const peerAvgTitleLen = peersRaw.length
+      ? Math.round(median(peersRaw.map((p) => p.avgTitleLength)))
+      : scorecard.metrics.avgTitleLength
 
     const fallbackAdv: CardAdvantageRow[] = gaps
       .filter((g) => g.verdict !== "target_edge")
       .slice(0, 3)
       .map((g) => ({
-        title: g.verdict === "untapped_gap" ? `Untapped cluster: "${g.topic}"` : `Peer edge on "${g.topic}"`,
+        title: g.verdict === "untapped_gap" ? `Untapped topic: "${g.topic}"` : `Peer edge on "${g.topic}"`,
         metric:
           g.targetMedianViews !== null
             ? `${formatCompact(g.competitorMedianViews)} vs ${formatCompact(g.targetMedianViews)}`
-            : `${formatCompact(g.competitorMedianViews)} med`,
+            : `${formatCompact(g.competitorMedianViews)} MED`,
         detail: g.evidence,
       }))
+
+    if (fallbackAdv.length < 3 && peersRaw.length > 0) {
+      fallbackAdv.push({
+        title:
+          cadence.uploadsPerMonth >= peerMedCadence
+            ? `Cadence ahead (${cadence.uploadsPerMonth}/mo)`
+            : `Cadence gap vs peers`,
+        metric: `${cadence.uploadsPerMonth} vs ${peerMedCadence}/MO`,
+        detail:
+          cadence.uploadsPerMonth >= peerMedCadence
+            ? `Publishing faster than the peer median of ${peerMedCadence}/mo gives more breakout swings.`
+            : `Peers ship ${peerMedCadence}/mo vs your ${cadence.uploadsPerMonth}/mo — extra shots lift breakout odds.`,
+      })
+    }
+    if (fallbackAdv.length < 3) {
+      fallbackAdv.push({
+        title:
+          scorecard.metrics.mobileSafePct >= 70
+            ? `Clean mobile titles (${scorecard.metrics.mobileSafePct}%)`
+            : `Mobile cutoff risk`,
+        metric: `AVG ${scorecard.metrics.avgTitleLength}C · PEERS ${peerAvgTitleLen}C`,
+        detail: `${scorecard.metrics.mobileSafePct}% of your titles fit ≤52 chars without mobile feed truncation.`,
+      })
+    }
+    if (fallbackAdv.length < 3) {
+      fallbackAdv.push({
+        title:
+          scorecard.metrics.breakoutFrequencyPct >= peerAvgBreakout
+            ? `Strong hit rate (${scorecard.metrics.breakoutFrequencyPct}%)`
+            : `Breakout rate gap`,
+        metric: `${scorecard.metrics.breakoutFrequencyPct}% VS ${peerAvgBreakout}% PEER`,
+        detail: `Videos hitting ≥2× median views signal packaging & topic resonance with Browse viewers.`,
+      })
+    }
+
+    const peakTitleClip = peakVid
+      ? peakVid.title.length <= 44
+        ? peakVid.title
+        : peakVid.title.slice(0, 43).replace(/\s+\S*$/, "") + "…"
+      : ""
 
     return {
       title: String(sn.title || handle),
@@ -568,9 +637,9 @@ async function buildLiveFallbackCardData(rawId: string, page: CardPage): Promise
       superpowerText: best.summary,
       blindSpotLabel: `${worst.shortLabel.toUpperCase()} · ${worst.score}`,
       blindSpotText: worst.summary,
-      nextUnlockLabel: "PEAK LEVER",
+      nextUnlockLabel: "TOP BREAKOUT",
       nextUnlockText: peakVid
-        ? `Repeat "${peakVid.titleStructure}" framing — hit ${peakVid.performanceMultiple}× median views.`
+        ? `${peakVid.performanceMultiple}× median: "${peakTitleClip}"`
         : `Tighten titles under 52 chars so mobile feeds never cut off the hook.`,
       issueCode: `NO. ${code}`,
       generatedLabel: dateLabel,
@@ -582,13 +651,16 @@ async function buildLiveFallbackCardData(rawId: string, page: CardPage): Promise
         cadence: p.uploadsPerMonth,
         topAngle: p.topVideo?.title || `${p.topTopics.slice(0, 2).join(" / ")}`,
       })),
-      advantages: fallbackAdv,
+      advantages: fallbackAdv.slice(0, 3),
+      ideasMode: "breakouts",
       ideas: fallbackIdeas,
       winningStrategies: peersRaw.slice(0, 3).map(
         (p) => `${p.title} averages ${formatCompact(p.medianViews)} median views with ${p.topTitlePatterns[0] || "consistent"} titles.`
       ),
       recommendedCadence: `${Math.max(1, Math.min(12, Math.round(cadence.uploadsPerMonth || 4)))} uploads/month`,
-      weekOneMove: `Audit next 2 titles under 52 chars & test "${peakVid?.titleStructure || "Tension"}" framing.`,
+      weekOneMove: peakVid
+        ? `Study top breakout "${peakTitleClip}" & tighten next 2 titles ≤52c.`
+        : `Audit next 2 titles under 52 chars before publishing.`,
     }
   } catch (err) {
     console.warn("[creator-intelligence/card] Live fallback failed:", (err as Error)?.message)
@@ -668,11 +740,13 @@ export async function GET(req: NextRequest) {
             metric: w.metricComparison || w.competitorName,
             detail: w.evidence,
           })),
+          ideasMode: "angles",
           ideas: report.opportunities.slice(0, 3).map((o) => ({
             title: o.title,
-            thumbText: o.thumbText,
+            badgeText: `THUMB: ${o.thumbText}`,
             format: o.recommendedFormat,
-            score: o.opportunityScore,
+            metricValue: String(o.opportunityScore),
+            metricLabel: "EST",
           })),
           winningStrategies: report.competitors.winningStrategies.slice(0, 3),
           recommendedCadence: report.actionPlan.recommendedCadence,
@@ -683,7 +757,7 @@ export async function GET(req: NextRequest) {
         }
       })()
     : id
-    ? await buildLiveFallbackCardData(id, page)
+    ? await buildLiveFallbackCardData(id)
     : null
 
   const monoFont = fonts.some((f) => f.name === "JetBrainsMono") ? "JetBrainsMono, monospace" : "monospace"
@@ -882,22 +956,24 @@ export async function GET(req: NextRequest) {
                   <span style={{ fontSize: 19, fontWeight: 700, color: tokens.ink, lineHeight: 1.24 }}>
                     {clip(adv.title, 44)}
                   </span>
-                  <span style={{ fontSize: 14, color: tokens.muted, marginTop: 8, lineHeight: 1.35 }}>
-                    {clip(adv.detail, 92)}
+                  <span style={{ fontSize: 14, color: tokens.muted, marginTop: 8, lineHeight: 1.38 }}>
+                    {clip(adv.detail, 122)}
                   </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* 03. WHAT WILL ACTUALLY WORK FOR YOU (3 VIDEO CONCEPTS) */}
+          {/* 03. WHAT WILL ACTUALLY WORK FOR YOU (AI ANGLES OR REAL PEER BREAKOUTS) */}
           <div style={{ display: "flex", flexDirection: "column", padding: "24px 0", borderBottom: `1px solid ${tokens.line}`, gap: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.2, color: tokens.superCol, fontWeight: 700 }}>
-                03 · 3 VIDEO ANGLES BUILT FOR {card.handle.toUpperCase()}
+                {card.ideasMode === "angles"
+                  ? `03 · 3 VIDEO ANGLES BUILT FOR ${card.handle.toUpperCase()}`
+                  : "03 · TOP COMPETITOR BREAKOUTS TO ADAPT"}
               </span>
               <span style={{ fontFamily: monoFont, fontSize: 11, color: tokens.subtle }}>
-                EST. OPPORTUNITY SCORE
+                {card.ideasMode === "angles" ? "EST. OPPORTUNITY SCORE" : "REAL PERFORMANCE VS MEDIAN"}
               </span>
             </div>
 
@@ -916,8 +992,8 @@ export async function GET(req: NextRequest) {
                 }}
               >
                 <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-                  <span style={{ fontSize: 22, fontWeight: 700, color: tokens.ink, lineHeight: 1.18 }}>
-                    {clip(idea.title, 52)}
+                  <span style={{ fontSize: 21, fontWeight: 700, color: tokens.ink, lineHeight: 1.2 }}>
+                    {clip(idea.title, 60)}
                   </span>
                   <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
                     <span
@@ -931,7 +1007,7 @@ export async function GET(req: NextRequest) {
                         fontWeight: 700,
                       }}
                     >
-                      THUMB: {clip(idea.thumbText, 22)}
+                      {clip(idea.badgeText, 38)}
                     </span>
                     <span style={{ fontFamily: monoFont, fontSize: 11, color: tokens.subtle }}>
                       {clip(idea.format, 24).toUpperCase()}
@@ -944,17 +1020,17 @@ export async function GET(req: NextRequest) {
                     flexDirection: "column",
                     alignItems: "center",
                     justifyContent: "center",
-                    width: 82,
+                    width: 96,
                     height: 64,
                     borderRadius: 12,
                     border: `1.5px solid ${tokens.superCol}`,
                   }}
                 >
-                  <span style={{ fontFamily: monoFont, fontSize: 26, fontWeight: 700, color: tokens.superCol, lineHeight: 1 }}>
-                    {idea.score}
+                  <span style={{ fontFamily: monoFont, fontSize: 24, fontWeight: 700, color: tokens.superCol, lineHeight: 1 }}>
+                    {idea.metricValue}
                   </span>
-                  <span style={{ fontFamily: monoFont, fontSize: 9, color: tokens.subtle, marginTop: 2 }}>
-                    EST
+                  <span style={{ fontFamily: monoFont, fontSize: 9, color: tokens.subtle, marginTop: 3 }}>
+                    {idea.metricLabel}
                   </span>
                 </div>
               </div>

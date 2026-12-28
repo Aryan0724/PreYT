@@ -26,7 +26,15 @@ export const STOP_WORDS = new Set([
   "goes", "gone", "keep", "kept", "long", "high", "fast", "hard", "easy", "wait", "live", "life",
   "work", "want", "dont", "cant", "didnt", "isnt", "wasnt", "werent", "doesnt", "couldnt", "wouldnt",
   "shouldnt", "everything", "anything", "nothing", "something", "everyone", "someone", "nobody",
-  "really", "weird", "weirder", "important", "different", "better", "biggest", "inside", "behind",
+  "weird", "weirder", "important", "different", "better", "biggest", "inside", "behind",
+  "through", "across", "around", "against", "between", "during", "while", "without", "within",
+  "above", "below", "until", "since", "almost", "later", "early", "soon", "today", "tomorrow",
+  "yesterday", "year", "years", "month", "months", "week", "weeks", "days", "day", "hour", "hours",
+  "happen", "happens", "happened", "happening", "change", "changed", "changes", "become", "became",
+  "turn", "turned", "seem", "seems", "might", "must", "actually", "literally", "story", "stories",
+  "first", "last", "next", "huge", "massive", "crazy", "insane", "best", "top", "big", "small",
+  "world", "human", "humans", "dead", "died", "kill", "killed", "save", "saved", "watch", "check",
+  "tried", "tested", "bought", "spent", "built", "build", "broke", "broken", "launch", "launched",
   "2023", "2024", "2025", "2026", "2027",
 ])
 
@@ -485,7 +493,7 @@ export function buildTopicGapComparisons(
           competitorChannels: channels,
           normalizedRatio: null,
           verdict: "untapped_gap",
-          evidence: `${channels.join(", ")} published ${stat.compViews.length} video(s) on "${topic}" averaging a median of ${formatCompact(compMed)} views; you haven't covered this cluster recently.`,
+          evidence: `${stat.compViews.length} peer uploads hit ${formatCompact(compMed)} median views — 0 recent uploads from you.`,
         })
       }
     } else if (targetNormMed && targetNormMed > 0) {
@@ -504,8 +512,8 @@ export function buildTopicGapComparisons(
           verdict,
           evidence:
             verdict === "competitor_edge"
-              ? `On "${topic}", competitors hit ${formatCompact(compMed)} median views (${ratio}× stronger per subscriber) vs your ${formatCompact(targetMed)} median.`
-              : `On "${topic}", your videos pull ${formatCompact(targetMed)} median views — outperforming peers (${formatCompact(compMed)}) per subscriber.`,
+              ? `Peers hit ${formatCompact(compMed)} med (${ratio}× per sub) vs your ${formatCompact(targetMed)} med.`
+              : `You pull ${formatCompact(targetMed)} med — ahead of peers (${formatCompact(compMed)}) per sub.`,
         })
       }
     }
