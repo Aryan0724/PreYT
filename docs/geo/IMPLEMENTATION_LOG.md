@@ -1149,4 +1149,16 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - Measure after deploy: GSC 14d/28d page-dim for `/tools/youtube-feed-preview` and edited surfaces; no ranking/CTR/sign-in lift claimed. Funnel events to watch once read access is available (report section 6).
 - AIO Day-14 check Dec 31; next roadmap items (why-high-impressions-low-ctr, wrapped-2027, title-brackets, thumbnail-tester Phase 2); claims audit of other tool pages still pending.
 
+### 6. CTR description refresh on 3 high-impression low-CTR pages
+
+- Target: can-you-see-who-viewed-your-youtube-video (9,273i/8c, 28d, CTR 0.09%), when-is-the-best-time-to-upload-on-youtube (6,908i/15c, 28d, CTR 0.22%), youtube-wrapped-2027 (231i/6c, 28d, CTR 2.6% seasonal)
+- All below 5% CTR threshold; titles unchanged (mega title decision: best-time keeps "Find Yours")
+- Description rewrites: answer-first, leads with the direct answer ("No", "No universal best time", "Wrapped 2027 is officially Recap"), all <= 160 decoded chars
+- updatedAt bumped to 2026-12-28 on all three (triggers sitemap lastmod change)
+- Sitemap resubmitted: SUBMIT status=204, lastSubmitted 2026-12-28T14:00:36.700Z, isPending true, 0 warnings/errors
+- Build: npm run build succeeded, all 229 pages prerendered
+- Commit: lib/blog-data.ts only (rule 12 scope); push verified via git status -sb (## main...origin/main, no ahead marker)
+- Not done: component-level conversion fixes exist locally but NOT committed — IntentOffer auto-open re-enabled, QueryIntentPanel auto-open re-enabled, IntentOffer wired into BlogArticleShell (components/** is owner WIP boundary per rule 12). Ready for owner approval to commit. Without these, the intent/offer popup and newsletter panel never auto-appear on blog pages; only the passive end-of-article email capture in BlogCTA position="end" is live.
+- Next: inspect mega pages for post-fix re-crawl; re-read CTR on edited pages once GSC lag clears (Dec 29-30)
+
 
