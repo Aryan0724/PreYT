@@ -15,7 +15,7 @@ import {
   updateRegisteredUser,
   type RegisteredUserRecord,
 } from "@/lib/server/user-store"
-import { getCreditSnapshot } from "@/lib/server/credits"
+import { getCreditSnapshot, resolveRequestUser } from "@/lib/server/credits"
 import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
@@ -90,8 +90,9 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  const sessionUser = await resolveRequestUser(req).catch(() => null)
   const itemId = body.itemId || null
-  const email = body.email ? body.email.toLowerCase() : null
+  const email = (body.email ? body.email.toLowerCase() : null) || sessionUser?.email?.toLowerCase() || null
   const amount = body.amount
   const currency = body.currency ? body.currency.toUpperCase() : "INR"
   const targetStatus =

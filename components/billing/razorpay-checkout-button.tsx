@@ -158,6 +158,7 @@ export function RazorpayCheckoutButton({
 
       const orderRes = await fetch("/api/create-order", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           "Idempotency-Key": idempotencyKey,
@@ -179,8 +180,8 @@ export function RazorpayCheckoutButton({
       })
 
       const orderData = await orderRes.json().catch(() => ({}))
-      if (orderRes.status === 401) {
-        throw new Error("Please sign in to your PreYT account before upgrading.")
+      if (orderRes.status === 401 && !orderData?.error?.toLowerCase?.().includes("razorpay")) {
+        throw new Error(orderData?.error || "Please sign in to your PreYT account before upgrading.")
       }
       if (!orderRes.ok || !orderData?.order_id) {
         throw new Error(orderData?.error || "Unable to initialize payment order.")
@@ -221,7 +222,11 @@ export function RazorpayCheckoutButton({
           try {
             const verifyRes = await fetch("/api/verify-payment", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              headers: {
+                "Content-Type": "application/json",
+                ...getAuthHeaders(),
+              },
               body: JSON.stringify({
                 razorpay_payment_id: paymentResponse.razorpay_payment_id,
                 razorpay_order_id: paymentResponse.razorpay_order_id,

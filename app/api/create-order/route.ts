@@ -36,8 +36,8 @@ export async function POST(req: NextRequest) {
 
   if (!creds || !client) {
     return NextResponse.json(
-      { error: "Razorpay credentials are not configured on the server." },
-      { status: 401 }
+      { error: "Payment gateway is temporarily unavailable (Razorpay credentials not configured)." },
+      { status: 503 }
     )
   }
 
@@ -132,8 +132,8 @@ export async function POST(req: NextRequest) {
     const statusCode = Number(err?.statusCode)
     if (statusCode === 401) {
       return NextResponse.json(
-        { error: "Razorpay authentication failed. Verify RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET." },
-        { status: 401 }
+        { error: "Payment gateway authentication failed. Please check Razorpay API keys." },
+        { status: 502 }
       )
     }
     if (statusCode === 400) {
