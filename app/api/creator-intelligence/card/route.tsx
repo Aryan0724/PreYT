@@ -1,16 +1,184 @@
 import { ImageResponse } from "next/og"
 import { NextRequest } from "next/server"
 import { getPublicCreatorReport } from "@/lib/server/creator-intelligence-store"
-import { formatCompact } from "@/lib/creator-intelligence/scoring"
+import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
+import { detectChannelNiche } from "@/lib/channel-niche"
+import {
+  computeDimensionScorecard,
+  computeMomentum,
+  computeUploadCadence,
+  deriveCreatorArchetype,
+  enrichVideos,
+  formatCompact,
+  median,
+  parseIsoDurationSeconds,
+} from "@/lib/creator-intelligence/scoring"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 function gradeColor(score: number): string {
-  if (score >= 82) return "#10B981" // emerald
-  if (score >= 65) return "#38BDF8" // cyan
-  if (score >= 50) return "#F59E0B" // amber
-  return "#EF4444" // red
+  if (score >= 82) return "#10B981"
+  if (score >= 65) return "#38BDF8"
+  if (score >= 50) return "#F59E0B"
+  return "#EF4444"
+}
+
+function extractHandleCandidate(rawId: string): string {
+  const clean = decodeURIComponent(rawId || "").trim()
+  const ciMatch = clean.match(/^ci_(.+)_[a-f0-9]{6}$/i)
+  if (ciMatch?.[1]) return ciMatch[1]
+  return clean.replace(/^@/, "")
+}
+
+interface CardRenderData {
+  title: string
+  handle: string
+  avatarUrl: string
+  primaryNiche: string
+  subscriberCount: number
+  medianViews: number
+  overallScore: number
+  grade: string
+  archetypeName: string
+  dimensions: Array<{ key: string; label: string; score: number }>
+  themes: string[]
+  headlineStrength: string
+  headlineWeakness: string
+  surpriseInsight: string
+  competitorPosition: string
+  topOpportunity: string
+}
+
+async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData | null> {
+  const handle = extractHandleCandidate(rawId)
+  if (!handle || handle.length < 2) return null
+
+  try {
+    const chRes = await fetchProtectedYouTubeApi({
+      endpoint: "channels",
+      params: {
+        part: "snippet,statistics,contentDetails",
+        forHandle: handle,
+      },
+      costUnits: 1,
+      ttlSeconds: 3600,
+    })
+    const ch = chRes.data?.items?.[0]
+    if (!ch) return null
+
+    const sn = ch.snippet || {}
+    const st = ch.statistics || {}
+    const uploadsId = ch.contentDetails?.relatedPlaylists?.uploads
+    let rawVideos: any[] = []
+
+    if (uploadsId) {
+      const plRes = await fetchProtectedYouTubeApi({
+        endpoint: "playlistItems",
+        params: {
+          part: "snippet,contentDetails",
+          playlistId: uploadsId,
+          maxResults: "16",
+          fields: "items(contentDetails/videoId,snippet(title,publishedAt))",
+        },
+        costUnits: 1,
+        ttlSeconds: 3600,
+      }).catch(() => null)
+      const ids: string[] = (plRes?.data?.items || [])
+        .map((x: any) => String(x?.contentDetails?.videoId || ""))
+        .filter(Boolean)
+      if (ids.length > 0) {
+        const vidRes = await fetchProtectedYouTubeApi({
+          endpoint: "videos",
+          params: {
+            part: "snippet,statistics,contentDetails",
+            id: ids.slice(0, 16).join(","),
+            fields: "items(id,snippet(title,description,publishedAt,thumbnails),statistics(viewCount,likeCount,commentCount),contentDetails(duration))",
+          },
+          costUnits: 1,
+          ttlSeconds: 3600,
+        }).catch(() => null)
+        rawVideos = (vidRes?.data?.items || []).map((v: any) => ({
+          videoId: String(v.id),
+          title: String(v.snippet?.title || "Untitled"),
+          description: String(v.snippet?.description || "").slice(0, 200),
+          thumbnailUrl: v.snippet?.thumbnails?.high?.url || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+          publishedAt: String(v.snippet?.publishedAt || ""),
+          durationSeconds: parseIsoDurationSeconds(v.contentDetails?.duration || ""),
+          views: parseInt(v.statistics?.viewCount || "0", 10),
+          likes: parseInt(v.statistics?.likeCount || "0", 10),
+          comments: parseInt(v.statistics?.commentCount || "0", 10),
+        }))
+      }
+    }
+
+    const enriched = enrichVideos(rawVideos)
+    const subs = parseInt(st.subscriberCount || "0", 10)
+    const medViews = Math.round(median(enriched.filter((v) => v.views > 0).map((v) => v.views)))
+    const cadence = computeUploadCadence(enriched.map((v) => v.publishedAt))
+    const momentum = computeMomentum(enriched)
+    const longShare = enriched.length
+      ? Math.round((enriched.filter((v) => v.format === "long").length / enriched.length) * 100)
+      : 100
+    const primaryNiche = detectChannelNiche(
+      { title: sn.title, description: sn.description, handle },
+      enriched.map((v) => v.title)
+    )
+    const scorecard = computeDimensionScorecard({
+      videos: enriched,
+      subscriberCount: subs,
+      uploadsPerMonth: cadence.uploadsPerMonth,
+      consistencyCv: cadence.consistencyCv,
+      longFormSharePct: longShare,
+      shortsSharePct: 100 - longShare,
+      momentum,
+      competitors: [],
+    })
+    const arch = deriveCreatorArchetype({
+      videos: enriched,
+      primaryNiche,
+      uploadsPerMonth: cadence.uploadsPerMonth,
+      avgEngagementRate: scorecard.metrics.avgEngagementRate,
+      breakoutFrequencyPct: scorecard.metrics.breakoutFrequencyPct,
+      shortsSharePct: 100 - longShare,
+      typicalDurationSec: Math.round(median(enriched.map((v) => v.durationSeconds).filter((d) => d > 0))),
+    })
+    const sortedDims = [...scorecard.dimensions].sort((a, b) => b.score - a.score)
+    const bestVid = [...enriched].sort((a, b) => b.performanceMultiple - a.performanceMultiple)[0]
+    const topTopics = Array.from(
+      enriched.reduce((m, v) => {
+        for (const t of new Set(v.topicTokens)) m.set(t, (m.get(t) || 0) + 1)
+        return m
+      }, new Map<string, number>()).entries()
+    )
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([t]) => t)
+
+    return {
+      title: String(sn.title || handle),
+      handle: `@${String(sn.customUrl || handle).replace(/^@/, "")}`,
+      avatarUrl: sn.thumbnails?.high?.url || sn.thumbnails?.medium?.url || "",
+      primaryNiche,
+      subscriberCount: subs,
+      medianViews: medViews,
+      overallScore: scorecard.overallScore,
+      grade: scorecard.grade,
+      archetypeName: arch.name,
+      dimensions: scorecard.dimensions.map((d) => ({ key: d.key, label: d.label, score: d.score })),
+      themes: topTopics.length ? topTopics : [primaryNiche],
+      headlineStrength: `${sortedDims[0].label} (${sortedDims[0].score}/100)`,
+      headlineWeakness: `${sortedDims[sortedDims.length - 1].label} (${sortedDims[sortedDims.length - 1].score}/100)`,
+      surpriseInsight: bestVid
+        ? `Top breakout hit ${bestVid.performanceMultiple}× channel median using ${bestVid.titleStructure} framing.`
+        : `${scorecard.metrics.mobileSafePct}% of recent titles fit inside the 52-char mobile feed window.`,
+      competitorPosition: `Open live report for full normalized peer comparison`,
+      topOpportunity: `Sharpen ${sortedDims[sortedDims.length - 1].label.toLowerCase()} across next 4 uploads`,
+    }
+  } catch (err) {
+    console.warn("[creator-intelligence/card] Live fallback failed:", (err as Error)?.message)
+    return null
+  }
 }
 
 export async function GET(req: NextRequest) {
@@ -18,7 +186,34 @@ export async function GET(req: NextRequest) {
   const id = (searchParams.get("id") || "").trim()
   const report = id ? getPublicCreatorReport(id, true) : null
 
-  if (!report) {
+  const card: CardRenderData | null = report
+    ? {
+        title: report.identity.title,
+        handle: report.identity.handle,
+        avatarUrl: report.identity.avatarUrl,
+        primaryNiche: report.identity.primaryNiche,
+        subscriberCount: report.identity.subscriberCount,
+        medianViews: report.identity.medianViews,
+        overallScore: report.scorecard.overallScore,
+        grade: report.scorecard.grade,
+        archetypeName: report.archetype.name,
+        dimensions: report.scorecard.dimensions.map((d) => ({
+          key: d.key,
+          label: d.label,
+          score: d.score,
+        })),
+        themes: report.channelDna.dominantThemes.slice(0, 4),
+        headlineStrength: report.shareCard.headlineStrength,
+        headlineWeakness: report.shareCard.headlineWeakness,
+        surpriseInsight: report.shareCard.surpriseInsight,
+        competitorPosition: report.shareCard.competitorPosition,
+        topOpportunity: report.shareCard.topOpportunity,
+      }
+    : id
+    ? await buildLiveFallbackCardData(id)
+    : null
+
+  if (!card) {
     return new ImageResponse(
       (
         <div
@@ -42,7 +237,7 @@ export async function GET(req: NextRequest) {
             Analyze Any YouTube Channel
           </div>
           <div style={{ fontSize: 26, color: "#94A3B8", marginTop: 18 }}>
-            preyt.integralgroups.in/creator-intelligence
+            preyt.integralgroups.in/report/@handle
           </div>
         </div>
       ),
@@ -50,10 +245,9 @@ export async function GET(req: NextRequest) {
     )
   }
 
-  const scoreColor = gradeColor(report.scorecard.overallScore)
-  const dims = report.scorecard.dimensions.slice(0, 8)
-  const leftDims = dims.slice(0, 4)
-  const rightDims = dims.slice(4, 8)
+  const scoreColor = gradeColor(card.overallScore)
+  const leftDims = card.dimensions.slice(0, 4)
+  const rightDims = card.dimensions.slice(4, 8)
 
   return new ImageResponse(
     (
@@ -114,9 +308,9 @@ export async function GET(req: NextRequest) {
               letterSpacing: 1.5,
             }}
           >
-            <span>GRADE {report.scorecard.grade}</span>
+            <span>GRADE {card.grade}</span>
             <span style={{ color: "#475569" }}>•</span>
-            <span>{report.identity.primaryNiche.toUpperCase()}</span>
+            <span>{card.primaryNiche.toUpperCase()}</span>
           </div>
         </div>
 
@@ -134,9 +328,9 @@ export async function GET(req: NextRequest) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 26, maxWidth: 740 }}>
-            {report.identity.avatarUrl ? (
+            {card.avatarUrl ? (
               <img
-                src={report.identity.avatarUrl}
+                src={card.avatarUrl}
                 width={108}
                 height={108}
                 style={{
@@ -159,15 +353,15 @@ export async function GET(req: NextRequest) {
                   fontWeight: 900,
                 }}
               >
-                {report.identity.title.charAt(0).toUpperCase()}
+                {card.title.charAt(0).toUpperCase()}
               </div>
             )}
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 42, fontWeight: 900, letterSpacing: -1, lineHeight: 1.08 }}>
-                {report.identity.title.slice(0, 26)}
+                {card.title.slice(0, 26)}
               </span>
               <span style={{ fontSize: 22, color: "#94A3B8", marginTop: 6 }}>
-                {report.identity.handle} · {formatCompact(report.identity.subscriberCount)} subs · {formatCompact(report.identity.medianViews)} median views
+                {card.handle} · {formatCompact(card.subscriberCount)} subs · {formatCompact(card.medianViews)} median views
               </span>
               <div style={{ display: "flex", marginTop: 14 }}>
                 <span
@@ -182,7 +376,7 @@ export async function GET(req: NextRequest) {
                     letterSpacing: 1,
                   }}
                 >
-                  {report.archetype.name.toUpperCase()}
+                  {card.archetypeName.toUpperCase()}
                 </span>
               </div>
             </div>
@@ -202,7 +396,7 @@ export async function GET(req: NextRequest) {
             }}
           >
             <span style={{ fontSize: 72, fontWeight: 900, color: scoreColor, lineHeight: 1 }}>
-              {report.scorecard.overallScore}
+              {card.overallScore}
             </span>
             <span style={{ fontSize: 14, color: "#94A3B8", letterSpacing: 2, marginTop: 4 }}>
               OUT OF 100
@@ -277,7 +471,7 @@ export async function GET(req: NextRequest) {
             CHANNEL DNA
           </span>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "flex-end" }}>
-            {report.channelDna.dominantThemes.slice(0, 4).map((theme, i) => (
+            {card.themes.map((theme, i) => (
               <span
                 key={i}
                 style={{
@@ -314,7 +508,7 @@ export async function GET(req: NextRequest) {
                 BIGGEST STRENGTH
               </span>
               <span style={{ fontSize: 21, color: "#F8FAFC", fontWeight: 700, marginTop: 8, lineHeight: 1.3 }}>
-                {report.shareCard.headlineStrength}
+                {card.headlineStrength}
               </span>
             </div>
 
@@ -333,7 +527,7 @@ export async function GET(req: NextRequest) {
                 BIGGEST WEAKNESS
               </span>
               <span style={{ fontSize: 21, color: "#F8FAFC", fontWeight: 700, marginTop: 8, lineHeight: 1.3 }}>
-                {report.shareCard.headlineWeakness}
+                {card.headlineWeakness}
               </span>
             </div>
           </div>
@@ -352,7 +546,7 @@ export async function GET(req: NextRequest) {
               SURPRISING INSIGHT
             </span>
             <span style={{ fontSize: 22, color: "#FFFFFF", fontWeight: 700, marginTop: 8, lineHeight: 1.32 }}>
-              {report.shareCard.surpriseInsight}
+              {card.surpriseInsight}
             </span>
           </div>
 
@@ -372,7 +566,7 @@ export async function GET(req: NextRequest) {
                 COMPETITOR POSITION
               </span>
               <span style={{ fontSize: 19, color: "#E2E8F0", fontWeight: 700, marginTop: 8, lineHeight: 1.3 }}>
-                {report.shareCard.competitorPosition}
+                {card.competitorPosition}
               </span>
             </div>
 
@@ -391,7 +585,7 @@ export async function GET(req: NextRequest) {
                 #1 GROWTH OPPORTUNITY
               </span>
               <span style={{ fontSize: 19, color: "#FFFFFF", fontWeight: 700, marginTop: 8, lineHeight: 1.3 }}>
-                {report.shareCard.topOpportunity}
+                {card.topOpportunity}
               </span>
             </div>
           </div>
@@ -412,7 +606,7 @@ export async function GET(req: NextRequest) {
             Public YouTube signals · Transparent formulas · Zero fabricated CTR
           </span>
           <span style={{ fontSize: 19, color: "#FFFFFF", fontWeight: 800 }}>
-            preyt.integralgroups.in/creator-intelligence →
+            preyt.integralgroups.in/report/{card.handle} →
           </span>
         </div>
       </div>

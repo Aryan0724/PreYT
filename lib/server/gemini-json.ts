@@ -166,6 +166,7 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
   prompt: string
   temperature?: number
   timeoutMs?: number
+  perAttemptTimeoutMs?: number
   inlineImageBase64?: string
   inlineImageMime?: string
 }): Promise<GeminiJsonResult<T> | GeminiJsonError> {
@@ -190,6 +191,7 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
   }
 
   const totalTimeoutMs = params.timeoutMs ?? 15000
+  const maxPerAttemptMs = Math.min(35000, Math.max(5000, params.perAttemptTimeoutMs ?? 10000))
   const deadline = Date.now() + totalTimeoutMs
   const triedModels = new Set<string>()
   const modelErrors: string[] = []
@@ -213,7 +215,7 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
     }
 
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), Math.min(10000, remaining))
+    const timer = setTimeout(() => controller.abort(), Math.min(maxPerAttemptMs, remaining))
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
         model

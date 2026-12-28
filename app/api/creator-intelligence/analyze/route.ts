@@ -231,15 +231,20 @@ async function discoverComparableCompetitors(params: {
   const safeTargetSubs = Math.max(500, targetSubs)
   const targetIsClips = /\b(clips|highlights|moments)\b/i.test(targetTitle)
 
-  // Query 1: Niche core; Query 2: Topic + niche (avoids noisy single-word viral hits)
+  // Query 1: Niche core; Query 2: Coding/topic-specific peer discovery
   const nicheBase = primaryNiche.split("&")[0].trim()
+  const isDevChannel = /\b(code|coding|programming|software|developer|javascript|typescript|react|rust|python|linux|docker|api|git|nextjs|golang)\b/i.test(
+    `${targetTitle} ${topicQuery} ${Array.from(targetTitleTokens).slice(0, 12).join(" ")}`
+  )
   const queries = Array.from(
     new Set(
       [
-        topicQuery && topicQuery.split(/\s+/).length >= 2
+        isDevChannel
+          ? "programming software engineering explained"
+          : topicQuery && topicQuery.split(/\s+/).length >= 2
           ? `${topicQuery.split(/\s+/).slice(0, 2).join(" ")} ${nicheBase}`
           : "",
-        `${nicheBase} breakdown explainer`,
+        isDevChannel ? "web development coding tutorial news" : `${nicheBase} breakdown explainer`,
       ]
         .map((q) => q.trim().slice(0, 80))
         .filter((q) => q.length >= 4)
@@ -271,8 +276,13 @@ async function discoverComparableCompetitors(params: {
       const cid = String(item?.snippet?.channelId || "")
       const chTitle = String(item?.snippet?.channelTitle || "")
       if (!cid || cid === targetChannelId) continue
-      // Filter out unrelated clip/reupload channels unless target is a clips channel
-      if (!targetIsClips && /\b(clips|highlights|reaction|daily dose|news desk)\b/i.test(chTitle)) {
+      // Filter out unrelated clip/reupload/legacy-TV news channels unless target matches
+      if (
+        !targetIsClips &&
+        /\b(clips|highlights|reaction|daily dose|news desk|60 minutes|msnbc|ms now|cnn|fox news|bbc news|nbc news|cbs news|abc news|cnbc|bloomberg|reuters|associated press|pbs newshour|al jazeera|sky news|wion|the guardian|ndtv|telegraph)\b/i.test(
+          chTitle
+        )
+      ) {
         continue
       }
       const prev = candidateHits.get(cid) || { count: 0, title: chTitle, titles: [] }
@@ -686,8 +696,12 @@ Return ONLY valid JSON matching this exact structure:
   const ai = await callGeminiJson<AiSynthesisPayload>({
     prompt,
     temperature: 0.45,
-    timeoutMs: 20000,
+    timeoutMs: 38000,
+    perAttemptTimeoutMs: 28000,
   })
+  if (!ai.ok) {
+    console.warn("[creator-intelligence] AI synthesis fallback:", ai.reason, ai.error)
+  }
 
   const aiData = ai.ok ? ai.data : null
   const breakoutReasonMap = new Map<string, string[]>()

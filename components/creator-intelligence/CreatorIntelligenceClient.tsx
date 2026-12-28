@@ -87,9 +87,11 @@ function scoreBarTone(score: number) {
 export function CreatorIntelligenceClient({
   initialReport = null,
   initialHandle,
+  outreachMode = false,
 }: {
   initialReport?: CreatorIntelligenceReport | null
   initialHandle?: string
+  outreachMode?: boolean
 }) {
   const [input, setInput] = useState(initialReport?.identity.handle || initialHandle || "")
   const [report, setReport] = useState<CreatorIntelligenceReport | null>(initialReport)
@@ -105,6 +107,8 @@ export function CreatorIntelligenceClient({
   const [cvLoading, setCvLoading] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedHookId, setCopiedHookId] = useState<string | null>(null)
+  const [outreachOpen, setOutreachOpen] = useState(false)
+  const [copiedOutreach, setCopiedOutreach] = useState<"reply" | "dm" | null>(null)
   const autoRanRef = React.useRef(false)
 
   // Auto-run live analysis when a shared report link hits a fresh serverless instance
@@ -246,10 +250,11 @@ export function CreatorIntelligenceClient({
               setActiveTab("overview")
               if (evt.staleWarning) setStatusNote(evt.staleWarning)
               if (typeof window !== "undefined") {
+                const shortHandle = String(evt.report.identity?.handle || evt.report.slug)
                 window.history.replaceState(
                   null,
                   "",
-                  `/creator-intelligence/${encodeURIComponent(evt.report.id)}`
+                  `/report/${encodeURIComponent(shortHandle)}`
                 )
               }
             } else if (evt.type === "error") {
@@ -269,7 +274,7 @@ export function CreatorIntelligenceClient({
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://preyt.integralgroups.in"
-  const reportUrl = report ? `${origin}/creator-intelligence/${encodeURIComponent(report.id)}` : ""
+  const reportUrl = report ? `${origin}/report/${encodeURIComponent(report.identity.handle)}` : ""
   const cardImgUrl = report
     ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}`
     : ""
@@ -281,6 +286,14 @@ export function CreatorIntelligenceClient({
         reportUrl,
       })
     : "#"
+
+  const outreachReplyText = report
+    ? `Ran ${report.identity.title} through PreYT Creator Intelligence:\n\n• Score: ${liveScorecard?.overallScore ?? report.scorecard.overallScore}/100 (${report.archetype.name})\n• Top gap: ${report.bottlenecks[0]?.title || report.shareCard.headlineWeakness}\n• #1 opportunity: ${report.shareCard.topOpportunity}\n\nFull public report card: ${reportUrl}`
+    : ""
+
+  const outreachDmText = report
+    ? `Hey! I put together a free public YouTube Report Card for ${report.identity.title} (${report.identity.handle}) using PreYT — broke down your Channel DNA, comparable competitors, and top 3 bottlenecks.\n\nBiggest quick win I spotted: ${report.shareCard.topOpportunity}\n\nHere's the full report: ${reportUrl}\n\nHope it's useful!`
+    : ""
 
   const handleCopyLink = () => {
     if (!reportUrl) return
@@ -310,7 +323,8 @@ export function CreatorIntelligenceClient({
 
   return (
     <div className="space-y-10">
-      {/* SEARCH HERO */}
+      {/* SEARCH HERO (hidden on /report/@handle outreach view once report is active/loading) */}
+      {(!outreachMode || (!report && !loading)) && (
       <section className="rounded-3xl border border-neutral-200 bg-white p-6 sm:p-10 shadow-xs space-y-6">
         <div className="max-w-3xl mx-auto text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-[11px] font-mono font-bold uppercase tracking-wider">
@@ -380,6 +394,7 @@ export function CreatorIntelligenceClient({
           </div>
         )}
       </section>
+      )}
 
       {/* REAL STREAMING PROGRESS VIEW */}
       {loading && (
@@ -551,7 +566,15 @@ export function CreatorIntelligenceClient({
                     className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedLink ? "Link Copied" : "Copy Link"}</span>
+                    <span>{copiedLink ? "Link Copied" : "Copy /report Link"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOutreachOpen((v) => !v)}
+                    className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>{outreachOpen ? "Hide X Outreach" : "Copy X Outreach"}</span>
                   </button>
                 </div>
 
@@ -564,6 +587,55 @@ export function CreatorIntelligenceClient({
                   <span>Refresh Live Data</span>
                 </button>
               </div>
+
+              {/* One-Click X Outreach Reply & DM Builder */}
+              {outreachOpen && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                  <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                        Public X Reply Copy
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(outreachReplyText).catch(() => {})
+                          setCopiedOutreach("reply")
+                          window.setTimeout(() => setCopiedOutreach(null), 1600)
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-white text-neutral-950 text-[10px] font-bold cursor-pointer"
+                      >
+                        {copiedOutreach === "reply" ? "Copied!" : "Copy Reply"}
+                      </button>
+                    </div>
+                    <pre className="text-[11px] text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
+                      {outreachReplyText}
+                    </pre>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-300">
+                        Direct Message (DM) Copy
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(outreachDmText).catch(() => {})
+                          setCopiedOutreach("dm")
+                          window.setTimeout(() => setCopiedOutreach(null), 1600)
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-white text-neutral-950 text-[10px] font-bold cursor-pointer"
+                      >
+                        {copiedOutreach === "dm" ? "Copied!" : "Copy DM"}
+                      </button>
+                    </div>
+                    <pre className="text-[11px] text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
+                      {outreachDmText}
+                    </pre>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 
@@ -1395,6 +1467,27 @@ export function CreatorIntelligenceClient({
               <ArrowRight className="w-4 h-4" />
             </Link>
           </section>
+
+          {/* Subtle Sticky Conversion Bar (only on standalone /report/@handle outreach view) */}
+          {outreachMode && (
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-3xl rounded-2xl bg-neutral-950/95 backdrop-blur-md border border-white/15 shadow-2xl px-4 py-3 flex items-center justify-between gap-3 text-white">
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-red-400 font-bold truncate">
+                  {report.identity.handle} · {liveScorecard.overallScore}/100
+                </p>
+                <p className="text-xs font-semibold truncate">
+                  Fix &ldquo;{report.bottlenecks[0]?.title || report.shareCard.headlineWeakness}&rdquo; before your next upload
+                </p>
+              </div>
+              <Link
+                href={`/signup?ref=report_${encodeURIComponent(report.slug)}`}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 shrink-0"
+              >
+                <span>Fix in PreYT Free</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </div>

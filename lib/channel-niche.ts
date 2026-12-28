@@ -86,11 +86,10 @@ export function detectChannelNiche(
   const validTitles = videoTitles.filter(
     (t) => t && !/^(private video|deleted video)$/i.test(t.trim())
   )
-  const haystack = `${channel?.title || ""} ${channel?.handle || ""} ${
-    channel?.description || ""
-  } ${validTitles.slice(0, 12).join(" ")}`.toLowerCase()
+  const titleText = `${channel?.title || ""} ${channel?.handle || ""} ${validTitles.slice(0, 14).join(" ")}`.toLowerCase()
+  const descText = `${channel?.description || ""}`.toLowerCase()
 
-  if (haystack.trim().length > 0) {
+  if ((titleText + descText).trim().length > 0) {
     const rules: Array<{ niche: string; pattern: RegExp }> = [
       {
         niche: "AI & Productivity",
@@ -126,7 +125,7 @@ export function detectChannelNiche(
       },
       {
         niche: "Technology",
-        pattern: /\b(iphone|macbook|laptop|smartphone|gpu|hardware|gadget|tech review|unboxing|coding|programming|software|developer|linux|android|javascript|python)\b/i,
+        pattern: /\b(iphone|macbook|laptop|smartphone|gpu|hardware|gadget|tech review|unboxing|code|coding|programming|software|developer|developers|devops|docker|kubernetes|linux|android|javascript|typescript|react|nextjs|nodejs|python|rust|golang|compiler|api|database|sql|git|github|css|html|framework|web dev|open source|cli|terminal|fireship)\b/i,
       },
       {
         niche: "Faceless Documentary",
@@ -149,11 +148,16 @@ export function detectChannelNiche(
     let bestNiche = ""
     let bestScore = 0
     for (const rule of rules) {
-      const globalRe = new RegExp(rule.pattern.source, rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`)
-      const matches = haystack.match(globalRe)
-      const count = matches ? matches.length : 0
-      if (count > bestScore) {
-        bestScore = count
+      const globalRe = new RegExp(
+        rule.pattern.source,
+        rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`
+      )
+      // Weight title/handle hits 3x higher than description boilerplate
+      const titleHits = (titleText.match(globalRe) || []).length
+      const descHits = (descText.match(globalRe) || []).length
+      const score = titleHits * 3 + descHits
+      if (score > bestScore) {
+        bestScore = score
         bestNiche = rule.niche
       }
     }
