@@ -212,16 +212,17 @@ export function CreatorIntelligenceClient({
     setCurrentStep(1)
     setStepLabel(ANALYSIS_STEPS[0])
 
+    let gotComplete = false
     try {
       const res = await fetch("/api/creator-intelligence/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input: query, refresh }),
+        body: JSON.stringify({ input: query, refresh, stream: true }),
       })
 
       if (!res.ok || !res.body) {
         const json = await res.json().catch(() => null)
-        setErrorMsg(json?.error || "Could not start channel analysis.")
+        setErrorMsg(json?.error || `Analysis request failed (HTTP ${res.status}).`)
         setLoading(false)
         return
       }
@@ -246,6 +247,7 @@ export function CreatorIntelligenceClient({
               setCurrentStep(Number(evt.step || 1))
               setStepLabel(String(evt.label || "Analyzing..."))
             } else if (evt.type === "complete" && evt.report) {
+              gotComplete = true
               setReport(evt.report as CreatorIntelligenceReport)
               setActiveTab("overview")
               if (evt.staleWarning) setStatusNote(evt.staleWarning)
@@ -258,6 +260,7 @@ export function CreatorIntelligenceClient({
                 )
               }
             } else if (evt.type === "error") {
+              gotComplete = true
               setErrorMsg(String(evt.error || "Analysis failed."))
             }
           } catch (parseErr) {
@@ -265,8 +268,49 @@ export function CreatorIntelligenceClient({
           }
         }
       }
-    } catch {
-      setErrorMsg("Network error running channel intelligence. Please retry.")
+
+      if (!gotComplete && buffer.trim()) {
+        try {
+          const evt = JSON.parse(buffer.trim())
+          if (evt.type === "complete" && evt.report) {
+            gotComplete = true
+            setReport(evt.report as CreatorIntelligenceReport)
+            setActiveTab("overview")
+          }
+        } catch {}
+      }
+
+      if (!gotComplete) {
+        throw new Error("Stream ended before completion")
+      }
+    } catch (streamErr) {
+      if (gotComplete) return
+      console.warn("[creator-intelligence] Streaming failed, retrying via JSON:", (streamErr as Error)?.message)
+      // Automatic non-streaming JSON fallback for browsers/proxies that drop chunked streams
+      try {
+        setCurrentStep(5)
+        setStepLabel("Finalizing report...")
+        const fallbackRes = await fetch("/api/creator-intelligence/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ input: query, refresh, stream: false }),
+        })
+        const json = await fallbackRes.json().catch(() => null)
+        if (!fallbackRes.ok || !json?.report) {
+          setErrorMsg(json?.error || `Could not complete analysis (HTTP ${fallbackRes.status}).`)
+          return
+        }
+        setReport(json.report as CreatorIntelligenceReport)
+        setActiveTab("overview")
+        if (typeof window !== "undefined") {
+          const shortHandle = String(json.report.identity?.handle || json.report.slug)
+          window.history.replaceState(null, "", `/report/${encodeURIComponent(shortHandle)}`)
+        }
+      } catch (fallbackErr) {
+        setErrorMsg(
+          `Connection interrupted (${(fallbackErr as Error)?.message || "network error"}). Please retry.`
+        )
+      }
     } finally {
       setLoading(false)
     }

@@ -44,6 +44,7 @@ export const maxDuration = 60
 const requestSchema = z.object({
   input: z.string().trim().min(2, "Enter a YouTube channel handle, username, or URL.").max(240),
   refresh: z.boolean().optional().default(false),
+  stream: z.boolean().optional().default(true),
 })
 
 interface AiSynthesisPayload {
@@ -586,102 +587,82 @@ async function runFullAnalysis(
       .map((g) => `- ${g.topic} (${g.verdict}): ${g.evidence}`)
       .join("\n") || "(No clear topic overlaps found)"
 
-  const prompt = `You are a blunt, world-class YouTube strategist generating a personalized Creator Intelligence Report Card for "${title}" (${handle}).
+  const corePrompt = `You are a blunt YouTube strategist diagnosing "${title}" (${handle}).
+RULES: NEVER invent numbers/CTR/revenue. Cite ONLY real titles & numbers below. No AI slop ("Complete Guide", "Ultimate Guide", "in 2026", "for Beginners"). Keep EVERY string concise (<= 16 words).
 
-CRITICAL INTEGRITY RULES:
-1. NEVER invent view counts, CTR, retention, or revenue numbers. Only cite the exact numbers provided below.
-2. NEVER write generic fluff ("make better thumbnails", "post consistently", "use a strong hook", "Complete Guide", "Ultimate Guide", "in 2026", "for Beginners").
-3. Every insight, bottleneck, and competitive comparison must reference ACTUAL titles, topics, or exact numbers from the data below.
-4. Clearly distinguish correlation from causation.
-5. Suggested video titles MUST be <= 52 characters, specific, human-sounding, and original (do NOT copy competitors verbatim).
-6. Thumbnail text MUST be 2-4 bold words that complement (never duplicate) the title.
-7. REQUIRED ARRAY COUNTS: return EXACTLY 5 items in "opportunities", EXACTLY 3 items in "bottlenecks", and 3 items in "why_competitors_outperform" (never return only 1 item).
+DATA:
+- Niche: ${primaryNiche} | Age: ${age.label} | Subs: ${subscriberCount.toLocaleString()} | Views: ${totalViews.toLocaleString()}
+- Uploads: ${videos.length} (${longShare}% long, ${shortShare}% Shorts) | Typical: ${formatDuration(typicalDurationSec)} | Cadence: ${cadence.uploadsPerMonth}/mo
+- Median Views: ${medViews.toLocaleString()} | Avg: ${avgViews.toLocaleString()} | V/S: ${round(scorecard.metrics.viewsPerSubRatio * 100, 1)}% | Eng: ${scorecard.metrics.avgEngagementRate}% (${scorecard.metrics.avgCommentsPer1kViews} comments/1K)
+- Momentum: ${momentum.trendDirection}${momentum.momentumPct !== null ? ` (${momentum.momentumPct}%)` : ""} | Archetype: ${archetype.name} | Score: ${scorecard.overallScore}/100
+- Strongest: ${strongestDim.label} (${strongestDim.score}) | Weakest: ${weakestDim.label} (${weakestDim.score}) | Titles: ${scorecard.metrics.mobileSafePct}% <=52c, avg ${scorecard.metrics.avgTitleLength}c
 
-OBSERVED CHANNEL DATA:
-- Name: ${title} (${handle}) | Age: ${age.label} | Primary Niche: ${primaryNiche}
-- Subscribers: ${subscriberCount.toLocaleString()} | Total Views: ${totalViews.toLocaleString()} | Total Videos: ${totalVideos}
-- Uploads Analyzed: ${videos.length} (${longShare}% long-form, ${shortShare}% Shorts)
-- Typical Video Length: ${formatDuration(typicalDurationSec)} | Cadence: ${cadence.uploadsPerMonth} uploads/mo
-- Median Views: ${medViews.toLocaleString()} | Avg Views: ${avgViews.toLocaleString()} | Views/Subs: ${round(scorecard.metrics.viewsPerSubRatio * 100, 1)}%
-- Engagement: ${scorecard.metrics.avgEngagementRate}% | Likes/1K: ${scorecard.metrics.avgLikesPer1kViews} | Comments/1K: ${scorecard.metrics.avgCommentsPer1kViews}
-- Momentum: ${momentum.trendDirection}${momentum.momentumPct !== null ? ` (${momentum.momentumPct}% vs older uploads)` : ""}
-- Creator Archetype: ${archetype.name}
-- Overall Score: ${scorecard.overallScore}/100 (${scorecard.grade})
-- Strongest Dimension: ${strongestDim.label} (${strongestDim.score}/100)
-- Weakest Dimension: ${weakestDim.label} (${weakestDim.score}/100)
-- Title Stats: ${scorecard.metrics.mobileSafePct}% mobile-safe (<=52c), avg ${scorecard.metrics.avgTitleLength}c
-
-BREAKOUT VIDEOS:
+BREAKOUTS:
 ${breakoutSummary || "(none)"}
 
-UNDERPERFORMING VIDEOS:
+UNDERPERFORMERS:
 ${underSummary || "(none)"}
 
-COMPARABLE COMPETITORS (normalized per subscriber):
-${compSummary}
-
-TOPIC-CLUSTER COMPARISONS:
-${gapSummary}
-
-Return ONLY valid JSON matching this exact structure:
+Return ONLY valid JSON:
 {
   "secondary_niches": ["niche 1", "niche 2"],
   "channel_dna": {
     "dominant_themes": ["theme 1", "theme 2", "theme 3"],
     "emotional_triggers": ["trigger 1", "trigger 2", "trigger 3"],
     "winning_formats": ["format 1", "format 2"],
-    "winning_title_patterns": ["specific pattern seen in winners", "second pattern"],
-    "winning_thumbnail_patterns": ["recommended visual differentiation based on niche"],
-    "audience_appeal": "1 crisp sentence describing who watches and why.",
-    "content_personality": "1 crisp sentence describing their voice/positioning.",
-    "strongest_publishing_format": "long-form / Shorts / hybrid with brief reason"
+    "winning_title_patterns": ["pattern 1", "pattern 2"],
+    "winning_thumbnail_patterns": ["visual pattern 1", "pattern 2"],
+    "audience_appeal": "1 crisp sentence",
+    "content_personality": "1 crisp sentence",
+    "strongest_publishing_format": "long-form / Shorts / hybrid + reason"
   },
-  "strengths": ["specific data-backed strength 1", "strength 2", "strength 3"],
-  "weaknesses": ["specific data-backed weakness 1", "weakness 2", "weakness 3"],
+  "strengths": ["specific strength 1", "strength 2", "strength 3"],
+  "weaknesses": ["specific weakness 1", "weakness 2", "weakness 3"],
   "priorities": ["priority 1", "priority 2", "priority 3"],
-  "surprise_insight": "1 genuinely surprising, non-obvious pattern noticed in the real numbers (max 22 words).",
-  "why_competitors_outperform": [
-    {
-      "title": "short sharp advantage headline",
-      "evidence": "exact numbers comparing target vs named competitor on similar topic or format",
-      "competitor_name": "actual competitor name",
-      "metric_comparison": "e.g. 42K vs 11K median",
-      "confidence": "high"
-    }
-  ],
-  "competitor_winning_strategies": ["strategy 1 citing real peer", "strategy 2", "strategy 3"],
-  "how_to_beat_competitors": ["differentiated action 1", "action 2", "action 3", "action 4"],
-  "positioning_summary": "1 sharp sentence on where this creator sits vs peers (good for share card).",
-  "breakout_reasons": [{ "videoId": "exact videoId", "reasons": ["possible correlation reason 1", "reason 2"] }],
-  "underperform_reasons": [{ "videoId": "exact videoId", "reasons": ["possible weakness 1", "weakness 2"] }],
-  "opportunities": [
-    {
-      "title": "original mobile-safe title <= 52 chars",
-      "thumbnail_concept": "specific visual composition (respect bottom-right 24x26% duration zone)",
-      "thumb_text": "2-4 BOLD WORDS",
-      "opening_hook": "exact speakable 10-15 second opening script",
-      "recommended_format": "e.g. 12-min experiment / breakdown",
-      "why_it_fits": "1 crisp sentence tying to channel winners",
-      "evidence": "1 sentence citing real breakout/gap signal",
-      "opportunity_score": 84
-    }
-  ],
+  "surprise_insight": "1 surprising non-obvious pattern from the numbers (<= 18 words)",
   "bottlenecks": [
-    {
-      "title": "bottleneck name",
-      "severity": "critical",
-      "evidence": "exact observed evidence from data",
-      "why_it_matters": "1 sentence on impact",
-      "solution": "concrete specific fix"
-    }
+    { "title": "name", "severity": "critical", "evidence": "exact data", "why_it_matters": "impact", "solution": "fix" },
+    { "title": "name", "severity": "high", "evidence": "exact data", "why_it_matters": "impact", "solution": "fix" },
+    { "title": "name", "severity": "medium", "evidence": "exact data", "why_it_matters": "impact", "solution": "fix" }
+  ],
+  "breakout_reasons": [{ "videoId": "exact id", "reasons": ["correlation reason"] }],
+  "underperform_reasons": [{ "videoId": "exact id", "reasons": ["weakness reason"] }]
+}`
+
+  const growthPrompt = `You are a blunt YouTube competitive strategist advising "${title}" (${handle}) in ${primaryNiche}.
+RULES: NEVER invent numbers. Reference real peers & gaps below. Titles MUST be <= 52 chars, original, sharp. Thumb text 2-4 bold words NOT duplicating title. Keep strings concise (<= 16 words).
+
+TARGET: ${formatCompact(subscriberCount)} subs | Median ${formatCompact(medViews)} views (${round(scorecard.metrics.viewsPerSubRatio * 100, 1)}% V/S) | ${cadence.uploadsPerMonth}/mo | ${longShare}% long-form.
+PEERS (normalized/sub):
+${compSummary}
+
+TOPIC GAPS:
+${gapSummary}
+
+Return ONLY valid JSON:
+{
+  "why_competitors_outperform": [
+    { "title": "sharp advantage", "evidence": "target vs peer numbers", "competitor_name": "name", "metric_comparison": "e.g. 42K vs 11K", "confidence": "high" },
+    { "title": "advantage 2", "evidence": "evidence", "competitor_name": "name", "metric_comparison": "numbers", "confidence": "medium" },
+    { "title": "advantage 3", "evidence": "evidence", "competitor_name": "name", "metric_comparison": "numbers", "confidence": "medium" }
+  ],
+  "competitor_winning_strategies": ["strategy 1", "strategy 2", "strategy 3"],
+  "how_to_beat_competitors": ["action 1", "action 2", "action 3", "action 4"],
+  "positioning_summary": "1 sharp sentence on position vs peers",
+  "opportunities": [
+    { "title": "<=52c original title", "thumbnail_concept": "visual respecting bottom-right 24x26%", "thumb_text": "2-4 WORDS", "opening_hook": "10s spoken hook", "recommended_format": "format", "why_it_fits": "fit", "evidence": "gap signal", "opportunity_score": 86 },
+    { "title": "<=52c", "thumbnail_concept": "visual", "thumb_text": "2-4 WORDS", "opening_hook": "hook", "recommended_format": "format", "why_it_fits": "fit", "evidence": "signal", "opportunity_score": 82 },
+    { "title": "<=52c", "thumbnail_concept": "visual", "thumb_text": "2-4 WORDS", "opening_hook": "hook", "recommended_format": "format", "why_it_fits": "fit", "evidence": "signal", "opportunity_score": 79 },
+    { "title": "<=52c", "thumbnail_concept": "visual", "thumb_text": "2-4 WORDS", "opening_hook": "hook", "recommended_format": "format", "why_it_fits": "fit", "evidence": "signal", "opportunity_score": 76 },
+    { "title": "<=52c", "thumbnail_concept": "visual", "thumb_text": "2-4 WORDS", "opening_hook": "hook", "recommended_format": "format", "why_it_fits": "fit", "evidence": "signal", "opportunity_score": 74 }
   ],
   "action_plan": {
-    "recommended_cadence": "realistic upload frequency grounded in current cadence",
+    "recommended_cadence": "realistic cadence",
     "weeks": [
-      { "week": 1, "theme": "Packaging & Topic Strategy", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] },
-      { "week": 2, "theme": "Content Format Experiments", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] },
-      { "week": 3, "theme": "Competitor Gap Exploitation", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] },
-      { "week": 4, "theme": "Performance Review & Iteration", "goal": "1 sentence", "tasks": ["task 1", "task 2"], "experiments": ["exp 1"], "kpis": ["metric 1"] }
+      { "week": 1, "theme": "Packaging & Topic Strategy", "goal": "1 line", "tasks": ["task 1", "task 2"], "experiments": ["exp"], "kpis": ["kpi"] },
+      { "week": 2, "theme": "Content Format Experiments", "goal": "1 line", "tasks": ["task 1", "task 2"], "experiments": ["exp"], "kpis": ["kpi"] },
+      { "week": 3, "theme": "Competitor Gap Exploitation", "goal": "1 line", "tasks": ["task 1", "task 2"], "experiments": ["exp"], "kpis": ["kpi"] },
+      { "week": 4, "theme": "Performance Review & Iteration", "goal": "1 line", "tasks": ["task 1", "task 2"], "experiments": ["exp"], "kpis": ["kpi"] }
     ]
   },
   "share_card": {
@@ -693,17 +674,30 @@ Return ONLY valid JSON matching this exact structure:
   }
 }`
 
-  const ai = await callGeminiJson<AiSynthesisPayload>({
-    prompt: `${prompt}\n\nIMPORTANT: Keep every string concise (<= 16 words) so the full JSON finishes rapidly and validly.`,
-    temperature: 0.4,
-    timeoutMs: 32000,
-    perAttemptTimeoutMs: 22000,
-  })
-  if (!ai.ok) {
-    console.warn("[creator-intelligence] AI synthesis fallback:", ai.reason, ai.error)
-  }
+  const [coreRes, growthRes] = await Promise.all([
+    callGeminiJson<AiSynthesisPayload>({
+      prompt: corePrompt,
+      temperature: 0.35,
+      timeoutMs: 18000,
+      perAttemptTimeoutMs: 12000,
+    }),
+    callGeminiJson<AiSynthesisPayload>({
+      prompt: growthPrompt,
+      temperature: 0.45,
+      timeoutMs: 18000,
+      perAttemptTimeoutMs: 12000,
+    }),
+  ])
 
-  const aiData = ai.ok ? ai.data : null
+  const aiOk = coreRes.ok || growthRes.ok
+  const aiErrorReason = !coreRes.ok ? coreRes.reason : !growthRes.ok ? growthRes.reason : null
+  if (!coreRes.ok) console.warn("[creator-intelligence] core AI fallback:", coreRes.reason, coreRes.error)
+  if (!growthRes.ok) console.warn("[creator-intelligence] growth AI fallback:", growthRes.reason, growthRes.error)
+
+  const aiData: AiSynthesisPayload | null = aiOk
+    ? { ...(coreRes.ok ? coreRes.data : {}), ...(growthRes.ok ? growthRes.data : {}) }
+    : null
+  const ai = { ok: aiOk, reason: aiErrorReason }
   const breakoutReasonMap = new Map<string, string[]>()
   for (const item of aiData?.breakout_reasons || []) {
     if (item?.videoId && Array.isArray(item.reasons)) {
@@ -1086,9 +1080,37 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const { input, refresh } = parsed.data
+  const { input, refresh, stream: wantStream } = parsed.data
   const parsedId = parseChannelIdentifier(input)
   const cacheSlug = normalizeReportSlug(parsedId.value || input)
+
+  // Optional non-streaming JSON mode (bulletproof fallback for strict proxies / VPNs)
+  if (!wantStream) {
+    if (!refresh) {
+      const cached = getPublicCreatorReport(cacheSlug, false)
+      if (cached) {
+        return NextResponse.json({ type: "complete", report: cached, fromCache: true })
+      }
+    }
+    try {
+      const report = await runFullAnalysis(input, () => {})
+      return NextResponse.json({ type: "complete", report, fromCache: false })
+    } catch (err: any) {
+      const msg = String(err?.message || "Failed to analyze channel.")
+      const isNotFound = msg.startsWith("NOT_FOUND:")
+      const isQuota = /quota/i.test(msg)
+      return NextResponse.json(
+        {
+          error: isNotFound
+            ? msg.replace("NOT_FOUND:", "").trim()
+            : isQuota
+            ? "YouTube API quota limit reached temporarily. Please try again shortly."
+            : "Could not complete channel analysis right now. Please retry.",
+        },
+        { status: isNotFound ? 404 : isQuota ? 429 : 500 }
+      )
+    }
+  }
 
   // Fast cache check (24h fresh public reports protect YouTube quota!)
   if (!refresh) {
@@ -1125,28 +1147,44 @@ export async function POST(req: NextRequest) {
   const encoder = new TextEncoder()
   const stream = new ReadableStream({
     async start(controller) {
+      let closed = false
+      let lastStep = 1
+      let lastLabel = "Analyzing channel identity..."
+
       const send = (payload: Record<string, unknown>) => {
+        if (closed) return
         try {
           controller.enqueue(encoder.encode(JSON.stringify(payload) + "\n"))
         } catch {}
       }
 
+      // Send keepalive progress heartbeat every 2.5s so proxies/browsers never close idle connections
+      const heartbeat = setInterval(() => {
+        send({ type: "progress", step: lastStep, totalSteps: 7, label: lastLabel, keepalive: true })
+      }, 2500)
+
       try {
         const existingFlight = getInFlightAnalysis(cacheSlug)
         let report: CreatorIntelligenceReport
         if (existingFlight && !refresh) {
-          send({ type: "progress", step: 4, totalSteps: 7, label: "Joining in-progress analysis..." })
+          lastStep = 4
+          lastLabel = "Joining in-progress analysis..."
+          send({ type: "progress", step: lastStep, totalSteps: 7, label: lastLabel })
           report = await existingFlight
         } else {
           const promise = runFullAnalysis(input, (step, label) => {
+            lastStep = step
+            lastLabel = label
             send({ type: "progress", step, totalSteps: 7, label })
           })
           setInFlightAnalysis(cacheSlug, promise)
           report = await promise
         }
 
+        clearInterval(heartbeat)
         send({ type: "complete", report, fromCache: false })
       } catch (err: any) {
+        clearInterval(heartbeat)
         const msg = String(err?.message || "Failed to analyze channel.")
         const isNotFound = msg.startsWith("NOT_FOUND:")
         const isQuota = /quota/i.test(msg)
@@ -1155,6 +1193,7 @@ export async function POST(req: NextRequest) {
           const stale = getPublicCreatorReport(cacheSlug, true)
           if (stale) {
             send({ type: "complete", report: stale, fromCache: true, staleWarning: "Served recent cached report due to API quota limits." })
+            closed = true
             controller.close()
             return
           }
@@ -1169,7 +1208,11 @@ export async function POST(req: NextRequest) {
             : "Could not complete channel analysis right now. Please double-check the handle and retry.",
         })
       } finally {
-        controller.close()
+        clearInterval(heartbeat)
+        closed = true
+        try {
+          controller.close()
+        } catch {}
       }
     },
   })
@@ -1177,7 +1220,8 @@ export async function POST(req: NextRequest) {
   return new NextResponse(stream, {
     headers: {
       "Content-Type": "application/x-ndjson; charset=utf-8",
-      "Cache-Control": "no-store, max-age=0",
+      "Cache-Control": "no-cache, no-store, no-transform, max-age=0",
+      "Connection": "keep-alive",
       "X-Accel-Buffering": "no",
     },
   })
