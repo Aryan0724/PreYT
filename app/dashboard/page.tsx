@@ -40,6 +40,10 @@ import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-p
 import { AngleInsightDrawer, type CompetitorInsightTarget } from "@/components/dashboard/angle-insight-drawer"
 import { OutlierTeardownModal, type OutlierTeardownTarget } from "@/components/dashboard/outlier-teardown-modal"
 import { RescueQueueCard } from "@/components/dashboard/rescue-queue-card"
+import {
+  ChannelCalibrationCard,
+  type ChannelCalibrationPayload,
+} from "@/components/dashboard/channel-calibration-card"
 import { CREATOR_NICHE_OPTIONS, detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
 import {
   getSavedAngles,
@@ -132,7 +136,17 @@ function DashboardOverviewContent() {
   const [activeAngleTarget, setActiveAngleTarget] = useState<CompetitorInsightTarget | null>(null)
   const [activeOutlierTarget, setActiveOutlierTarget] = useState<OutlierTeardownTarget | null>(null)
   const [savedAngles, setSavedAngles] = useState<SavedAngleItem[]>([])
+  const [calibration, setCalibration] = useState<ChannelCalibrationPayload | null>(null)
   const lastSyncRef = useRef<number>(0)
+
+  const userChannelContext = channel
+    ? {
+        title: channel.title,
+        medianViews: calibration?.calibration?.baseline?.medianViews,
+        winningPattern: calibration?.calibration?.dna?.winningPattern,
+        subscriberCount: channel.subscriberCount,
+      }
+    : undefined
 
   const angleScopeId = session?.user?.id || channel?.id || "guest"
 
@@ -520,242 +534,81 @@ function DashboardOverviewContent() {
         })}
       </section>
 
-      {/* ─── 3. MIDDLE ROW: RECENT AUDITS ACTIVITY + CHANNEL CALIBRATION ─── */}
+      {/* ─── 3. PRIMARY: REAL GEMINI CHANNEL CALIBRATION (8 cols) + COMPACT RECENT AUDITS (4 cols) ─── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left 7 Cols: Recent Packaging Audits */}
-        <div className="lg:col-span-7 rounded-2xl border border-[#EAEFF4] bg-white p-5 space-y-4">
-          <div className="flex items-center justify-between">
+        <ChannelCalibrationCard
+          channel={channel}
+          niche={nicheName}
+          onConnectChannel={openChannelConnect}
+          onCalibrated={setCalibration}
+        />
+
+        {/* Compact 4-Col Secondary Card: Recent Packaging Audits */}
+        <div className="lg:col-span-4 rounded-2xl border border-[#EAEFF4] bg-white p-5 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Activity className="w-4 h-4 text-blue-600" />
-                <span>Recent Packaging Audits</span>
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-slate-500" />
+                <span>Recent Audits</span>
               </h2>
-              <p className="text-xs text-slate-500">
-                Pre-upload title, thumbnail safe-zone &amp; contrast scores from your studio.
-              </p>
+              <p className="text-[11px] text-slate-500">Draft checks from Studio</p>
             </div>
             <Link
               href={recentAudits.length > 0 ? "/dashboard/history" : "/dashboard/analyze"}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1 shrink-0"
             >
-              <span>{recentAudits.length > 0 ? "All History" : "New Audit"}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              <span>{recentAudits.length > 0 ? "History" : "New"}</span>
+              <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
           {recentAudits.length > 0 ? (
             <div className="divide-y divide-slate-100 rounded-xl border border-[#EAEFF4] overflow-hidden">
-              {recentAudits.slice(0, 4).map((item, idx) => {
+              {recentAudits.slice(0, 3).map((item, idx) => {
                 const isPass = item.score >= 75
                 return (
-                  <div
+                  <Link
                     key={item.id || idx}
-                    className="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                    href={`/dashboard/analysis/${item.id}`}
+                    className="p-2.5 flex items-center justify-between gap-2.5 hover:bg-slate-50 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-mono font-bold text-xs ${
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-mono font-bold text-xs ${
                           isPass
                             ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : "bg-amber-50 text-amber-700 border border-amber-200"
                         }`}
                       >
                         {item.score}
-                      </div>
+                      </span>
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
-                          {item.title || `Packaging Audit #${item.id.slice(0, 8)}`}
+                        <p className="text-xs font-semibold text-slate-900 truncate">
+                          {item.title || `Audit #${item.id.slice(0, 6)}`}
                         </p>
-                        <p className="text-[11px] text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
-                          <Clock className="w-3 h-3" />
-                          <span>
-                            {new Date(item.timestamp).toLocaleDateString(undefined, {
-                              month: "short",
-                              day: "numeric",
-                            })}
-                          </span>
-                          <span>·</span>
-                          <span className={isPass ? "text-emerald-600 font-semibold" : "text-amber-600 font-semibold"}>
-                            {isPass ? "Ready to Publish" : "Needs Fix"}
-                          </span>
+                        <p className="text-[10px] text-slate-400 font-mono">
+                          {new Date(item.timestamp).toLocaleDateString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                          })}
                         </p>
                       </div>
                     </div>
-                    <Link
-                      href={`/dashboard/analysis/${item.id}`}
-                      className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1 shrink-0"
-                    >
-                      <span>Inspect</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  </Link>
                 )
               })}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-6 text-center space-y-3">
-              <p className="text-sm font-semibold text-slate-900">
-                No pre-upload drafts tested yet
-              </p>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Drop in your next thumbnail + draft title to inspect mobile cutoff boundaries, dark-mode contrast, and 14:20 timestamp overlap in seconds.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <Link
-                  href="/dashboard/analyze"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Start Packaging Audit</span>
-                </Link>
-                <Link
-                  href="/dashboard/analyze?tab=compare"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
-                >
-                  <span>A/B Split Test</span>
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right 5 Cols: Connected Channel Snapshot */}
-        <div className="lg:col-span-5 rounded-2xl border border-[#EAEFF4] bg-white p-5 flex flex-col justify-between gap-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Tv className="w-4 h-4 text-blue-600" />
-                <span>Channel Calibration</span>
-              </h2>
-              <p className="text-xs text-slate-500">
-                {channel
-                  ? lastSyncedAt
-                    ? `Synced at ${lastSyncedAt}`
-                    : "Synced channel telemetry"
-                  : "Sync your channel for tailored baselines"}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {channel && (
-                <button
-                  type="button"
-                  onClick={() => resolveChannelNicheAndLoad(channel, session, true)}
-                  disabled={syncingChannel}
-                  title="Refresh latest channel stats and newly uploaded videos"
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-3 h-3 ${syncingChannel ? "animate-spin" : ""}`} />
-                  <span>{syncingChannel ? "Syncing" : "Refresh"}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={openChannelConnect}
-                className="px-2.5 py-1 rounded-lg border border-slate-200 bg-[#F8FAFC] hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer"
-              >
-                {channel ? "Switch" : "Connect"}
-              </button>
-            </div>
-          </div>
-
-          {channel ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-[#F8FAFC] border border-[#EAEFF4]">
-                <SafeAvatar
-                  src={channel.avatarUrl}
-                  alt={channel.title}
-                  width={44}
-                  height={44}
-                  className="w-11 h-11 rounded-full object-cover border border-white shrink-0"
-                  fallbackClassName="w-11 h-11 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0"
-                  fallbackText={channel.title}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-slate-900 truncate">{channel.title}</p>
-                  <p className="text-xs text-slate-500 font-mono truncate">{channel.handle}</p>
-                </div>
-                <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="text-[10px] text-slate-500 uppercase font-semibold">Subs</p>
-                  <p className="text-sm font-bold text-slate-900 tabular-nums">
-                    {formatCompact(channel.subscriberCount)}
-                  </p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="text-[10px] text-slate-500 uppercase font-semibold">Videos</p>
-                  <p className="text-sm font-bold text-slate-900 tabular-nums">
-                    {formatCompact(channel.videoCount)}
-                  </p>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="text-[10px] text-slate-500 uppercase font-semibold">Total Views</p>
-                  <p className="text-sm font-bold text-slate-900 tabular-nums">
-                    {formatCompact(channel.totalViews)}
-                  </p>
-                </div>
-              </div>
-
-              {recentChannelVideos.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Latest Uploads
-                  </p>
-                  <div className="space-y-1.5">
-                    {recentChannelVideos.map((v) => (
-                      <a
-                        key={v.videoId}
-                        href={v.youtubeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2.5 p-2 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/40 transition-colors"
-                      >
-                        <img
-                          src={v.thumbnailUrl}
-                          alt={v.title}
-                          referrerPolicy="no-referrer"
-                          className="w-14 h-8 rounded-md object-cover bg-slate-100 shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-slate-900 truncate">{v.title}</p>
-                          <p className="text-[10px] text-slate-500">
-                            {v.viewCountFormatted} views · {v.relativeTime}
-                          </p>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-
+            <div className="rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-4 text-center space-y-2">
+              <p className="text-xs font-semibold text-slate-700">No drafts audited yet</p>
               <Link
-                href="/dashboard/channel"
-                className="w-full py-2 rounded-xl border border-slate-200 hover:border-blue-300 bg-white hover:bg-blue-50/50 text-xs font-semibold text-slate-700 hover:text-blue-700 flex items-center justify-center gap-1.5 transition-colors"
+                href="/dashboard/analyze"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold"
               >
-                <span>Open Full Channel DNA &amp; Peers</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <Plus className="w-3 h-3" />
+                <span>Audit a Draft</span>
               </Link>
-            </div>
-          ) : (
-            <div className="flex-1 flex flex-col justify-between gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-[#EAEFF4]">
-              <div className="space-y-1.5">
-                <p className="text-xs font-bold text-slate-900">
-                  Calibrate your channel in 2 seconds
-                </p>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Enter any <code className="bg-white px-1 rounded border border-slate-200">@handle</code> or use official Read-Only Google access so PreYT adapts scores to your real baseline views.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={openChannelConnect}
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
-              >
-                <Youtube className="w-4 h-4 fill-red-500 text-red-500" />
-                <span>Connect YouTube Channel</span>
-              </button>
             </div>
           )}
         </div>
@@ -1094,8 +947,11 @@ function DashboardOverviewContent() {
         </div>
       </section>
 
-      {/* ─── 4a. BACK-CATALOG RESCUE QUEUE ─── */}
-      <RescueQueueCard channel={channel} />
+      {/* ─── 4a. BACK-CATALOG RESCUE QUEUE (Real Gemini Diagnosis) ─── */}
+      <RescueQueueCard
+        items={calibration?.calibration?.rescueQueue || []}
+        aiPowered={Boolean(calibration?.aiPowered)}
+      />
 
       {/* ─── 4b. SAVED ANGLES SWIPE FILE ─── */}
       {savedAngles.length > 0 && (
@@ -1183,15 +1039,17 @@ function DashboardOverviewContent() {
         compact
       />
 
-      {/* Interactive Competitor Insight Drawer & Outlier Teardown Studio */}
+      {/* Interactive Competitor Insight Drawer & Outlier Teardown Studio (Real Gemini) */}
       <AngleInsightDrawer
         target={activeAngleTarget}
         niche={nicheName}
+        userChannelContext={userChannelContext}
         onClose={() => setActiveAngleTarget(null)}
       />
       <OutlierTeardownModal
         outlier={activeOutlierTarget}
         niche={nicheName}
+        userChannelContext={userChannelContext}
         peerOutliers={outliers.map((o) => ({
           ...o,
           video_views: Number(o.video_views ?? o.views ?? 0) || undefined,

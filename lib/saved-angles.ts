@@ -47,7 +47,9 @@ function writeLocal(next: SavedAngleItem[], scopeId?: string) {
   try {
     localStorage.setItem(storageKey(scopeId), JSON.stringify(next))
     window.dispatchEvent(new CustomEvent(SAVED_ANGLES_EVENT, { detail: next }))
-  } catch {}
+  } catch (err) {
+    console.warn("[SavedAngles] Server sync fallback:", err instanceof Error ? err.message : err)
+  }
 }
 
 export async function syncSavedAnglesFromServer(scopeId?: string): Promise<SavedAngleItem[]> {
@@ -71,7 +73,9 @@ export async function syncSavedAnglesFromServer(scopeId?: string): Promise<Saved
       writeLocal(merged, scopeId)
       return merged
     }
-  } catch {}
+  } catch (err) {
+    console.warn("[SavedAngles] Server sync fallback:", err instanceof Error ? err.message : err)
+  }
   return getSavedAngles(scopeId)
 }
 

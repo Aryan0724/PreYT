@@ -64,6 +64,12 @@ interface OutlierTeardownModalProps {
   outlier: OutlierTeardownTarget | null
   niche: string
   peerOutliers?: OutlierTeardownTarget[]
+  userChannelContext?: {
+    title?: string
+    medianViews?: number
+    winningPattern?: string
+    subscriberCount?: number | string
+  }
   onClose: () => void
 }
 
@@ -78,6 +84,7 @@ export function OutlierTeardownModal({
   outlier,
   niche,
   peerOutliers = [],
+  userChannelContext,
   onClose,
 }: OutlierTeardownModalProps) {
   const [draftTitle, setDraftTitle] = useState("")
@@ -94,6 +101,17 @@ export function OutlierTeardownModal({
   const [liveCount, setLiveCount] = useState<number | null>(null)
   const [xrayData, setXrayData] = useState<any | null>(null)
   const [loadingXray, setLoadingXray] = useState(false)
+  const [aiDiagnosis, setAiDiagnosis] = useState<{
+    headlineVerdict: string
+    whyItWorkedOrFailed: string
+    copyThis: string
+    skipThis: string
+    thumbTitleSynergy: string
+    weakSpots: string[]
+    angles: RemixedAngle[]
+  } | null>(null)
+  const [loadingAi, setLoadingAi] = useState(false)
+  const [aiError, setAiError] = useState<string | null>(null)
 
   const session = useMemo(() => (typeof window !== "undefined" ? getStoredSession() : null), [outlier])
   const connectedChannel = useMemo(
@@ -109,13 +127,16 @@ export function OutlierTeardownModal({
   const watchUrl = outlier?.youtube_url || (outlier?.video_id ? `https://www.youtube.com/watch?v=${outlier.video_id}` : undefined)
 
   const variations: RemixedAngle[] = useMemo(() => {
+    if (aiDiagnosis?.angles && aiDiagnosis.angles.length > 0) {
+      return aiDiagnosis.angles
+    }
     if (!outlier) return []
     return generateRemixedAngles({
       sourceTitle: outlier.title,
       niche,
       channelName: connectedChannel?.title,
     })
-  }, [outlier, niche, connectedChannel?.title])
+  }, [aiDiagnosis, outlier, niche, connectedChannel?.title])
 
   useEffect(() => {
     if (!outlier) return
@@ -200,6 +221,67 @@ export function OutlierTeardownModal({
         if (!cancelled) setLoadingFeed(false)
       })
 
+    return () => {
+      cancelled = true
+    }
+  }, [outlier?.video_id, outlier?.title, niche])
+
+  // Load REAL Gemini outlier diagnosis + 3 original channel-calibrated angles
+  useEffect(() => {
+    if (!outlier) {
+      setAiDiagnosis(null)
+      setAiError(null)
+      return
+    }
+    let cancelled = false
+    setLoadingAi(true)
+    setAiError(null)
+    setAiDiagnosis(null)
+    fetch("/api/creator/diagnose-angle", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+      body: JSON.stringify({
+        mode: "outlier",
+        sourceTitle: outlier.title,
+        sourceChannel: channelName,
+        videoId: outlier.video_id,
+        outlierRatio: multiplier || undefined,
+        views: views || undefined,
+        niche,
+        userChannel:
+          userChannelContext?.title || connectedChannel?.title
+            ? {
+                title: userChannelContext?.title || connectedChannel?.title,
+                medianViews: userChannelContext?.medianViews,
+                winningPattern: userChannelContext?.winningPattern,
+                subscriberCount:
+                  userChannelContext?.subscriberCount ?? connectedChannel?.subscriberCount,
+              }
+            : undefined,
+      }),
+    })
+      .then((res) => res.json().then((j) => ({ ok: res.ok, j })))
+      .then(({ ok, j }) => {
+        if (cancelled) return
+        if (!ok || !j?.diagnosis) {
+          setAiError(j?.error || "Gemini diagnosis unavailable right now.")
+          return
+        }
+        setAiDiagnosis(j.diagnosis)
+        const firstAi = j.diagnosis.angles?.[0]
+        if (firstAi) {
+          setDraftTitle(firstAi.title)
+          setDraftThumbText(firstAi.thumbText)
+          setDraftHook(firstAi.hook10s)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAiError("Network error running Gemini diagnosis.")
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingAi(false)
+      })
     return () => {
       cancelled = true
     }
@@ -310,7 +392,7 @@ export function OutlierTeardownModal({
       channel: connectedChannel?.title || "Your Channel",
       views: connectedChannel?.subscriberCount ? "New upload" : "Your test draft",
       timeAgo: "Just now",
-      duration: "11:42",
+      duration: "DRAFT",
       thumbnail: thumbUrl,
       isUserDraft: true,
     },
@@ -320,7 +402,7 @@ export function OutlierTeardownModal({
       channel: channelName,
       views: views > 0 ? `${formatCompact(views)} views` : "Outlier",
       timeAgo: multiplier > 0 ? `${multiplier.toFixed(1)}× avg` : "Trending",
-      duration: "14:08",
+      duration: xrayData?.durationFormatted || "—",
       thumbnail: thumbUrl,
       isOutlierRef: true,
     },
@@ -404,6 +486,36 @@ export function OutlierTeardownModal({
             </div>
           )}
 
+          {/* REAL Gemini Diagnosis Summary */}
+          {loadingAi ? (
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 flex items-center gap-2.5 text-xs font-semibold text-blue-900">
+              <Loader2 className="w-4 h-4 animate-spin text-blue-600 shrink-0" />
+              <span>Running real Gemini diagnosis on this outlier + viewer comments for {connectedChannel?.title || "your channel"}…</span>
+            </div>
+          ) : aiError ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+              Gemini diagnosis note: {aiError}
+            </div>
+          ) : aiDiagnosis ? (
+            <div className="rounded-2xl border border-blue-200 bg-white p-4 space-y-2.5">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <span className="text-xs font-bold text-slate-900">{aiDiagnosis.headlineVerdict}</span>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed">{aiDiagnosis.whyItWorkedOrFailed}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200/80">
+                  <strong className="text-emerald-800 uppercase text-[10px] block mb-0.5">Copy This Mechanism</strong>
+                  <span className="text-slate-800">{aiDiagnosis.copyThis}</span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/80">
+                  <strong className="text-amber-800 uppercase text-[10px] block mb-0.5">Skip / Beat This</strong>
+                  <span className="text-slate-800">{aiDiagnosis.skipThis}</span>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
           {/* Section 1: Side-by-Side Outlier Forensics vs Your Remix Sandbox */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* LEFT: Original Outlier Forensics */}
@@ -437,7 +549,7 @@ export function OutlierTeardownModal({
                     title="YouTube duration badge zone (~24% x 26%) — keep faces and text out"
                   >
                     <span className="text-[8px] font-mono font-bold text-white bg-black/80 px-1.5 py-0.5 rounded">
-                      14:08
+                      {xrayData?.durationFormatted || "TIMER"}
                     </span>
                   </div>
                 )}
@@ -607,7 +719,7 @@ export function OutlierTeardownModal({
                     </span>
                   </div>
                   <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-[9px] font-bold">
-                    11:42
+                    DRAFT
                   </span>
                 </div>
               </div>
