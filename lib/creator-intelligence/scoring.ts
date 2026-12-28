@@ -19,6 +19,7 @@ export const STOP_WORDS = new Set([
   "wrong", "right", "good", "bad", "best", "worst", "real", "true", "actually", "thing", "things",
   "time", "people", "need", "never", "always", "every", "really", "going", "still", "used", "using",
   "stopped", "stop", "start", "started", "finally", "already", "again", "back", "now", "way", "ways",
+  "explained", "explains", "explain", "guide", "tutorial", "review", "update", "report", "news",
   "2023", "2024", "2025", "2026", "2027",
 ])
 

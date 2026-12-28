@@ -1221,7 +1221,6 @@ export async function POST(req: NextRequest) {
     headers: {
       "Content-Type": "application/x-ndjson; charset=utf-8",
       "Cache-Control": "no-cache, no-store, no-transform, max-age=0",
-      "Connection": "keep-alive",
       "X-Accel-Buffering": "no",
     },
   })

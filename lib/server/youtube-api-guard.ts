@@ -117,6 +117,7 @@ export async function fetchProtectedYouTubeApi<T = any>(
     try {
       attempt++
       const fetchInit: RequestInit & { next?: { revalidate: number } } = {
+        signal: AbortSignal.timeout(8000),
         headers: {
           "Accept": "application/json",
           "User-Agent": "PreYT-Decision-Studio/6.0 (+https://preyt.integralgroups.in/legal/youtube-api-compliance)"
