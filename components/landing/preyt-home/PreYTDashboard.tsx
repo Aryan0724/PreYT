@@ -828,7 +828,7 @@ export function PreYTDashboard({
               onClick={() => (tourActive ? pauseTourForUser() : replayGuidedTour())}
             >
               <span className="tour-live-dot" />
-              {tourActive ? "Live Demo Tour" : "Replay Tour"}
+              {tourActive ? "Interactive Preview" : "Restart Preview"}
             </button>
             <button
               type="button"
@@ -1190,7 +1190,16 @@ export function PreYTDashboard({
                     className="dash-select"
                     aria-label="Select sample video"
                     value={sampleIndex}
-                    onChange={(e) => selectSample(Number(e.target.value))}
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      pauseTourForUser();
+                    }}
+                    onFocus={() => pauseTourForUser()}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => {
+                      pauseTourForUser();
+                      selectSample(Number(e.target.value));
+                    }}
                   >
                     {auditSamples.map((s, idx) => (
                       <option key={s.id} value={idx}>

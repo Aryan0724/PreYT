@@ -21,6 +21,7 @@ import {
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import { getAuthHeaders } from "@/lib/api/auth"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -88,7 +89,13 @@ export default function NicheIntelligencePage() {
     setError(null)
 
     try {
-      const res = await fetch(`/api/creator/outlier?niche=${encodeURIComponent(q)}&limit=10`)
+      const res = await fetch(
+        `/api/creator/outlier?niche=${encodeURIComponent(q)}&limit=10&passive=1`,
+        {
+          credentials: "include",
+          headers: getAuthHeaders(),
+        }
+      )
       const json = await res.json()
       if (!res.ok || json.error) {
         setError(json.error || "Failed to fetch niche data")
@@ -322,7 +329,7 @@ export default function NicheIntelligencePage() {
                         {o.thumbnail_url ? (
                           <img
                             src={o.thumbnail_url}
-                            alt=""
+                            alt={o.title || "Outlier video thumbnail"}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
                           />

@@ -2015,7 +2015,7 @@ export default function AdminTelemetryPage() {
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
                         {t.avatarUrl ? (
-                          <img src={t.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover border border-neutral-200" />
+                          <img src={t.avatarUrl} alt={t.creatorName || "Creator avatar"} className="w-10 h-10 rounded-full object-cover border border-neutral-200" />
                         ) : (
                           <div className="w-10 h-10 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs">
                             {(t.creatorName || "C").slice(0, 2).toUpperCase()}
@@ -3164,7 +3164,7 @@ export default function AdminTelemetryPage() {
                           {u.connected_channel ? (
                             <div className="flex items-center gap-2.5">
                               {u.connected_channel.avatar ? (
-                                <img src={u.connected_channel.avatar} alt="" className="w-7 h-7 rounded-full object-cover border" />
+                                <img src={u.connected_channel.avatar} alt={u.connected_channel.name || "Connected channel avatar"} className="w-7 h-7 rounded-full object-cover border" />
                               ) : (
                                 <div className="w-7 h-7 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-[10px]">YT</div>
                               )}
@@ -3364,7 +3364,7 @@ https://preyt.integralgroups.in`)}`}
               <div className="flex items-center gap-4">
                 <img
                   src={inspectResult.channel.avatarUrl}
-                  alt=""
+                  alt={inspectResult.channel.title || "Inspected channel avatar"}
                   className="w-16 h-16 rounded-full object-cover border-2 border-red-500 shadow-xs"
                 />
                 <div>
@@ -3382,7 +3382,7 @@ https://preyt.integralgroups.in`)}`}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {inspectResult.channel.recentVideos.slice(0, 4).map((v: any, i: number) => (
                       <div key={i} className="p-2.5 rounded-lg border border-neutral-200 bg-neutral-50 flex gap-2.5">
-                        <img src={v.thumbnailUrl} alt="" className="w-24 aspect-video object-cover rounded shrink-0" />
+                        <img src={v.thumbnailUrl} alt={v.title || "Video thumbnail"} className="w-24 aspect-video object-cover rounded shrink-0" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-neutral-900 line-clamp-2">{v.title}</p>
                           <p className="text-[10px] font-mono text-neutral-400 mt-1">{v.publishedAt?.split("T")[0]}</p>
@@ -3438,7 +3438,7 @@ https://preyt.integralgroups.in`)}`}
                 <Card key={o.video_id} className="bg-white border-neutral-200 overflow-hidden shadow-2xs flex flex-col justify-between">
                   <div>
                     <div className="aspect-video relative bg-neutral-100">
-                      <img src={o.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                      <img src={o.thumbnail_url} alt={o.title || "Outlier video thumbnail"} className="w-full h-full object-cover" />
                       <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-red-600 text-white font-mono text-[10px] font-bold">
                         {Number(o.outlier_ratio).toFixed(1)}x Viral
                       </div>

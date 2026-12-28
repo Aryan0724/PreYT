@@ -564,8 +564,33 @@ export function FreeTestModal({
                     <div style={{ fontSize: "10.5px", opacity: 0.65 }}>/ 100</div>
                   </div>
                 </div>
-                <div style={{ fontSize: "12.5px", color: result.mobileSafe ? "#86efac" : "#fca5a5" }}>
+                  <div style={{ fontSize: "12.5px", color: result.mobileSafe ? "#86efac" : "#fca5a5" }}>
                   {result.headlineVerdict} · {result.chars}/{MOBILE_CUTOFF} chars
+                </div>
+                <div
+                  style={{
+                    borderTop: "1px solid rgba(255,255,255,0.12)",
+                    paddingTop: "10px",
+                    display: "grid",
+                    gap: "5px",
+                    fontSize: "12px",
+                    color: "#e4e4e7",
+                  }}
+                >
+                  <div style={{ fontSize: "10px", opacity: 0.65, fontWeight: 700, textTransform: "uppercase" }}>
+                    Quick Fixes (Free)
+                  </div>
+                  <div>
+                    {result.mobileSafe
+                      ? "✓ Title fits inside the 50-char mobile feed without cutting off."
+                      : `✗ Trim ${result.chars - MOBILE_CUTOFF} chars so the core hook stays visible on phones.`}
+                  </div>
+                  <div>
+                    • Keep faces and bold text out of the bottom-right timer zone (~24% × 26%).
+                  </div>
+                  <div>
+                    • Limit thumbnail text to 2–4 bold words that spark a question (don&apos;t repeat the title).
+                  </div>
                 </div>
               </div>
             ) : (
@@ -585,7 +610,7 @@ export function FreeTestModal({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={result.avatarUrl}
-                      alt=""
+                      alt={`${result.title} channel avatar`}
                       style={{ width: "40px", height: "40px", borderRadius: "999px", objectFit: "cover" }}
                     />
                   )}
@@ -635,12 +660,12 @@ export function FreeTestModal({
               }}
             >
               <h3 id="free-test-modal-title" style={{ fontSize: "17px" }}>
-                Sign up free to unlock full results &amp; save
+                Save this check &amp; run full AI diagnosis
               </h3>
               <p className="auth-subcopy" style={{ margin: "6px 0 12px", fontSize: "12.5px" }}>
                 {result.kind === "video"
-                  ? `We found ${result.hiddenFixCount} pre-upload improvements and title rewrites. Free account includes ${FREE.accountCreditsPerMonth} credits/month.`
-                  : `Unlock video-by-video packaging fixes, outlier benchmarks, and ${FREE.accountCreditsPerMonth} free monthly credits.`}
+                  ? `Get ${result.hiddenFixCount} tailored Gemini rewrites, live feed simulation, and save history with ${FREE.accountCreditsPerMonth} free credits/month.`
+                  : `Connect your channel for real baseline math, Gemini DNA, and ${FREE.accountCreditsPerMonth} free monthly credits.`}
               </p>
 
               {inAppName && (

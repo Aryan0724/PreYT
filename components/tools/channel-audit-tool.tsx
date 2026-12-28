@@ -118,7 +118,7 @@ export function ChannelAuditTool() {
             <div className="flex items-center gap-3">
               {channel.avatarUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={channel.avatarUrl} alt="" className="w-12 h-12 rounded-full object-cover border" />
+                <img src={channel.avatarUrl} alt={`${channel.title} channel avatar`} className="w-12 h-12 rounded-full object-cover border" />
               )}
               <div>
                 <h3 className="text-base font-bold text-neutral-950">{channel.title || channel.name}</h3>
