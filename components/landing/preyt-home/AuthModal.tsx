@@ -4,13 +4,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLogo } from "./BlackHole";
 import { Icon } from "./Icons";
 import { FREE } from "@/lib/plans";
-import { getUtm, track } from "@/lib/analytics";
+import { getUtm } from "@/lib/analytics";
+import { trackFunnelEvent } from "@/lib/analytics/events";
+import { storeSession, type AuthSession } from "@/lib/api/auth";
 import { chromeIntentUrl } from "@/lib/inapp";
 import { useInAppBrowser } from "@/components/auth/inapp-browser-banner";
+// Self-contained copy of the auth modal styles so the modal is styled on every page
+// that opens it (including pages that do not load the landing CSS bundle, e.g. /start).
+import "./styles/auth-modal.css";
 
-export type AuthModalTrigger = "cta" | "save_report" | "limit" | "nav";
+export type AuthModalTrigger = "cta" | "save_report" | "limit" | "nav" | "title_checker";
 
 const DASHBOARD_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "";
+
+function safeRedirectPath(value: string | undefined): string {
+  const raw = value || "/dashboard";
+  return raw.startsWith("/") &&
+    !raw.startsWith("//") &&
+    !raw.includes("://") &&
+    !/^\/[\\]/.test(raw)
+    ? raw
+    : "/dashboard";
+}
 
 export async function triggerDirectGoogleLogin(redirectPath = "/dashboard") {
   try {
@@ -55,11 +70,17 @@ export function AuthModal({
   open,
   onClose,
   trigger = "cta",
+  redirectPath,
+  context,
 }: {
   open: boolean;
   onClose: () => void;
   onOpenPreviewDashboard?: () => void;
   trigger?: AuthModalTrigger;
+  /** Where to send the creator after a successful sign-in. Must be a same-site relative path. Defaults to /dashboard. */
+  redirectPath?: string;
+  /** Optional surface label attached to funnel events (e.g. "title_checker:blog_inline"). */
+  context?: string;
 }) {
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [email, setEmail] = useState("");
@@ -72,22 +93,25 @@ export function AuthModal({
   const completedAuthRef = useRef(false);
 
   const { app: inAppName, android } = useInAppBrowser();
+  const destination = safeRedirectPath(redirectPath);
+  const contextProp = context ? { context } : {};
 
   useEffect(() => {
     if (!open) return;
     completedAuthRef.current = false;
-    track("signup_modal_open", { trigger });
-  }, [open, trigger]);
+    trackFunnelEvent("signup_modal_open", { trigger, ...contextProp });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, trigger, context]);
 
   const handleDismiss = useCallback(() => {
     if (!completedAuthRef.current) {
-      track("signup_modal_dismiss", { trigger });
+      trackFunnelEvent("signup_modal_dismiss", { trigger, ...(context ? { context } : {}) });
       try {
         sessionStorage.setItem("modal_dismissed", "1");
       } catch {}
     }
     onClose();
-  }, [onClose, trigger]);
+  }, [onClose, trigger, context]);
 
   useEffect(() => {
     if (!open) return;
@@ -104,11 +128,11 @@ export function AuthModal({
     setGoogleLoading(true);
     setErrorMsg(null);
     setStatusMsg(null);
-    track("signup_start", { method: "google" });
-    const redirected = await triggerDirectGoogleLogin("/dashboard");
+    trackFunnelEvent("signup_start", { method: "google", trigger, ...contextProp });
+    const redirected = await triggerDirectGoogleLogin(destination);
     if (!redirected) {
       setGoogleLoading(false);
-      window.location.href = `${DASHBOARD_BASE_URL}/login?redirect=/dashboard`;
+      window.location.href = `${DASHBOARD_BASE_URL}/login?redirect=${encodeURIComponent(destination)}`;
     }
   }
 
@@ -124,7 +148,7 @@ export function AuthModal({
     setLoading(true);
     try {
       if (!otpSent) {
-        track("signup_start", { method: "email" });
+        trackFunnelEvent("signup_start", { method: "email", trigger, ...contextProp });
         const res = await fetch("/api/auth/otp/send", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -132,6 +156,7 @@ export function AuthModal({
         });
         const data = (await res.json()) as { message?: string; error?: string };
         if (!res.ok) throw new Error(data.error || "Could not send verification code.");
+        trackFunnelEvent("otp_sent", { method: "email", trigger, ...contextProp });
         setOtpSent(true);
         setStatusMsg(data.message || "6-digit verification code sent to your inbox.");
       } else {
@@ -142,16 +167,36 @@ export function AuthModal({
         });
         const data = (await res.json()) as {
           error?: string;
-          user?: { isNew?: boolean };
+          access_token?: string;
+          refresh_token?: string;
+          user?: AuthSession["user"] & { isNew?: boolean };
+          workspace?: AuthSession["workspace"];
         };
         if (!res.ok) throw new Error(data.error || "Invalid verification code.");
         completedAuthRef.current = true;
-        if (mode === "signup" && data.user?.isNew !== false) {
-          track("sign_up", { method: "email", ...getUtm() });
-        } else {
-          track("login_success", { method: "email" });
+        // Persist the session locally too so tool pages and onboarding recognise the
+        // signed-in creator immediately after the redirect (the auth cookie is httpOnly).
+        if (data.access_token && data.user && data.workspace) {
+          storeSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || "",
+            user: data.user,
+            workspace: data.workspace,
+          });
         }
-        window.location.href = `${DASHBOARD_BASE_URL}/dashboard`;
+        trackFunnelEvent("otp_verified", { method: "email", trigger, ...contextProp });
+        trackFunnelEvent("authentication_completed", {
+          method: "email_otp",
+          trigger,
+          ...contextProp,
+        });
+        if (mode === "signup" && data.user?.isNew !== false) {
+          trackFunnelEvent("sign_up", { method: "email", trigger, ...contextProp, ...getUtm() });
+          trackFunnelEvent("signup_completed", { method: "email", trigger, ...contextProp });
+        } else {
+          trackFunnelEvent("login_success", { method: "email", trigger, ...contextProp });
+        }
+        window.location.href = destination;
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Authentication service unavailable.";

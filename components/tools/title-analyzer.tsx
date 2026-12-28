@@ -39,10 +39,11 @@ export function TitleAnalyzer() {
   const [title, setTitle] = useState<string>(SAMPLE_TITLES[0])
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
 
-  const handleAnalyzeTitle = (overrideTitle?: string) => {
+  const handleAnalyzeTitle = (overrideTitle?: string, options?: { skipLimit?: boolean }) => {
     const candidate = (overrideTitle ?? draftTitle).trim()
     if (!candidate) return
-    if (!consumeUse()) return
+    // Sample titles are demos, so they do not spend one of the 3 anonymous checks.
+    if (!options?.skipLimit && !consumeUse()) return
     if (overrideTitle !== undefined) setDraftTitle(overrideTitle)
     setTitle(candidate)
   }
@@ -136,7 +137,7 @@ export function TitleAnalyzer() {
               key={idx}
               type="button"
               disabled={isLocked}
-              onClick={() => handleAnalyzeTitle(t)}
+              onClick={() => handleAnalyzeTitle(t, { skipLimit: true })}
               className="text-[11px] font-semibold px-3 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-all shrink-0 max-w-xs truncate disabled:opacity-45 cursor-pointer"
             >
               {t}

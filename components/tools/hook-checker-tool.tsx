@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { AlertTriangle, CheckCircle2, Clock, ShieldCheck } from "lucide-react"
 import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 const STOP_WORDS = new Set([
   "the", "and", "for", "that", "this", "with", "from", "your", "what", "when",
@@ -67,7 +67,7 @@ export function HookCheckerTool() {
     const res = evaluateHook(t, s)
     recordCompletedRun()
     setChecked({ ...res, isSample: false })
-    track("tool_result_view", { tool: "hook_checker" })
+    trackFunnelEvent("tool_result_view", { tool: "hook_checker" })
   }
 
   const runSample = () => {

@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
-import { track, trackOnce } from "@/lib/analytics";
+import { usePathname } from "next/navigation";
+import { AuthModal } from "@/components/landing/preyt-home/AuthModal";
+import { trackFunnelEvent, trackFunnelOnce } from "@/lib/analytics/events";
+import { useSignedIn } from "@/lib/tools/usage-limit";
 
 export const MOBILE_CUTOFF = 50;
 
@@ -43,15 +46,22 @@ export default function TitleChecker({
   initialTitle?: string;
 }) {
   const [title, setTitle] = useState(initialTitle);
+  const [authOpen, setAuthOpen] = useState(false);
+  const isSignedIn = useSignedIn();
+  const pathname = usePathname() || "/";
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const r = analyze(title);
   const trimmed = title.trim();
+  // On dedicated tool pages, sign-in returns to the tool so the creator keeps testing.
+  // On blog/comparison pages it continues into the activation onboarding flow.
+  const isToolPage = pathname.startsWith("/youtube-") || pathname.startsWith("/tools/");
+  const authRedirect = isToolPage ? pathname : "/onboarding";
 
   useEffect(() => {
     clearTimeout(timer.current);
     if (trimmed.length >= 10) {
       timer.current = setTimeout(() => {
-        trackOnce("tool_use", "tool_use", {
+        trackFunnelOnce(`tool_use:title_checker:${source}`, "tool_use", {
           tool: "title_checker",
           chars: trimmed.length,
           source,
@@ -64,6 +74,7 @@ export default function TitleChecker({
   const isOver = r.len > MOBILE_CUTOFF;
 
   return (
+    <>
     <div
       style={{
         width: "100%",
@@ -167,7 +178,7 @@ export default function TitleChecker({
         >
           <Link
             href={`/tools/packaging-audit?title=${encodeURIComponent(trimmed)}`}
-            onClick={() => track("cta_click", { location: source, label: "check_thumbnail" })}
+            onClick={() => trackFunnelEvent("cta_click", { location: source, label: "check_thumbnail" })}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -184,11 +195,33 @@ export default function TitleChecker({
             Check my thumbnail too →
           </Link>
 
-          {onSaveReport ? (
+          {isSignedIn ? (
+            <Link
+              href="/dashboard"
+              onClick={() =>
+                trackFunnelEvent("cta_click", { location: source, label: "open_dashboard" })
+              }
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "10px",
+                background: "#ffffff",
+                border: "1px solid #d1d5db",
+                color: "#111827",
+                padding: "10px 16px",
+                fontSize: "13.5px",
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              Open dashboard →
+            </Link>
+          ) : onSaveReport ? (
             <button
               type="button"
               onClick={() => {
-                track("cta_click", { location: source, label: "save_report" });
+                trackFunnelEvent("cta_click", { location: source, label: "save_report" });
                 onSaveReport();
               }}
               style={{
@@ -203,25 +236,45 @@ export default function TitleChecker({
                 cursor: "pointer",
               }}
             >
-              Create a free account to save results
+              Create a free account
             </button>
           ) : (
-            <Link
-              href="/login"
-              onClick={() => track("cta_click", { location: source, label: "save_report" })}
+            <button
+              type="button"
+              onClick={() => {
+                trackFunnelEvent("cta_click", { location: source, label: "create_free_account" });
+                setAuthOpen(true);
+              }}
+              aria-haspopup="dialog"
               style={{
-                color: "#374151",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "10px",
+                background: "#ffffff",
+                border: "1px solid #d1d5db",
+                color: "#111827",
+                padding: "10px 16px",
                 fontSize: "13.5px",
-                fontWeight: 500,
-                textDecoration: "underline",
-                textUnderlineOffset: "3px",
+                fontWeight: 600,
+                cursor: "pointer",
               }}
             >
-              Create a free account to save results
-            </Link>
+              Create free account
+            </button>
           )}
         </div>
       )}
     </div>
+    {authOpen && (
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        trigger="title_checker"
+        redirectPath={authRedirect}
+        context={`title_checker:${source}`}
+      />
+    )}
+    </>
   );
 }

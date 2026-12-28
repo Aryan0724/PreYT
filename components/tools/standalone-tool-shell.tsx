@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import "@/components/landing/preyt-home/styles/landing-base.css"
 import "@/components/landing/preyt-home/styles/sections.css"
@@ -12,7 +12,7 @@ import { Header } from "@/components/landing/preyt-home/Header"
 import { Footer } from "@/components/landing/preyt-home/Footer"
 import { BlackHole } from "@/components/landing/preyt-home/BlackHole"
 import { AuthModal, type AuthModalTrigger } from "@/components/landing/preyt-home/AuthModal"
-import { OPEN_AUTH_MODAL_EVENT } from "@/lib/tools/usage-limit"
+import { OPEN_AUTH_MODAL_EVENT, useSignedIn } from "@/lib/tools/usage-limit"
 import { FREE } from "@/lib/plans"
 
 interface StandaloneToolShellProps {
@@ -35,6 +35,8 @@ export function StandaloneToolShell({
   children,
 }: StandaloneToolShellProps) {
   const router = useRouter()
+  const pathname = usePathname() || "/"
+  const isSignedIn = useSignedIn()
   const [authOpen, setAuthOpen] = useState(false)
   const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("nav")
 
@@ -65,6 +67,10 @@ export function StandaloneToolShell({
   }
 
   function handleOpenAuth(trigger: AuthModalTrigger = "nav") {
+    if (isSignedIn) {
+      router.push("/dashboard")
+      return
+    }
     setAuthTrigger(trigger)
     setAuthOpen(true)
   }
@@ -157,6 +163,8 @@ export function StandaloneToolShell({
           open={authOpen}
           onClose={() => setAuthOpen(false)}
           trigger={authTrigger}
+          redirectPath={pathname}
+          context={`tool:${pathname}`}
         />
       </div>
     </div>

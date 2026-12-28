@@ -102,3 +102,21 @@ export function trackFunnelEvent(
     console.log(`[Telemetry] ${event}`, payload)
   }
 }
+
+/**
+ * Funnel event that fires at most once per browser session for a given key.
+ * Mirrors trackOnce() in lib/analytics but also reaches PostHog.
+ */
+export function trackFunnelOnce(
+  key: string,
+  event: FunnelEvent,
+  properties: Record<string, string | number | boolean | undefined> = {}
+): void {
+  if (typeof window === "undefined") return
+  try {
+    const storageKey = `tfe:${key}`
+    if (sessionStorage.getItem(storageKey)) return
+    sessionStorage.setItem(storageKey, "1")
+  } catch {}
+  trackFunnelEvent(event, properties)
+}

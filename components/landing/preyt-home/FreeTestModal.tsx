@@ -5,7 +5,8 @@ import { BrandLogo } from "./BlackHole";
 import { GoogleIcon, triggerDirectGoogleLogin } from "./AuthModal";
 import { Icon } from "./Icons";
 import { FREE } from "@/lib/plans";
-import { getUtm, track } from "@/lib/analytics";
+import { getUtm } from "@/lib/analytics";
+import { trackFunnelEvent } from "@/lib/analytics/events";
 import { chromeIntentUrl } from "@/lib/inapp";
 import { useInAppBrowser } from "@/components/auth/inapp-browser-banner";
 
@@ -160,7 +161,7 @@ export function FreeTestModal({
 
   const handleClose = useCallback(() => {
     if (result) {
-      track("signup_modal_dismiss", { trigger: "free_test_result" });
+      trackFunnelEvent("signup_modal_dismiss", { trigger: "free_test_result" });
     }
     onClose();
   }, [onClose, result]);
@@ -194,9 +195,9 @@ export function FreeTestModal({
     try {
       const evaluated = await runVideoEvaluation(clean, thumbUrl);
       setResult(evaluated);
-      track("tool_use", { tool: "hero_free_video_test", chars: clean.length });
-      track("tool_result_view", { tool: "hero_free_video_test" });
-      track("signup_modal_open", { trigger: "video_result" });
+      trackFunnelEvent("tool_use", { tool: "hero_free_video_test", chars: clean.length });
+      trackFunnelEvent("tool_result_view", { tool: "hero_free_video_test" });
+      trackFunnelEvent("signup_modal_open", { trigger: "video_result" });
     } finally {
       setRunning(false);
     }
@@ -250,9 +251,9 @@ export function FreeTestModal({
         truncatedRecentTitles: truncated,
       });
 
-      track("tool_use", { tool: "hero_free_channel_test", chars: clean.length });
-      track("tool_result_view", { tool: "hero_free_channel_test" });
-      track("signup_modal_open", { trigger: "channel_result" });
+      trackFunnelEvent("tool_use", { tool: "hero_free_channel_test", chars: clean.length });
+      trackFunnelEvent("tool_result_view", { tool: "hero_free_channel_test" });
+      trackFunnelEvent("signup_modal_open", { trigger: "channel_result" });
     } catch (err) {
       setTestError(err instanceof Error ? err.message : "Could not look up that channel.");
     } finally {
@@ -263,7 +264,7 @@ export function FreeTestModal({
   async function handleGoogleSignup() {
     setGoogleLoading(true);
     setAuthError(null);
-    track("signup_start", { method: "google", source: "free_test_result" });
+    trackFunnelEvent("signup_start", { method: "google", source: "free_test_result" });
     const nextPath =
       result?.kind === "video"
         ? `/dashboard/analyze?title=${encodeURIComponent(result.title)}`
@@ -287,7 +288,7 @@ export function FreeTestModal({
     setAuthLoading(true);
     try {
       if (!otpSent) {
-        track("signup_start", { method: "email", source: "free_test_result" });
+        trackFunnelEvent("signup_start", { method: "email", source: "free_test_result" });
         const res = await fetch("/api/auth/otp/send", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -306,9 +307,9 @@ export function FreeTestModal({
         const data = (await res.json()) as { error?: string; user?: { isNew?: boolean } };
         if (!res.ok) throw new Error(data.error || "Invalid verification code.");
         if (data.user?.isNew !== false) {
-          track("sign_up", { method: "email", ...getUtm() });
+          trackFunnelEvent("sign_up", { method: "email", ...getUtm() });
         } else {
-          track("login_success", { method: "email" });
+          trackFunnelEvent("login_success", { method: "email" });
         }
         const nextPath =
           result?.kind === "video"

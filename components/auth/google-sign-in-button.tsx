@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import { Loader2, Info } from "lucide-react"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 interface GoogleSignInButtonProps {
   label?: string
@@ -23,7 +23,7 @@ export function GoogleSignInButton({
   const handleGoogleClick = async () => {
     setLoading(true)
     setUnavailable(false)
-    track("signup_start", { method: "google" })
+    trackFunnelEvent("signup_start", { method: "google", redirect })
     try {
       const res = await fetch(`/api/auth/google/url?scope=login&redirect=${encodeURIComponent(redirect)}`)
       const data = await res.json()

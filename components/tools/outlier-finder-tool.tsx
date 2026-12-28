@@ -5,7 +5,7 @@ import { Flame, Loader2, Search } from "lucide-react"
 import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
 import { SAMPLE_THUMBNAIL_DATA_URI } from "@/lib/tools/sample-thumb"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 interface OutlierCardItem {
   video_id: string
@@ -56,7 +56,7 @@ export function OutlierFinderTool() {
         recordCompletedRun()
         setIsSample(false)
         setItems(rows)
-        track("tool_result_view", { tool: "outlier_finder" })
+        trackFunnelEvent("tool_result_view", { tool: "outlier_finder" })
       }
     } catch {}
     finally {

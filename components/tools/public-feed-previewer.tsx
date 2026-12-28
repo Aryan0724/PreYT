@@ -14,7 +14,7 @@ import {
 import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
 import { SAMPLE_THUMBNAIL_DATA_URI } from "@/lib/tools/sample-thumb"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 const SAMPLE_TITLE = "How to Fix Your YouTube Title Before Hitting Upload"
 const SAMPLE_CHANNEL = "Sample Channel"
@@ -47,7 +47,7 @@ export function PublicFeedPreviewer() {
     setIsSample(false)
     setHasResult(true)
     recordCompletedRun()
-    track("tool_result_view", { tool: "feed_preview" })
+    trackFunnelEvent("tool_result_view", { tool: "feed_preview" })
   }
 
   const handleRunFeedCheck = () => {
@@ -58,7 +58,7 @@ export function PublicFeedPreviewer() {
     setIsSample(false)
     setHasResult(true)
     recordCompletedRun()
-    track("tool_result_view", { tool: "feed_preview" })
+    trackFunnelEvent("tool_result_view", { tool: "feed_preview" })
   }
 
   const runSample = () => {

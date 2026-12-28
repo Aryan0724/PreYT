@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Mail, X } from "lucide-react";
 import TitleChecker from "@/components/TitleChecker";
-import { track, trackOnce } from "@/lib/analytics";
+import { trackFunnelEvent, trackFunnelOnce } from "@/lib/analytics/events";
 
 export type BlogCtaPosition = "top" | "inline" | "end" | "sticky";
 
@@ -16,15 +16,18 @@ function resolveEndCta(category: string, slug: string): {
   const s = slug.toLowerCase();
   const c = category.toLowerCase();
 
-  if (
-    s.includes("best-time-to-upload") ||
-    s.includes("who-viewed") ||
-    s.includes("subscribers")
-  ) {
+  if (s.includes("best-time-to-upload") || s.includes("subscribers")) {
     return {
-      sentence: "Once your upload timing is set, check that your title survives a phone screen.",
-      button: "Before you upload, preview your title",
-      href: "/",
+      sentence: "Before you upload, run the title and thumbnail through one pre-upload check.",
+      button: "Check my upload package",
+      href: "/tools/packaging-audit",
+    };
+  }
+  if (s.includes("who-viewed")) {
+    return {
+      sentence: "You can't see who watched, but you can see which packaging earns clicks on a channel.",
+      button: "Audit a channel's packaging",
+      href: "/tools/channel-audit",
     };
   }
   if (c.includes("title") || c.includes("thumbnail") || c.includes("seo")) {
@@ -51,7 +54,7 @@ function resolveEndCta(category: string, slug: string): {
   return {
     sentence: "Preview how your title looks on a phone screen before hitting upload.",
     button: "Before you upload, preview your title",
-    href: "/",
+    href: "/youtube-title-length-checker",
   };
 }
 
@@ -78,7 +81,7 @@ export function BlogCTA({
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          trackOnce(`blog_cta_view:${position}:${slug}`, "blog_cta_view", {
+          trackFunnelOnce(`blog_cta_view:${position}:${slug}`, "blog_cta_view", {
             position,
             slug,
           });
@@ -104,7 +107,7 @@ export function BlogCTA({
       if (docHeight <= 0) return;
       if (window.scrollY / docHeight >= 0.4) {
         setStickyVisible(true);
-        trackOnce(`blog_cta_view:sticky:${slug}`, "blog_cta_view", {
+        trackFunnelOnce(`blog_cta_view:sticky:${slug}`, "blog_cta_view", {
           position: "sticky",
           slug,
         });
@@ -120,7 +123,7 @@ export function BlogCTA({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-center text-xs">
           <Link
             href="/youtube-title-length-checker"
-            onClick={() => track("blog_cta_click", { position: "top", slug })}
+            onClick={() => trackFunnelEvent("blog_cta_click", { position: "top", slug })}
             className="font-medium text-neutral-100 hover:text-white underline-offset-2 hover:underline truncate"
           >
             Free tool: check how your title looks on a phone →
@@ -156,7 +159,7 @@ export function BlogCTA({
       >
         <Link
           href="/youtube-title-length-checker"
-          onClick={() => track("blog_cta_click", { position: "sticky", slug })}
+          onClick={() => trackFunnelEvent("blog_cta_click", { position: "sticky", slug })}
           className="text-xs font-semibold text-white truncate flex-1"
         >
           Free tool: check how your title looks on a phone →
@@ -198,7 +201,7 @@ export function BlogCTA({
         throw new Error(data.error || "Could not send checklist.");
       }
       setCaptureStatus("sent");
-      track("email_capture_submit", { slug });
+      trackFunnelEvent("email_capture_submit", { slug });
     } catch (err) {
       setCaptureStatus("error");
       setCaptureError(err instanceof Error ? err.message : "Could not send right now.");
@@ -213,14 +216,29 @@ export function BlogCTA({
     >
       <div className="space-y-2">
         <p className="text-base sm:text-lg font-bold text-white leading-snug">{endCopy.sentence}</p>
-        <Link
-          href={endCopy.href}
-          onClick={() => track("blog_cta_click", { position: "end", slug })}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e5381b] hover:bg-[#cf2f15] text-white font-bold text-xs uppercase tracking-wider transition-colors"
-        >
-          <span>{endCopy.button}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href={endCopy.href}
+            onClick={() => trackFunnelEvent("blog_cta_click", { position: "end", slug })}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e5381b] hover:bg-[#cf2f15] text-white font-bold text-xs uppercase tracking-wider transition-colors"
+          >
+            <span>{endCopy.button}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <Link
+            href="/login?redirect=%2Fonboarding"
+            onClick={() =>
+              trackFunnelEvent("blog_end_signup_clicked", {
+                post: slug,
+                slug,
+                location: "article_end",
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/20 hover:border-white/50 text-white font-semibold text-xs transition-colors"
+          >
+            <span>Create free account</span>
+          </Link>
+        </div>
       </div>
 
       <div className="pt-4 border-t border-white/10 space-y-2.5">

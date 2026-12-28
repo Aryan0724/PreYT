@@ -44,7 +44,7 @@ import { getPersistedAudits } from "@/lib/api/analysis"
 import { SafeAvatar } from "@/components/ui/safe-avatar"
 import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
 import { ConnectChannelModal } from "@/components/dashboard/connect-channel-modal"
-import { getUtm, trackOnce } from "@/lib/analytics"
+import { trackFunnelOnce } from "@/lib/analytics/events"
 
 function formatNumber(num: number | string | undefined): string {
   if (!num) return "0"
@@ -108,7 +108,10 @@ function DashboardShellInner({
           setConnectedYouTubeChannel(hydrated.user.youtube_channel)
         }
         if (isOAuthReturn) {
-          trackOnce(`login_${hydrated.user.id}`, "login_success", { method: "google" })
+          trackFunnelOnce(`login_${hydrated.user.id}`, "login_success", { method: "google" })
+          trackFunnelOnce(`auth_${hydrated.user.id}`, "authentication_completed", {
+            method: "google_oauth",
+          })
         }
       })
     }

@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useState, useRef, useEffect, useCallback } from "react"
-import Link from "next/link"
 import {
   Upload,
   Sparkles,
@@ -19,7 +18,7 @@ import {
 } from "lucide-react"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
 import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
-import { useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
 
 const SAMPLE_THUMBNAILS = [
   {
@@ -435,12 +434,13 @@ export function ThumbnailAnalyzer() {
               <p className="text-xs text-neutral-400 leading-relaxed">
                 PreYT checks your draft against mobile and desktop feeds, verifies title character cutoffs, and calculates expected click velocity before filming.
               </p>
-              <Link
-                href="/signup"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+              <button
+                type="button"
+                onClick={() => openToolAuthModal("save_report")}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
               >
                 Start Free Audit <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>

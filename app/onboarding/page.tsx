@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { getStoredSession } from "@/lib/api/auth"
+import { getStoredSession, hydrateSessionFromProfile } from "@/lib/api/auth"
 import { ActivationWizard } from "@/components/dashboard/activation-wizard"
 import { PreytBrand } from "@/components/ui/preyt-brand"
+import { trackFunnelOnce } from "@/lib/analytics/events"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
@@ -13,12 +14,32 @@ function OnboardingContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const step = searchParams?.get("step") || undefined
+  const isGoogleReturn = searchParams?.get("auth") === "google"
   const [session, setSession] = useState<any>(null)
 
   useEffect(() => {
     const s = getStoredSession()
-    setSession(s)
-  }, [])
+    if (s) {
+      setSession(s)
+      return
+    }
+    // Google OAuth returns with an httpOnly cookie and ?auth=google.
+    // Hydrate the local session so onboarding and tool pages recognise the account.
+    let cancelled = false
+    hydrateSessionFromProfile().then((hydrated) => {
+      if (cancelled || !hydrated) return
+      setSession(hydrated)
+      if (isGoogleReturn) {
+        trackFunnelOnce(`login_${hydrated.user.id}`, "login_success", { method: "google" })
+        trackFunnelOnce(`auth_${hydrated.user.id}`, "authentication_completed", {
+          method: "google_oauth",
+        })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isGoogleReturn])
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between p-3 sm:p-8 overflow-x-hidden w-full">

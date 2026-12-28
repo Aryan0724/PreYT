@@ -1,15 +1,38 @@
 "use client"
 
-import { useCallback, useSyncExternalStore } from "react"
-import { getStoredSession } from "@/lib/api/auth"
+import { useCallback, useEffect, useSyncExternalStore } from "react"
+import { getStoredSession, hydrateSessionFromProfile } from "@/lib/api/auth"
 import { FREE } from "@/lib/plans"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 import type { AuthModalTrigger } from "@/components/landing/preyt-home/AuthModal"
 
 export const DEFAULT_TOOL_FREE_LIMIT = FREE.noLoginChecks
 const FREE_RUNS_KEY = "preyt_free_runs"
 const FREE_RUNS_EVENT = "preyt:free_runs_changed"
 export const OPEN_AUTH_MODAL_EVENT = "preyt:open_auth_modal"
+
+let googleReturnHydration: Promise<void> | null = null
+
+/**
+ * Google OAuth returns to the page with ?auth=google and an httpOnly session cookie.
+ * Tool pages read the session from localStorage, so hydrate it once from the profile
+ * endpoint when that return marker is present. This keeps the creator signed in on
+ * the tool they were using instead of showing the anonymous 3-check limit again.
+ */
+export function hydrateGoogleReturnSession(): void {
+  if (typeof window === "undefined" || googleReturnHydration) return
+  if (readSignedIn()) return
+  try {
+    if (new URLSearchParams(window.location.search).get("auth") !== "google") return
+  } catch {
+    return
+  }
+  googleReturnHydration = hydrateSessionFromProfile()
+    .then((session) => {
+      if (session) window.dispatchEvent(new Event(FREE_RUNS_EVENT))
+    })
+    .catch(() => {})
+}
 
 export function openToolAuthModal(trigger: AuthModalTrigger = "limit"): void {
   if (typeof window === "undefined") return
@@ -45,9 +68,25 @@ function readSignedIn(): boolean {
   return Boolean(getStoredSession()?.access_token)
 }
 
+/**
+ * Reactive sign-in state for public pages (tool shells, inline checkers).
+ * Also hydrates the local session once when Google OAuth returns with ?auth=google.
+ */
+export function useSignedIn(): boolean {
+  const isSignedIn = useSyncExternalStore(subscribe, readSignedIn, () => false)
+  useEffect(() => {
+    hydrateGoogleReturnSession()
+  }, [])
+  return isSignedIn
+}
+
 export function useToolUsageLimit(toolKey: string, maxUses: number = DEFAULT_TOOL_FREE_LIMIT) {
   const usedCount = useSyncExternalStore(subscribe, readFreeRuns, () => 0)
   const isSignedIn = useSyncExternalStore(subscribe, readSignedIn, () => false)
+
+  useEffect(() => {
+    hydrateGoogleReturnSession()
+  }, [])
 
   const remaining = isSignedIn ? Infinity : Math.max(0, maxUses - usedCount)
   const isLocked = false
@@ -58,7 +97,7 @@ export function useToolUsageLimit(toolKey: string, maxUses: number = DEFAULT_TOO
       if (signedIn) return true
       const current = readFreeRuns()
       if (current >= maxUses) {
-        track("free_limit_hit", { tool: analyticsTool || toolKey })
+        trackFunnelEvent("free_limit_hit", { tool: analyticsTool || toolKey })
         openToolAuthModal("limit")
         return false
       }

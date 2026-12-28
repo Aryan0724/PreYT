@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { Loader2, Search, TrendingUp } from "lucide-react"
 import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 interface RelatedQueryItem {
   query: string
@@ -58,7 +58,7 @@ export function TopicVolumeTool() {
       }
       recordCompletedRun()
       setData({ ...json.data, isSample: false })
-      track("tool_result_view", { tool: "topic_volume" })
+      trackFunnelEvent("tool_result_view", { tool: "topic_volume" })
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Search failed")
     } finally {

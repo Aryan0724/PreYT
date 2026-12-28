@@ -15,7 +15,7 @@ import { FreeTestModal } from "./FreeTestModal";
 import { McpConnectModal } from "./McpConnectModal";
 import { PluginShowcaseSection } from "./PluginShowcaseSection";
 import { InAppBrowserBanner, useInAppBrowser } from "@/components/auth/inapp-browser-banner";
-import { track } from "@/lib/analytics";
+import { trackFunnelEvent } from "@/lib/analytics/events";
 import { BlackHole } from "./BlackHole";
 import { BlogsSection } from "./BlogsSection";
 import { FeaturesEducation } from "./FeaturesEducation";
@@ -200,8 +200,8 @@ export function PreytLandingClient() {
   }
 
   async function handleDirectGoogleHeroClick() {
-    track("cta_click", { location: "hero", label: "continue_with_google" });
-    track("signup_start", { method: "google" });
+    trackFunnelEvent("cta_click", { location: "hero", label: "continue_with_google" });
+    trackFunnelEvent("signup_start", { method: "google" });
     setGooglePending(true);
     const redirected = await triggerDirectGoogleLogin("/dashboard");
     setGooglePending(false);
@@ -317,7 +317,7 @@ export function PreytLandingClient() {
                   type="button"
                   className="button button-dark hero-main-cta"
                   onClick={() => {
-                    track("cta_click", { location: "hero", label: "connect_preyt_mcp" });
+                    trackFunnelEvent("cta_click", { location: "hero", label: "connect_preyt_mcp" });
                     setMcpModalOpen(true);
                   }}
                 >

@@ -16,7 +16,7 @@ import {
 import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 import { SAMPLE_THUMBNAIL_DATA_URI } from "@/lib/tools/sample-thumb"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 interface VariantState {
   id: "A" | "B"
@@ -68,7 +68,7 @@ export function ThumbnailTester() {
         url: URL.createObjectURL(file),
         isSample: false,
       })
-      track("tool_result_view", { tool: "thumbnail_tester_upload" })
+      trackFunnelEvent("tool_result_view", { tool: "thumbnail_tester_upload" })
     }
   }
 
@@ -82,7 +82,7 @@ export function ThumbnailTester() {
         url: URL.createObjectURL(file),
         isSample: false,
       })
-      track("tool_result_view", { tool: "thumbnail_tester_upload" })
+      trackFunnelEvent("tool_result_view", { tool: "thumbnail_tester_upload" })
     }
   }
 

@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { CheckCircle2, Loader2, Tv, Youtube } from "lucide-react"
 import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
-import { track } from "@/lib/analytics"
+import { trackFunnelEvent } from "@/lib/analytics/events"
 
 interface ChannelSummary {
   title?: string
@@ -50,7 +50,7 @@ export function ChannelAuditTool() {
       }
       recordCompletedRun()
       setChannel({ ...json.channel, isSample: false })
-      track("tool_result_view", { tool: "channel_audit" })
+      trackFunnelEvent("tool_result_view", { tool: "channel_audit" })
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Lookup failed")
     } finally {
