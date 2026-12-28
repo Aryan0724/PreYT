@@ -5,6 +5,7 @@ import { clampMobileTitle } from "@/lib/angle-insights"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+export const maxDuration = 60
 
 interface UploadStat {
   videoId: string
@@ -275,9 +276,10 @@ Return ONLY valid JSON:
 }`
 
     const ai = await callGeminiJson<GeminiChannelDiagnosis>({
-      prompt,
+      prompt: `${prompt}\n\nKeep every string concise (<= 18 words) so the full JSON returns rapidly.`,
       temperature: 0.35,
-      timeoutMs: 14000,
+      timeoutMs: 32000,
+      perAttemptTimeoutMs: 22000,
     })
 
     const aiNotesMap = new Map<string, GeminiChannelDiagnosis["rescue_notes"][number]>()

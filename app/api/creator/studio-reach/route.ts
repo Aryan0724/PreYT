@@ -71,7 +71,8 @@ Return ONLY valid JSON:
   const ai = await callGeminiJson<GeminiReachPrescriptions>({
     prompt,
     temperature: 0.35,
-    timeoutMs: 14000,
+    timeoutMs: 28000,
+    perAttemptTimeoutMs: 20000,
   })
 
   if (!ai.ok) {

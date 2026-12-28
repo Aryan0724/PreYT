@@ -418,7 +418,8 @@ Return ONLY valid JSON:
   const ai = await callGeminiJson<{ ideas?: Array<Record<string, unknown>> }>({
     prompt,
     temperature: 0.72,
-    timeoutMs: 14000,
+    timeoutMs: 26000,
+    perAttemptTimeoutMs: 18000,
   })
 
   if (!ai.ok || !Array.isArray(ai.data?.ideas) || ai.data.ideas.length === 0) {

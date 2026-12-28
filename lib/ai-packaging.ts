@@ -172,7 +172,8 @@ STRICT RULES:
   const ai = await callGeminiJson<any>({
     prompt,
     temperature: 0.45,
-    timeoutMs: 14000,
+    timeoutMs: 28000,
+    perAttemptTimeoutMs: 20000,
     inlineImageBase64: hasInlineImage ? params.thumbnailBuffer!.toString("base64") : undefined,
     inlineImageMime: hasInlineImage ? params.thumbnailMime || "image/jpeg" : undefined,
   })

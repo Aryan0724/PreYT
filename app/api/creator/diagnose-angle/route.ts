@@ -165,7 +165,8 @@ Return ONLY valid JSON:
   const ai = await callGeminiJson<GeminiAngleDiagnosis>({
     prompt,
     temperature: 0.4,
-    timeoutMs: 14000,
+    timeoutMs: 26000,
+    perAttemptTimeoutMs: 18000,
   })
 
   if (!ai.ok) {

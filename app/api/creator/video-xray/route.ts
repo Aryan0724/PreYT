@@ -370,7 +370,8 @@ Return ONLY valid JSON with this exact shape:
   }>({
     prompt,
     temperature: 0.4,
-    timeoutMs: 11000,
+    timeoutMs: 22000,
+    perAttemptTimeoutMs: 16000,
   })
 
   if (!ai.ok) {

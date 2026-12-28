@@ -190,8 +190,8 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
     })
   }
 
-  const totalTimeoutMs = params.timeoutMs ?? 15000
-  const maxPerAttemptMs = Math.min(35000, Math.max(5000, params.perAttemptTimeoutMs ?? 10000))
+  const totalTimeoutMs = params.timeoutMs ?? 24000
+  const maxPerAttemptMs = Math.min(35000, Math.max(5000, params.perAttemptTimeoutMs ?? 18000))
   const deadline = Date.now() + totalTimeoutMs
   const triedModels = new Set<string>()
   const modelErrors: string[] = []
