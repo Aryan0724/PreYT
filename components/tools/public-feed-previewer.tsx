@@ -90,7 +90,7 @@ export function PublicFeedPreviewer() {
                 }`}
               >
                 {draftTitle.length}/{charLimit} characters{" "}
-                {draftTitle.length > charLimit && "(Truncates on mobile)"}
+                {draftTitle.length > charLimit && "(Cut off in this mobile preview)"}
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -256,12 +256,12 @@ export function PublicFeedPreviewer() {
                 {isTruncated ? (
                   <>
                     <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Title cuts off after {charLimit} characters on mobile.</span>
+                    <span>This mobile preview truncates the title at {charLimit} characters.</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Title fits within the {charLimit}-character phone cutoff.</span>
+                    <span>Title fits within this preview&apos;s {charLimit}-character mobile cutoff.</span>
                   </>
                 )}
               </div>
