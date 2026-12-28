@@ -116,3 +116,57 @@ test("requireAuthSession falls back to preyt_token cookie when Authorization car
     assert.equal(auth.userId, "usr_cookie_test")
   }
 })
+
+test("hashPassword and verifyPasswordHash verify scrypt hashes and reject wrong passwords", async () => {
+  const { hashPassword, verifyPasswordHash } = await import("../lib/server/user-store")
+  const hash = hashPassword("StrongPass!987")
+  assert.ok(hash.startsWith("scrypt:"))
+  assert.equal(verifyPasswordHash("StrongPass!987", hash), true)
+  assert.equal(verifyPasswordHash("WrongPass!987", hash), false)
+  assert.equal(verifyPasswordHash("StrongPass!987", "StrongPass!987"), false)
+})
+
+test("POST /api/auth/login rejects unverified fallback login when backend is offline", async () => {
+  const { NextRequest } = await import("next/server")
+  const { POST: loginPost } = await import("../app/api/auth/login/route")
+  const { resetRateLimit } = await import("../lib/server/validation")
+  const email = `offline-no-pass-${Date.now()}@example.com`
+  resetRateLimit(`login:127.0.0.1:${email}`)
+  const res = await loginPost(
+    new NextRequest("http://localhost:3000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password: "arbitrary-password" }),
+    })
+  )
+  assert.equal(res.status, 401)
+  resetRateLimit(`login:127.0.0.1:${email}`)
+})
+
+test("POST /api/creator/studio-reach validates JSON body with Zod", async () => {
+  process.env.JWT_SECRET_KEY = "unit_test_secret_key_for_preyt_2026"
+  const { NextRequest } = await import("next/server")
+  const { POST: studioReachPost } = await import("../app/api/creator/studio-reach/route")
+  const { recordUserSignup } = await import("../lib/server/user-store")
+  const email = `studio-reach-${Date.now()}@example.com`
+  const user = await recordUserSignup({ id: `usr_sr_${Date.now()}`, email, full_name: "SR Tester", auth_provider: "otp" })
+  const token = signJwt({ sub: user.id, email }, 3600)
+
+  const emptyRes = await studioReachPost(
+    new NextRequest("http://localhost:3000/api/creator/studio-reach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({}),
+    })
+  )
+  assert.equal(emptyRes.status, 400)
+
+  const badJsonRes = await studioReachPost(
+    new NextRequest("http://localhost:3000/api/creator/studio-reach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: "{bad-json",
+    })
+  )
+  assert.equal(badJsonRes.status, 400)
+})

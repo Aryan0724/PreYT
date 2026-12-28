@@ -40,12 +40,16 @@ function getJwtSecret(): string {
 
 const REVOKED_FILE = path.join(os.tmpdir(), "preyt_revoked_tokens.json")
 let revokedCache: Map<string, number> | null = null
+let revokedMtimeMs: number | null = null
 
 function loadRevokedTokens(): Map<string, number> {
-  if (revokedCache) return revokedCache
-  const map = new Map<string, number>()
   try {
     if (fs.existsSync(REVOKED_FILE)) {
+      const stat = fs.statSync(REVOKED_FILE)
+      if (revokedCache && revokedMtimeMs === stat.mtimeMs) {
+        return revokedCache
+      }
+      const map = new Map<string, number>()
       const parsed = JSON.parse(fs.readFileSync(REVOKED_FILE, "utf-8"))
       if (parsed && typeof parsed === "object") {
         const now = Date.now()
@@ -55,12 +59,15 @@ function loadRevokedTokens(): Map<string, number> {
           }
         }
       }
+      revokedCache = map
+      revokedMtimeMs = stat.mtimeMs
+      return map
     }
   } catch (err) {
     console.warn("[token-crypto] Failed to load revoked token cache:", err)
   }
-  revokedCache = map
-  return map
+  if (!revokedCache) revokedCache = new Map<string, number>()
+  return revokedCache
 }
 
 function tokenDigest(token: string): string {
@@ -73,6 +80,7 @@ export function revokeSessionToken(token?: string | null, ttlMs: number = 30 * 8
   map.set(tokenDigest(token.trim()), Date.now() + ttlMs)
   try {
     fs.writeFileSync(REVOKED_FILE, JSON.stringify(Object.fromEntries(map.entries())), "utf-8")
+    revokedMtimeMs = fs.statSync(REVOKED_FILE).mtimeMs
   } catch (err) {
     console.warn("[token-crypto] Failed to persist token revocation:", err)
   }

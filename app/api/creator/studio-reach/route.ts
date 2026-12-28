@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
+import { z } from "zod"
 import { resolveRequestUser } from "@/lib/server/credits"
 import { updateRegisteredUser } from "@/lib/server/user-store"
 import { callGeminiJson } from "@/lib/server/gemini-json"
 import { clampMobileTitle } from "@/lib/angle-insights"
+import { parseJsonBody } from "@/lib/server/validation"
 import {
   classifyStudioReachRows,
   parseYouTubeStudioCsv,
@@ -11,6 +13,16 @@ import {
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+
+const MAX_CSV_BYTES = 5 * 1024 * 1024
+
+const studioReachCsvSchema = z.object({
+  csv: z
+    .string()
+    .trim()
+    .min(1, "CSV content is empty.")
+    .max(MAX_CSV_BYTES, "CSV content must be under 5MB."),
+})
 
 interface GeminiReachPrescriptions {
   overall_summary: string
@@ -146,18 +158,24 @@ export async function POST(req: NextRequest) {
   let csvText = ""
   const contentType = req.headers.get("content-type") || ""
   if (contentType.includes("multipart/form-data")) {
-    const formData = await req.formData()
+    let formData: FormData
+    try {
+      formData = await req.formData()
+    } catch {
+      return NextResponse.json({ error: "Invalid multipart form data." }, { status: 400 })
+    }
     const file = formData.get("file")
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "Missing CSV file upload." }, { status: 400 })
     }
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > MAX_CSV_BYTES) {
       return NextResponse.json({ error: "CSV file must be under 5MB." }, { status: 400 })
     }
     csvText = await file.text()
   } else {
-    const body = await req.json().catch(() => null)
-    csvText = String(body?.csv || "")
+    const parsed = await parseJsonBody(req, studioReachCsvSchema)
+    if (!parsed.ok) return parsed.response
+    csvText = parsed.data.csv
   }
 
   if (!csvText.trim()) {

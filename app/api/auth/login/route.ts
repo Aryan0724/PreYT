@@ -8,7 +8,7 @@ import {
   resetBackendCircuit,
 } from "@/lib/backend-config"
 import { signJwt } from "@/lib/server/token-crypto"
-import { recordUserSignup } from "@/lib/server/user-store"
+import { findRegisteredUser, recordUserSignup, verifyPasswordHash } from "@/lib/server/user-store"
 import { getCreditSnapshot } from "@/lib/server/credits"
 import {
   checkRateLimit,
@@ -24,21 +24,8 @@ const loginSchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
-  let rawBody: unknown
-  try {
-    rawBody = await req.json()
-  } catch (err) {
-    console.warn("[Login] Malformed JSON payload:", err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 })
-  }
-
-  const parsed = loginSchema.safeParse(rawBody)
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Invalid request payload" },
-      { status: 400 }
-    )
-  }
+  const parsed = await parseJsonBody(req, loginSchema)
+  if (!parsed.ok) return parsed.response
 
   const { email, password } = parsed.data
   const cleanEmail = email.toLowerCase().trim()
@@ -144,28 +131,37 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // 2. Resilient Cloud Session Fallback:
+  // 2. Fail-closed local credential check when Python backend is unreachable:
+  //    Only allow sign-in when a matching user exists with a verified scrypt password_hash.
   try {
-    const userId = `usr_${Buffer.from(cleanEmail).toString("hex").slice(0, 12)}`
-    const cleanName = cleanEmail.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
+    const existing = findRegisteredUser(cleanEmail)
+    if (!existing || !existing.password_hash || !verifyPasswordHash(password, existing.password_hash)) {
+      return NextResponse.json(
+        { detail: "Invalid email or password." },
+        { status: 401 }
+      )
+    }
+
+    resetRateLimit(lockoutKey)
     const saved = await recordUserSignup({
-      id: userId,
+      id: existing.id,
       email: cleanEmail,
-      full_name: cleanName || "Creator",
+      full_name: existing.full_name,
       ip_address: clientIp,
       country,
-      auth_provider: "credentials",
+      auth_provider: existing.auth_provider || "credentials",
     }).catch((err) => {
-      console.warn("[PreYT Auth] Fallback user sync warning:", err instanceof Error ? err.message : err)
-      return null
+      console.warn("[PreYT Auth] Local login timestamp sync warning:", err instanceof Error ? err.message : err)
+      return existing
     })
 
-    const resolvedUserId = saved?.id || userId
-    const resolvedTier = saved?.plan_tier || "free"
+    const resolvedUserId = saved?.id || existing.id
+    const resolvedTier = saved?.plan_tier || existing.plan_tier || "free"
+    const displayName = saved?.full_name || existing.full_name || "Creator"
     const credits = saved ? getCreditSnapshot(saved) : undefined
     const accessToken = signJwt({ sub: resolvedUserId, email: cleanEmail })
 
-    const fallbackSession = {
+    const localSession = {
       access_token: accessToken,
       refresh_token: signJwt({ sub: resolvedUserId, email: cleanEmail, type: "refresh" }, 30 * 86400),
       token_type: "bearer",
@@ -173,20 +169,20 @@ export async function POST(req: NextRequest) {
       user: {
         id: resolvedUserId,
         email: cleanEmail,
-        full_name: saved?.full_name || cleanName || "Creator",
-        is_verified: true,
+        full_name: displayName,
+        is_verified: Boolean(saved?.is_verified ?? existing.is_verified ?? true),
       },
       workspace: {
         id: `ws_${resolvedUserId}`,
-        name: `${saved?.full_name || cleanName || "Creator"}'s Workspace`,
-        slug: `${cleanName.toLowerCase().replace(/\s+/g, "-")}-workspace`,
+        name: `${displayName}'s Workspace`,
+        slug: `${displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-workspace`,
         plan_tier: resolvedTier,
         role: "owner",
       },
       credits,
     }
 
-    const res = NextResponse.json(fallbackSession, { status: 200 })
+    const res = NextResponse.json(localSession, { status: 200 })
     res.cookies.set("preyt_token", accessToken, {
       ...safeCookieOptions(30 * 86400),
       httpOnly: true,

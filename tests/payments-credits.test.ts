@@ -215,3 +215,44 @@ test("GET /api/creator/history enforces 7-day history limit on Free tier", async
   assert.equal(data.audits.length, 1)
   assert.equal(data.audits[0].title, "Recent Audit")
 })
+
+test("POST /api/create-order rejects unknown itemId and client-supplied amount", async () => {
+  process.env.JWT_SECRET_KEY = "unit_test_secret_key_for_preyt_2026"
+  process.env.RAZORPAY_KEY_ID = "rzp_test_123"
+  process.env.RAZORPAY_KEY_SECRET = "rzp_test_secret_123"
+  const { NextRequest } = await import("next/server")
+  const { POST: createOrderPost } = await import("../app/api/create-order/route")
+  const token = signJwt({ sub: "usr_order_tamper", email: "tamper@preyt.test" }, 3600)
+
+  const res = await createOrderPost(
+    new NextRequest("http://localhost:3000/api/create-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ amount: 100, quantity: 1 }),
+    })
+  )
+  assert.equal(res.status, 400)
+})
+
+test("POST /api/verify-payment rejects unsigned lifecycle webhook events with 401", async () => {
+  process.env.RAZORPAY_KEY_ID = "rzp_test_123"
+  process.env.RAZORPAY_KEY_SECRET = "rzp_test_secret_123"
+  process.env.RAZORPAY_WEBHOOK_SECRET = "whsec_test_secret_123"
+  const { NextRequest } = await import("next/server")
+  const { POST: verifyPaymentPost } = await import("../app/api/verify-payment/route")
+
+  const res = await verifyPaymentPost(
+    new NextRequest("http://localhost:3000/api/verify-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-razorpay-signature": "forged" },
+      body: JSON.stringify({
+        razorpay_order_id: "order_123",
+        razorpay_payment_id: "pay_123",
+        razorpay_signature: "sig_123",
+        event: "refund.created",
+        email: "victim@example.com",
+      }),
+    })
+  )
+  assert.equal(res.status, 401)
+})

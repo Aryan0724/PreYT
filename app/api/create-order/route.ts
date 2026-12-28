@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getCatalogItem, getRegionalCatalogPricing } from "@/lib/billing/razorpay-plans"
-import { detectPricingRegionFromHeaders } from "@/lib/pricing-region"
 import {
   createRazorpayClient,
   getCachedIdempotentOrder,
@@ -60,17 +59,19 @@ export async function POST(req: NextRequest) {
 
   const itemId = body.itemId?.trim() || ""
   const catalogItem = getCatalogItem(itemId)
+  if (!catalogItem) {
+    return NextResponse.json(
+      { error: "A valid catalog itemId is required to create an order." },
+      { status: 400 }
+    )
+  }
+
   const quantity = body.quantity ?? 1
   const requestedRegion = "US" as const
-  const regionalPrice = catalogItem
-    ? getRegionalCatalogPricing(catalogItem, requestedRegion)
-    : null
+  const regionalPrice = getRegionalCatalogPricing(catalogItem, requestedRegion)
 
-  // Server-authoritative USD pricing (cents)
-  const rawAmount = regionalPrice
-    ? regionalPrice.amountMinor * quantity
-    : Number(body.amount || 0) * quantity
-  const amount = Math.round(rawAmount)
+  // Server-authoritative USD pricing (cents) — never trust client-supplied body.amount
+  const amount = Math.round(regionalPrice.amountMinor * quantity)
 
   if (!Number.isFinite(amount) || amount < 100) {
     return NextResponse.json(

@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { verifyOtp } from "@/lib/auth/otp"
-import { recordUserSignup, type RegisteredUserRecord } from "@/lib/server/user-store"
+import { findRegisteredUser, recordUserSignup, type RegisteredUserRecord } from "@/lib/server/user-store"
 import { getCreditSnapshot } from "@/lib/server/credits"
 import { signJwt } from "@/lib/server/token-crypto"
 import { checkRateLimit, getClientIpAddress, parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
-import crypto from "crypto"
 
 export const runtime = "nodejs"
 
@@ -14,9 +13,6 @@ const otpVerifySchema = z.object({
   code: z.string().trim().min(4, "Verification code is required.").max(10),
 })
 
-const consumedOtpNonces = new Set<string>()
-const otpExpiryRegistry = new Map<string, { expiresAt: number; consumed: boolean; usedAt?: number }>()
-
 export async function POST(req: NextRequest) {
   const parsed = await parseJsonBody(req, otpVerifySchema)
   if (!parsed.ok) return parsed.response
@@ -24,21 +20,6 @@ export async function POST(req: NextRequest) {
   try {
     const cleanEmail = parsed.data.email.toLowerCase().trim()
     const code = parsed.data.code
-    const nonceKey = `${cleanEmail}:${code}`
-    const tracked = otpExpiryRegistry.get(nonceKey)
-    if (tracked && (tracked.consumed || tracked.usedAt || Date.now() > tracked.expiresAt)) {
-      otpExpiryRegistry.delete(nonceKey)
-      return NextResponse.json(
-        { error: "Verification code expired or already used. Request a new code." },
-        { status: 400 }
-      )
-    }
-    if (consumedOtpNonces.has(nonceKey)) {
-      return NextResponse.json(
-        { error: "Verification code already used. Request a new code." },
-        { status: 400 }
-      )
-    }
     const clientIp = getClientIpAddress(req)
     const rate = checkRateLimit(`otp_verify:${clientIp}:${cleanEmail}`, 10, 15 * 60 * 1000)
     if (!rate.allowed) {
@@ -55,16 +36,12 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
-    // Single-use invalidation: mark usedAt/consumed and delete token immediately so replay fails
-    consumedOtpNonces.add(nonceKey)
-    otpExpiryRegistry.set(nonceKey, { expiresAt: Date.now(), consumed: true, usedAt: Date.now() })
-    otpExpiryRegistry.delete(nonceKey)
-    if (consumedOtpNonces.size > 1000) consumedOtpNonces.clear()
 
-    // Code is valid! Issue session for this creator
+    // Code is valid and atomically invalidated inside verifyOtp(). Issue session using consistent userId.
     const emailPrefix = cleanEmail.split("@")[0]
-    const userId = `usr_${crypto.createHash("md5").update(cleanEmail).digest("hex").slice(0, 12)}`
-    const fullName = emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1)
+    const existing = findRegisteredUser(cleanEmail)
+    const userId = existing?.id || `usr_${Buffer.from(cleanEmail).toString("hex").slice(0, 12)}`
+    const fullName = existing?.full_name || (emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1))
 
     // Guaranteed persistent user registration
     let isNewUser = false

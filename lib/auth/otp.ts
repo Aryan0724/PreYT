@@ -6,6 +6,9 @@
  */
 
 import crypto from "crypto"
+import fs from "fs"
+import os from "os"
+import path from "path"
 import { sendEmail, getEmailTemplate } from "@/lib/mailer"
 import { getRuntimeSigningSecret } from "@/lib/server/token-crypto"
 
@@ -16,11 +19,15 @@ interface OtpEntry {
   createdAt: number
 }
 
-// In-memory OTP cache for instant high-performance verification
-// Uses globalThis to survive Hot Module Reloading in development
+const OTP_STORE_FILE = path.join(os.tmpdir(), "preyt_otp_store.json")
+const OTP_RATE_FILE = path.join(os.tmpdir(), "preyt_otp_rate_limits.json")
+
+// File-backed + globalThis OTP cache so single-use invalidation survives reloads/workers on the same host
 const globalForOtp = globalThis as unknown as {
   preytOtpStore?: Map<string, OtpEntry>
   preytRateLimitStore?: Map<string, number>
+  preytOtpMtimeMs?: number
+  preytRateMtimeMs?: number
 }
 
 const otpStore = globalForOtp.preytOtpStore || new Map<string, OtpEntry>()
@@ -31,12 +38,83 @@ if (process.env.NODE_ENV !== "production") {
   globalForOtp.preytRateLimitStore = rateLimitStore
 }
 
+function syncOtpStoreFromDisk(): void {
+  try {
+    if (!fs.existsSync(OTP_STORE_FILE)) return
+    const stat = fs.statSync(OTP_STORE_FILE)
+    if (globalForOtp.preytOtpMtimeMs === stat.mtimeMs) return
+    const parsed = JSON.parse(fs.readFileSync(OTP_STORE_FILE, "utf-8"))
+    if (parsed && typeof parsed === "object") {
+      otpStore.clear()
+      const now = Date.now()
+      for (const [k, v] of Object.entries(parsed)) {
+        const entry = v as OtpEntry
+        if (entry && typeof entry.hash === "string" && typeof entry.expiresAt === "number" && entry.expiresAt > now) {
+          otpStore.set(k, entry)
+        }
+      }
+      globalForOtp.preytOtpMtimeMs = stat.mtimeMs
+    }
+  } catch (err) {
+    console.warn("[OTP] Failed reading OTP store:", err instanceof Error ? err.message : err)
+  }
+}
+
+function persistOtpStore(): void {
+  try {
+    const now = Date.now()
+    for (const [k, entry] of otpStore.entries()) {
+      if (entry.expiresAt <= now) otpStore.delete(k)
+    }
+    fs.writeFileSync(OTP_STORE_FILE, JSON.stringify(Object.fromEntries(otpStore.entries())), "utf-8")
+    globalForOtp.preytOtpMtimeMs = fs.statSync(OTP_STORE_FILE).mtimeMs
+  } catch (err) {
+    console.warn("[OTP] Failed persisting OTP store:", err instanceof Error ? err.message : err)
+  }
+}
+
+function syncRateStoreFromDisk(): void {
+  try {
+    if (!fs.existsSync(OTP_RATE_FILE)) return
+    const stat = fs.statSync(OTP_RATE_FILE)
+    if (globalForOtp.preytRateMtimeMs === stat.mtimeMs) return
+    const parsed = JSON.parse(fs.readFileSync(OTP_RATE_FILE, "utf-8"))
+    if (parsed && typeof parsed === "object") {
+      rateLimitStore.clear()
+      const now = Date.now()
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === "number" && now - v < RESEND_COOLDOWN_MS) {
+          rateLimitStore.set(k, v)
+        }
+      }
+      globalForOtp.preytRateMtimeMs = stat.mtimeMs
+    }
+  } catch (err) {
+    console.warn("[OTP] Failed reading OTP rate store:", err instanceof Error ? err.message : err)
+  }
+}
+
+function persistRateStore(): void {
+  try {
+    const now = Date.now()
+    for (const [k, ts] of rateLimitStore.entries()) {
+      if (now - ts >= RESEND_COOLDOWN_MS) rateLimitStore.delete(k)
+    }
+    fs.writeFileSync(OTP_RATE_FILE, JSON.stringify(Object.fromEntries(rateLimitStore.entries())), "utf-8")
+    globalForOtp.preytRateMtimeMs = fs.statSync(OTP_RATE_FILE).mtimeMs
+  } catch (err) {
+    console.warn("[OTP] Failed persisting OTP rate store:", err instanceof Error ? err.message : err)
+  }
+}
+
 export const OTP_TTL_MS = 10 * 60 * 1000 // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000 // 60 seconds
 const MAX_ATTEMPTS = 5
 
 export function invalidateExistingOtp(email: string): void {
+  syncOtpStoreFromDisk()
   otpStore.delete(email.toLowerCase().trim())
+  persistOtpStore()
 }
 
 function getOtpSecret(): string {
@@ -72,6 +150,8 @@ export async function requestOtp(email: string): Promise<{
   const now = Date.now()
 
   // 1. Rate Limiting Check (60s cooldown per email)
+  syncRateStoreFromDisk()
+  syncOtpStoreFromDisk()
   const lastSent = rateLimitStore.get(normalizedEmail)
   if (lastSent && now - lastSent < RESEND_COOLDOWN_MS) {
     const remainingSec = Math.ceil((RESEND_COOLDOWN_MS - (now - lastSent)) / 1000)
@@ -94,6 +174,8 @@ export async function requestOtp(email: string): Promise<{
     createdAt: now
   })
   rateLimitStore.set(normalizedEmail, now)
+  persistOtpStore()
+  persistRateStore()
 
   // 4. Construct Branded Dark Mode Email
   const emailHtml = getEmailTemplate(`
@@ -155,6 +237,7 @@ export function verifyOtp(email: string, code: string): {
   valid: boolean
   error?: string
 } {
+  syncOtpStoreFromDisk()
   const normalizedEmail = email.toLowerCase().trim()
   const entry = otpStore.get(normalizedEmail)
 
@@ -164,22 +247,28 @@ export function verifyOtp(email: string, code: string): {
 
   if (Date.now() > entry.expiresAt) {
     otpStore.delete(normalizedEmail)
+    persistOtpStore()
     return { valid: false, error: "Verification code has expired. Please request a new one." }
   }
 
   if (entry.attempts >= MAX_ATTEMPTS) {
     otpStore.delete(normalizedEmail)
+    persistOtpStore()
     return { valid: false, error: "Too many failed attempts. Please request a new code." }
   }
 
   const expectedHash = hashOtp(normalizedEmail, code.trim())
-  if (crypto.timingSafeEqual(Buffer.from(entry.hash), Buffer.from(expectedHash))) {
+  const entryBuf = Buffer.from(entry.hash)
+  const expectedBuf = Buffer.from(expectedHash)
+  if (entryBuf.length === expectedBuf.length && crypto.timingSafeEqual(entryBuf, expectedBuf)) {
     // Code verified! Invalidate immediately to prevent replay attacks
     otpStore.delete(normalizedEmail)
+    persistOtpStore()
     return { valid: true }
   }
 
   entry.attempts += 1
+  persistOtpStore()
   return {
     valid: false,
     error: `Invalid verification code. ${MAX_ATTEMPTS - entry.attempts} attempt(s) remaining.`

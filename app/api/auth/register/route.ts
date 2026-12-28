@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
-import { recordUserSignup } from "@/lib/server/user-store"
+import { findRegisteredUser, hashPassword, recordUserSignup } from "@/lib/server/user-store"
 import { getCreditSnapshot } from "@/lib/server/credits"
 import { signJwt } from "@/lib/server/token-crypto"
 import { getClientIpAddress, parseJsonBody, safeCookieOptions } from "@/lib/server/validation"
@@ -96,9 +96,18 @@ export async function POST(req: NextRequest) {
     console.warn("[PreYT Auth] Backend unreachable during register, activating cloud session fallback:", err instanceof Error ? err.message : err)
   }
 
-  // 2. Resilient Cloud Session Fallback
+  // 2. Resilient Standalone Registration Fallback (hash password with scrypt; reject duplicate emails)
+  const existingUser = findRegisteredUser(cleanEmail)
+  if (existingUser) {
+    return NextResponse.json(
+      { detail: "An account with this email already exists. Please sign in instead." },
+      { status: 409 }
+    )
+  }
+
   const userId = `usr_${Buffer.from(cleanEmail).toString("hex").slice(0, 12)}`
   const displayName = full_name || cleanEmail.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
+  const passwordHash = hashPassword(password)
 
   const saved = await recordUserSignup({
     id: userId,
@@ -107,6 +116,7 @@ export async function POST(req: NextRequest) {
     ip_address: clientIp,
     country,
     auth_provider: "credentials",
+    password_hash: passwordHash,
   }).catch(() => null)
 
   const resolvedUserId = saved?.id || userId

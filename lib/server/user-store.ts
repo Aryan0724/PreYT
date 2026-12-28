@@ -1,3 +1,4 @@
+import crypto from "crypto"
 import fs from "fs"
 import path from "path"
 import os from "os"
@@ -58,6 +59,7 @@ export interface RegisteredUserRecord {
   reporting_job_id?: string
   reporting_last_synced_at?: string
   google_refresh_token_enc?: string
+  password_hash?: string
   is_verified?: boolean
   is_new?: boolean
   admin_notes?: string
@@ -368,6 +370,28 @@ function normalizeConnectedChannel(
   }
 }
 
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex")
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex")
+  return `scrypt:${salt}:${derived}`
+}
+
+export function verifyPasswordHash(password: string, stored?: string | null): boolean {
+  if (!password || !stored || typeof stored !== "string") return false
+  const parts = stored.split(":")
+  if (parts.length !== 3 || parts[0] !== "scrypt") return false
+  const [, salt, expectedHex] = parts
+  if (!salt || !expectedHex) return false
+  try {
+    const derivedBuf = crypto.scryptSync(password, salt, 64)
+    const expectedBuf = Buffer.from(expectedHex, "hex")
+    if (derivedBuf.length !== expectedBuf.length) return false
+    return crypto.timingSafeEqual(derivedBuf, expectedBuf)
+  } catch {
+    return false
+  }
+}
+
 export async function recordUserSignup(params: {
   id?: string
   email: string
@@ -377,6 +401,7 @@ export async function recordUserSignup(params: {
   ip_address?: string
   country?: string
   auth_provider?: string
+  password_hash?: string
   connected_channel?: any
 }): Promise<RegisteredUserRecord> {
   const cleanEmail = params.email.toLowerCase().trim()
@@ -397,6 +422,7 @@ export async function recordUserSignup(params: {
       google_id: existing.google_id || params.google_id || undefined,
       ip_address: params.ip_address || existing.ip_address,
       country: params.country || existing.country,
+      password_hash: params.password_hash || existing.password_hash,
       last_login_at: now,
       connected_channel: normalizedChannel || existing.connected_channel
     }
@@ -411,6 +437,7 @@ export async function recordUserSignup(params: {
       ip_address: params.ip_address || "127.0.0.1",
       country: params.country || "Unknown",
       auth_provider: params.auth_provider || "email",
+      password_hash: params.password_hash,
       plan_tier: "free",
       sub_credits: 150,
       purchased_credits: 0,

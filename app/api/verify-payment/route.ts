@@ -4,6 +4,7 @@ import { z } from "zod"
 import { getCatalogItem } from "@/lib/billing/razorpay-plans"
 import { FREE } from "@/lib/plans"
 import {
+  createRazorpayClient,
   getRazorpayCredentials,
   hasProcessedPaymentEvent,
   recordVerifiedPayment,
@@ -16,7 +17,6 @@ import {
   type RegisteredUserRecord,
 } from "@/lib/server/user-store"
 import { getCreditSnapshot, resolveRequestUser } from "@/lib/server/credits"
-import { parseJsonBody } from "@/lib/server/validation"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -33,25 +33,16 @@ const verifyPaymentSchema = z.object({
   currency: z.string().trim().optional(),
 })
 
-function verifyWebhookOrCheckoutSignature({
-  orderId,
-  paymentId,
-  signature,
-  keySecret,
-}: {
-  orderId: string
-  paymentId: string
-  signature: string
-  keySecret: string
-}): boolean {
-  const expected = crypto
-    .createHmac("sha256", keySecret)
-    .update(`${orderId}|${paymentId}`)
+function verifyRawWebhookSignature(rawBody: string, headerSignature: string, webhookSecret: string): boolean {
+  if (!rawBody || !headerSignature || !webhookSecret) return false
+  const expectedHex = crypto
+    .createHmac("sha256", webhookSecret)
+    .update(rawBody)
     .digest("hex")
-  const providedBuf = Buffer.from(signature, "utf8")
-  const expectedBuf = Buffer.from(expected, "utf8")
+  const providedBuf = Buffer.from(headerSignature.trim(), "utf8")
+  const expectedBuf = Buffer.from(expectedHex, "utf8")
   if (providedBuf.length !== expectedBuf.length) return false
-  return crypto.timingSafeEqual(providedBuf, expectedBuf) && verifyRazorpaySignature({ orderId, paymentId, signature, keySecret })
+  return crypto.timingSafeEqual(providedBuf, expectedBuf)
 }
 
 export async function POST(req: NextRequest) {
@@ -63,8 +54,30 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const parsed = await parseJsonBody(req, verifyPaymentSchema, { allowWebhookSignature: true })
-  if (!parsed.ok) return parsed.response
+  let rawText: string
+  let rawJson: unknown
+  try {
+    rawText = await req.text()
+    rawJson = JSON.parse(rawText)
+  } catch {
+    return NextResponse.json(
+      { verified: false, error: "Malformed JSON request payload." },
+      { status: 400 }
+    )
+  }
+
+  const parsed = verifyPaymentSchema.safeParse(rawJson)
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0]
+    return NextResponse.json(
+      {
+        verified: false,
+        error: firstIssue?.message || "Invalid request payload.",
+        details: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+      },
+      { status: 400 }
+    )
+  }
   const body = parsed.data
 
   const orderId = body.razorpay_order_id
@@ -72,29 +85,100 @@ export async function POST(req: NextRequest) {
   const signature = body.razorpay_signature
   const eventId = body.event_id || req.headers.get("x-razorpay-event-id") || null
   const eventType = body.event || "payment.captured"
+  const isLifecycleWebhook = eventType !== "payment.captured"
 
-  const isValid = verifyWebhookOrCheckoutSignature({
-    orderId,
-    paymentId,
-    signature,
-    keySecret: creds.keySecret,
-  })
+  if (isLifecycleWebhook) {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || ""
+    const webhookSig = req.headers.get("x-razorpay-signature")?.trim() || ""
+    if (!webhookSecret || !verifyRawWebhookSignature(rawText, webhookSig, webhookSecret)) {
+      return NextResponse.json(
+        { verified: false, error: "Invalid webhook signature for billing lifecycle event." },
+        { status: 401 }
+      )
+    }
+  } else {
+    const isValid = verifyRazorpaySignature({
+      orderId,
+      paymentId,
+      signature,
+      keySecret: creds.keySecret,
+    })
 
-  if (!isValid) {
-    return NextResponse.json(
-      {
-        verified: false,
-        error: "Payment signature mismatch. Payment was not marked as paid.",
-      },
-      { status: 400 }
-    )
+    if (!isValid) {
+      return NextResponse.json(
+        {
+          verified: false,
+          error: "Payment signature mismatch. Payment was not marked as paid.",
+        },
+        { status: 400 }
+      )
+    }
   }
 
   const sessionUser = await resolveRequestUser(req).catch(() => null)
-  const itemId = body.itemId || null
-  const email = (body.email ? body.email.toLowerCase() : null) || sessionUser?.email?.toLowerCase() || null
-  const amount = body.amount
-  const currency = body.currency ? body.currency.toUpperCase() : "USD"
+  let authoritativeItemId = body.itemId || null
+  let authoritativeEmail = sessionUser?.email?.toLowerCase() || (isLifecycleWebhook ? body.email?.toLowerCase() || null : null)
+  let authoritativeAmount = body.amount
+  let authoritativeCurrency = body.currency ? body.currency.toUpperCase() : "USD"
+  let authoritativeQuantity = 1
+
+  if (!isLifecycleWebhook) {
+    const client = createRazorpayClient()
+    if (!client) {
+      return NextResponse.json(
+        { verified: false, error: "Payment gateway client unavailable." },
+        { status: 503 }
+      )
+    }
+    try {
+      const order = await client.orders.fetch(orderId)
+      const notes = (order?.notes || {}) as Record<string, unknown>
+      const orderUserId = typeof notes.userId === "string" ? notes.userId : null
+      if (sessionUser && orderUserId && orderUserId !== sessionUser.id) {
+        return NextResponse.json(
+          { verified: false, error: "Order does not belong to the authenticated user." },
+          { status: 403 }
+        )
+      }
+      if (typeof notes.itemId === "string" && notes.itemId.trim()) {
+        authoritativeItemId = notes.itemId.trim()
+      }
+      const parsedQty = Number(notes.quantity || 1)
+      authoritativeQuantity = Number.isInteger(parsedQty) && parsedQty >= 1 && parsedQty <= 10 ? parsedQty : 1
+      authoritativeAmount = typeof order.amount === "number" ? order.amount : Number(order.amount)
+      authoritativeCurrency = String(order.currency || "USD").toUpperCase()
+
+      const expectedItem = getCatalogItem(authoritativeItemId)
+      if (!expectedItem) {
+        return NextResponse.json(
+          { verified: false, error: "Order references an unknown catalog item." },
+          { status: 400 }
+        )
+      }
+      const expectedTotalMinor = expectedItem.amountCentsUsd * authoritativeQuantity
+      if (authoritativeCurrency !== "USD" || !Number.isFinite(authoritativeAmount) || authoritativeAmount < expectedTotalMinor) {
+        return NextResponse.json(
+          { verified: false, error: "Order amount or currency does not match catalog pricing." },
+          { status: 400 }
+        )
+      }
+
+      if (!authoritativeEmail && orderUserId) {
+        authoritativeEmail = findRegisteredUser(orderUserId)?.email?.toLowerCase() || null
+      }
+    } catch (fetchErr) {
+      console.error("[Payment Verify] Failed fetching authoritative Razorpay order:", fetchErr)
+      return NextResponse.json(
+        { verified: false, error: "Unable to confirm order details with payment gateway." },
+        { status: 502 }
+      )
+    }
+  }
+
+  const itemId = authoritativeItemId
+  const email = authoritativeEmail
+  const amount = authoritativeAmount
+  const currency = authoritativeCurrency
   const targetStatus =
     eventType === "refund.created"
       ? "refunded"
@@ -164,10 +248,11 @@ export async function POST(req: NextRequest) {
             admin_notes: `Razorpay payment verified (${paymentId}) for ${catalogItem.name}`,
           })
         } else if (catalogItem.kind === "topup" && catalogItem.credits) {
+          const creditsToGrant = catalogItem.credits * authoritativeQuantity
           const currentPurchased = existing?.purchased_credits || 0
           updatedUser = updateRegisteredUser(email, {
-            purchased_credits: currentPurchased + catalogItem.credits,
-            admin_notes: `Razorpay top-up verified (${paymentId}): +${catalogItem.credits} PC (${catalogItem.name})`,
+            purchased_credits: currentPurchased + creditsToGrant,
+            admin_notes: `Razorpay top-up verified (${paymentId}): +${creditsToGrant} PC (${catalogItem.name} x${authoritativeQuantity})`,
           })
         }
       }
