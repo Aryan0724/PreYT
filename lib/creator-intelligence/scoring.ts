@@ -20,6 +20,13 @@ export const STOP_WORDS = new Set([
   "time", "people", "need", "never", "always", "every", "really", "going", "still", "used", "using",
   "stopped", "stop", "start", "started", "finally", "already", "again", "back", "now", "way", "ways",
   "explained", "explains", "explain", "guide", "tutorial", "review", "update", "report", "news",
+  "than", "much", "many", "some", "such", "even", "also", "only", "like", "know", "think", "thought",
+  "ever", "then", "open", "free", "less", "self", "both", "same", "each", "own", "well", "down",
+  "take", "give", "come", "went", "look", "hear", "tell", "show", "find", "found", "seen", "done",
+  "goes", "gone", "keep", "kept", "long", "high", "fast", "hard", "easy", "wait", "live", "life",
+  "work", "want", "dont", "cant", "didnt", "isnt", "wasnt", "werent", "doesnt", "couldnt", "wouldnt",
+  "shouldnt", "everything", "anything", "nothing", "something", "everyone", "someone", "nobody",
+  "really", "weird", "weirder", "important", "different", "better", "biggest", "inside", "behind",
   "2023", "2024", "2025", "2026", "2027",
 ])
 

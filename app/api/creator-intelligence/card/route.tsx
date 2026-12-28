@@ -4,8 +4,9 @@ import { ImageResponse } from "next/og"
 import { NextRequest } from "next/server"
 import { getPublicCreatorReport } from "@/lib/server/creator-intelligence-store"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
-import { detectChannelNiche } from "@/lib/channel-niche"
+import { detectChannelNiche, extractChannelTopicQuery } from "@/lib/channel-niche"
 import {
+  buildTopicGapComparisons,
   computeDimensionScorecard,
   computeMomentum,
   computeUploadCadence,
@@ -14,12 +15,15 @@ import {
   formatCompact,
   median,
   parseIsoDurationSeconds,
+  round,
 } from "@/lib/creator-intelligence/scoring"
+import type { CompetitorProfile } from "@/lib/creator-intelligence/types"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 type CardTheme = "obsidian" | "cream" | "blueprint"
+type CardPage = 1 | 2
 
 // ── Cached Real PreYT Logos (base64 data URIs from public/landing) ──
 let darkLogoCache: string | null = null
@@ -102,13 +106,7 @@ function getArchetypeAccent(archetype: string, theme: CardTheme): { hex: string;
   else if (lower.includes("specialist")) hex = theme === "cream" ? "#0F766E" : "#2DD4BF"
   else hex = theme === "cream" ? "#DC2626" : "#EF4444"
 
-  const softBg =
-    theme === "cream"
-      ? `${hex}14`
-      : theme === "blueprint"
-      ? `${hex}22`
-      : `${hex}1E`
-
+  const softBg = theme === "cream" ? `${hex}14` : theme === "blueprint" ? `${hex}22` : `${hex}1E`
   return { hex, softBg }
 }
 
@@ -123,11 +121,13 @@ function getThemeTokens(theme: CardTheme) {
       subtle: "#78716C",
       line: "rgba(15,17,21,0.14)",
       lineStrong: "rgba(15,17,21,0.28)",
-      surface: "rgba(255,255,255,0.55)",
+      surface: "rgba(255,255,255,0.58)",
       track: "rgba(15,17,21,0.10)",
       barNormal: "#1C1917",
       barWeak: "#C2B9A9",
-      barBreak: "#059669",
+      barBreak: "#047857",
+      superCol: "#047857",
+      blindCol: "#B45309",
       ctaBg: "#0F1115",
       ctaInk: "#FFFFFF",
       logoMode: "light" as const,
@@ -149,6 +149,8 @@ function getThemeTokens(theme: CardTheme) {
       barNormal: "#60A5FA",
       barWeak: "rgba(147,197,253,0.28)",
       barBreak: "#34D399",
+      superCol: "#34D399",
+      blindCol: "#FBBF24",
       ctaBg: "#38BDF8",
       ctaInk: "#071426",
       logoMode: "dark" as const,
@@ -168,6 +170,8 @@ function getThemeTokens(theme: CardTheme) {
     barNormal: "rgba(226,232,240,0.65)",
     barWeak: "rgba(148,163,184,0.25)",
     barBreak: "#10B981",
+    superCol: "#10B981",
+    blindCol: "#F59E0B",
     ctaBg: "#FFFFFF",
     ctaInk: "#08090C",
     logoMode: "dark" as const,
@@ -181,6 +185,28 @@ function extractHandleCandidate(rawId: string): string {
   return clean.replace(/^@/, "")
 }
 
+interface CardPeerRow {
+  title: string
+  subs: number
+  medianViews: number
+  vpsPct: number
+  cadence: number
+  topAngle: string
+}
+
+interface CardIdeaRow {
+  title: string
+  thumbText: string
+  format: string
+  score: number
+}
+
+interface CardAdvantageRow {
+  title: string
+  metric: string
+  detail: string
+}
+
 interface CardRenderData {
   title: string
   handle: string
@@ -188,6 +214,7 @@ interface CardRenderData {
   primaryNiche: string
   subscriberCount: number
   medianViews: number
+  targetVpsPct: number
   peakMultiple: number
   uploadsPerMonth: number
   overallScore: number
@@ -196,7 +223,7 @@ interface CardRenderData {
   verdictLine: string
   dimensions: Array<{ key: string; label: string; shortLabel: string; score: number }>
   themes: string[]
-  videoMultiples: number[] // last 14 chronological uploads (views / median)
+  videoMultiples: number[]
   superpowerLabel: string
   superpowerText: string
   blindSpotLabel: string
@@ -205,9 +232,160 @@ interface CardRenderData {
   nextUnlockText: string
   issueCode: string
   generatedLabel: string
+  // Page 2 Playbook Data
+  peers: CardPeerRow[]
+  advantages: CardAdvantageRow[]
+  ideas: CardIdeaRow[]
+  winningStrategies: string[]
+  recommendedCadence: string
+  weekOneMove: string
 }
 
-async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData | null> {
+async function fetchQuickPeersForFallback(params: {
+  targetChannelId: string
+  targetTitle: string
+  targetSubs: number
+  primaryNiche: string
+  topicQuery: string
+  targetVideos: ReturnType<typeof enrichVideos>
+}): Promise<CompetitorProfile[]> {
+  const { targetChannelId, targetTitle, targetSubs, primaryNiche, topicQuery, targetVideos } = params
+  const safeTargetSubs = Math.max(500, targetSubs)
+  const targetIsClips = /\b(clips|highlights|moments)\b/i.test(targetTitle)
+  const nicheBase = primaryNiche.split("&")[0].trim()
+  const q = topicQuery.split(/\s+/).length >= 2
+    ? `${topicQuery.split(/\s+/).slice(0, 2).join(" ")} ${nicheBase}`
+    : `${nicheBase} breakdown`
+
+  try {
+    const sr = await fetchProtectedYouTubeApi({
+      endpoint: "search",
+      params: {
+        part: "snippet",
+        type: "video",
+        q: q.slice(0, 70),
+        order: "relevance",
+        maxResults: "14",
+        relevanceLanguage: "en",
+        fields: "items(snippet(channelId,channelTitle,title))",
+      },
+      costUnits: 100,
+      ttlSeconds: 3600,
+    })
+    const seen = new Map<string, string[]>()
+    for (const item of sr.data?.items || []) {
+      const cid = String(item?.snippet?.channelId || "")
+      const ct = String(item?.snippet?.channelTitle || "")
+      if (!cid || cid === targetChannelId) continue
+      if (
+        !targetIsClips &&
+        /\b(clips|highlights|reaction|daily dose|news desk|60 minutes|msnbc|ms now|cnn|fox news|bbc news|nbc news|cbs news|abc news|cnbc|bloomberg|reuters)\b/i.test(ct)
+      ) continue
+      const prev = seen.get(cid) || []
+      prev.push(String(item?.snippet?.title || ""))
+      seen.set(cid, prev)
+    }
+    const ids = Array.from(seen.keys()).slice(0, 12)
+    if (!ids.length) return []
+
+    const chRes = await fetchProtectedYouTubeApi({
+      endpoint: "channels",
+      params: {
+        part: "snippet,statistics,contentDetails",
+        id: ids.join(","),
+        fields: "items(id,snippet(title,customUrl,description,thumbnails),statistics(subscriberCount,viewCount,videoCount),contentDetails(relatedPlaylists/uploads))",
+      },
+      costUnits: 1,
+      ttlSeconds: 3600,
+    })
+
+    const targetTokens = new Set(targetVideos.flatMap((v) => v.topicTokens))
+    const ranked = (chRes.data?.items || [])
+      .map((ch: any) => {
+        const subs = parseInt(ch?.statistics?.subscriberCount || "0", 10)
+        if (subs < 100) return null
+        const sizeRatio = subs / safeTargetSubs
+        const sizeScore = Math.max(0, 100 - Math.abs(Math.log10(Math.max(0.01, sizeRatio))) * 45)
+        const overlap = (seen.get(ch.id) || []).join(" ").toLowerCase().split(/\W+/).filter((w) => targetTokens.has(w)).length
+        return { ch, subs, sizeRatio, score: sizeScore * 0.55 + Math.min(45, overlap * 9) }
+      })
+      .filter((x: any): x is { ch: any; subs: number; sizeRatio: number; score: number } => Boolean(x))
+      .sort((a: { score: number }, b: { score: number }) => b.score - a.score)
+      .slice(0, 3)
+
+    const out = await Promise.all(
+      ranked.map(async ({ ch, subs, sizeRatio }: { ch: any; subs: number; sizeRatio: number }): Promise<CompetitorProfile | null> => {
+        const uId = ch?.contentDetails?.relatedPlaylists?.uploads
+        if (!uId) return null
+        const pl = await fetchProtectedYouTubeApi({
+          endpoint: "playlistItems",
+          params: { part: "contentDetails", playlistId: uId, maxResults: "10", fields: "items(contentDetails/videoId)" },
+          costUnits: 1,
+          ttlSeconds: 3600,
+        }).catch(() => null)
+        const vidsIds: string[] = (pl?.data?.items || []).map((x: any) => String(x?.contentDetails?.videoId || "")).filter(Boolean)
+        if (!vidsIds.length) return null
+        const vr = await fetchProtectedYouTubeApi({
+          endpoint: "videos",
+          params: { part: "snippet,statistics,contentDetails", id: vidsIds.join(","), fields: "items(id,snippet(title,publishedAt),statistics(viewCount,likeCount,commentCount),contentDetails(duration))" },
+          costUnits: 1,
+          ttlSeconds: 3600,
+        }).catch(() => null)
+        const enriched = enrichVideos(
+          (vr?.data?.items || []).map((v: any) => ({
+            videoId: String(v.id),
+            title: String(v.snippet?.title || "Untitled"),
+            description: "",
+            thumbnailUrl: "",
+            publishedAt: String(v.snippet?.publishedAt || ""),
+            durationSeconds: parseIsoDurationSeconds(v.contentDetails?.duration || ""),
+            views: parseInt(v.statistics?.viewCount || "0", 10),
+            likes: parseInt(v.statistics?.likeCount || "0", 10),
+            comments: parseInt(v.statistics?.commentCount || "0", 10),
+          }))
+        )
+        if (!enriched.length) return null
+        const med = Math.round(median(enriched.filter((v) => v.views > 0).map((v) => v.views)))
+        const cad = computeUploadCadence(enriched.map((v) => v.publishedAt))
+        const best = [...enriched].sort((a, b) => b.performanceMultiple - a.performanceMultiple)[0]
+        return {
+          channelId: String(ch.id),
+          title: String(ch.snippet?.title || "Peer"),
+          handle: `@${String(ch.snippet?.customUrl || "").replace(/^@/, "")}`,
+          avatarUrl: "",
+          subscriberCount: subs,
+          totalViews: parseInt(ch.statistics?.viewCount || "0", 10),
+          videoCount: parseInt(ch.statistics?.videoCount || "0", 10),
+          primaryNiche,
+          sizeRatioVsTarget: round(sizeRatio, 2),
+          relevanceReason: "Comparable niche peer",
+          uploadsAnalyzed: enriched.length,
+          uploadsPerMonth: cad.uploadsPerMonth,
+          medianViews: med,
+          avgViews: med,
+          medianViewsPerSub: round(med / Math.max(100, subs), 3),
+          recentMedianViews: med,
+          breakoutRate: round((enriched.filter((v) => v.performanceMultiple >= 2).length / enriched.length) * 100, 1),
+          engagementRate: 0,
+          avgTitleLength: Math.round(median(enriched.map((v) => v.titleLength))),
+          shortsSharePct: Math.round((enriched.filter((v) => v.format === "short").length / enriched.length) * 100),
+          consistencyScore: 70,
+          topTopics: Array.from(new Set(enriched.flatMap((v) => v.topicTokens))).slice(0, 4),
+          topTitlePatterns: best ? [best.titleStructure] : [],
+          topVideo: best
+            ? { videoId: best.videoId, title: best.title, thumbnailUrl: "", views: best.views, multiple: best.performanceMultiple, format: best.format }
+            : null,
+          sampleVideos: enriched.map((v) => ({ videoId: v.videoId, title: v.title, views: v.views, publishedAt: v.publishedAt, ageDays: v.ageDays, format: v.format, topicTokens: v.topicTokens })),
+        }
+      })
+    )
+    return out.filter((x): x is CompetitorProfile => Boolean(x))
+  } catch {
+    return []
+  }
+}
+
+async function buildLiveFallbackCardData(rawId: string, page: CardPage): Promise<CardRenderData | null> {
   const handle = extractHandleCandidate(rawId)
   if (!handle || handle.length < 2) return null
 
@@ -283,6 +461,25 @@ async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData 
       { title: sn.title, description: sn.description, handle },
       enriched.map((v) => v.title)
     )
+    const topicQuery = extractChannelTopicQuery(
+      { title: sn.title, description: sn.description, handle },
+      enriched.map((v) => v.title)
+    )
+
+    const peersRaw =
+      page === 2
+        ? await fetchQuickPeersForFallback({
+            targetChannelId: String(ch.id),
+            targetTitle: String(sn.title || handle),
+            targetSubs: subs,
+            primaryNiche,
+            topicQuery,
+            targetVideos: enriched,
+          })
+        : []
+
+    const gaps = peersRaw.length ? buildTopicGapComparisons(enriched, subs, peersRaw) : []
+
     const scorecard = computeDimensionScorecard({
       videos: enriched,
       subscriberCount: subs,
@@ -291,7 +488,7 @@ async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData 
       longFormSharePct: longShare,
       shortsSharePct: 100 - longShare,
       momentum,
-      competitors: [],
+      competitors: peersRaw,
     })
     const arch = deriveCreatorArchetype({
       videos: enriched,
@@ -324,6 +521,27 @@ async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData 
     const dateLabel = new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }).toUpperCase()
     const code = String(ch.id || handle).slice(-4).toUpperCase()
 
+    const fallbackIdeas: CardIdeaRow[] = (gaps.length ? gaps : topTopics.map((topic) => ({ topic, verdict: "untapped_gap" as const, competitorMedianViews: medViews, evidence: "" })))
+      .slice(0, 3)
+      .map((g, i) => ({
+        title: `What Nobody Shows About ${g.topic.charAt(0).toUpperCase() + g.topic.slice(1)}`.slice(0, 52),
+        thumbText: `${g.topic.toUpperCase().slice(0, 10)} TRUTH`,
+        format: longShare >= 50 ? "Long-form" : "Short",
+        score: Math.max(70, 86 - i * 4),
+      }))
+
+    const fallbackAdv: CardAdvantageRow[] = gaps
+      .filter((g) => g.verdict !== "target_edge")
+      .slice(0, 3)
+      .map((g) => ({
+        title: g.verdict === "untapped_gap" ? `Untapped cluster: "${g.topic}"` : `Peer edge on "${g.topic}"`,
+        metric:
+          g.targetMedianViews !== null
+            ? `${formatCompact(g.competitorMedianViews)} vs ${formatCompact(g.targetMedianViews)}`
+            : `${formatCompact(g.competitorMedianViews)} med`,
+        detail: g.evidence,
+      }))
+
     return {
       title: String(sn.title || handle),
       handle: `@${String(sn.customUrl || handle).replace(/^@/, "")}`,
@@ -331,6 +549,7 @@ async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData 
       primaryNiche,
       subscriberCount: subs,
       medianViews: medViews,
+      targetVpsPct: round(scorecard.metrics.viewsPerSubRatio * 100, 1),
       peakMultiple: peakVid ? peakVid.performanceMultiple : 1,
       uploadsPerMonth: cadence.uploadsPerMonth,
       overallScore: scorecard.overallScore,
@@ -355,6 +574,21 @@ async function buildLiveFallbackCardData(rawId: string): Promise<CardRenderData 
         : `Tighten titles under 52 chars so mobile feeds never cut off the hook.`,
       issueCode: `NO. ${code}`,
       generatedLabel: dateLabel,
+      peers: peersRaw.map((p) => ({
+        title: p.title,
+        subs: p.subscriberCount,
+        medianViews: p.medianViews,
+        vpsPct: round(p.medianViewsPerSub * 100, 1),
+        cadence: p.uploadsPerMonth,
+        topAngle: p.topVideo?.title || `${p.topTopics.slice(0, 2).join(" / ")}`,
+      })),
+      advantages: fallbackAdv,
+      ideas: fallbackIdeas,
+      winningStrategies: peersRaw.slice(0, 3).map(
+        (p) => `${p.title} averages ${formatCompact(p.medianViews)} median views with ${p.topTitlePatterns[0] || "consistent"} titles.`
+      ),
+      recommendedCadence: `${Math.max(1, Math.min(12, Math.round(cadence.uploadsPerMonth || 4)))} uploads/month`,
+      weekOneMove: `Audit next 2 titles under 52 chars & test "${peakVid?.titleStructure || "Tension"}" framing.`,
     }
   } catch (err) {
     console.warn("[creator-intelligence/card] Live fallback failed:", (err as Error)?.message)
@@ -368,6 +602,7 @@ export async function GET(req: NextRequest) {
   const rawTheme = (searchParams.get("theme") || "obsidian").toLowerCase()
   const theme: CardTheme =
     rawTheme === "cream" || rawTheme === "blueprint" ? rawTheme : "obsidian"
+  const page: CardPage = searchParams.get("page") === "2" ? 2 : 1
 
   const tokens = getThemeTokens(theme)
   const logoUri = getBrandLogoDataUri(tokens.logoMode)
@@ -397,6 +632,7 @@ export async function GET(req: NextRequest) {
           primaryNiche: report.identity.primaryNiche,
           subscriberCount: report.identity.subscriberCount,
           medianViews: report.identity.medianViews,
+          targetVpsPct: round(report.competitors.targetNormalizedViewsPerSub * 100, 1),
           peakMultiple: peakVid ? peakVid.performanceMultiple : 1,
           uploadsPerMonth: report.identity.uploadsPerMonth,
           overallScore: report.scorecard.overallScore,
@@ -419,11 +655,39 @@ export async function GET(req: NextRequest) {
           nextUnlockText: report.shareCard.topOpportunity || report.scorecard.surpriseInsight,
           issueCode: `NO. ${report.id.slice(-4).toUpperCase()}`,
           generatedLabel: dateLabel,
+          peers: report.competitors.list.slice(0, 3).map((p) => ({
+            title: p.title,
+            subs: p.subscriberCount,
+            medianViews: p.medianViews,
+            vpsPct: round(p.medianViewsPerSub * 100, 1),
+            cadence: p.uploadsPerMonth,
+            topAngle: p.topVideo?.title || p.topTopics.slice(0, 2).join(" / "),
+          })),
+          advantages: report.competitors.whyOutperforming.slice(0, 3).map((w) => ({
+            title: w.title,
+            metric: w.metricComparison || w.competitorName,
+            detail: w.evidence,
+          })),
+          ideas: report.opportunities.slice(0, 3).map((o) => ({
+            title: o.title,
+            thumbText: o.thumbText,
+            format: o.recommendedFormat,
+            score: o.opportunityScore,
+          })),
+          winningStrategies: report.competitors.winningStrategies.slice(0, 3),
+          recommendedCadence: report.actionPlan.recommendedCadence,
+          weekOneMove:
+            report.actionPlan.weeks[0]?.tasks?.[0] ||
+            report.competitors.howToBeatThem[0] ||
+            "Ship your top opportunity angle with a mobile-safe title under 52 chars.",
         }
       })()
     : id
-    ? await buildLiveFallbackCardData(id)
+    ? await buildLiveFallbackCardData(id, page)
     : null
+
+  const monoFont = fonts.some((f) => f.name === "JetBrainsMono") ? "JetBrainsMono, monospace" : "monospace"
+  const displayFont = fonts.some((f) => f.name === "SpaceGrotesk") ? "SpaceGrotesk, sans-serif" : "sans-serif"
 
   if (!card) {
     return new ImageResponse(
@@ -438,7 +702,7 @@ export async function GET(req: NextRequest) {
             justifyContent: "center",
             backgroundColor: tokens.bg,
             color: tokens.ink,
-            fontFamily: "SpaceGrotesk, sans-serif",
+            fontFamily: displayFont,
             padding: 80,
           }}
         >
@@ -456,17 +720,323 @@ export async function GET(req: NextRequest) {
   }
 
   const accent = getArchetypeAccent(card.archetypeName, theme)
-  const monoFont = fonts.some((f) => f.name === "JetBrainsMono") ? "JetBrainsMono, monospace" : "monospace"
-  const displayFont = fonts.some((f) => f.name === "SpaceGrotesk") ? "SpaceGrotesk, sans-serif" : "sans-serif"
+  const clip = (str: string, max: number) =>
+    str.length <= max ? str : str.slice(0, max - 1).replace(/\s+\S*$/, "") + "…"
 
-  // ── 270° Radial Score Gauge SVG Math ──
+  // ══════════════════════════════════════════════════════════════
+  // PAGE 2: COMPETITOR & GROWTH PLAYBOOK CARD (1200 × 1350)
+  // ══════════════════════════════════════════════════════════════
+  if (page === 2) {
+    const maxVps = Math.max(
+      1,
+      card.targetVpsPct,
+      ...card.peers.map((p) => p.vpsPct)
+    )
+
+    return new ImageResponse(
+      (
+        <div
+          style={{
+            width: 1200,
+            height: 1350,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            backgroundColor: tokens.bg,
+            backgroundImage: tokens.bgImage,
+            backgroundSize: (tokens as any).bgSize || "100% 100%",
+            color: tokens.ink,
+            fontFamily: displayFont,
+            padding: "46px 56px 44px 56px",
+          }}
+        >
+          {/* MASTHEAD */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingBottom: 20,
+              borderBottom: `1px solid ${tokens.lineStrong}`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+              {logoUri ? (
+                <img src={logoUri} height={32} style={{ objectFit: "contain" }} />
+              ) : (
+                <span style={{ fontSize: 26, fontWeight: 700 }}>preYT</span>
+              )}
+              <div style={{ width: 1, height: 22, backgroundColor: tokens.lineStrong, display: "flex" }} />
+              <span style={{ fontFamily: monoFont, fontSize: 13, letterSpacing: 2.4, color: tokens.muted, fontWeight: 700 }}>
+                GROWTH PLAYBOOK · PAGE 02 / 02
+              </span>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: monoFont, fontSize: 13, fontWeight: 700, letterSpacing: 1.8 }}>
+              <span style={{ color: accent.hex }}>{card.handle.toUpperCase()}</span>
+              <span style={{ color: tokens.subtle }}>/</span>
+              <span style={{ color: tokens.muted }}>{card.overallScore} · TIER {card.grade}</span>
+            </div>
+          </div>
+
+          {/* MINI CHANNEL IDENTITY BAR */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "22px 0",
+              borderBottom: `1px solid ${tokens.line}`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+              {card.avatarUrl ? (
+                <img src={card.avatarUrl} width={60} height={60} style={{ borderRadius: 999, border: `2px solid ${accent.hex}`, objectFit: "cover" }} />
+              ) : (
+                <div style={{ width: 60, height: 60, borderRadius: 999, backgroundColor: accent.softBg, color: accent.hex, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700 }}>
+                  {card.title.charAt(0)}
+                </div>
+              )}
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <span style={{ fontSize: 32, fontWeight: 700, letterSpacing: -1, lineHeight: 1.05 }}>
+                  {clip(card.title, 26)} — Playbook
+                </span>
+                <span style={{ fontFamily: monoFont, fontSize: 13, color: tokens.muted, marginTop: 4 }}>
+                  {card.primaryNiche.toUpperCase()} · {formatCompact(card.medianViews)} MEDIAN VIEWS · {card.uploadsPerMonth}/MO CADENCE
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 01. WHAT'S WORKING FOR COMPETITORS */}
+          <div style={{ display: "flex", flexDirection: "column", padding: "24px 0", borderBottom: `1px solid ${tokens.line}`, gap: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.2, color: accent.hex, fontWeight: 700 }}>
+                01 · WHAT&apos;S WORKING FOR COMPARABLE COMPETITORS
+              </span>
+              <span style={{ fontFamily: monoFont, fontSize: 11, color: tokens.subtle }}>
+                VIEWS / SUBSCRIBER (NORMALIZED)
+              </span>
+            </div>
+
+            {/* Target row */}
+            <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "10px 0" }}>
+              <span style={{ width: 220, fontSize: 17, fontWeight: 700, color: tokens.ink }}>
+                {clip(card.title, 19)} (You)
+              </span>
+              <div style={{ flex: 1, height: 12, backgroundColor: tokens.track, borderRadius: 999, display: "flex" }}>
+                <div style={{ width: `${Math.max(5, Math.min(100, (card.targetVpsPct / maxVps) * 100))}%`, height: 12, borderRadius: 999, backgroundColor: accent.hex, display: "flex" }} />
+              </div>
+              <span style={{ width: 92, textAlign: "right", fontFamily: monoFont, fontSize: 15, fontWeight: 700, color: accent.hex }}>
+                {card.targetVpsPct}%
+              </span>
+              <span style={{ width: 290, fontSize: 13, color: tokens.muted }}>
+                Med {formatCompact(card.medianViews)} · {card.uploadsPerMonth}/mo
+              </span>
+            </div>
+
+            {card.peers.length > 0 ? (
+              card.peers.map((p, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, padding: "10px 0", borderTop: `1px solid ${tokens.line}` }}>
+                  <span style={{ width: 220, fontSize: 17, fontWeight: 700, color: tokens.muted }}>
+                    {clip(p.title, 20)}
+                  </span>
+                  <div style={{ flex: 1, height: 10, backgroundColor: tokens.track, borderRadius: 999, display: "flex" }}>
+                    <div style={{ width: `${Math.max(4, Math.min(100, (p.vpsPct / maxVps) * 100))}%`, height: 10, borderRadius: 999, backgroundColor: tokens.barNormal, display: "flex" }} />
+                  </div>
+                  <span style={{ width: 92, textAlign: "right", fontFamily: monoFont, fontSize: 15, fontWeight: 700, color: tokens.ink }}>
+                    {p.vpsPct}%
+                  </span>
+                  <span style={{ width: 290, fontSize: 13, color: tokens.subtle }}>
+                    {clip(`Top: ${p.topAngle}`, 38)}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <span style={{ fontSize: 16, color: tokens.muted }}>
+                Open full report to inspect live peer benchmarks for this channel.
+              </span>
+            )}
+          </div>
+
+          {/* 02. WHY THEY'RE OUTPERFORMING YOU */}
+          <div style={{ display: "flex", flexDirection: "column", padding: "24px 0", borderBottom: `1px solid ${tokens.line}`, gap: 14 }}>
+            <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.2, color: tokens.blindCol, fontWeight: 700 }}>
+              02 · KEY GAPS &amp; COMPETITIVE ADVANTAGES
+            </span>
+            <div style={{ display: "flex", gap: 24 }}>
+              {(card.advantages.length ? card.advantages : [{ title: "Tighten mobile titles", metric: "≤52c", detail: "Keep core hook visible before phone feed truncation." }]).slice(0, 3).map((adv, i) => (
+                <div
+                  key={i}
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    paddingLeft: i === 0 ? 0 : 24,
+                    borderLeft: i === 0 ? "none" : `1px solid ${tokens.line}`,
+                  }}
+                >
+                  <span style={{ fontFamily: monoFont, fontSize: 11, color: tokens.blindCol, fontWeight: 700, marginBottom: 6 }}>
+                    {clip(adv.metric, 24).toUpperCase()}
+                  </span>
+                  <span style={{ fontSize: 19, fontWeight: 700, color: tokens.ink, lineHeight: 1.24 }}>
+                    {clip(adv.title, 44)}
+                  </span>
+                  <span style={{ fontSize: 14, color: tokens.muted, marginTop: 8, lineHeight: 1.35 }}>
+                    {clip(adv.detail, 92)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 03. WHAT WILL ACTUALLY WORK FOR YOU (3 VIDEO CONCEPTS) */}
+          <div style={{ display: "flex", flexDirection: "column", padding: "24px 0", borderBottom: `1px solid ${tokens.line}`, gap: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.2, color: tokens.superCol, fontWeight: 700 }}>
+                03 · 3 VIDEO ANGLES BUILT FOR {card.handle.toUpperCase()}
+              </span>
+              <span style={{ fontFamily: monoFont, fontSize: 11, color: tokens.subtle }}>
+                EST. OPPORTUNITY SCORE
+              </span>
+            </div>
+
+            {card.ideas.slice(0, 3).map((idea, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "16px 20px",
+                  borderRadius: 14,
+                  backgroundColor: tokens.surface,
+                  border: `1px solid ${tokens.line}`,
+                  gap: 20,
+                }}
+              >
+                <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                  <span style={{ fontSize: 22, fontWeight: 700, color: tokens.ink, lineHeight: 1.18 }}>
+                    {clip(idea.title, 52)}
+                  </span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
+                    <span
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: 6,
+                        backgroundColor: accent.softBg,
+                        color: accent.hex,
+                        fontFamily: monoFont,
+                        fontSize: 11,
+                        fontWeight: 700,
+                      }}
+                    >
+                      THUMB: {clip(idea.thumbText, 22)}
+                    </span>
+                    <span style={{ fontFamily: monoFont, fontSize: 11, color: tokens.subtle }}>
+                      {clip(idea.format, 24).toUpperCase()}
+                    </span>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 82,
+                    height: 64,
+                    borderRadius: 12,
+                    border: `1.5px solid ${tokens.superCol}`,
+                  }}
+                >
+                  <span style={{ fontFamily: monoFont, fontSize: 26, fontWeight: 700, color: tokens.superCol, lineHeight: 1 }}>
+                    {idea.score}
+                  </span>
+                  <span style={{ fontFamily: monoFont, fontSize: 9, color: tokens.subtle, marginTop: 2 }}>
+                    EST
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 04. 30-DAY FOCUS */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 0", gap: 24 }}>
+            <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+              <span style={{ fontFamily: monoFont, fontSize: 11, letterSpacing: 2, color: tokens.subtle, fontWeight: 700 }}>
+                04 · FIRST MOVE (WEEK 1)
+              </span>
+              <span style={{ fontSize: 18, fontWeight: 700, color: tokens.ink, marginTop: 6 }}>
+                {clip(card.weekOneMove, 82)}
+              </span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", paddingLeft: 24, borderLeft: `1px solid ${tokens.line}` }}>
+              <span style={{ fontFamily: monoFont, fontSize: 11, letterSpacing: 2, color: tokens.subtle, fontWeight: 700 }}>
+                TARGET CADENCE
+              </span>
+              <span style={{ fontFamily: monoFont, fontSize: 20, fontWeight: 700, color: accent.hex, marginTop: 4 }}>
+                {clip(card.recommendedCadence, 24)}
+              </span>
+            </div>
+          </div>
+
+          {/* FOOTER */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingTop: 20,
+              borderTop: `2px solid ${accent.hex}`,
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span style={{ fontFamily: monoFont, fontSize: 18, fontWeight: 700, color: tokens.ink }}>
+                preyt.integralgroups.in/report/{card.handle}
+              </span>
+              <span style={{ fontSize: 13, color: tokens.subtle }}>
+                Opportunity scores are estimates from public data — not guaranteed views
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                padding: "13px 24px",
+                borderRadius: 999,
+                backgroundColor: tokens.ctaBg,
+                color: tokens.ctaInk,
+                fontFamily: monoFont,
+                fontSize: 14,
+                fontWeight: 700,
+                letterSpacing: 0.8,
+              }}
+            >
+              OPEN FULL REPORT →
+            </div>
+          </div>
+        </div>
+      ),
+      {
+        width: 1200,
+        height: 1350,
+        fonts,
+        headers: { "Cache-Control": "public, max-age=1800, s-maxage=1800" },
+      }
+    )
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // PAGE 1: CREATOR TRADING CARD (1200 × 1350)
+  // ══════════════════════════════════════════════════════════════
   const gSize = 216
   const gR = 88
   const gCirc = 2 * Math.PI * gR
   const arcLen = gCirc * 0.75
   const filledLen = Math.max(8, (Math.min(100, Math.max(0, card.overallScore)) / 100) * arcLen)
 
-  // ── 8-Axis Radar SVG Math ──
   const rW = 460
   const rH = 380
   const rCx = rW / 2
@@ -479,19 +1049,14 @@ export async function GET(req: NextRequest) {
   }
   const polyStr = (radiusFn: (i: number) => number) =>
     axes.map((_, i) => ptAt(i, radiusFn(i))).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")
-
   const dataPoly = polyStr((i) => (Math.max(12, axes[i].score) / 100) * rMax)
   const labelPositions = axes.map((ax, i) => {
     const p = ptAt(i, rMax + 46)
     return { ...ax, left: p.x, top: p.y }
   })
 
-  // ── Sparkline Bars (last 14 uploads vs median line) ──
   const maxMult = Math.max(2.2, ...card.videoMultiples)
   const medLineBottom = Math.min(92, (1 / maxMult) * 100)
-
-  const clip = (str: string, max: number) =>
-    str.length <= max ? str : str.slice(0, max - 1).replace(/\s+\S*$/, "") + "…"
 
   return new ImageResponse(
     (
@@ -510,7 +1075,7 @@ export async function GET(req: NextRequest) {
           padding: "48px 56px 46px 56px",
         }}
       >
-        {/* ═══ 1. EDITORIAL MASTHEAD ═══ */}
+        {/* 1. MASTHEAD */}
         <div
           style={{
             display: "flex",
@@ -527,38 +1092,19 @@ export async function GET(req: NextRequest) {
               <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: -1 }}>preYT</span>
             )}
             <div style={{ width: 1, height: 22, backgroundColor: tokens.lineStrong, display: "flex" }} />
-            <span
-              style={{
-                fontFamily: monoFont,
-                fontSize: 13,
-                letterSpacing: 2.6,
-                color: tokens.muted,
-                fontWeight: 700,
-              }}
-            >
-              CREATOR DOSSIER · {card.issueCode}
+            <span style={{ fontFamily: monoFont, fontSize: 13, letterSpacing: 2.4, color: tokens.muted, fontWeight: 700 }}>
+              CREATOR DOSSIER · PAGE 01 / 02
             </span>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: monoFont,
-              fontSize: 13,
-              fontWeight: 700,
-              letterSpacing: 2,
-              color: tokens.muted,
-            }}
-          >
+          <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: monoFont, fontSize: 13, fontWeight: 700, letterSpacing: 2, color: tokens.muted }}>
             <span style={{ color: accent.hex }}>{card.primaryNiche.toUpperCase()}</span>
             <span>/</span>
             <span>{card.generatedLabel}</span>
           </div>
         </div>
 
-        {/* ═══ 2. HERO IDENTITY + 270° SCORE GAUGE ═══ */}
+        {/* 2. HERO IDENTITY + 270° SCORE GAUGE */}
         <div
           style={{
             display: "flex",
@@ -569,37 +1115,11 @@ export async function GET(req: NextRequest) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 30, maxWidth: 800 }}>
-            <div
-              style={{
-                display: "flex",
-                padding: 5,
-                borderRadius: 999,
-                border: `3px solid ${accent.hex}`,
-                backgroundColor: tokens.bg,
-              }}
-            >
+            <div style={{ display: "flex", padding: 5, borderRadius: 999, border: `3px solid ${accent.hex}`, backgroundColor: tokens.bg }}>
               {card.avatarUrl ? (
-                <img
-                  src={card.avatarUrl}
-                  width={124}
-                  height={124}
-                  style={{ borderRadius: 999, objectFit: "cover" }}
-                />
+                <img src={card.avatarUrl} width={124} height={124} style={{ borderRadius: 999, objectFit: "cover" }} />
               ) : (
-                <div
-                  style={{
-                    width: 124,
-                    height: 124,
-                    borderRadius: 999,
-                    backgroundColor: accent.softBg,
-                    color: accent.hex,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 52,
-                    fontWeight: 700,
-                  }}
-                >
+                <div style={{ width: 124, height: 124, borderRadius: 999, backgroundColor: accent.softBg, color: accent.hex, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 52, fontWeight: 700 }}>
                   {card.title.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -607,303 +1127,80 @@ export async function GET(req: NextRequest) {
 
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-                <span
-                  style={{
-                    padding: "6px 14px",
-                    borderRadius: 999,
-                    backgroundColor: accent.softBg,
-                    border: `1px solid ${accent.hex}66`,
-                    color: accent.hex,
-                    fontFamily: monoFont,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: 1.8,
-                  }}
-                >
+                <span style={{ padding: "6px 14px", borderRadius: 999, backgroundColor: accent.softBg, border: `1px solid ${accent.hex}66`, color: accent.hex, fontFamily: monoFont, fontSize: 13, fontWeight: 700, letterSpacing: 1.8 }}>
                   {card.archetypeName.toUpperCase()}
                 </span>
               </div>
-              <span
-                style={{
-                  fontSize: card.title.length > 18 ? 48 : 60,
-                  fontWeight: 700,
-                  letterSpacing: -2,
-                  lineHeight: 1.0,
-                }}
-              >
+              <span style={{ fontSize: card.title.length > 18 ? 48 : 60, fontWeight: 700, letterSpacing: -2, lineHeight: 1.0 }}>
                 {clip(card.title, 24)}
               </span>
-              <span
-                style={{
-                  fontFamily: monoFont,
-                  fontSize: 20,
-                  color: tokens.muted,
-                  marginTop: 10,
-                }}
-              >
+              <span style={{ fontFamily: monoFont, fontSize: 20, color: tokens.muted, marginTop: 10 }}>
                 {card.handle}
               </span>
-              <span
-                style={{
-                  fontSize: 19,
-                  color: tokens.subtle,
-                  marginTop: 10,
-                  maxWidth: 580,
-                  lineHeight: 1.32,
-                }}
-              >
+              <span style={{ fontSize: 19, color: tokens.subtle, marginTop: 10, maxWidth: 580, lineHeight: 1.32 }}>
                 {clip(card.verdictLine, 84)}
               </span>
             </div>
           </div>
 
-          {/* 270° Radial Score Arc */}
-          <div
-            style={{
-              position: "relative",
-              width: gSize,
-              height: gSize,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
+          <div style={{ position: "relative", width: gSize, height: gSize, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg width={gSize} height={gSize} viewBox={`0 0 ${gSize} ${gSize}`}>
-              <circle
-                cx={gSize / 2}
-                cy={gSize / 2}
-                r={gR}
-                fill="none"
-                stroke={tokens.track}
-                strokeWidth="14"
-                strokeLinecap="round"
-                strokeDasharray={`${arcLen} ${gCirc}`}
-                transform={`rotate(135 ${gSize / 2} ${gSize / 2})`}
-              />
-              <circle
-                cx={gSize / 2}
-                cy={gSize / 2}
-                r={gR}
-                fill="none"
-                stroke={accent.hex}
-                strokeWidth="14"
-                strokeLinecap="round"
-                strokeDasharray={`${filledLen} ${gCirc}`}
-                transform={`rotate(135 ${gSize / 2} ${gSize / 2})`}
-              />
+              <circle cx={gSize / 2} cy={gSize / 2} r={gR} fill="none" stroke={tokens.track} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${arcLen} ${gCirc}`} transform={`rotate(135 ${gSize / 2} ${gSize / 2})`} />
+              <circle cx={gSize / 2} cy={gSize / 2} r={gR} fill="none" stroke={accent.hex} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${filledLen} ${gCirc}`} transform={`rotate(135 ${gSize / 2} ${gSize / 2})`} />
             </svg>
-            <div
-              style={{
-                position: "absolute",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                marginTop: 8,
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: monoFont,
-                  fontSize: 66,
-                  fontWeight: 700,
-                  color: tokens.ink,
-                  lineHeight: 0.95,
-                  letterSpacing: -3,
-                }}
-              >
+            <div style={{ position: "absolute", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", marginTop: 8 }}>
+              <span style={{ fontFamily: monoFont, fontSize: 66, fontWeight: 700, color: tokens.ink, lineHeight: 0.95, letterSpacing: -3 }}>
                 {card.overallScore}
               </span>
-              <span
-                style={{
-                  fontFamily: monoFont,
-                  fontSize: 13,
-                  letterSpacing: 2.2,
-                  color: accent.hex,
-                  fontWeight: 700,
-                  marginTop: 6,
-                }}
-              >
+              <span style={{ fontFamily: monoFont, fontSize: 13, letterSpacing: 2.2, color: accent.hex, fontWeight: 700, marginTop: 6 }}>
                 TIER {card.grade}
               </span>
             </div>
           </div>
         </div>
 
-        {/* ═══ 3. BIG 4 KPI TICKER STRIP ═══ */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "24px 0",
-            borderBottom: `1px solid ${tokens.line}`,
-          }}
-        >
+        {/* 3. BIG 4 KPI STRIP */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 0", borderBottom: `1px solid ${tokens.line}` }}>
           {[
             { label: "SUBSCRIBERS", val: formatCompact(card.subscriberCount) },
             { label: "MEDIAN VIEWS", val: formatCompact(card.medianViews) },
             { label: "PEAK BREAKOUT", val: `${card.peakMultiple.toFixed(1)}×` },
             { label: "UPLOAD CADENCE", val: `${card.uploadsPerMonth}/MO` },
           ].map((k, idx) => (
-            <div
-              key={k.label}
-              style={{
-                flex: 1,
-                display: "flex",
-                flexDirection: "column",
-                paddingLeft: idx === 0 ? 0 : 28,
-                borderLeft: idx === 0 ? "none" : `1px solid ${tokens.line}`,
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: monoFont,
-                  fontSize: 12,
-                  letterSpacing: 2.2,
-                  color: tokens.subtle,
-                  fontWeight: 700,
-                }}
-              >
-                {k.label}
-              </span>
-              <span
-                style={{
-                  fontFamily: monoFont,
-                  fontSize: 40,
-                  fontWeight: 700,
-                  color: idx === 2 ? accent.hex : tokens.ink,
-                  marginTop: 4,
-                  letterSpacing: -1.5,
-                }}
-              >
-                {k.val}
-              </span>
+            <div key={k.label} style={{ flex: 1, display: "flex", flexDirection: "column", paddingLeft: idx === 0 ? 0 : 28, borderLeft: idx === 0 ? "none" : `1px solid ${tokens.line}` }}>
+              <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.2, color: tokens.subtle, fontWeight: 700 }}>{k.label}</span>
+              <span style={{ fontFamily: monoFont, fontSize: 40, fontWeight: 700, color: idx === 2 ? accent.hex : tokens.ink, marginTop: 4, letterSpacing: -1.5 }}>{k.val}</span>
             </div>
           ))}
         </div>
 
-        {/* ═══ 4. CENTERPIECE: 8-AXIS RADAR + VELOCITY SPARKLINE ═══ */}
-        <div
-          style={{
-            display: "flex",
-            gap: 36,
-            padding: "30px 0",
-            borderBottom: `1px solid ${tokens.line}`,
-            alignItems: "center",
-          }}
-        >
-          {/* Left: Real 8-Axis Channel DNA Radar */}
-          <div
-            style={{
-              width: rW,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: monoFont,
-                fontSize: 12,
-                letterSpacing: 2.4,
-                color: tokens.subtle,
-                fontWeight: 700,
-                marginBottom: 8,
-              }}
-            >
+        {/* 4. RADAR + SPARKLINE */}
+        <div style={{ display: "flex", gap: 36, padding: "30px 0", borderBottom: `1px solid ${tokens.line}`, alignItems: "center" }}>
+          <div style={{ width: rW, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.4, color: tokens.subtle, fontWeight: 700, marginBottom: 8 }}>
               8-AXIS CHANNEL DNA RADAR
             </span>
-            <div
-              style={{
-                position: "relative",
-                width: rW,
-                height: rH,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
+            <div style={{ position: "relative", width: rW, height: rH, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <svg width={rW} height={rH} viewBox={`0 0 ${rW} ${rH}`}>
                 {[0.25, 0.5, 0.75, 1].map((frac) => (
-                  <polygon
-                    key={frac}
-                    points={polyStr(() => frac * rMax)}
-                    fill="none"
-                    stroke={tokens.line}
-                    strokeWidth={frac === 1 ? "1.6" : "1"}
-                  />
+                  <polygon key={frac} points={polyStr(() => frac * rMax)} fill="none" stroke={tokens.line} strokeWidth={frac === 1 ? "1.6" : "1"} />
                 ))}
                 {axes.map((_, i) => {
                   const p = ptAt(i, rMax)
-                  return (
-                    <line
-                      key={i}
-                      x1={rCx}
-                      y1={rCy}
-                      x2={p.x}
-                      y2={p.y}
-                      stroke={tokens.line}
-                      strokeWidth="1"
-                    />
-                  )
+                  return <line key={i} x1={rCx} y1={rCy} x2={p.x} y2={p.y} stroke={tokens.line} strokeWidth="1" />
                 })}
-                <polygon
-                  points={dataPoly}
-                  fill={accent.hex}
-                  fillOpacity="0.22"
-                  stroke={accent.hex}
-                  strokeWidth="2.8"
-                />
+                <polygon points={dataPoly} fill={accent.hex} fillOpacity="0.22" stroke={accent.hex} strokeWidth="2.8" />
                 {axes.map((ax, i) => {
                   const p = ptAt(i, (Math.max(12, ax.score) / 100) * rMax)
-                  return (
-                    <circle
-                      key={ax.key}
-                      cx={p.x}
-                      cy={p.y}
-                      r="5"
-                      fill={accent.hex}
-                      stroke={tokens.bg}
-                      strokeWidth="2"
-                    />
-                  )
+                  return <circle key={ax.key} cx={p.x} cy={p.y} r="5" fill={accent.hex} stroke={tokens.bg} strokeWidth="2" />
                 })}
               </svg>
-
               {labelPositions.map((lp) => (
-                <div
-                  key={lp.key}
-                  style={{
-                    position: "absolute",
-                    left: Math.round(lp.left - 58),
-                    top: Math.round(lp.top - 18),
-                    width: 116,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontFamily: monoFont,
-                      fontSize: 11,
-                      letterSpacing: 1.2,
-                      color: tokens.muted,
-                      fontWeight: 700,
-                      textAlign: "center",
-                    }}
-                  >
+                <div key={lp.key} style={{ position: "absolute", left: Math.round(lp.left - 58), top: Math.round(lp.top - 18), width: 116, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                  <span style={{ fontFamily: monoFont, fontSize: 11, letterSpacing: 1.2, color: tokens.muted, fontWeight: 700, textAlign: "center" }}>
                     {lp.shortLabel.toUpperCase()}
                   </span>
-                  <span
-                    style={{
-                      fontFamily: monoFont,
-                      fontSize: 15,
-                      fontWeight: 700,
-                      color: lp.score >= 75 ? accent.hex : tokens.ink,
-                    }}
-                  >
+                  <span style={{ fontFamily: monoFont, fontSize: 15, fontWeight: 700, color: lp.score >= 75 ? accent.hex : tokens.ink }}>
                     {lp.score}
                   </span>
                 </div>
@@ -911,134 +1208,33 @@ export async function GET(req: NextRequest) {
             </div>
           </div>
 
-          {/* Right: Velocity Sparkline + DNA Index Tags */}
-          <div
-            style={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              height: 360,
-              paddingLeft: 32,
-              borderLeft: `1px solid ${tokens.line}`,
-            }}
-          >
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", height: 360, paddingLeft: 32, borderLeft: `1px solid ${tokens.line}` }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span
-                  style={{
-                    fontFamily: monoFont,
-                    fontSize: 12,
-                    letterSpacing: 2.4,
-                    color: tokens.subtle,
-                    fontWeight: 700,
-                  }}
-                >
-                  RECENT VELOCITY VS MEDIAN
-                </span>
-                <span
-                  style={{
-                    fontFamily: monoFont,
-                    fontSize: 11,
-                    color: tokens.barBreak,
-                    fontWeight: 700,
-                  }}
-                >
-                  ● ≥2× BREAKOUT
-                </span>
+                <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.4, color: tokens.subtle, fontWeight: 700 }}>RECENT VELOCITY VS MEDIAN</span>
+                <span style={{ fontFamily: monoFont, fontSize: 11, color: tokens.barBreak, fontWeight: 700 }}>● ≥2× BREAKOUT</span>
               </div>
-
-              <div
-                style={{
-                  position: "relative",
-                  height: 170,
-                  display: "flex",
-                  alignItems: "flex-end",
-                  gap: 10,
-                  marginTop: 18,
-                  paddingBottom: 6,
-                  borderBottom: `1px solid ${tokens.lineStrong}`,
-                }}
-              >
-                <div
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    right: 0,
-                    bottom: `${medLineBottom}%`,
-                    borderTop: `1.5px dashed ${tokens.subtle}`,
-                    display: "flex",
-                  }}
-                />
+              <div style={{ position: "relative", height: 170, display: "flex", alignItems: "flex-end", gap: 10, marginTop: 18, paddingBottom: 6, borderBottom: `1px solid ${tokens.lineStrong}` }}>
+                <div style={{ position: "absolute", left: 0, right: 0, bottom: `${medLineBottom}%`, borderTop: `1.5px dashed ${tokens.subtle}`, display: "flex" }} />
                 {card.videoMultiples.map((m, idx) => {
                   const pct = Math.max(8, Math.min(100, (m / maxMult) * 100))
-                  const barColor =
-                    m >= 2.0 ? tokens.barBreak : m < 0.7 ? tokens.barWeak : tokens.barNormal
-                  return (
-                    <div
-                      key={idx}
-                      style={{
-                        flex: 1,
-                        height: `${pct}%`,
-                        borderRadius: "4px 4px 0 0",
-                        backgroundColor: barColor,
-                        display: "flex",
-                      }}
-                    />
-                  )
+                  const barColor = m >= 2.0 ? tokens.barBreak : m < 0.7 ? tokens.barWeak : tokens.barNormal
+                  return <div key={idx} style={{ flex: 1, height: `${pct}%`, borderRadius: "4px 4px 0 0", backgroundColor: barColor, display: "flex" }} />
                 })}
               </div>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  fontFamily: monoFont,
-                  fontSize: 11,
-                  color: tokens.subtle,
-                  marginTop: 8,
-                }}
-              >
+              <div style={{ display: "flex", justifyContent: "space-between", fontFamily: monoFont, fontSize: 11, color: tokens.subtle, marginTop: 8 }}>
                 <span>OLDER UPLOADS</span>
                 <span>LATEST →</span>
               </div>
             </div>
 
-            {/* Channel DNA Signature Stamps */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                paddingTop: 18,
-                borderTop: `1px solid ${tokens.line}`,
-                gap: 12,
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: monoFont,
-                  fontSize: 12,
-                  letterSpacing: 2.4,
-                  color: tokens.subtle,
-                  fontWeight: 700,
-                }}
-              >
+            <div style={{ display: "flex", flexDirection: "column", paddingTop: 18, borderTop: `1px solid ${tokens.line}`, gap: 12 }}>
+              <span style={{ fontFamily: monoFont, fontSize: 12, letterSpacing: 2.4, color: tokens.subtle, fontWeight: 700 }}>
                 DOMINANT TOPIC SIGNATURE
               </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                 {card.themes.map((t, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      padding: "8px 16px",
-                      borderRadius: 8,
-                      backgroundColor: tokens.surface,
-                      border: `1px solid ${tokens.lineStrong}`,
-                      fontFamily: monoFont,
-                      fontSize: 15,
-                      fontWeight: 700,
-                      color: tokens.ink,
-                    }}
-                  >
+                  <span key={i} style={{ padding: "8px 16px", borderRadius: 8, backgroundColor: tokens.surface, border: `1px solid ${tokens.lineStrong}`, fontFamily: monoFont, fontSize: 15, fontWeight: 700, color: tokens.ink }}>
                     #{t.toUpperCase().replace(/\s+/g, "_").slice(0, 16)}
                   </span>
                 ))}
@@ -1047,106 +1243,38 @@ export async function GET(req: NextRequest) {
           </div>
         </div>
 
-        {/* ═══ 5. SHARP 3-COLUMN EDITORIAL DIAGNOSIS ═══ */}
-        <div
-          style={{
-            display: "flex",
-            padding: "28px 0",
-            gap: 28,
-          }}
-        >
+        {/* 5. 3-COLUMN DIAGNOSIS */}
+        <div style={{ display: "flex", padding: "28px 0", gap: 28 }}>
           {[
-            { num: "01", tag: card.superpowerLabel, heading: "SUPERPOWER", text: card.superpowerText, col: "#10B981" },
-            { num: "02", tag: card.blindSpotLabel, heading: "BLIND SPOT", text: card.blindSpotText, col: "#F59E0B" },
+            { num: "01", tag: card.superpowerLabel, heading: "SUPERPOWER", text: card.superpowerText, col: tokens.superCol },
+            { num: "02", tag: card.blindSpotLabel, heading: "BLIND SPOT", text: card.blindSpotText, col: tokens.blindCol },
             { num: "03", tag: card.nextUnlockLabel, heading: "NEXT UNLOCK", text: card.nextUnlockText, col: accent.hex },
           ].map((item, idx) => (
-            <div
-              key={item.num}
-              style={{
-                flex: 1,
-                display: "flex",
-                flexDirection: "column",
-                paddingLeft: idx === 0 ? 0 : 28,
-                borderLeft: idx === 0 ? "none" : `1px solid ${tokens.line}`,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                <span
-                  style={{
-                    fontFamily: monoFont,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    letterSpacing: 2,
-                    color: item.col,
-                  }}
-                >
-                  {item.num} · {item.heading}
-                </span>
-              </div>
-              <span
-                style={{
-                  fontSize: 20,
-                  fontWeight: 700,
-                  color: tokens.ink,
-                  lineHeight: 1.32,
-                }}
-              >
+            <div key={item.num} style={{ flex: 1, display: "flex", flexDirection: "column", paddingLeft: idx === 0 ? 0 : 28, borderLeft: idx === 0 ? "none" : `1px solid ${tokens.line}` }}>
+              <span style={{ fontFamily: monoFont, fontSize: 12, fontWeight: 700, letterSpacing: 2, color: item.col, marginBottom: 10 }}>
+                {item.num} · {item.heading}
+              </span>
+              <span style={{ fontSize: 20, fontWeight: 700, color: tokens.ink, lineHeight: 1.32 }}>
                 {clip(item.text, 76)}
               </span>
-              <span
-                style={{
-                  fontFamily: monoFont,
-                  fontSize: 12,
-                  color: tokens.subtle,
-                  marginTop: 10,
-                }}
-              >
+              <span style={{ fontFamily: monoFont, fontSize: 12, color: tokens.subtle, marginTop: 10 }}>
                 {item.tag}
               </span>
             </div>
           ))}
         </div>
 
-        {/* ═══ 6. SIGNATURE FOOTER ═══ */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingTop: 22,
-            borderTop: `2px solid ${accent.hex}`,
-          }}
-        >
+        {/* 6. FOOTER */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 22, borderTop: `2px solid ${accent.hex}` }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <span
-              style={{
-                fontFamily: monoFont,
-                fontSize: 18,
-                fontWeight: 700,
-                color: tokens.ink,
-              }}
-            >
+            <span style={{ fontFamily: monoFont, fontSize: 18, fontWeight: 700, color: tokens.ink }}>
               preyt.integralgroups.in/report/{card.handle}
             </span>
             <span style={{ fontSize: 13, color: tokens.subtle }}>
-              Verified public YouTube signals · Transparent formulas · Zero fabricated CTR
+              Swipe to Page 02 for Competitors &amp; Video Playbook · Zero fabricated CTR
             </span>
           </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              padding: "13px 24px",
-              borderRadius: 999,
-              backgroundColor: tokens.ctaBg,
-              color: tokens.ctaInk,
-              fontFamily: monoFont,
-              fontSize: 14,
-              fontWeight: 700,
-              letterSpacing: 0.8,
-            }}
-          >
+          <div style={{ display: "flex", alignItems: "center", padding: "13px 24px", borderRadius: 999, backgroundColor: tokens.ctaBg, color: tokens.ctaInk, fontFamily: monoFont, fontSize: 14, fontWeight: 700, letterSpacing: 0.8 }}>
             GET YOUR FREE CARD →
           </div>
         </div>
@@ -1156,9 +1284,7 @@ export async function GET(req: NextRequest) {
       width: 1200,
       height: 1350,
       fonts,
-      headers: {
-        "Cache-Control": "public, max-age=1800, s-maxage=1800",
-      },
+      headers: { "Cache-Control": "public, max-age=1800, s-maxage=1800" },
     }
   )
 }

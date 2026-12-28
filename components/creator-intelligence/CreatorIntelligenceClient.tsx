@@ -110,6 +110,7 @@ export function CreatorIntelligenceClient({
   const [outreachOpen, setOutreachOpen] = useState(false)
   const [copiedOutreach, setCopiedOutreach] = useState<"reply" | "dm" | null>(null)
   const [cardTheme, setCardTheme] = useState<"obsidian" | "cream" | "blueprint">("obsidian")
+  const [cardPage, setCardPage] = useState<1 | 2>(1)
   const autoRanRef = React.useRef(false)
 
   // Auto-run live analysis when a shared report link hits a fresh serverless instance
@@ -321,7 +322,13 @@ export function CreatorIntelligenceClient({
     typeof window !== "undefined" ? window.location.origin : "https://preyt.integralgroups.in"
   const reportUrl = report ? `${origin}/report/${encodeURIComponent(report.identity.handle)}` : ""
   const cardImgUrl = report
-    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}`
+    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}&page=${cardPage}`
+    : ""
+  const cardP1Url = report
+    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}&page=1`
+    : ""
+  const cardP2Url = report
+    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}&page=2`
     : ""
   const xShareUrl = report
     ? buildXShareUrl({
@@ -347,23 +354,34 @@ export function CreatorIntelligenceClient({
     window.setTimeout(() => setCopiedLink(false), 1800)
   }
 
-  const handleDownloadCard = async () => {
-    if (!cardImgUrl || !report) return
+  const downloadCardByUrl = async (url: string, filename: string) => {
     try {
-      const res = await fetch(cardImgUrl)
+      const res = await fetch(url)
       if (!res.ok) return
       const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
+      const objectUrl = URL.createObjectURL(blob)
       const a = document.createElement("a")
-      a.href = url
-      a.download = `preyt-${report.slug}-${cardTheme}-card.png`
+      a.href = objectUrl
+      a.download = filename
       document.body.appendChild(a)
       a.click()
       a.remove()
-      URL.revokeObjectURL(url)
+      URL.revokeObjectURL(objectUrl)
     } catch {
-      window.open(cardImgUrl, "_blank", "noopener,noreferrer")
+      window.open(url, "_blank", "noopener,noreferrer")
     }
+  }
+
+  const handleDownloadCard = async () => {
+    if (!cardImgUrl || !report) return
+    await downloadCardByUrl(cardImgUrl, `preyt-${report.slug}-p${cardPage}-${cardTheme}.png`)
+  }
+
+  const handleDownloadBothCards = async () => {
+    if (!report) return
+    await downloadCardByUrl(cardP1Url, `preyt-${report.slug}-p1-${cardTheme}.png`)
+    await new Promise((r) => window.setTimeout(r, 450))
+    await downloadCardByUrl(cardP2Url, `preyt-${report.slug}-p2-${cardTheme}.png`)
   }
 
   return (
@@ -861,18 +879,44 @@ export function CreatorIntelligenceClient({
                 </div>
               </section>
 
-              {/* Inline Shareable 1200x1350 Report Card Preview */}
+              {/* Inline Shareable 2-Page 1200x1350 Report Card Preview */}
               <section className="rounded-2xl border border-neutral-200 bg-white p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-7 space-y-3">
+                <div className="lg:col-span-6 space-y-4">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-600">
-                    Shareable Dossier · 1200 × 1350 PNG
+                    2-Page Shareable Dossier · 1200 × 1350 PNG
                   </span>
                   <h3 className="text-2xl font-black text-neutral-950">
-                    Share your Creator Report Card on X
+                    Share your 2-card carousel on X &amp; LinkedIn
                   </h3>
                   <p className="text-sm text-neutral-600 leading-relaxed">
-                    Download your high-resolution intelligence card featuring your 270° score gauge, 8-axis Channel DNA radar, velocity sparkline, and sharp diagnostic takeaways.
+                    <strong>Page 1</strong> highlights your score, archetype, 8-axis radar, and velocity. <strong>Page 2</strong> exposes what&apos;s working for comparable competitors and 3 tailored video ideas to run next.
                   </p>
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+                      Card Page
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          { p: 1, label: "Page 1 · Scorecard & DNA" },
+                          { p: 2, label: "Page 2 · Competitors & Playbook" },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.p}
+                          type="button"
+                          onClick={() => setCardPage(opt.p)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
+                            cardPage === opt.p
+                              ? "bg-red-600 text-white border-red-600"
+                              : "bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="space-y-1.5">
                     <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
                       Card Aesthetic
@@ -903,29 +947,59 @@ export function CreatorIntelligenceClient({
                   <div className="flex flex-wrap gap-2.5 pt-1">
                     <button
                       type="button"
-                      onClick={handleDownloadCard}
+                      onClick={handleDownloadBothCards}
                       className="px-4 py-2.5 rounded-xl bg-neutral-950 hover:bg-red-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Download className="w-4 h-4" />
-                      <span>Download Report Card</span>
+                      <span>Download Both Cards</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadCard}
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 hover:border-neutral-950 text-neutral-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>Page {cardPage} Only</span>
                     </button>
                     <a
                       href={xShareUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2.5 rounded-xl border border-neutral-300 hover:border-neutral-950 text-neutral-950 text-xs font-bold inline-flex items-center gap-1.5"
+                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 hover:border-neutral-950 text-neutral-950 text-xs font-bold inline-flex items-center gap-1.5"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>Share on X</span>
                     </a>
                   </div>
                 </div>
-                <div className="lg:col-span-5">
-                  <img
-                    src={cardImgUrl}
-                    alt={`${report.identity.title} shareable PreYT report card`}
-                    className="w-full max-w-[340px] mx-auto rounded-2xl border border-neutral-800 shadow-xl"
-                  />
+                <div className="lg:col-span-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                    <button
+                      type="button"
+                      onClick={() => setCardPage(1)}
+                      className={`text-left cursor-pointer transition-all rounded-2xl overflow-hidden border-2 ${
+                        cardPage === 1 ? "border-red-600 shadow-xl" : "border-neutral-200 opacity-85 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={cardP1Url}
+                        alt={`${report.identity.title} Page 1 Scorecard`}
+                        className="w-full h-auto block"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCardPage(2)}
+                      className={`text-left cursor-pointer transition-all rounded-2xl overflow-hidden border-2 ${
+                        cardPage === 2 ? "border-red-600 shadow-xl" : "border-neutral-200 opacity-85 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={cardP2Url}
+                        alt={`${report.identity.title} Page 2 Playbook`}
+                        className="w-full h-auto block"
+                      />
+                    </button>
+                  </div>
                 </div>
               </section>
             </div>

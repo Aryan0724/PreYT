@@ -125,11 +125,11 @@ export function detectChannelNiche(
       },
       {
         niche: "Technology",
-        pattern: /\b(iphone|macbook|laptop|smartphone|gpu|hardware|gadget|tech review|unboxing|code|coding|programming|software|developer|developers|devops|docker|kubernetes|linux|android|javascript|typescript|react|nextjs|nodejs|python|rust|golang|compiler|api|database|sql|git|github|css|html|framework|web dev|open source|cli|terminal|fireship)\b/i,
+        pattern: /\b(iphone|macbook|laptop|smartphone|gpu|hardware|gadget|tech review|unboxing|code|coding|programming|software|developer|developers|devops|docker|kubernetes|linux|android|javascript|typescript|react|nextjs|nodejs|python|rust|golang|compiler|api|database|sql|git|github|css|html|framework|web dev|open source|cli|terminal)\b/i,
       },
       {
         niche: "Faceless Documentary",
-        pattern: /\b(documentary|faceless|ancient|humans|humanity|prehistory|civilization|evolution|archaeology|origins|mystery|untold|empire|myth|anthropology|ice age|stone age)\b/i,
+        pattern: /\b(faceless|prehistory|civilization|archaeology|anthropology|ice age|stone age|ancient humans|ancient history)\b/i,
       },
       {
         niche: "History & Science",
@@ -172,10 +172,10 @@ export function detectChannelNiche(
   }
 
   if (channel?.title) {
-    return "Creator Vlogs & Storytelling"
+    return "YouTube Creator"
   }
 
-  return "Faceless Documentary"
+  return "General"
 }
 
 export function buildOutlierSearchQueries(niche: string, topicQuery?: string): string[] {
