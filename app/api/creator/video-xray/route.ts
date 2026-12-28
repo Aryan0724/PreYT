@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { fetchProtectedYouTubeApi } from "@/lib/server/youtube-api-guard"
+import { callGeminiJson } from "@/lib/server/gemini-json"
 import {
   analyzeTitleAnatomy,
   clampMobileTitle,
@@ -43,6 +44,7 @@ interface HookBeat {
 
 interface AiTeardownResult {
   aiPowered: boolean
+  aiModel?: string
   verdict: {
     whyClicked: string
     whyStayed: string
@@ -329,9 +331,6 @@ async function generateAiTeardown(params: {
   topQuestions: string[]
   niche: string
 }): Promise<AiTeardownResult | null> {
-  const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "").trim()
-  if (!apiKey) return null
-
   const prompt = `You are a sharp YouTube packaging & retention strategist dissecting a video so a creator learns WHY it worked and HOW to beat it.
 Video Title: "${params.title}"
 Channel: ${params.channelName}
@@ -363,66 +362,57 @@ Return ONLY valid JSON with this exact shape:
   }
 }`
 
-  const models = ["gemini-2.0-flash", "gemini-1.5-flash"]
-  for (const model of models) {
-    try {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 7000)
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.4,
-              responseMimeType: "application/json",
-            },
-          }),
-        }
-      )
-      clearTimeout(timer)
-      if (!res.ok) continue
-      const json = await res.json()
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text
-      if (!rawText) continue
-      const parsed = JSON.parse(rawText)
-      if (!parsed?.verdict?.whyClicked || !parsed?.blueprint?.title) continue
-      return {
-        aiPowered: true,
-        verdict: {
-          whyClicked: String(parsed.verdict.whyClicked),
-          whyStayed: String(parsed.verdict.whyStayed || ""),
-          synergyNote: String(parsed.verdict.synergyNote || ""),
-        },
-        hookBeats: Array.isArray(parsed.hookBeats)
-          ? parsed.hookBeats.slice(0, 4).map((b: any) => ({
-              role: String(b.role || "Beat"),
-              time: String(b.time || "0:00"),
-              seconds: Number(b.seconds || 0),
-              lesson: String(b.lesson || ""),
-            }))
-          : [],
-        weakSpots: Array.isArray(parsed.weakSpots)
-          ? parsed.weakSpots.slice(0, 3).map((w: any) => String(w))
-          : [],
-        blueprint: {
-          title: clampMobileTitle(String(parsed.blueprint.title), 52),
-          thumbText: String(parsed.blueprint.thumbText || "KEY TWIST")
-            .split(/\s+/)
-            .slice(0, 4)
-            .join(" ")
-            .toUpperCase(),
-          openingScript: String(parsed.blueprint.openingScript || ""),
-        },
-      }
-    } catch {
-      continue
-    }
+  const ai = await callGeminiJson<{
+    verdict?: { whyClicked?: string; whyStayed?: string; synergyNote?: string }
+    hookBeats?: Array<{ role?: string; time?: string; seconds?: number; lesson?: string }>
+    weakSpots?: string[]
+    blueprint?: { title?: string; thumbText?: string; openingScript?: string }
+  }>({
+    prompt,
+    temperature: 0.4,
+    timeoutMs: 11000,
+  })
+
+  if (!ai.ok) {
+    console.warn("[video-xray] Gemini teardown unavailable:", ai.error)
+    return null
   }
-  return null
+
+  const parsed = ai.data
+  if (!parsed?.verdict?.whyClicked || !parsed?.blueprint?.title) {
+    console.warn("[video-xray] Gemini teardown returned incomplete JSON from", ai.model)
+    return null
+  }
+
+  return {
+    aiPowered: true,
+    aiModel: ai.model,
+    verdict: {
+      whyClicked: String(parsed.verdict.whyClicked),
+      whyStayed: String(parsed.verdict.whyStayed || ""),
+      synergyNote: String(parsed.verdict.synergyNote || ""),
+    },
+    hookBeats: Array.isArray(parsed.hookBeats)
+      ? parsed.hookBeats.slice(0, 4).map((b: any) => ({
+          role: String(b.role || "Beat"),
+          time: String(b.time || "0:00"),
+          seconds: Number(b.seconds || 0),
+          lesson: String(b.lesson || ""),
+        }))
+      : [],
+    weakSpots: Array.isArray(parsed.weakSpots)
+      ? parsed.weakSpots.slice(0, 3).map((w: any) => String(w))
+      : [],
+    blueprint: {
+      title: clampMobileTitle(String(parsed.blueprint.title), 52),
+      thumbText: String(parsed.blueprint.thumbText || "KEY TWIST")
+        .split(/\s+/)
+        .slice(0, 4)
+        .join(" ")
+        .toUpperCase(),
+      openingScript: String(parsed.blueprint.openingScript || ""),
+    },
+  }
 }
 
 async function runVideoXRay(input: {

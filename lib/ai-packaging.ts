@@ -13,6 +13,7 @@ import {
   generateSmartTitleAlternatives,
   generateThumbnailFixPlaybook,
 } from "@/lib/packaging-suggestions"
+import { callGeminiJson } from "@/lib/server/gemini-json"
 import type {
   DescriptionSeoGuidance,
   OptimizationStep,
@@ -162,225 +163,168 @@ STRICT RULES:
 3. Thumbnail text ideas MUST be 2 to 4 words max, complementing (never copying) the title.
 4. Every item in "optimization_plan" MUST reference specifics from this video (not generic boilerplate).`
 
-  const configuredModel = process.env.GEMINI_MODEL?.trim()
-  const safeConfiguredModel =
-    configuredModel && configuredModel !== "gemini-3.5-flash-lite"
-      ? configuredModel
-      : undefined
-
-  const candidateModels = Array.from(
-    new Set(
-      [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
-        safeConfiguredModel,
-      ].filter(Boolean)
-    )
-  ) as string[]
-
-  let lastErrorReason: GeminiDiagnosticResult["errorReason"] = "model_error"
-  let lastHttpStatus: number | undefined
-
-  const parts: Array<Record<string, any>> = [{ text: prompt }]
-  if (
+  const hasInlineImage = Boolean(
     params.thumbnailBuffer &&
-    params.thumbnailBuffer.length > 0 &&
-    params.thumbnailBuffer.length < 3_500_000
-  ) {
-    parts.push({
-      inline_data: {
-        mime_type: params.thumbnailMime || "image/jpeg",
-        data: params.thumbnailBuffer.toString("base64"),
-      },
-    })
-  }
+      params.thumbnailBuffer.length > 0 &&
+      params.thumbnailBuffer.length < 3_500_000
+  )
 
-  for (const model of candidateModels) {
-    try {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 12000)
+  const ai = await callGeminiJson<any>({
+    prompt,
+    temperature: 0.45,
+    timeoutMs: 14000,
+    inlineImageBase64: hasInlineImage ? params.thumbnailBuffer!.toString("base64") : undefined,
+    inlineImageMime: hasInlineImage ? params.thumbnailMime || "image/jpeg" : undefined,
+  })
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.45,
-            responseMimeType: "application/json",
-          },
-        }),
-      })
-      clearTimeout(timer)
-
-      if (!res.ok) {
-        lastHttpStatus = res.status
-        if (res.status === 401 || res.status === 403) {
-          lastErrorReason = "invalid_key_401"
-          // An invalid/revoked key fails on every model; abort loop early to save latency.
-          break
-        } else if (res.status === 429) {
-          lastErrorReason = "quota_429"
-        } else {
-          lastErrorReason = "model_error"
-        }
-        continue
-      }
-      const json = await res.json().catch(() => null)
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text
-      if (!rawText) continue
-
-      let parsed: any
-      try {
-        parsed = JSON.parse(rawText)
-      } catch {
-        const cleaned = rawText
-          .replace(/^```json\s*/i, "")
-          .replace(/```$/i, "")
-          .trim()
-        parsed = JSON.parse(cleaned)
-      }
-
-      const rawTitles: any[] = Array.isArray(parsed?.title_suggestions)
-        ? parsed.title_suggestions
-        : []
-
-      const validTitles: TitleSuggestionItem[] = rawTitles
-        .map((item) => {
-          const t = String(item?.title || "").replace(/\s+/g, " ").trim()
-          if (!t || t.length < 12 || containsGenericSlop(t)) return null
-          const trimmed = t.length <= 54 ? t : t.slice(0, 52).replace(/\s+\S*$/, "")
-          return {
-            category: String(item?.category || "Engineered Hook").trim(),
-            title: trimmed,
-            character_count: trimmed.length,
-            safe_mobile: trimmed.length <= 52,
-            why_it_works: String(
-              item?.why_it_works ||
-                "Sharpens the core promise before mobile cutoff."
-            ).trim(),
-          }
-        })
-        .filter((x): x is TitleSuggestionItem => Boolean(x))
-        .slice(0, 3)
-
-      const fallbackTitles = generateSmartTitleAlternatives(
-        cleanTitle,
-        params.niche,
-        cleanTranscript
-      )
-      const finalTitles = validTitles.length >= 2 ? validTitles : fallbackTitles
-
-      const rawThumbText: string[] = Array.isArray(parsed?.thumbnail_text_ideas)
-        ? parsed.thumbnail_text_ideas.map((s: any) => String(s || "").trim())
-        : []
-
-      const cleanThumbTexts = rawThumbText
-        .map((s) => s.replace(/["']/g, "").replace(/\s+/g, " ").trim())
-        .filter((s) => {
-          const wc = s.split(" ").filter(Boolean).length
-          return wc >= 1 && wc <= 4 && s.length <= 28
-        })
-        .slice(0, 3)
-
-      const fallbackPlaybook = generateThumbnailFixPlaybook(cleanTitle)
-      const howToFix: string[] = Array.isArray(parsed?.how_to_fix)
-        ? parsed.how_to_fix
-            .map((s: any) => String(s || "").trim())
-            .filter((s: string) => s.length > 10)
-            .slice(0, 4)
-        : fallbackPlaybook.how_to_fix
-
-      const titlePatterns: string[] = Array.isArray(parsed?.title_patterns_to_use)
-        ? parsed.title_patterns_to_use
-            .map((s: any) => String(s || "").trim())
-            .filter((s: string) => s.length > 10)
-            .slice(0, 3)
-        : fallbackPlaybook.title_patterns_to_use
-
-      const optPlan: OptimizationStep[] = Array.isArray(parsed?.optimization_plan)
-        ? parsed.optimization_plan
-            .map((step: any, i: number) => ({
-              priority: Number(step?.priority || i + 1),
-              action: String(step?.action || "").trim(),
-              rationale: String(step?.rationale || "").trim(),
-            }))
-            .filter((s: OptimizationStep) => s.action.length > 10)
-            .slice(0, 4)
-        : []
-
-      const fallbackSeo = generateDescriptionSeo({
-        title: cleanTitle,
-        niche: params.niche,
-        transcript: cleanTranscript,
-        competitors: params.competitorMap?.competitors,
-      })
-
-      const seoObj = parsed?.description_seo
-      const searchHookRaw = String(seoObj?.search_hook || "").trim()
-      const descriptionSeo: DescriptionSeoGuidance = {
-        search_hook:
-          searchHookRaw.length >= 25
-            ? searchHookRaw.slice(0, 155)
-            : fallbackSeo.search_hook,
-        optimized_description:
-          String(seoObj?.optimized_description || "").trim().length >= 40
-            ? String(seoObj.optimized_description).trim()
-            : fallbackSeo.optimized_description,
-        chapters:
-          Array.isArray(seoObj?.chapters) && seoObj.chapters.length >= 2
-            ? seoObj.chapters.map((c: any) => String(c || "").trim()).filter(Boolean).slice(0, 6)
-            : fallbackSeo.chapters,
-        target_keywords:
-          Array.isArray(seoObj?.target_keywords) && seoObj.target_keywords.length >= 3
-            ? seoObj.target_keywords.map((k: any) => String(k || "").trim()).filter(Boolean).slice(0, 8)
-            : fallbackSeo.target_keywords,
-      }
-
-      return {
-        output: {
-          executive_summary: String(parsed?.executive_summary || "").trim() || undefined,
-          visual_diagnosis:
-            String(parsed?.visual_diagnosis || "").trim() ||
-            fallbackPlaybook.visual_diagnosis,
-          primary_bottleneck: String(parsed?.primary_bottleneck || "").trim() || undefined,
-          title_suggestions: finalTitles,
-          thumbnail_text_ideas:
-            cleanThumbTexts.length >= 2
-              ? cleanThumbTexts
-              : fallbackPlaybook.thumbnail_text_ideas,
-          how_to_fix:
-            howToFix.length >= 2 ? howToFix : fallbackPlaybook.how_to_fix,
-          title_patterns_to_use:
-            titlePatterns.length >= 2
-              ? titlePatterns
-              : fallbackPlaybook.title_patterns_to_use,
-          optimization_plan: optPlan.length >= 2 ? optPlan : undefined,
-          transcript_critique: parsed?.transcript_critique
-            ? {
-                verdict: String(parsed.transcript_critique.verdict || "").trim() || undefined,
-                hook_advice: String(parsed.transcript_critique.hook_advice || "").trim() || undefined,
-                rewritten_opening_hook:
-                  String(parsed.transcript_critique.rewritten_opening_hook || "").trim() || undefined,
-              }
-            : undefined,
-          description_seo: descriptionSeo,
-          model_used: model,
-        },
-      }
-    } catch (err: any) {
-      if (err?.name === "AbortError") lastErrorReason = "timeout"
-      continue
+  if (!ai.ok) {
+    const errorReason: GeminiDiagnosticResult["errorReason"] =
+      ai.reason === "missing_key"
+        ? "missing_key"
+        : ai.reason === "invalid_key"
+        ? "invalid_key_401"
+        : ai.reason === "quota"
+        ? "quota_429"
+        : ai.reason === "timeout"
+        ? "timeout"
+        : "model_error"
+    console.warn("[ai-packaging] Gemini call failed:", ai.error)
+    return {
+      output: null,
+      errorReason,
+      httpStatus: ai.status,
     }
   }
 
+  const parsed = ai.data
+  const model = ai.model
+
+  const rawTitles: any[] = Array.isArray(parsed?.title_suggestions)
+    ? parsed.title_suggestions
+    : []
+
+  const validTitles: TitleSuggestionItem[] = rawTitles
+    .map((item) => {
+      const t = String(item?.title || "").replace(/\s+/g, " ").trim()
+      if (!t || t.length < 12 || containsGenericSlop(t)) return null
+      const trimmed = t.length <= 54 ? t : t.slice(0, 52).replace(/\s+\S*$/, "")
+      return {
+        category: String(item?.category || "Engineered Hook").trim(),
+        title: trimmed,
+        character_count: trimmed.length,
+        safe_mobile: trimmed.length <= 52,
+        why_it_works: String(
+          item?.why_it_works ||
+            "Sharpens the core promise before mobile cutoff."
+        ).trim(),
+      }
+    })
+    .filter((x): x is TitleSuggestionItem => Boolean(x))
+    .slice(0, 3)
+
+  const fallbackTitles = generateSmartTitleAlternatives(
+    cleanTitle,
+    params.niche,
+    cleanTranscript
+  )
+  const finalTitles = validTitles.length >= 2 ? validTitles : fallbackTitles
+
+  const rawThumbText: string[] = Array.isArray(parsed?.thumbnail_text_ideas)
+    ? parsed.thumbnail_text_ideas.map((s: any) => String(s || "").trim())
+    : []
+
+  const cleanThumbTexts = rawThumbText
+    .map((s) => s.replace(/["']/g, "").replace(/\s+/g, " ").trim())
+    .filter((s) => {
+      const wc = s.split(" ").filter(Boolean).length
+      return wc >= 1 && wc <= 4 && s.length <= 28
+    })
+    .slice(0, 3)
+
+  const fallbackPlaybook = generateThumbnailFixPlaybook(cleanTitle)
+  const howToFix: string[] = Array.isArray(parsed?.how_to_fix)
+    ? parsed.how_to_fix
+        .map((s: any) => String(s || "").trim())
+        .filter((s: string) => s.length > 10)
+        .slice(0, 4)
+    : fallbackPlaybook.how_to_fix
+
+  const titlePatterns: string[] = Array.isArray(parsed?.title_patterns_to_use)
+    ? parsed.title_patterns_to_use
+        .map((s: any) => String(s || "").trim())
+        .filter((s: string) => s.length > 10)
+        .slice(0, 3)
+    : fallbackPlaybook.title_patterns_to_use
+
+  const optPlan: OptimizationStep[] = Array.isArray(parsed?.optimization_plan)
+    ? parsed.optimization_plan
+        .map((step: any, i: number) => ({
+          priority: Number(step?.priority || i + 1),
+          action: String(step?.action || "").trim(),
+          rationale: String(step?.rationale || "").trim(),
+        }))
+        .filter((s: OptimizationStep) => s.action.length > 10)
+        .slice(0, 4)
+    : []
+
+  const fallbackSeo = generateDescriptionSeo({
+    title: cleanTitle,
+    niche: params.niche,
+    transcript: cleanTranscript,
+    competitors: params.competitorMap?.competitors,
+  })
+
+  const seoObj = parsed?.description_seo
+  const searchHookRaw = String(seoObj?.search_hook || "").trim()
+  const descriptionSeo: DescriptionSeoGuidance = {
+    search_hook:
+      searchHookRaw.length >= 25
+        ? searchHookRaw.slice(0, 155)
+        : fallbackSeo.search_hook,
+    optimized_description:
+      String(seoObj?.optimized_description || "").trim().length >= 40
+        ? String(seoObj.optimized_description).trim()
+        : fallbackSeo.optimized_description,
+    chapters:
+      Array.isArray(seoObj?.chapters) && seoObj.chapters.length >= 2
+        ? seoObj.chapters.map((c: any) => String(c || "").trim()).filter(Boolean).slice(0, 6)
+        : fallbackSeo.chapters,
+    target_keywords:
+      Array.isArray(seoObj?.target_keywords) && seoObj.target_keywords.length >= 3
+        ? seoObj.target_keywords.map((k: any) => String(k || "").trim()).filter(Boolean).slice(0, 8)
+        : fallbackSeo.target_keywords,
+  }
+
   return {
-    output: null,
-    errorReason: lastErrorReason,
-    httpStatus: lastHttpStatus,
+    output: {
+      executive_summary: String(parsed?.executive_summary || "").trim() || undefined,
+      visual_diagnosis:
+        String(parsed?.visual_diagnosis || "").trim() ||
+        fallbackPlaybook.visual_diagnosis,
+      primary_bottleneck: String(parsed?.primary_bottleneck || "").trim() || undefined,
+      title_suggestions: finalTitles,
+      thumbnail_text_ideas:
+        cleanThumbTexts.length >= 2
+          ? cleanThumbTexts
+          : fallbackPlaybook.thumbnail_text_ideas,
+      how_to_fix:
+        howToFix.length >= 2 ? howToFix : fallbackPlaybook.how_to_fix,
+      title_patterns_to_use:
+        titlePatterns.length >= 2
+          ? titlePatterns
+          : fallbackPlaybook.title_patterns_to_use,
+      optimization_plan: optPlan.length >= 2 ? optPlan : undefined,
+      transcript_critique: parsed?.transcript_critique
+        ? {
+            verdict: String(parsed.transcript_critique.verdict || "").trim() || undefined,
+            hook_advice: String(parsed.transcript_critique.hook_advice || "").trim() || undefined,
+            rewritten_opening_hook:
+              String(parsed.transcript_critique.rewritten_opening_hook || "").trim() || undefined,
+          }
+        : undefined,
+      description_seo: descriptionSeo,
+      model_used: model,
+    },
   }
 }
 

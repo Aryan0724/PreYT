@@ -329,10 +329,12 @@ Return ONLY valid JSON:
       generatedAt: new Date().toISOString(),
     }
 
-    DIAGNOSIS_CACHE.set(cacheKey, {
-      expiresAt: Date.now() + CACHE_TTL_MS,
-      payload,
-    })
+    if (ai.ok) {
+      DIAGNOSIS_CACHE.set(cacheKey, {
+        expiresAt: Date.now() + CACHE_TTL_MS,
+        payload,
+      })
+    }
 
     return NextResponse.json(payload, {
       headers: { "Cache-Control": "no-store, max-age=0" },
