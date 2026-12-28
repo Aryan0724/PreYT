@@ -86,10 +86,12 @@ function scoreBarTone(score: number) {
 
 export function CreatorIntelligenceClient({
   initialReport = null,
+  initialHandle,
 }: {
   initialReport?: CreatorIntelligenceReport | null
+  initialHandle?: string
 }) {
-  const [input, setInput] = useState(initialReport?.identity.handle || "")
+  const [input, setInput] = useState(initialReport?.identity.handle || initialHandle || "")
   const [report, setReport] = useState<CreatorIntelligenceReport | null>(initialReport)
   const [activeTab, setActiveTab] = useState<TabKey>("overview")
   const [loading, setLoading] = useState(false)
@@ -103,6 +105,16 @@ export function CreatorIntelligenceClient({
   const [cvLoading, setCvLoading] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedHookId, setCopiedHookId] = useState<string | null>(null)
+  const autoRanRef = React.useRef(false)
+
+  // Auto-run live analysis when a shared report link hits a fresh serverless instance
+  useEffect(() => {
+    if (!initialReport && initialHandle && !autoRanRef.current) {
+      autoRanRef.current = true
+      runAnalysis(initialHandle, false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialReport, initialHandle])
 
   // Real browser-side pixel CV scan on the target channel's thumbnails (zero storage, ToS safe)
   useEffect(() => {

@@ -221,45 +221,68 @@ async function fetchChannelRecentVideos(uploadsPlaylistId: string, maxResults = 
 
 async function discoverComparableCompetitors(params: {
   targetChannelId: string
+  targetTitle: string
   targetSubs: number
   primaryNiche: string
   topicQuery: string
   targetTitleTokens: Set<string>
 }): Promise<CompetitorProfile[]> {
-  const { targetChannelId, targetSubs, primaryNiche, topicQuery, targetTitleTokens } = params
+  const { targetChannelId, targetTitle, targetSubs, primaryNiche, topicQuery, targetTitleTokens } = params
   const safeTargetSubs = Math.max(500, targetSubs)
+  const targetIsClips = /\b(clips|highlights|moments)\b/i.test(targetTitle)
 
-  const searchQuery =
-    topicQuery && topicQuery.split(/\s+/).length >= 2
-      ? `${topicQuery} ${primaryNiche.split("&")[0].trim()}`
-      : primaryNiche
+  // Query 1: Niche core; Query 2: Topic + niche (avoids noisy single-word viral hits)
+  const nicheBase = primaryNiche.split("&")[0].trim()
+  const queries = Array.from(
+    new Set(
+      [
+        topicQuery && topicQuery.split(/\s+/).length >= 2
+          ? `${topicQuery.split(/\s+/).slice(0, 2).join(" ")} ${nicheBase}`
+          : "",
+        `${nicheBase} breakdown explainer`,
+      ]
+        .map((q) => q.trim().slice(0, 80))
+        .filter((q) => q.length >= 4)
+    )
+  )
 
-  const searchRes = await fetchProtectedYouTubeApi({
-    endpoint: "search",
-    params: {
-      part: "snippet",
-      type: "video",
-      q: searchQuery.slice(0, 80),
-      order: "relevance",
-      maxResults: "25",
-      relevanceLanguage: "en",
-      fields: "items(snippet(channelId,channelTitle,title))",
-    },
-    costUnits: 100,
-    ttlSeconds: 3600,
-  }).catch(() => null)
+  const searchResults = await Promise.all(
+    queries.map((q) =>
+      fetchProtectedYouTubeApi({
+        endpoint: "search",
+        params: {
+          part: "snippet",
+          type: "video",
+          q,
+          order: "relevance",
+          maxResults: "18",
+          relevanceLanguage: "en",
+          fields: "items(snippet(channelId,channelTitle,title))",
+        },
+        costUnits: 100,
+        ttlSeconds: 3600,
+      }).catch(() => null)
+    )
+  )
 
-  const candidateHits = new Map<string, { count: number; titles: string[] }>()
-  for (const item of searchRes?.data?.items || []) {
-    const cid = String(item?.snippet?.channelId || "")
-    if (!cid || cid === targetChannelId) continue
-    const prev = candidateHits.get(cid) || { count: 0, titles: [] }
-    prev.count += 1
-    prev.titles.push(String(item?.snippet?.title || ""))
-    candidateHits.set(cid, prev)
+  const candidateHits = new Map<string, { count: number; title: string; titles: string[] }>()
+  for (const res of searchResults) {
+    for (const item of res?.data?.items || []) {
+      const cid = String(item?.snippet?.channelId || "")
+      const chTitle = String(item?.snippet?.channelTitle || "")
+      if (!cid || cid === targetChannelId) continue
+      // Filter out unrelated clip/reupload channels unless target is a clips channel
+      if (!targetIsClips && /\b(clips|highlights|reaction|daily dose|news desk)\b/i.test(chTitle)) {
+        continue
+      }
+      const prev = candidateHits.get(cid) || { count: 0, title: chTitle, titles: [] }
+      prev.count += 1
+      prev.titles.push(String(item?.snippet?.title || ""))
+      candidateHits.set(cid, prev)
+    }
   }
 
-  const candidateIds = Array.from(candidateHits.keys()).slice(0, 18)
+  const candidateIds = Array.from(candidateHits.keys()).slice(0, 20)
   if (candidateIds.length === 0) return []
 
   const chRes = await fetchProtectedYouTubeApi({
@@ -280,16 +303,27 @@ async function discoverComparableCompetitors(params: {
       const subs = parseInt(ch?.statistics?.subscriberCount || "0", 10)
       if (subs < 100) return null
       const sizeRatio = subs / safeTargetSubs
-      // Penalize mega channels (>15x) or ultra-tiny (<0.05x)
       const logDist = Math.abs(Math.log10(Math.max(0.01, sizeRatio)))
       const sizeScore = Math.max(0, 100 - logDist * 45)
       const hit = candidateHits.get(ch.id)
-      const overlapCount = (hit?.titles || [])
-        .join(" ")
-        .toLowerCase()
+      const chText = `${ch?.snippet?.title || ""} ${ch?.snippet?.description || ""} ${(hit?.titles || []).join(" ")}`.toLowerCase()
+      const detectedPeerNiche = detectChannelNiche(
+        {
+          title: ch?.snippet?.title,
+          description: ch?.snippet?.description,
+          handle: String(ch?.snippet?.customUrl || ""),
+        },
+        hit?.titles || []
+      )
+      const sameNicheBonus = detectedPeerNiche === primaryNiche ? 25 : 0
+      const overlapCount = chText
         .split(/\W+/)
-        .filter((w) => targetTitleTokens.has(w)).length
-      const relevanceScore = sizeScore * 0.6 + Math.min(40, overlapCount * 8) + Math.min(15, (hit?.count || 0) * 5)
+        .filter((w) => w.length >= 3 && targetTitleTokens.has(w)).length
+      const relevanceScore =
+        sizeScore * 0.45 +
+        sameNicheBonus +
+        Math.min(35, overlapCount * 7) +
+        Math.min(15, (hit?.count || 0) * 5)
       return { ch, subs, sizeRatio, relevanceScore, overlapCount }
     })
     .filter((x: any): x is { ch: any; subs: number; sizeRatio: number; relevanceScore: number; overlapCount: number } => Boolean(x))
@@ -477,6 +511,7 @@ async function runFullAnalysis(
   emit(5, "Mapping competitor strategies...")
   const competitors = await discoverComparableCompetitors({
     targetChannelId: channelId,
+    targetTitle: title,
     targetSubs: subscriberCount,
     primaryNiche,
     topicQuery,
@@ -550,6 +585,7 @@ CRITICAL INTEGRITY RULES:
 4. Clearly distinguish correlation from causation.
 5. Suggested video titles MUST be <= 52 characters, specific, human-sounding, and original (do NOT copy competitors verbatim).
 6. Thumbnail text MUST be 2-4 bold words that complement (never duplicate) the title.
+7. REQUIRED ARRAY COUNTS: return EXACTLY 5 items in "opportunities", EXACTLY 3 items in "bottlenecks", and 3 items in "why_competitors_outperform" (never return only 1 item).
 
 OBSERVED CHANNEL DATA:
 - Name: ${title} (${handle}) | Age: ${age.label} | Primary Niche: ${primaryNiche}
@@ -686,77 +722,97 @@ Return ONLY valid JSON matching this exact structure:
       ],
   }))
 
-  const whyOutperforming: CompetitorOutperformanceItem[] =
-    Array.isArray(aiData?.why_competitors_outperform) && aiData!.why_competitors_outperform.length > 0
-      ? aiData!.why_competitors_outperform.slice(0, 4).map((x) => ({
-          title: String(x.title || "Competitive Advantage"),
-          evidence: String(x.evidence || ""),
-          competitorName: String(x.competitor_name || competitors[0]?.title || "Peer"),
-          metricComparison: String(x.metric_comparison || ""),
-          confidence: x.confidence === "high" ? "high" : "medium",
-        }))
-      : topicComparisons
-          .filter((g) => g.verdict !== "target_edge")
-          .slice(0, 3)
-          .map((g) => ({
-            title:
-              g.verdict === "untapped_gap"
-                ? `Untapped topic cluster: "${g.topic}"`
-                : `Stronger traction on "${g.topic}"`,
-            evidence: g.evidence,
-            competitorName: g.competitorChannels[0] || "Comparable peers",
-            metricComparison:
-              g.targetMedianViews !== null
-                ? `${formatCompact(g.competitorMedianViews)} vs ${formatCompact(g.targetMedianViews)} median`
-                : `${formatCompact(g.competitorMedianViews)} median`,
-            confidence: g.competitorVideoCount >= 3 ? "high" : "medium",
-          }))
+  const fallbackOutperform: CompetitorOutperformanceItem[] = topicComparisons
+    .filter((g) => g.verdict !== "target_edge")
+    .slice(0, 3)
+    .map((g) => ({
+      title:
+        g.verdict === "untapped_gap"
+          ? `Untapped topic cluster: "${g.topic}"`
+          : `Stronger traction on "${g.topic}"`,
+      evidence: g.evidence,
+      competitorName: g.competitorChannels[0] || "Comparable peers",
+      metricComparison:
+        g.targetMedianViews !== null
+          ? `${formatCompact(g.competitorMedianViews)} vs ${formatCompact(g.targetMedianViews)} median`
+          : `${formatCompact(g.competitorMedianViews)} median`,
+      confidence: g.competitorVideoCount >= 3 ? "high" : "medium",
+    }))
 
-  const bottlenecks: BottleneckItem[] =
-    Array.isArray(aiData?.bottlenecks) && aiData!.bottlenecks.length > 0
-      ? aiData!.bottlenecks.slice(0, 3).map((b, i) => ({
-          title: String(b.title || `Bottleneck #${i + 1}`),
-          severity: b.severity === "critical" || b.severity === "high" ? b.severity : "medium",
-          evidence: String(b.evidence || ""),
-          whyItMatters: String(b.why_it_matters || ""),
-          solution: String(b.solution || ""),
-        }))
-      : [
-          {
-            title: `${weakestDim.label} drag (${weakestDim.score}/100)`,
-            severity: weakestDim.score < 50 ? "critical" : "high",
-            evidence: weakestDim.summary,
-            whyItMatters: `Lowest scoring dimension out of 8 measurable pillars.`,
-            solution: `Prioritize improving ${weakestDim.label.toLowerCase()} across your next 4 uploads.`,
-          },
-        ]
+  const aiOutperform: CompetitorOutperformanceItem[] = Array.isArray(aiData?.why_competitors_outperform)
+    ? aiData!.why_competitors_outperform.slice(0, 4).map((x) => ({
+        title: String(x.title || "Competitive Advantage"),
+        evidence: String(x.evidence || ""),
+        competitorName: String(x.competitor_name || competitors[0]?.title || "Peer"),
+        metricComparison: String(x.metric_comparison || ""),
+        confidence: x.confidence === "high" ? "high" : "medium",
+      }))
+    : []
+  const whyOutperforming: CompetitorOutperformanceItem[] = [
+    ...aiOutperform,
+    ...fallbackOutperform.filter(
+      (f) => !aiOutperform.some((a) => a.title.toLowerCase() === f.title.toLowerCase())
+    ),
+  ].slice(0, 4)
 
-  const opportunities: OpportunityIdea[] =
-    Array.isArray(aiData?.opportunities) && aiData!.opportunities.length > 0
-      ? aiData!.opportunities.slice(0, 5).map((o, idx) => ({
-          title: String(o.title || `Opportunity #${idx + 1}`).slice(0, 52),
-          thumbnailConcept: String(o.thumbnail_concept || "High-contrast focal subject with clean bottom-right duration zone."),
-          thumbText: String(o.thumb_text || "WATCH THIS")
-            .split(/\s+/)
-            .slice(0, 4)
-            .join(" ")
-            .toUpperCase(),
-          openingHook: String(o.opening_hook || ""),
-          recommendedFormat: String(o.recommended_format || (longShare >= 50 ? "Long-form breakdown" : "High-retention Short")),
-          whyItFits: String(o.why_it_fits || ""),
-          evidence: String(o.evidence || "Derived from peer gaps & breakout patterns."),
-          opportunityScore: Math.max(50, Math.min(96, Math.round(Number(o.opportunity_score || 78)))),
-        }))
-      : topicComparisons.slice(0, 3).map((g, i) => ({
-          title: `Why ${g.topic} Changes Everything`,
-          thumbnailConcept: `Single focal subject centered left, uncluttered bottom-right duration zone (~24% × 26%).`,
-          thumbText: `${g.topic.toUpperCase().slice(0, 12)} PROOF`,
-          openingHook: `"Most creators miss the real lever behind ${g.topic} — here's the exact breakdown."`,
-          recommendedFormat: longShare >= 50 ? "Long-form breakdown" : "Short",
-          whyItFits: `Targets an active ${primaryNiche} topic gap without copying peers verbatim.`,
-          evidence: g.evidence,
-          opportunityScore: 76 - i * 4,
-        }))
+  const aiBottlenecks: BottleneckItem[] = Array.isArray(aiData?.bottlenecks)
+    ? aiData!.bottlenecks.slice(0, 3).map((b, i) => ({
+        title: String(b.title || `Bottleneck #${i + 1}`),
+        severity: b.severity === "critical" || b.severity === "high" ? b.severity : "medium",
+        evidence: String(b.evidence || ""),
+        whyItMatters: String(b.why_it_matters || ""),
+        solution: String(b.solution || ""),
+      }))
+    : []
+  const fallbackBottlenecks: BottleneckItem[] = [...scorecard.dimensions]
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 3)
+    .map((dim) => ({
+      title: `${dim.label} drag (${dim.score}/100)`,
+      severity: dim.score < 50 ? "critical" : dim.score < 65 ? "high" : "medium",
+      evidence: dim.summary,
+      whyItMatters: `One of the lowest scoring pillars across your 8 diagnostic dimensions.`,
+      solution: `Target ${dim.label.toLowerCase()} improvements across your next 4 uploads.`,
+    }))
+  const bottlenecks: BottleneckItem[] = [
+    ...aiBottlenecks,
+    ...fallbackBottlenecks.filter(
+      (f) => !aiBottlenecks.some((a) => a.title.toLowerCase().includes(f.title.split(" ")[0].toLowerCase()))
+    ),
+  ].slice(0, 3)
+
+  const aiOpportunities: OpportunityIdea[] = Array.isArray(aiData?.opportunities)
+    ? aiData!.opportunities.slice(0, 5).map((o, idx) => ({
+        title: String(o.title || `Opportunity #${idx + 1}`).slice(0, 52),
+        thumbnailConcept: String(o.thumbnail_concept || "High-contrast focal subject with clean bottom-right duration zone."),
+        thumbText: String(o.thumb_text || "WATCH THIS")
+          .split(/\s+/)
+          .slice(0, 4)
+          .join(" ")
+          .toUpperCase(),
+        openingHook: String(o.opening_hook || ""),
+        recommendedFormat: String(o.recommended_format || (longShare >= 50 ? "Long-form breakdown" : "High-retention Short")),
+        whyItFits: String(o.why_it_fits || ""),
+        evidence: String(o.evidence || "Derived from peer gaps & breakout patterns."),
+        opportunityScore: Math.max(50, Math.min(96, Math.round(Number(o.opportunity_score || 78)))),
+      }))
+    : []
+  const fallbackOpportunities: OpportunityIdea[] = topicComparisons.slice(0, 5).map((g, i) => ({
+    title: `Why ${g.topic} Changes Everything`.slice(0, 52),
+    thumbnailConcept: `Single focal subject centered left, uncluttered bottom-right duration zone (~24% × 26%).`,
+    thumbText: `${g.topic.toUpperCase().slice(0, 12)} PROOF`,
+    openingHook: `"Most creators miss the real lever behind ${g.topic} — here's the exact breakdown."`,
+    recommendedFormat: longShare >= 50 ? "Long-form breakdown" : "Short",
+    whyItFits: `Targets an active ${primaryNiche} topic gap without copying peers verbatim.`,
+    evidence: g.evidence,
+    opportunityScore: Math.max(60, 82 - i * 4),
+  }))
+  const opportunities: OpportunityIdea[] = [
+    ...aiOpportunities,
+    ...fallbackOpportunities.filter(
+      (f) => !aiOpportunities.some((a) => a.title.toLowerCase() === f.title.toLowerCase())
+    ),
+  ].slice(0, 5)
 
   const defaultWeeks: ActionPlanWeek[] = [
     {
