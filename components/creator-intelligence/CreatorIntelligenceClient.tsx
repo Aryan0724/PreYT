@@ -109,6 +109,7 @@ export function CreatorIntelligenceClient({
   const [copiedHookId, setCopiedHookId] = useState<string | null>(null)
   const [outreachOpen, setOutreachOpen] = useState(false)
   const [copiedOutreach, setCopiedOutreach] = useState<"reply" | "dm" | null>(null)
+  const [cardTheme, setCardTheme] = useState<"obsidian" | "cream" | "blueprint">("obsidian")
   const autoRanRef = React.useRef(false)
 
   // Auto-run live analysis when a shared report link hits a fresh serverless instance
@@ -320,7 +321,7 @@ export function CreatorIntelligenceClient({
     typeof window !== "undefined" ? window.location.origin : "https://preyt.integralgroups.in"
   const reportUrl = report ? `${origin}/report/${encodeURIComponent(report.identity.handle)}` : ""
   const cardImgUrl = report
-    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}`
+    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}`
     : ""
   const xShareUrl = report
     ? buildXShareUrl({
@@ -355,7 +356,7 @@ export function CreatorIntelligenceClient({
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
-      a.download = `preyt-${report.slug}-report-card.png`
+      a.download = `preyt-${report.slug}-${cardTheme}-card.png`
       document.body.appendChild(a)
       a.click()
       a.remove()
@@ -870,8 +871,35 @@ export function CreatorIntelligenceClient({
                     Share your Creator Report Card on X
                   </h3>
                   <p className="text-sm text-neutral-600 leading-relaxed">
-                    Download your high-resolution intelligence card featuring your score, archetype, Channel DNA, competitive positioning, and #1 growth opportunity.
+                    Download your high-resolution intelligence card featuring your 270° score gauge, 8-axis Channel DNA radar, velocity sparkline, and sharp diagnostic takeaways.
                   </p>
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+                      Card Aesthetic
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          { id: "obsidian", label: "Obsidian Dark" },
+                          { id: "cream", label: "Editorial Cream" },
+                          { id: "blueprint", label: "Blueprint" },
+                        ] as const
+                      ).map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setCardTheme(t.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
+                            cardTheme === t.id
+                              ? "bg-neutral-950 text-white border-neutral-950"
+                              : "bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400"
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="flex flex-wrap gap-2.5 pt-1">
                     <button
                       type="button"
