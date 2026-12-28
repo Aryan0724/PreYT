@@ -345,7 +345,7 @@ async function discoverComparableCompetitors(params: {
       const uploadsId = ch?.contentDetails?.relatedPlaylists?.uploads
       if (!uploadsId) return null
       try {
-        const rawVids = await fetchChannelRecentVideos(uploadsId, 16)
+        const rawVids = await fetchChannelRecentVideos(uploadsId, 12)
         if (rawVids.length === 0) return null
         const enriched = enrichVideos(rawVids)
         const views = enriched.filter((v) => v.views > 0).map((v) => v.views)
@@ -696,8 +696,8 @@ Return ONLY valid JSON matching this exact structure:
   const ai = await callGeminiJson<AiSynthesisPayload>({
     prompt,
     temperature: 0.45,
-    timeoutMs: 38000,
-    perAttemptTimeoutMs: 28000,
+    timeoutMs: 22000,
+    perAttemptTimeoutMs: 14000,
   })
   if (!ai.ok) {
     console.warn("[creator-intelligence] AI synthesis fallback:", ai.reason, ai.error)
