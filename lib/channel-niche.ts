@@ -146,10 +146,19 @@ export function detectChannelNiche(
       },
     ]
 
+    let bestNiche = ""
+    let bestScore = 0
     for (const rule of rules) {
-      if (rule.pattern.test(haystack)) {
-        return rule.niche
+      const globalRe = new RegExp(rule.pattern.source, rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`)
+      const matches = haystack.match(globalRe)
+      const count = matches ? matches.length : 0
+      if (count > bestScore) {
+        bestScore = count
+        bestNiche = rule.niche
       }
+    }
+    if (bestNiche && bestScore > 0) {
+      return bestNiche
     }
   }
 
