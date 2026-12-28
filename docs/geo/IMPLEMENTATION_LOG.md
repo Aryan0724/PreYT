@@ -1109,3 +1109,44 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - Next by score: (1) deepen `/blog/why-high-impressions-low-ctr-youtube`, (2) refresh `/blog/youtube-wrapped-2027` for recap synonyms, (3) light refresh of `/blog/youtube-title-brackets`; Phase 2 `/youtube-thumbnail-tester`. Claims audit of other public tool pages flagged as follow-up (not done today).
 - AIO Day-14 check for the 6 mega queries remains due **Dec 31**. No backlink outreach performed (owner-led only).
 
+## 2026-12-28 - Conversion-focused SEO: organic tool/blog CTAs routed through contextual sign-in (commit b8af937) + conversion tracking report
+
+### 1. Audit and strategy
+
+- Task: make search visitors landing on tool/blog pages actually sign in, without changing metadata/URLs/copy or inventing conversion baselines.
+- Audit scope: `TitleChecker.tsx`, `AuthModal.tsx`, `FreeTestModal.tsx`, `PreytLandingClient.tsx`, `BlogCTA.tsx`, `standalone-tool-shell.tsx`, `usage-limit.ts`, all public tool components, login/onboarding, dashboard shell, analytics scripts/events.
+- Leaks found: inline `TitleChecker` auth CTA was a plain `/login` link (no redirect/context) and never recognized an existing session; `AuthModal` always redirected to `/dashboard` and did not save session locally after email OTP; tool pages always returned to `/dashboard` from auth; shell opened auth modal even when already signed in; Google OAuth return (`?auth=google` + httpOnly cookie) was not hydrated on pages not using `useToolUsageLimit`; `BlogCTA` sent who-viewed/best-time/subscribers end CTAs to `/`; `thumbnail-analyzer` "Start Free Audit" linked to bare `/signup`; `title-analyzer` sample pills consumed free runs; signup/tool/CTA events mostly used `track()` (GA4/Clarity only, never PostHog); auth modal CSS lived only in `final-polish.css`, absent on `/start`.
+- Baseline honesty: no GA4 Data API property/credentials and no PostHog read key were available; sign-in/activation rates by landing page are **not measured** (not estimated). GSC page-dim 90d (data through 2026-12-26) used only to prioritize surfaces: 38,911i/161c/0.41%/pos 8.55; top click pages who-viewed 12,313i/16c, best-time 8,159i/16c, how-to-grow-in-2027 896i/13c, why-not-getting-impressions 1,205i/8c, subscribers 733i/6c; `/youtube-thumbnail-tester` 658i/0c pos 23.0.
+
+### 2. Changes (commit `b8af937`, 22 files, +518/-111; pushed 2026-12-28 13:02 IST)
+
+- `AuthModal.tsx`: optional same-site `redirectPath` (validated, default `/dashboard`) + `context`; email OTP verify persists session via `storeSession` from response and redirects to destination; Google fallback preserves destination; auth events via `trackFunnelEvent`; new trigger `title_checker`. Extracted existing `.auth-*` styles to new `components/landing/preyt-home/styles/auth-modal.css` (unchanged rules; original block left in place) and imported from `AuthModal.tsx` so `/start` modal is styled.
+- `TitleChecker.tsx`: signed-out CTA opens `AuthModal` (blog/comparison → `/onboarding`; `/youtube-*` and `/tools/*` → current path); signed-in shows "Open dashboard →"; `tool_use` once per session via `trackFunnelOnce`; `cta_click`/modal events reach PostHog+GA4+Clarity.
+- `standalone-tool-shell.tsx` / `lib/tools/usage-limit.ts`: shell passes `redirectPath={pathname}`, signed-in header/footer CTA navigates to `/dashboard`; `useSignedIn()` + Google-return cookie hydration (`hydrateGoogleReturnSession`).
+- `BlogCTA.tsx`: who-viewed → `/tools/channel-audit` ("Audit a channel's packaging"); best-time/subscribers → `/tools/packaging-audit` ("Check my upload package"); default → `/youtube-title-length-checker`; secondary "Create free account" → `/login?redirect=%2Fonboarding` (`blog_end_signup_clicked`); CTA events funnel-routed.
+- `thumbnail-analyzer.tsx`: "Start Free Audit" is a button opening shell auth modal (`save_report`) instead of `/signup`; `title-analyzer.tsx`: sample pills skip `consumeUse()`.
+- Funnel routing (PostHog + GA4 + Clarity) switched from `track()` in `lib/analytics/events.ts` (new `trackFunnelOnce`), `thumbnail-tester`, `public-feed-previewer`, packaging/channel/hook/outlier/topic tools, `FreeTestModal`, `PreytLandingClient`, login, Google button, dashboard shell, onboarding; onboarding/dashboard hydrate cookie session and emit `login_success`/`authentication_completed` once per session for Google return.
+- Not changed: title/meta/canonical/URLs/page copy; `/api/auth/google/callback` unchanged (keeps `/onboarding` → `/dashboard?auth=google`). No new pages. Untouched user WIP (`competitor-keywords.json`, `scripts/`, `serp-ownership.json`).
+
+### 3. Deliverable and validation
+
+- `D:\research\CONVERSION_TRACKING_REPORT.md`: analytics architecture, GSC organic landing table, leaks/fixes, brief event → existing event mapping + status, attribution coverage, gaps, validation/live verification, rollback, privacy. Status: conversion rates **not measured** until PostHog read access / GA4 Data API exists; follow-ups listed (uniform start event, 3-check vs unlimited copy mismatch on title tools, dead `IntentOffer`/`ToolSignInWall` cleanup, claims audit of title analyzer).
+- `npm run typecheck` passed; `npm test` **29/29** passed; `npm run build` succeeded (all static routes incl. `/youtube-title-length-checker`, `/youtube-title-character-counter`, `/youtube-thumbnail-analyzer`, `/tools/youtube-feed-preview`, `/start`).
+- Push verified with `git log origin/main`; user commit `558d3bf` landed concurrently at 13:05 IST touching 9 unrelated files (callback route + Studio Reach feature) and does not revert `b8af937`.
+
+### 4. Live verification (production, 2026-12-28 07:34-07:39Z / 13:04-13:09 IST; browser state showed signed-out CTA)
+
+- HTTP 200; unchanged titles/canonical/`index, follow` on who-viewed, best-time, subscribers, title tools, thumbnail-analyzer, feed-preview; `/login?redirect=%2Fonboarding` `noindex, follow`.
+- Blog who-viewed: end CTA "Audit a channel's packaging" → `/tools/channel-audit`; secondary "Create free account" → `/login?redirect=%2Fonboarding`; inline `TitleChecker` after typing title showed "Create free account" which opened "Save your check. It's free." modal (email + Continue with Google), backdrop `fixed` z-index 150, box 440px/22px radius, dismissed via "Not now".
+- Blog best-time + subscribers: end CTA "Check my upload package" → `/tools/packaging-audit`.
+- `/youtube-title-length-checker`: inline check + "Create free account" opened same styled modal. `/youtube-thumbnail-analyzer`: "Start Free Audit" is a `<button>` (no `/signup` link/parent link) and opened same styled modal. `/start` (no `final-polish.css`): inline check + button opened same styled modal (`fixed`, z 150, 440px/22px), confirming extracted CSS works.
+- Not live-tested: completing email OTP / Google OAuth, signed-in CTA routing (`Open dashboard →` / header → `/dashboard`), Google-return hydration. Code-reviewed + build-clean; needs signed-in manual pass.
+- Rollback: `git revert b8af937`.
+
+### 5. Watch items / next
+
+- Scheduled indexing automation `aut_2acfc6458001tqy1kQU5X2XmiH` due **13:35 IST today** (queue 33; rank 1 `how-to-do-youtube-competitor-analysis`; rank 5 `how-to-check-your-youtube-thumbnail` API-PASS — verify UI `URL is on Google` and remove as already-indexed without clicking); expires Dec 30. No repo work during the run.
+- Measure after deploy: GSC 14d/28d page-dim for `/tools/youtube-feed-preview` and edited surfaces; no ranking/CTR/sign-in lift claimed. Funnel events to watch once read access is available (report section 6).
+- AIO Day-14 check Dec 31; next roadmap items (why-high-impressions-low-ctr, wrapped-2027, title-brackets, thumbnail-tester Phase 2); claims audit of other tool pages still pending.
+
+
