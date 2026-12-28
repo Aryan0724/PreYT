@@ -5,7 +5,7 @@ import { PublicFeedPreviewer } from "@/components/tools/public-feed-previewer"
 import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 
 export const metadata: Metadata = {
-  title: "YouTube Feed Preview & Mobile Thumbnail Simulator | PreYT",
+  title: "YouTube Feed Preview & Mobile Thumbnail Simulator",
   description: "Preview your YouTube title and thumbnail together in a simulated mobile or desktop feed. Check title cutoff, dark-mode edges, and the timestamp corner.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/tools/youtube-feed-preview",
