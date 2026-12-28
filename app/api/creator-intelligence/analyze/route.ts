@@ -694,10 +694,10 @@ Return ONLY valid JSON matching this exact structure:
 }`
 
   const ai = await callGeminiJson<AiSynthesisPayload>({
-    prompt,
-    temperature: 0.45,
-    timeoutMs: 22000,
-    perAttemptTimeoutMs: 14000,
+    prompt: `${prompt}\n\nIMPORTANT: Keep every string concise (<= 16 words) so the full JSON finishes rapidly and validly.`,
+    temperature: 0.4,
+    timeoutMs: 32000,
+    perAttemptTimeoutMs: 22000,
   })
   if (!ai.ok) {
     console.warn("[creator-intelligence] AI synthesis fallback:", ai.reason, ai.error)
@@ -915,7 +915,9 @@ Return ONLY valid JSON matching this exact structure:
     generatedAt: nowIso,
     dataFreshUntil: freshUntil,
     aiPowered: ai.ok,
-    aiStatusNote: ai.ok ? null : "Deep narrative synthesis is temporarily unavailable; all scores, benchmarks, and competitor metrics are live from YouTube.",
+    aiStatusNote: ai.ok
+      ? null
+      : `Deep narrative synthesis is temporarily unavailable (${ai.reason}); all scores, benchmarks, and competitor metrics are live from YouTube.`,
     confidence,
     confidenceNote:
       videos.length < 10

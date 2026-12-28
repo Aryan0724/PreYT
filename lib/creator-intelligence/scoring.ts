@@ -16,6 +16,9 @@ export const STOP_WORDS = new Set([
   "just", "more", "most", "very", "here", "there", "have", "has", "had", "not", "all", "new",
   "video", "videos", "part", "episode", "ep", "full", "official", "youtube", "channel", "shorts",
   "short", "vs", "made", "make", "making", "get", "got", "one", "out", "over", "after", "before",
+  "wrong", "right", "good", "bad", "best", "worst", "real", "true", "actually", "thing", "things",
+  "time", "people", "need", "never", "always", "every", "really", "going", "still", "used", "using",
+  "stopped", "stop", "start", "started", "finally", "already", "again", "back", "now", "way", "ways",
   "2023", "2024", "2025", "2026", "2027",
 ])
 
