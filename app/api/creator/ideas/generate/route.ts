@@ -450,7 +450,7 @@ Return ONLY valid JSON:
       evidence:
         winners.length > 0
           ? `Modeled against ${winners.length} live winner(s) vs ${losers.length} weak upload(s)`
-          : "Crafted with Gemini packaging model",
+          : "Crafted by PreYT Packaging Engine",
     }
   })
 

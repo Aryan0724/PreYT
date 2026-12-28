@@ -105,9 +105,7 @@ export function PricingCheckoutView() {
           <PricingRegionToggle region={region} onChange={setRegion} />
         </div>
         <p className="text-xs text-neutral-500 font-mono">
-          {region === "IN"
-            ? "India PPP pricing (INR ₹) with instant UPI, Cards & Netbanking via Razorpay"
-            : "US & International pricing (USD $) with global card checkout via Razorpay"}
+          All prices in USD ($) · Global card checkout via Razorpay
         </p>
       </div>
 
@@ -130,7 +128,7 @@ export function PricingCheckoutView() {
             </p>
 
             <div className="mt-6 flex items-baseline gap-2">
-              <span className="text-4xl font-black text-neutral-950">{region === "IN" ? "₹0" : "$0"}</span>
+              <span className="text-4xl font-black text-neutral-950">$0</span>
               <span className="text-xs text-neutral-500 font-mono">forever</span>
             </div>
             <p className="text-xs text-neutral-500 mt-1">Free account</p>
@@ -190,8 +188,6 @@ export function PricingCheckoutView() {
             <p className="text-xs text-neutral-500 mt-1">
               {interval === "month"
                 ? "Billed monthly · Cancel anytime"
-                : region === "IN"
-                ? "Billed annually · Save ₹2,598/yr"
                 : "Billed annually · Save $58/yr"}
             </p>
 
@@ -254,8 +250,6 @@ export function PricingCheckoutView() {
             <p className="text-xs text-neutral-400 mt-1">
               {interval === "month"
                 ? "Billed monthly · Cancel anytime"
-                : region === "IN"
-                ? "Billed annually · Save ₹4,998/yr"
                 : "Billed annually · Save $118/yr"}
             </p>
 
@@ -354,7 +348,7 @@ export function PricingCheckoutView() {
         <div className="pt-2 border-t border-neutral-200/80 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            Secured by Razorpay · UPI, Cards &amp; Netbanking supported · Applicable taxes shown at checkout
+            Secured by Razorpay · Global cards supported · All prices in USD · Applicable taxes shown at checkout
           </span>
           <Link href="/legal/refund" className="text-red-600 font-semibold underline underline-offset-2">
             Cancellation &amp; Refund Policy

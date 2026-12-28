@@ -665,8 +665,8 @@ export function FreeTestModal({
               </h3>
               <p className="auth-subcopy" style={{ margin: "6px 0 12px", fontSize: "12.5px" }}>
                 {result.kind === "video"
-                  ? `Get ${result.hiddenFixCount} tailored Gemini rewrites, live feed simulation, and save history with ${FREE.accountCreditsPerMonth} free credits/month.`
-                  : `Connect your channel for real baseline math, Gemini DNA, and ${FREE.accountCreditsPerMonth} free monthly credits.`}
+                  ? `Get ${result.hiddenFixCount} tailored title & thumbnail rewrites, live feed simulation, and save history with ${FREE.accountCreditsPerMonth} free credits/month.`
+                  : `Connect your channel for real baseline benchmarks, Channel DNA, and ${FREE.accountCreditsPerMonth} free monthly credits.`}
               </p>
 
               {inAppName && (

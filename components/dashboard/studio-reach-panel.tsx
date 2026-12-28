@@ -156,7 +156,7 @@ export function StudioReachPanel() {
       setSummary(json.summary || null)
       setOverallSummary(json.overallSummary || null)
       setStatusMsg(
-        `Imported ${json.importedCount} videos with real CTR & Impressions${json.aiPowered ? " + Gemini diagnoses." : "."}`
+        `Imported ${json.importedCount} videos with real CTR & Impressions${json.aiPowered ? " + tailored diagnoses." : "."}`
       )
     } catch {
       setErrorMsg("Network error uploading CSV.")
@@ -326,7 +326,7 @@ export function StudioReachPanel() {
         <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-slate-800 flex items-start gap-2">
           <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
           <div>
-            <strong className="text-blue-900">Gemini Reach Verdict: </strong>
+            <strong className="text-blue-900">Reach Verdict: </strong>
             {overallSummary}
           </div>
         </div>
@@ -451,7 +451,7 @@ export function StudioReachPanel() {
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-xs text-slate-500">
-          No real CTR &amp; Impressions data imported yet. Upload a YouTube Studio CSV above to classify every video and get exact Gemini prescriptions immediately.
+          No real CTR &amp; Impressions data imported yet. Upload a YouTube Studio CSV above to classify every video and get exact prescriptions immediately.
         </div>
       )}
     </section>

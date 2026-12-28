@@ -171,10 +171,11 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
 }): Promise<GeminiJsonResult<T> | GeminiJsonError> {
   const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "").trim()
   if (!apiKey) {
+    console.warn("[ai-engine] Missing API key in server environment.")
     return {
       ok: false,
       reason: "missing_key",
-      error: "GEMINI_API_KEY is not configured on the server.",
+      error: "AI diagnosis is not configured right now.",
     }
   }
 
@@ -196,6 +197,7 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
   let lastStatus: number | undefined
   let saw404 = false
   let sawQuota = false
+  let sawTimeout = false
 
   const tryModel = async (
     model: string,
@@ -204,6 +206,7 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
   ): Promise<GeminiJsonResult<T> | null | { fatal: GeminiJsonError }> => {
     const remaining = deadline - Date.now()
     if (remaining <= 600) {
+      sawTimeout = true
       lastReason = "timeout"
       modelErrors.push(`${model}:timeout`)
       return null
@@ -232,14 +235,13 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
         const errMsg = sanitizeMessage(String(errBody?.error?.message || ""), apiKey)
 
         if (res.status === 401 || res.status === 403) {
+          console.warn(`[ai-engine] Auth rejected (${res.status}):`, errMsg)
           return {
             fatal: {
               ok: false,
               reason: "invalid_key",
               status: res.status,
-              error: errMsg
-                ? `Gemini API key rejected (${res.status}): ${errMsg}`
-                : "Gemini API key was rejected (401/403). Verify GEMINI_API_KEY.",
+              error: "AI diagnosis could not authenticate right now. Please retry later.",
             },
           }
         }
@@ -282,6 +284,7 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
     } catch (err: any) {
       clearTimeout(timer)
       if (err?.name === "AbortError") {
+        sawTimeout = true
         lastReason = "timeout"
         modelErrors.push(`${model}:timeout`)
       } else {
@@ -323,17 +326,26 @@ export async function callGeminiJson<T = Record<string, unknown>>(params: {
 
   const finalReason: GeminiJsonError["reason"] = sawQuota
     ? "quota"
+    : sawTimeout
+    ? "timeout"
     : lastReason
 
   const summary =
     modelErrors.length > 0
       ? `Gemini failed across ${modelErrors.length} attempt(s): ${modelErrors.slice(0, 6).join(", ")}`
       : "Gemini returned no valid response."
+  console.warn("[ai-engine]", summary)
+
+  const userError = sawQuota
+    ? "AI diagnosis is temporarily busy. Please retry in a moment."
+    : sawTimeout
+    ? "AI diagnosis timed out. Please retry."
+    : "AI diagnosis is temporarily unavailable. Please retry."
 
   return {
     ok: false,
     reason: finalReason,
     status: lastStatus,
-    error: summary,
+    error: userError,
   }
 }

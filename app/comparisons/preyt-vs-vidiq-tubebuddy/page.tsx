@@ -202,7 +202,7 @@ export default function ComparisonPage() {
           {/* Pricing honesty */}
           <h2 className="mt-10 text-2xl font-bold text-neutral-950">Pricing — Stated Honestly</h2>
           <p className="mt-4 text-neutral-700 leading-relaxed max-w-3xl">
-            PreYT offers a Free plan ({FREE.noLoginChecks} checks without an account, {FREE.accountCreditsPerMonth} credits/month free), Pro (₹1,299/month), and Pro Max (₹2,499/month). vidIQ offers a Free tier (150 AI credits/month) and Boost at $16.58/month billed annually ($39/month monthly); TubeBuddy offers localized Pro and Legend tiers plus Enterprise with A/B testing on Legend (Checked Dec 3, 2026). See our dedicated{" "}
+            PreYT offers a Free plan ({FREE.noLoginChecks} checks without an account, {FREE.accountCreditsPerMonth} credits/month free), Pro ($29/month), and Pro Max ($59/month). vidIQ offers a Free tier (150 AI credits/month) and Boost at $16.58/month billed annually ($39/month monthly); TubeBuddy offers localized Pro and Legend tiers plus Enterprise with A/B testing on Legend (Checked Dec 3, 2026). See our dedicated{" "}
             <Link href="/vidiq-alternative-free" className="text-red-600 font-medium underline underline-offset-2">
               free vidIQ alternative
             </Link>{" "}

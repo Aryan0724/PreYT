@@ -174,7 +174,7 @@ export default function OneOfTenComparisonPage() {
                   <tr>
                     <td className="p-4 font-medium text-neutral-900">Pricing Accessibility</td>
                     <td className="p-4 text-neutral-700 font-semibold bg-red-50/30">
-                      Free tier ({FREE.noLoginChecks} no-login checks, {FREE.accountCreditsPerMonth} credits/mo); Pro at ₹1,299/mo
+                      Free tier ({FREE.noLoginChecks} no-login checks, {FREE.accountCreditsPerMonth} credits/mo); Pro at $29/mo
                     </td>
                     <td className="p-4 text-neutral-600">Basic $19/mo, Pro $89/mo, Ultra $4,999/yr (Checked Dec 3, 2026)</td>
                   </tr>

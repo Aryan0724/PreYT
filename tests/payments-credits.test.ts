@@ -91,18 +91,13 @@ test("plan entitlements enforce distinct limits for Free, Pro, and Pro Max", () 
   assert.equal(pro.historyDays, 90)
 })
 
-test("regional pricing serves INR for India and distinct USD for US/Global", async () => {
+test("pricing serves USD only across catalog and region endpoint", async () => {
   const proMonthly = RAZORPAY_CATALOG.pro_monthly
-  const inPrice = getRegionalCatalogPricing(proMonthly, "IN")
-  const usPrice = getRegionalCatalogPricing(proMonthly, "US")
+  const price = getRegionalCatalogPricing(proMonthly, "US")
 
-  assert.equal(inPrice.currency, "INR")
-  assert.equal(inPrice.amountMinor, 129900)
-  assert.equal(inPrice.display, "₹1,299")
-
-  assert.equal(usPrice.currency, "USD")
-  assert.equal(usPrice.amountMinor, 2900)
-  assert.equal(usPrice.display, "$29")
+  assert.equal(price.currency, "USD")
+  assert.equal(price.amountMinor, 2900)
+  assert.equal(price.display, "$29")
 
   const inRes = await pricingRegionGet(
     new Request("http://localhost:3000/api/pricing/region", {
@@ -110,8 +105,8 @@ test("regional pricing serves INR for India and distinct USD for US/Global", asy
     })
   )
   const inData = await inRes.json()
-  assert.equal(inData.region, "IN")
-  assert.equal(inData.currency, "INR")
+  assert.equal(inData.region, "US")
+  assert.equal(inData.currency, "USD")
 
   const usRes = await pricingRegionGet(
     new Request("http://localhost:3000/api/pricing/region", {

@@ -25,8 +25,8 @@ const PLAN_DESCRIPTIONS: Record<(typeof PLANS)[number]["id"], string> = {
   pro_max: "For multi-channel creators and teams tracking more channels and competitors.",
 };
 
-function formatInr(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
+function formatUsd(amount: number) {
+  return `$${amount.toLocaleString("en-US")}`;
 }
 
 export function PricingSection({
@@ -76,19 +76,19 @@ export function PricingSection({
         <div className="plans">
           {PLANS.map((tier) => {
             const isYearly = billing === "yearly";
-            const amount = isYearly ? tier.yearlyInr : tier.priceInr;
+            const amount = isYearly ? tier.yearlyUsd : tier.priceUsd;
             const periodLabel =
-              tier.priceInr === 0
+              tier.priceUsd === 0
                 ? tier.period
                 : isYearly
                   ? "/ year"
                   : `/ ${tier.period}`;
             const billedLabel =
-              tier.priceInr === 0
+              tier.priceUsd === 0
                 ? `${FREE.accountCreditsPerMonth} credits/month with a free account`
                 : isYearly
-                  ? `Billed annually (₹${Math.round(tier.yearlyInr / 12).toLocaleString("en-IN")}/mo equivalent)`
-                  : "Billed monthly via Razorpay";
+                  ? `Billed annually ($${Math.round(tier.yearlyUsd / 12).toLocaleString("en-US")}/mo equivalent)`
+                  : "Billed monthly in USD";
 
             return (
               <article
@@ -102,7 +102,7 @@ export function PricingSection({
                 </div>
 
                 <div className="plan-price-block">
-                  <span className="plan-price">{formatInr(amount)}</span>
+                  <span className="plan-price">{formatUsd(amount)}</span>
                   <span className="plan-price-unit">{periodLabel}</span>
                 </div>
                 <p className="plan-billed">{billedLabel}</p>

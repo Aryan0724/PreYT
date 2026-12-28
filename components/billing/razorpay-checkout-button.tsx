@@ -115,7 +115,7 @@ interface RazorpayCheckoutButtonProps {
 export function RazorpayCheckoutButton({
   itemId,
   amountPaise,
-  currency = "INR",
+  currency = "USD",
   region,
   title,
   description,

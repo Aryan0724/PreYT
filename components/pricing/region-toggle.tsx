@@ -12,78 +12,18 @@ import {
 } from "@/lib/pricing-region"
 
 export function usePricingRegion(): [PricingRegion, (next: PricingRegion) => void] {
-  const [region, setRegionState] = useState<PricingRegion>("IN")
-
-  useEffect(() => {
-    const stored = getStoredPricingRegion()
-    if (stored) {
-      setRegionState(stored)
-    } else {
-      setRegionState(guessInitialPricingRegion())
-      fetch("/api/pricing/region", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (!getStoredPricingRegion() && (data?.region === "IN" || data?.region === "US")) {
-            setRegionState(data.region)
-          }
-        })
-        .catch(() => {})
-    }
-
-    const onChange = (e: Event) => {
-      const next = (e as CustomEvent<PricingRegion>).detail
-      if (next === "IN" || next === "US") {
-        setRegionState(next)
-      }
-    }
-    window.addEventListener(PRICING_REGION_EVENT, onChange)
-    return () => window.removeEventListener(PRICING_REGION_EVENT, onChange)
-  }, [])
-
-  const updateRegion = (next: PricingRegion) => {
-    setRegionState(next)
-    setStoredPricingRegion(next)
+  const [region] = useState<PricingRegion>("US")
+  const updateRegion = (_next: PricingRegion) => {
+    setStoredPricingRegion("US")
   }
-
   return [region, updateRegion]
 }
 
-export function PricingRegionToggle({
-  region,
-  onChange,
-}: {
+export function PricingRegionToggle(_props: {
   region: PricingRegion
   onChange: (next: PricingRegion) => void
 }) {
-  return (
-    <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white border border-neutral-200 shadow-2xs">
-      <span className="pl-2.5 pr-1 text-neutral-400 hidden sm:inline-flex items-center">
-        <Globe className="w-3.5 h-3.5" />
-      </span>
-      <button
-        type="button"
-        onClick={() => onChange("IN")}
-        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-          region === "IN"
-            ? "bg-neutral-950 text-white shadow-xs"
-            : "text-neutral-600 hover:text-neutral-950"
-        }`}
-      >
-        India (INR ₹)
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange("US")}
-        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-          region === "US"
-            ? "bg-neutral-950 text-white shadow-xs"
-            : "text-neutral-600 hover:text-neutral-950"
-        }`}
-      >
-        US / Global (USD $)
-      </button>
-    </div>
-  )
+  return null
 }
 
 export function CreditCostSchedule({ compact = false }: { compact?: boolean }) {

@@ -104,7 +104,7 @@ export default function TubeBuddyAlternativeFreePage() {
               </tr>
               <tr>
                 <td className="p-4 font-semibold text-neutral-950">Paid pricing</td>
-                <td className="p-4">Pro ₹1,299/mo · Pro Max ₹2,499/mo</td>
+                <td className="p-4">Pro $29/mo · Pro Max $59/mo</td>
                 <td className="p-4">Pro &amp; Legend tiers localized at tubebuddy.com/pricing (~20% annual discount)</td>
               </tr>
               <tr>

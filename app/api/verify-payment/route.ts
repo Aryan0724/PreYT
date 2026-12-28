@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
   const itemId = body.itemId || null
   const email = (body.email ? body.email.toLowerCase() : null) || sessionUser?.email?.toLowerCase() || null
   const amount = body.amount
-  const currency = body.currency ? body.currency.toUpperCase() : "INR"
+  const currency = body.currency ? body.currency.toUpperCase() : "USD"
   const targetStatus =
     eventType === "refund.created"
       ? "refunded"

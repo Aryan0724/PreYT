@@ -265,7 +265,7 @@ export function OutlierTeardownModal({
       .then(({ ok, j }) => {
         if (cancelled) return
         if (!ok || !j?.diagnosis) {
-          setAiError(j?.error || "Gemini diagnosis unavailable right now.")
+          setAiError(j?.error || "Diagnosis is unavailable right now.")
           return
         }
         setAiDiagnosis(j.diagnosis)
@@ -277,7 +277,7 @@ export function OutlierTeardownModal({
         }
       })
       .catch(() => {
-        if (!cancelled) setAiError("Network error running Gemini diagnosis.")
+        if (!cancelled) setAiError("Network error while running diagnosis.")
       })
       .finally(() => {
         if (!cancelled) setLoadingAi(false)
@@ -486,15 +486,15 @@ export function OutlierTeardownModal({
             </div>
           )}
 
-          {/* REAL Gemini Diagnosis Summary */}
+          {/* AI Diagnosis Summary */}
           {loadingAi ? (
             <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 flex items-center gap-2.5 text-xs font-semibold text-blue-900">
               <Loader2 className="w-4 h-4 animate-spin text-blue-600 shrink-0" />
-              <span>Running real Gemini diagnosis on this outlier + viewer comments for {connectedChannel?.title || "your channel"}…</span>
+              <span>Analyzing this outlier and viewer comments for {connectedChannel?.title || "your channel"}…</span>
             </div>
           ) : aiError ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
-              Gemini diagnosis note: {aiError}
+              Diagnosis note: {aiError}
             </div>
           ) : aiDiagnosis ? (
             <div className="rounded-2xl border border-blue-200 bg-white p-4 space-y-2.5">

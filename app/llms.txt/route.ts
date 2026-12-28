@@ -76,7 +76,7 @@ ${toolLines}
 ${guideLines}
 
 ## About
-- [Pricing](${SITE}/pricing): Free (3 checks without an account, 150 credits/month), Pro (₹1,299/month), and Pro Max (₹2,499/month).
+- [Pricing](${SITE}/pricing): Free (3 checks without an account, 150 credits/month), Pro ($29/month), and Pro Max ($59/month).
 - [How PreYT works](${SITE}/features): what each tool checks and what it does not.
 - [Resource hub](${SITE}/blog): the full guide index.
 - [RSS feed](${SITE}/feed.xml): the same guides as RSS.

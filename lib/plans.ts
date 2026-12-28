@@ -11,8 +11,6 @@ export const PLANS = [
   {
     id: "free",
     name: "Free",
-    priceInr: 0,
-    yearlyInr: 0,
     priceUsd: 0,
     yearlyUsd: 0,
     period: "forever",
@@ -33,8 +31,6 @@ export const PLANS = [
   {
     id: "pro",
     name: "Pro",
-    priceInr: 1299,
-    yearlyInr: 12990,
     priceUsd: 29,
     yearlyUsd: 290,
     period: "month",
@@ -54,8 +50,6 @@ export const PLANS = [
   {
     id: "pro_max",
     name: "Pro Max",
-    priceInr: 2499,
-    yearlyInr: 24990,
     priceUsd: 59,
     yearlyUsd: 590,
     period: "month",
@@ -77,12 +71,8 @@ export const PLANS = [
 export function formatPlanAmount(
   plan: (typeof PLANS)[number],
   interval: "month" | "year",
-  region: PricingRegion
+  _region?: PricingRegion
 ): string {
-  if (region === "IN") {
-    const val = interval === "year" ? plan.yearlyInr : plan.priceInr
-    return `₹${val.toLocaleString("en-IN")}`
-  }
   const val = interval === "year" ? plan.yearlyUsd : plan.priceUsd
   return `$${val.toLocaleString("en-US")}`
 }

@@ -138,8 +138,8 @@ export const DEFAULT_PRICING: CMSPricingTier[] = [
   {
     id: "free",
     name: "Free",
-    monthlyPrice: "₹0",
-    yearlyPrice: "₹0",
+    monthlyPrice: "$0",
+    yearlyPrice: "$0",
     period: "forever",
     monthlyBilled: "Free account · 150 credits/month",
     yearlyBilled: "Free account · 150 credits/month",
@@ -156,8 +156,8 @@ export const DEFAULT_PRICING: CMSPricingTier[] = [
   {
     id: "pro",
     name: "Pro",
-    monthlyPrice: "₹1,299",
-    yearlyPrice: "₹12,990",
+    monthlyPrice: "$29",
+    yearlyPrice: "$290",
     period: "/ month",
     monthlyBilled: "Billed monthly",
     yearlyBilled: "Billed annually (2 months free)",
@@ -174,8 +174,8 @@ export const DEFAULT_PRICING: CMSPricingTier[] = [
   {
     id: "pro_max",
     name: "Pro Max",
-    monthlyPrice: "₹2,499",
-    yearlyPrice: "₹24,990",
+    monthlyPrice: "$59",
+    yearlyPrice: "$590",
     period: "/ month",
     monthlyBilled: "Billed monthly",
     yearlyBilled: "Billed annually (2 months free)",

@@ -13,9 +13,9 @@ export function NotionPricing() {
   const tiers = PLANS.map((plan) => ({
     name: plan.name,
     price: formatPlanAmount(plan, billingPeriod === "yearly" ? "year" : "month", region),
-    period: plan.priceInr === 0 ? plan.period : billingPeriod === "yearly" ? "/ year" : `/ ${plan.period}`,
+    period: plan.priceUsd === 0 ? plan.period : billingPeriod === "yearly" ? "/ year" : `/ ${plan.period}`,
     billed:
-      plan.priceInr === 0
+      plan.priceUsd === 0
         ? `${FREE.accountCreditsPerMonth} credits/month with a free account`
         : billingPeriod === "yearly"
           ? "Billed annually (2 months free)"

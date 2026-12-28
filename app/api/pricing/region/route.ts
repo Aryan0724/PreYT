@@ -20,10 +20,10 @@ export async function GET(req: Request) {
 
   return NextResponse.json(
     {
-      region,
-      currency,
+      region: "US",
+      currency: "USD",
       country,
-      label: region === "IN" ? "India (INR)" : "US & International (USD)",
+      label: "Global (USD)",
     },
     {
       headers: {

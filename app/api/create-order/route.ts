@@ -61,18 +61,12 @@ export async function POST(req: NextRequest) {
   const itemId = body.itemId?.trim() || ""
   const catalogItem = getCatalogItem(itemId)
   const quantity = body.quantity ?? 1
-  const requestedRegion =
-    body.region ||
-    (body.currency?.toUpperCase() === "USD"
-      ? "US"
-      : body.currency?.toUpperCase() === "INR"
-      ? "IN"
-      : detectPricingRegionFromHeaders(req.headers))
+  const requestedRegion = "US" as const
   const regionalPrice = catalogItem
     ? getRegionalCatalogPricing(catalogItem, requestedRegion)
     : null
 
-  // Server-authoritative regional pricing (INR paise for India, USD cents for US)
+  // Server-authoritative USD pricing (cents)
   const rawAmount = regionalPrice
     ? regionalPrice.amountMinor * quantity
     : Number(body.amount || 0) * quantity
@@ -80,14 +74,12 @@ export async function POST(req: NextRequest) {
 
   if (!Number.isFinite(amount) || amount < 100) {
     return NextResponse.json(
-      { error: "Order amount must be at least 100 minor currency units (₹1.00 / $1.00)." },
+      { error: "Order amount must be at least 100 cents ($1.00 USD)." },
       { status: 400 }
     )
   }
 
-  const requestedCurrency =
-    regionalPrice?.currency ||
-    (body.currency ? body.currency.toUpperCase() : requestedRegion === "US" ? "USD" : "INR")
+  const requestedCurrency = "USD"
 
   const receipt = (body.receipt || `preyt_${Date.now()}`).slice(0, 40)
 

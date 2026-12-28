@@ -149,14 +149,14 @@ export function ChannelCalibrationCard({
               {data?.aiPowered && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">
                   <Sparkles className="w-2.5 h-2.5" />
-                  <span>Gemini DNA</span>
+                  <span>Channel DNA</span>
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-500">
               {base
                 ? `Calibrated on your last ${base.videosAnalyzed} uploads (${formatCompact(base.medianViews)} median views · ${base.avgWinnerTitleLen}c winners vs ${base.avgLoserTitleLen}c weak)`
-                : "Real baseline math + Gemini diagnosis comparing your winners vs. underperformers."}
+                : "Baseline benchmarks + diagnosis comparing your winners vs. underperformers."}
             </p>
           </div>
         </div>
@@ -188,7 +188,7 @@ export function ChannelCalibrationCard({
         <div className="rounded-xl border border-dashed border-slate-200 bg-[#F8FAFC] p-6 text-center space-y-2.5">
           <p className="text-sm font-bold text-slate-900">Connect your channel to unlock real calibration</p>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            PreYT compares your actual winning videos against your weakest uploads using Gemini to find your exact winning formula, biggest leak, and rescue queue.
+            PreYT compares your actual winning videos against your weakest uploads to pinpoint your exact winning formula, biggest leak, and rescue queue.
           </p>
           <button
             type="button"
@@ -202,7 +202,7 @@ export function ChannelCalibrationCard({
       ) : loading && !cal ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 flex items-center justify-center gap-2 text-xs font-semibold text-slate-600">
           <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-          <span>Pulling your last 16 uploads &amp; running real Gemini channel diagnosis...</span>
+          <span>Pulling your last 16 uploads &amp; analyzing your channel DNA...</span>
         </div>
       ) : error ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 flex items-center justify-between gap-3">
@@ -293,7 +293,7 @@ export function ChannelCalibrationCard({
             </div>
           ) : (
             <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-              Baseline math is live, but Gemini diagnosis couldn&apos;t run: {data?.aiError || "API unavailable"}. Click <strong>Re-calibrate</strong> to retry.
+              Baseline metrics are live, but full channel diagnosis couldn&apos;t finish: {data?.aiError || "Temporarily unavailable."} Click <strong>Re-calibrate</strong> to retry.
             </div>
           )}
         </div>

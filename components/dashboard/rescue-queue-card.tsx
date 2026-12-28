@@ -31,7 +31,7 @@ export function RescueQueueCard({ items, aiPowered }: RescueQueueCardProps) {
             {aiPowered && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">
                 <Sparkles className="w-2.5 h-2.5" />
-                <span>Gemini Diagnosed</span>
+                <span>Diagnosed</span>
               </span>
             )}
           </h2>
@@ -78,7 +78,7 @@ export function RescueQueueCard({ items, aiPowered }: RescueQueueCardProps) {
                 </p>
               ) : (
                 <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2">
-                  Click <strong>Re-calibrate</strong> above to run Gemini diagnosis on this upload.
+                  Click <strong>Re-calibrate</strong> above to diagnose this upload.
                 </p>
               )}
 

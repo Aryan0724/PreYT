@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const VIDIQ_ALT_FAQS = [
   {
     question: "Is PreYT completely free as a vidIQ alternative?",
-    answer: `Yes for title and thumbnail checks. PreYT includes ${FREE.noLoginChecks} checks without an account and ${FREE.accountCreditsPerMonth} credits per month with a free account. Paid Pro plans start at ₹1,299/month.`,
+    answer: `Yes for title and thumbnail checks. PreYT includes ${FREE.noLoginChecks} checks without an account and ${FREE.accountCreditsPerMonth} credits per month with a free account. Paid Pro plans start at $29/month.`,
   },
   {
     question: "What does vidIQ include for free vs PreYT?",
@@ -109,7 +109,7 @@ export default function VidiqAlternativeFreePage() {
               </tr>
               <tr>
                 <td className="p-4 font-semibold text-neutral-950">Paid entry tier</td>
-                <td className="p-4">Pro at ₹1,299/month (2,000 credits/mo)</td>
+                <td className="p-4">Pro at $29/month (2,000 credits/mo)</td>
                 <td className="p-4">Boost at $16.58/mo annual ($199/yr) or $39/mo monthly</td>
               </tr>
               <tr>

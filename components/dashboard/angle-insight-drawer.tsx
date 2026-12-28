@@ -116,16 +116,16 @@ export function AngleInsightDrawer({
       })
       const json = await res.json().catch(() => null)
       if (!res.ok || !json?.diagnosis) {
-        setDiagError(json?.error || "Gemini diagnosis unavailable right now.")
+        setDiagError(json?.error || "Diagnosis is unavailable right now. Please try again.")
         return
       }
       setDiagnosis(json.diagnosis as RealDiagnosisPayload)
-      setAiModel(json.aiModel || "Gemini")
+      setAiModel(json.aiPowered ? "PreYT AI" : "")
       if (json.diagnosis.angles?.[0]?.id) {
         setSelectedAngleId(json.diagnosis.angles[0].id)
       }
     } catch {
-      setDiagError("Network error calling Gemini diagnosis.")
+      setDiagError("Network error while running diagnosis.")
     } finally {
       setLoading(false)
     }
@@ -251,7 +251,7 @@ export function AngleInsightDrawer({
                     : "bg-amber-50 text-amber-800 border-amber-200"
                 }`}
               >
-                {target.mode === "working" ? "Gemini Angle Diagnosis" : "Mistake → Fix Diagnosis"}
+                {target.mode === "working" ? "Angle Diagnosis" : "Mistake → Fix Diagnosis"}
               </span>
               {aiModel && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">
@@ -355,12 +355,12 @@ export function AngleInsightDrawer({
             </div>
           </div>
 
-          {/* REAL GEMINI DIAGNOSIS */}
+          {/* AI DIAGNOSIS */}
           {loading ? (
             <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-6 flex flex-col items-center justify-center gap-2 text-center">
               <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
               <p className="text-xs font-bold text-slate-900">
-                Running real Gemini diagnosis on this video + real viewer comments…
+                Analyzing this video, title structure, and viewer comments…
               </p>
               <p className="text-[11px] text-slate-500">
                 Calibrating angles for {connectedChannel?.title || `your ${niche} channel`}.
@@ -368,7 +368,7 @@ export function AngleInsightDrawer({
             </div>
           ) : diagError ? (
             <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-2">
-              <p className="text-xs font-bold text-red-800">Real Gemini diagnosis couldn&apos;t run</p>
+              <p className="text-xs font-bold text-red-800">Diagnosis couldn&apos;t finish</p>
               <p className="text-xs text-red-700">{diagError}</p>
               <button
                 type="button"
@@ -376,7 +376,7 @@ export function AngleInsightDrawer({
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-red-200 text-xs font-bold text-red-700 cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
-                <span>Retry Gemini Diagnosis</span>
+                <span>Retry Diagnosis</span>
               </button>
             </div>
           ) : diagnosis ? (
@@ -389,7 +389,7 @@ export function AngleInsightDrawer({
                   <button
                     type="button"
                     onClick={() => runDiagnosis(target)}
-                    title="Re-run Gemini diagnosis"
+                    title="Re-run diagnosis"
                     className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />

@@ -29,9 +29,7 @@ export function PricingSection() {
           <div className="pt-2 flex flex-col items-center gap-2">
             <PricingRegionToggle region={region} onChange={setRegion} />
             <span className="text-xs font-mono text-neutral-500">
-              {region === "IN"
-                ? "India pricing (INR ₹)"
-                : "US & International pricing (USD $)"}
+              All prices in USD ($)
             </span>
           </div>
         </div>
@@ -52,7 +50,7 @@ export function PricingSection() {
                       {formatPlanAmount(plan, "month", region)}
                     </span>
                     <span className="text-xs text-neutral-500 font-mono block">
-                      {plan.priceInr === 0 ? plan.period : `/ ${plan.period}`}
+                      {plan.priceUsd === 0 ? plan.period : `/ ${plan.period}`}
                     </span>
                   </div>
                 </div>
