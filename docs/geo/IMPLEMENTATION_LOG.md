@@ -1162,3 +1162,44 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - Next: inspect mega pages for post-fix re-crawl; re-read CTR on edited pages once GSC lag clears (Dec 29-30)
 
 
+
+## 2026-12-29 - Daily SEO check: GSC data through Dec 27, fresh index audit 85/121 PASS, indexing run 11 requested / 1 already indexed / 21 remaining
+
+### 1. Indexing run (automation 13:35 IST / 08:05Z; queue 33 -> 21)
+
+- Relay was initially `paired-offline`; relaunched Chrome Profile 4 and extension relay connected (`chrome-this-computer`). One GSC tab opened for `sc-domain:preyt.integralgroups.in`; no repo changes during the run.
+- 11 URLs confirmed with `Indexing requested` + `URL was added to a priority crawl queue` before dismissal, rank order: `/blog/how-to-do-youtube-competitor-analysis` (clicked 08:06:05Z, dismissed 08:06:32Z), `/blog/how-to-find-youtube-trending-topics` (08:08:28Z / 08:09:15Z), `/blog/how-to-validate-youtube-video-ideas` (08:11:09Z / 08:11:32Z), `/blog/how-to-write-a-youtube-video-hook` (08:13:25Z / 08:13:55Z), `/blog/how-to-do-youtube-keyword-research` (08:16:07Z / 08:16:28Z), `/blog/what-is-an-outlier-video` (08:18:23Z / 08:18:51Z), `/blog/youtube-channel-analyzer` (08:20:42Z / 08:21:16Z), `/blog/youtube-thumbnail-feed-preview` (08:23:09Z / 08:23:33Z), `/blog/youtube-thumbnail-text-readability` (08:25:24Z / 08:25:51Z), `/blog/youtube-title-question-vs-statement` (08:27:43Z / 08:28:05Z), `/blog/youtube-title-thumbnail-match` (08:29:58Z / 08:30:23Z).
+- Already indexed, removed without clicking: `/blog/how-to-check-your-youtube-thumbnail` (UI `URL is on Google`).
+- Quota: **not hit**. Spacing between every dismissal (or the already-indexed check) and the next request click was 111-116 s (>=95 s). One refresh needed after the rank-6 lookup showed the previous URL; verified URL + `URL is not on Google` before clicking.
+- Tabs closed; `tools.browse.tabs({action:"list"})` empty. `index-queue-remaining.json` rewritten (21 remaining, rank 1 `/blog/youtube-title-first-word`); `index-run-log.json` appended entry 5 (`ranAt` 2026-12-29T08:30:43.058Z, 11 confirmed, 1 alreadyIndexed, quotaHit false, remaining 21 - URL lists in the file).
+
+### 2. GSC freshness and daily numbers (data through 2026-12-27)
+
+- `gsc-analytics.js --start 2026-12-18 --end 2026-12-29 --dims date`: last landed date **2026-12-27**; a Dec 28-29 query returns 0 rows (Dec 28 not yet reported). Dec 19-27: Dec 19 757i/1c pos 7.4; Dec 20 710i/3c pos 7.2; Dec 21 696i/1c pos 6.9; Dec 22 611i/1c pos 8.1; Dec 23 636i/3c pos 7.0; Dec 24 545i/1c pos 7.3; Dec 25 441i/1c pos 7.0; Dec 26 505i/2c pos 8.6; **Dec 27 558i/4c pos 8.4** (highest clicks in the window).
+- Dec 27 pages with clicks: `/blog/can-you-see-who-viewed-your-youtube-video` 61i/2c pos 13.8; `/blog/why-is-my-youtube-video-not-getting-impressions` 21i/1c pos 11.4; `/blog/youtube-thumbnail-design-trends-2027` 5i/1c pos 5.6. `/blog/youtube-vs-threads` 222i/0c pos 3.9 again 0 clicks.
+- Correction (own tooling): an initial scoreboard run with `--end 2026-12-28` labelled `dataThrough: 2026-12-28` and built 7d/28d/90d windows including a zero-row day; the script takes `--end` literally without checking landed data. Re-ran with `--end 2026-12-27`; the file now holds the Dec 27-ended windows and the label matches landed data. Use the last landed date, not yesterday, as `--end`.
+
+### 3. Weekly scoreboard refreshed (generated 2026-12-29T08:49:17Z; data through 2026-12-27; `seo-scoreboard.json`)
+
+- 28d 2026-11-30..2026-12-27 vs 2026-11-02..2026-11-29: non-brand clicks **92 vs 31** (+61, +196.8%); total clicks **101 vs 34**; pages with clicks **31 vs 16** (of 113 with impressions); brand query clicks 9 vs 3 (query-dim, directional); index coverage **85/121 PASS (70.2%)**, snapshot 2026-12-29T08:49:08Z.
+- Diagnostic: 28d impressions 29,961 vs 9,141; CTR 0.34% vs 0.37%; avg pos 8.2 vs 9.8. 7d clicks 13 vs 17, 7d impressions 4,070 vs 5,867. 90d 165 clicks / 39,479 impressions (0.42% CTR), 39 pages with clicks.
+- Top 28d pages by clicks: best-time 14c/6,746i; who-viewed 10c/8,646i; `/` 9c/86i; how-to-grow-on-youtube-in-2027 9c/613i; why-is-my-video-not-getting-impressions 7c/790i; thumbnail-design-trends-2027 7c/159i; wrapped-2027 6c/293i; shorts-strategy-2027 5c/113i.
+- Referring domains still manual (GSC Links UI only).
+
+### 4. Index audit refreshed (`node inspect-all.js`, 08:47-08:49Z; writes `inspect-all.json`)
+
+- Live sitemap 163 locs, 121 `/blog/` URLs inspected: **85 PASS / 36 "URL is unknown to Google" / 0 crawled-not-indexed / 0 errors** (posts and categories both complete this run).
+- Correction: the `inspect-all.json` file left from Dec 27 had been overwritten at 04:17Z by a second run with 5 `fetch failed` errors (1 post + 4 categories) and showed 73 PASS; the Dec 27 log's clean 04:09Z snapshot was 77 PASS (74 posts + 3 categories). Today's run has no errors: 85 PASS (+8 vs 77).
+- Of today's 11 requested URLs, URL Inspection API already shows PASS ("Submitted and indexed") for 3 with lastCrawl matching the request window: `/blog/how-to-do-youtube-competitor-analysis` (lastCrawl 2026-12-29T08:06:25Z), `/blog/how-to-find-youtube-trending-topics` (08:08:38Z), `/blog/youtube-thumbnail-feed-preview` (08:25:22Z). The other 8 are still unknown; API PASS is not an extra UI confirmation beyond the request dialog.
+- `/blog/why-is-my-youtube-video-not-getting-impressions` shows lastCrawl 2026-12-28T08:17:52Z, PASS.
+- None of the 21 queued URLs is PASS in the API; no queue changes beyond the run record.
+
+### 5. Sitemap API, watch items, next
+
+- `node gsc-client.js sitemaps`: `sitemap.xml` lastSubmitted 2026-12-28T14:00:36.700Z, `isPending: true`, 0 warnings, 0 errors.
+- Watch `/tools/youtube-feed-preview`: deepened Dec 28 (commits `23f78ba`, `8e1c945`). GSC data through Dec 27 is **pre-deploy**: 28d (11-30..12-27) 105i/2c CTR 1.90% pos 8.9; 14d (12-14..12-27) 61i/1c pos 8.8; 7d (12-21..12-27) 44i/1c pos 7.7. Post-deploy read not due until Dec 30-31+.
+- Dec 28 CTR description refresh (who-viewed, best-time, wrapped-2027) is **not measurable yet**: GSC last landed date is Dec 27, the day before the edit (sitemap lastSubmitted Dec 28 14:00Z). Re-check once Dec 28+ data lands.
+- Conversion funnel/sign-in rates still not measurable (no PostHog read key, no GA4 Data API property/credentials); user commit `3979186` (auto-open intent panel on all blog posts) is in `origin/main` but no conversion lift is claimed.
+- AIO Day-14 check for the 6 mega queries remains due **Dec 31** (not run today).
+- Automation `aut_2acfc6458001tqy1kQU5X2XmiH`: active, runCount 4, next due **2026-12-30 13:35 IST**, expires **2026-12-30 23:59:59 IST**. Queue has 21 URLs, so a replacement daily automation is needed after Dec 30 - requires user go-ahead before creating.
+- Files written today: `index-queue-remaining.json` (21), `index-run-log.json` (5 entries), `inspect-all.json`, `seo-scoreboard.json`, and this log entry. No content/code changes today.
