@@ -108,7 +108,11 @@ test("POST /api/verify-payment rejects invalid Razorpay signature with 400", asy
   assert.equal(res.status, 400)
 })
 
-test("GET /api/auth/google/url rejects unauthenticated youtube scope and strips external redirect", async () => {
+test("GET /api/auth/google/url rejects unauthenticated bare/youtube requests and strips external redirect", async () => {
+  const reqBare = new NextRequest("http://localhost:3000/api/auth/google/url")
+  const resBare = await googleUrlGet(reqBare)
+  assert.equal(resBare.status, 401)
+
   const reqYoutube = new NextRequest("http://localhost:3000/api/auth/google/url?scope=youtube")
   const resYoutube = await googleUrlGet(reqYoutube)
   assert.equal(resYoutube.status, 401)

@@ -15,7 +15,9 @@ export async function GET(req: NextRequest) {
       rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
         ? rawRedirect
         : "/dashboard"
-    const scopeParam = searchParams.get("scope") === "youtube" ? "youtube" : "login"
+    const requestedScope = searchParams.get("scope")
+    // Fail closed: require authentication unless the caller explicitly requests public sign-in (`?scope=login`).
+    const scopeParam = requestedScope === "login" ? "login" : "youtube"
 
     if (scopeParam === "youtube") {
       const auth = requireAuthSession(req)
@@ -39,13 +41,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({
         configured: false,
         message: "Google Cloud OAuth credentials are not active or not yet configured.",
-        diagnostics: {
-          hasClientId: Boolean(clientId),
-          clientIdLength: clientId.length,
-          clientIdSuffix: clientId ? clientId.slice(-15) : null,
-          hasClientSecret: Boolean(clientSecret),
-          clientSecretLength: clientSecret.length
-        }
       }, {
         headers: {
           "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate"
