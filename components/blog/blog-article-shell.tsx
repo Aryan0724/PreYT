@@ -5,6 +5,7 @@ import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
 import { BlogCTA } from "@/components/blog/BlogCTA"
 import { RelatedToolLinks } from "@/components/blog/related-tool-links"
+import { IntentOffer } from "@/components/conversion/intent-offer"
 
 export interface BlogShellTocItem {
   id: string
@@ -78,6 +79,8 @@ export function BlogArticleShell({
   tableOfContents,
   relatedPosts,
   tags = [],
+  intent,
+  offerToolId,
   children,
 }: BlogArticleShellProps) {
   const displayUpdated = updatedAt || publishedAt
@@ -322,6 +325,13 @@ export function BlogArticleShell({
       </div>
 
       <BlogCTA position="sticky" slug={slug} category={category} />
+
+      <IntentOffer
+        postSlug={slug}
+        toolId={offerToolId}
+        intent={intent}
+        delayMs={5000}
+      />
 
       <Footer hideCtaBanner />
     </div>

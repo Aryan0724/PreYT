@@ -84,9 +84,16 @@ export function QueryIntentPanel({ postSlug, toolId, delayMs }: Props) {
     [postSlug, tool.id, query]
   )
 
-  // Auto-open timer removed per T4.
-  void show;
-  void delayMs;
+  // Auto-open after a short reading dwell (default 5s). One per session via
+  // sessionStorage; dismissible with X / Escape / "Not now — keep reading";
+  // never shows after a tool click. Respects visibilityState.
+  const timerSet = useRef(false);
+  useEffect(() => {
+    if (timerSet.current || typeof window === "undefined") return;
+    timerSet.current = true;
+    const timer = window.setTimeout(() => show("auto_open"), delayMs ?? 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const close = useCallback(
     (reason: "dismiss" | "escape" | "not_now") => {

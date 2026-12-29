@@ -93,9 +93,16 @@ export function IntentOffer({
     [postSlug, tool.id, intent, query]
   )
 
-  // Auto-open triggers removed per T4: modal/offer must never auto-open on timer or scroll.
-  void show;
-  void delayMs;
+  // Auto-open after a short reading dwell (default 5s). One per session via
+  // sessionStorage; dismissible with X / Escape / "Keep reading"; never shows
+  // after a tool click. Respects visibilityState so background tabs don't fire.
+  const timerSet = useRef(false);
+  useEffect(() => {
+    if (timerSet.current || typeof window === "undefined") return;
+    timerSet.current = true;
+    const timer = window.setTimeout(() => show("auto_open"), delayMs ?? 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const close = useCallback(
     (reason: "dismiss" | "escape" | "not_now") => {
