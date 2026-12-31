@@ -3546,12 +3546,12 @@ Different surface, different counting behavior — Shorts metrics describe swipe
   },
   {
     slug: "why-high-impressions-low-ctr-youtube",
-    title: "High Impressions but Low CTR on YouTube? Explained",
-    description: "Why impressions arrive without clicks: the mismatch between what the packaging promises and what the searcher asked for.",
+    title: "High Impressions, Low CTR on YouTube? What to Fix",
+    description: "High impressions with low CTR on YouTube means viewers see your video but do not click. Here is how to read the traffic sources and fix your thumbnail or title.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-31",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -7342,11 +7342,11 @@ Only when it is unreadable or when it repeats the title. Text that adds a specif
   {
     slug: "youtube-title-brackets",
     title: "Should You Use Brackets in YouTube Titles?",
-    description: "What brackets do to a title in the feed: extra framing, extra characters, and the exact cases where they earn their space.",
+    description: "Brackets in YouTube titles help when they add a format, limit, or episode number, and hurt when they repeat the thumbnail or get cut off on mobile. Examples.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-31",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -7380,6 +7380,8 @@ Only when it is unreadable or when it repeats the title. Text that adds a specif
     ],
     content: `
 ## Should You Use Brackets in YouTube Titles? What They Cost You
+
+Brackets help when the tag adds information the title needs — a format, a limit, an episode number, or a guest — and hurt when it is hype, repeats the thumbnail, or gets cut off on mobile before anyone reads it. Put the hook first, keep the bracketed qualifier short, and check whether the title still works with the bracket removed.
 
 Brackets are a labelling device. They tell the viewer that what is inside is a qualifier rather than part of the sentence — a format, a year, an episode number, a guest name. That is genuinely useful when the qualifier is what makes the click make sense, and it is expensive when it is not.
 
@@ -7415,9 +7417,11 @@ Three cases where the qualifier genuinely changes the decision:
 
 In each case the test is the same: remove the bracket, and ask whether the title still promises the same thing. If it does, the bracket was decoration. If it does not, the bracket was doing real work.
 
+Before and after makes the difference visible. "Cheap Camera Kit Review" promises a generic review; "Cheap Camera Kit Review [Under $200]" states the constraint that makes the review worth clicking. The bracket carries the rule of the experiment, not decoration.
+
 ## When Do They Hurt?
 
-When the bracket contains the interesting part. "[SHOCKING RESULT]" at the end of a flat title is a promise the title has not earned, and viewers read it as filler.
+When the bracket contains the interesting part. "[SHOCKING RESULT]" at the end of a flat title is a promise the title has not earned, and viewers read it as filler. Compare "I Built a PC [SHOCKING RESULT]" with "I Built a $500 PC That Runs Games": the second title carries the specific outcome itself, so the bracket has nothing left to add.
 
 When there are two of them. "[4K] [Full Video]" turns the title into a listing, and the reader has to work out which tag matters.
 
@@ -7440,6 +7444,8 @@ Two checks: does it survive the cut, and does the title still work without it.
 Shrink the title to a phone preview and look at where the line breaks. If the bracket is gone, decide whether that is acceptable — sometimes it is, because the tag was only for the minority who read the full title. If the tag is essential, move it earlier or drop the brackets and fold it into the sentence.
 
 Then read the title with the bracket removed. If it is stronger, the bracket was hurting you.
+
+Paste the title into the [YouTube Title Analyzer](/youtube-title-analyzer) to see where the tag lands in the mobile preview, and compare the total length against the working range in [how long should a YouTube title be](/blog/what-is-the-best-youtube-title-length).
 
 ## Do Brackets Affect Search or the Algorithm?
 
@@ -13013,12 +13019,12 @@ Yes. Open the video in YouTube Studio and reschedule it before it starts - the w
   },
   {
     slug: "youtube-wrapped-2027",
-    title: "YouTube Wrapped 2027: See Your Year in Review",
-    description: "YouTube Wrapped 2027 is officially Recap. How to get your year-in-review now, the watch-history setting that decides it, and what creators see.",
+    title: "YouTube Wrapped 2027 & Recap 2027: What to Know",
+    description: "YouTube Wrapped 2027 is what viewers call YouTube Recap 2027, expected December 2027. Recap 2026 is live now: how to find it, history settings, creator tips.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-12-16",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     readTime: "6 min read",
     author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
     featuredImage: { url: "/preyt-logo-light.png", alt: "YouTube year in review recap" },
@@ -13027,7 +13033,7 @@ Yes. Open the video in YouTube Studio and reschedule it before it starts - the w
     keywords: ["youtube wrapped 2027", "youtube recap 2027", "youtube year in review", "how to get youtube wrapped"],
     isPublished: true,
     tableOfContents: [
-      { id: "youtube-wrapped-2027-see-your-year-in-review", title: "YouTube Wrapped 2027: See Your Year in Review", level: 2 },
+      { id: "youtube-wrapped-2027-recap-2027-what-to-know", title: "YouTube Wrapped 2027 & Recap 2027: What to Know", level: 2 },
       { id: "youtube-calls-it-recap-not-wrapped", title: "YouTube Calls It Recap, Not Wrapped", level: 2 },
       { id: "how-to-see-your-recap-when-it-lands", title: "How to See Your Recap When It Lands", level: 2 },
       { id: "the-watch-history-setting-that-decides-everything", title: "The Watch History Setting That Decides Everything", level: 2 },
@@ -13036,9 +13042,9 @@ Yes. Open the video in YouTube Studio and reschedule it before it starts - the w
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 },
     ],
     content: `
-## YouTube Wrapped 2027: See Your Year in Review
+## YouTube Wrapped 2027 & Recap 2027: What to Know
 
-YouTube's year-in-review is officially called Recap, and the edition people are waiting for in December 2027 will be Recap 2027 - YouTube Wrapped is the audience's nickname for it, borrowed from Spotify. You will see it inside the YouTube app under your profile, it is built entirely from your own watch history, and whether you get one at all is decided by a settings choice you can fix today.
+YouTube Wrapped 2027 is not out yet. As of December 31, 2026, the live year-in-review is YouTube Recap 2026, which launched on December 1, 2026. YouTube Wrapped 2027 - officially Recap 2027 - is the next edition, expected in December 2027. Recap is YouTube's name for the feature and Wrapped is the nickname viewers borrowed from Spotify; both refer to the same personalised year-in-review inside the YouTube app, built from your own watch history.
 
 ## YouTube Calls It Recap, Not Wrapped
 
