@@ -1203,3 +1203,44 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - AIO Day-14 check for the 6 mega queries remains due **Dec 31** (not run today).
 - Automation `aut_2acfc6458001tqy1kQU5X2XmiH`: active, runCount 4, next due **2026-12-30 13:35 IST**, expires **2026-12-30 23:59:59 IST**. Queue has 21 URLs, so a replacement daily automation is needed after Dec 30 - requires user go-ahead before creating.
 - Files written today: `index-queue-remaining.json` (21), `index-run-log.json` (5 entries), `inspect-all.json`, `seo-scoreboard.json`, and this log entry. No content/code changes today.
+
+## 2026-12-31 - Blog refresh: high-impressions/low-CTR guide deepened; Wrapped & Recap 2027 and title brackets refreshed (commit 672e3b6)
+
+### 1. Scope and evidence
+
+- Task: "push blogs" - execute the next click-first blog items from `D:\research\CONTENT_ROADMAP.md` (data through 2026-12-26): candidate #2 `/blog/why-high-impressions-low-ctr-youtube` (250i/0c pos 10.3, 90d; 185i/0c, 28d; 0% CTR), #3 `/blog/youtube-wrapped-2027` (256i/6c pos 5.5, 90d; 28d 293i/6c, 2.05% CTR), #4 `/blog/youtube-title-brackets` (528i/3c pos 6.1, 90d; 28d 462i/3c, 0.57% CTR). All three are below the 5% CTR threshold; no >5% CTR page was touched. No new URLs; batch 9 stays paused.
+- Fresh GSC date-dim pull (2026-12-27..31): data landed through **2026-12-29** (Dec 27 558i/4c pos 8.4; Dec 28 545i/2c pos 7.8; Dec 29 517i/1c pos 8.2). Dec 30-31 not yet reported.
+- Pre-edit live state fetched: why-high-impressions rendered the custom hand-written page (not the blog-data markdown); wrapped and brackets render via `app/blog/[slug]/page.tsx`.
+
+### 2. Changes (commit `672e3b6`; 2 files, +222/-71; pushed `6273923..672e3b6 main -> main`)
+
+- `app/blog/why-high-impressions-low-ctr-youtube/page.tsx` (custom page; `lib/blog-data.ts` entry supplies meta/related/sitemap):
+  - Title/meta/H1/OG/Twitter/JSON-LD headline aligned to the query: **"High Impressions, Low CTR on YouTube? What to Fix"** (49 chars, live 57); answer-first description (160 chars, plain ASCII).
+  - Restructured to 5 H2 + FAQ: answer-first verdict ("High impressions with low CTR together mean... YouTube is showing your video to a broad audience, but the people who see it are not clicking"), "What It Does Not Mean" (no shadowban/penalty; idea-vs-packaging), "Step 1: Read Your Traffic Sources in YouTube Studio" (browse/suggested/search), "Step 2: Fix the Card in Order" (thumbnail -> title -> Test & Compare -> re-read after days -> idea-audience match), "When Low CTR Is Normal"; FAQ expanded 3 -> 4 with "What does high impressions and low CTR mean on YouTube?" (FAQ schema updated).
+  - Inline links added to `/youtube-thumbnail-analyzer`, `/youtube-thumbnail-tester`, `/youtube-title-analyzer` and blog guides (`why-are-my-youtube-views-dropping`, `why-is-my-youtube-video-not-getting-impressions`, `why-is-my-youtube-video-flopping`, `title-vs-thumbnail-youtube`, `what-is-the-best-youtube-title-length`, `what-is-a-good-youtube-ctr`, `change-youtube-thumbnail-after-upload`, `how-to-test-a-youtube-title`). Removed the old hard "48-54 characters" mobile cutoff claim. Kept existing `BlogCTA` inline, `thumbnail-analyzer` CTA, `FREE` plan values.
+  - `lib/blog-data.ts` entry for the same slug: title, description, `updatedAt` -> `2026-12-31` (drives listings/related posts/sitemap lastmod).
+- `lib/blog-data.ts` `youtube-wrapped-2027`: title -> **"YouTube Wrapped 2027 & Recap 2027: What to Know"** (47 chars, live 55); description 157 chars; first H2 + TOC updated to the same title; opener now states plainly that YouTube Wrapped 2027 is not out yet, that Recap 2026 (launched Dec 1, 2026) is the live edition as of Dec 31, 2026, and that Wrapped 2027 = Recap 2027 is expected in December 2027. `updatedAt` -> `2026-12-31`. Structure intact: 7 H2, 4 FAQ H3, TOC matches H2 slugs, first H2 slug == title slug, 908 words (within 800-955), `idea-generator` tool marker valid.
+- `lib/blog-data.ts` `youtube-title-brackets`: title kept (matches query); description 157 chars answer-first (help when format/limit/episode; hurt when repeating thumbnail or cut off on mobile); opener rewritten to answer help-vs-hurt first; concrete before/after examples added ("Cheap Camera Kit Review" -> "[Under $200]"; "I Built a PC [SHOCKING RESULT]" vs "I Built a $500 PC That Runs Games"); internal links added to `/youtube-title-analyzer` and `/blog/what-is-the-best-youtube-title-length`; `updatedAt` -> `2026-12-31`. Legacy structure unchanged (9 H2, 4 FAQ H3, 1,262 words; was 1,088 before additions).
+- Not changed: URLs, canonical, robots, all other posts, `next.config.ts`, user WIP.
+
+### 3. Validation
+
+- Structural script (adapted `validate-batch8.js` rules) on the edited entries: 122 unique slugs; wrapped title 47 / live 55, desc 157, H2 7, H3 4, TOC matches, first H2 slug == title slug, 908 words, tool valid, blog links resolve; brackets title 42 / live 50, desc 157, TOC matches, tool valid, blog links resolve; custom page TITLE 49 / live 57, DESCRIPTION 160, all 11 `href` paths resolve; no `###` before FAQ in either markdown post.
+- `npm run typecheck` passed; `npm test` **38/38** passed (suite grew from 29); `npm run build` succeeded and prerendered all three pages; `next.config.ts` SHA-256 unchanged before/after (`5A44F34D...`).
+- Prerender HTML smoke: expected titles, descriptions, H1, canonical, `robots: index, follow`, updated date and new sections present on all three.
+
+### 4. Live deploy verification (2026-12-31 ~15:53Z / 21:23 IST; production)
+
+- Push verified `6273923..672e3b6 main -> main`; live pages picked up the new copy ~111 s after push.
+- `/blog/why-high-impressions-low-ctr-youtube`: 200; title "High Impressions, Low CTR on YouTube? What to Fix | PreYT" (57); desc 160; H1 matches; canonical unchanged; `index, follow`; shell "Updated 2026-12-31"; JSON-LD headline + dateModified 2026-12-31; new sections "Step 1: Read Your Traffic Sources...", "Step 2: Fix the Card in Order", "What It Does Not Mean" present.
+- `/blog/youtube-wrapped-2027`: 200; title "YouTube Wrapped 2027 & Recap 2027: What to Know | PreYT" (59 for the HTML-escaped string, 55 chars decoded); desc 157; H1 matches; canonical unchanged; `index, follow`; Updated 2026-12-31; JSON-LD headline/dateModified match; opener "As of December 31, 2026..." present.
+- `/blog/youtube-title-brackets`: 200; title unchanged "Should You Use Brackets in YouTube Titles? | PreYT" (50); desc 157; H1 matches; canonical unchanged; `index, follow`; Updated 2026-12-31; JSON-LD dateModified 2026-12-31; before/after examples and both new links present.
+- Live sitemap: 163 locs; all three URLs present with `<lastmod>2026-12-31T00:00:00.000Z</lastmod>`.
+- Sitemap resubmitted via API: `SUBMIT status=204`; `gsc-client.js sitemaps` -> `lastSubmitted` 2026-12-31T15:56:32.634Z, `isPending: true`, 0 warnings / 0 errors.
+
+### 5. Watch items / next
+
+- No ranking/CTR lift claimed. Measure 14-28 days after 2026-12-31; do not edit these snippets again before data lands.
+- Indexing queue still **21 remaining** (last booked run 2026-12-29: 11 confirmed, 1 already-indexed, quotaHit false). Automation `aut_2acfc6458001tqy1kQU5X2XmiH` expired 2026-12-30 23:59 IST: `tools.automation.list` showed status `done`, lastRunAt 2026-12-29 13:35 IST, runCount 4, lastOutcome `expired` - no Dec 30 or Dec 31 run happened. Creating a replacement needs the user's go-ahead.
+- AIO Day-14 check for the 6 mega queries was due 2026-12-31; not run in this session (blog push only).
+- Rollback: `git revert 672e3b6`.
