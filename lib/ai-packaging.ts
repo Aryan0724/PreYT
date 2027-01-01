@@ -151,10 +151,24 @@ Return ONLY valid JSON matching this exact structure:
   },
   "description_seo": {
     "search_hook": "Keyword-rich first 2 lines for YouTube Search results (strictly <= 150 characters).",
-    "optimized_description": "Full ready-to-paste YouTube description (2 concise paragraphs + chapters list) tailored to this exact video.",
-    "chapters": ["00:00 Hook", "01:30 Core Breakdown", "04:00 Key Takeaways"],
-    "target_keywords": ["keyword phrase 1", "keyword phrase 2", "keyword phrase 3", "keyword phrase 4", "keyword phrase 5"]
+    "optimized_description": "Complete ready-to-paste YouTube description (150-char search hook + 2 concrete value paragraphs + 3 bullet takeaways + 4-6 timestamped 00:00 chapters + natural related topics line + 3-5 #hashtags). Never output a short stub.",
+    "chapters": ["00:00 Specific hook for this video", "01:15 Core mechanism", "03:30 Key evidence", "05:30 Practical takeaway"],
+    "target_keywords": ["keyword phrase 1", "keyword phrase 2", "keyword phrase 3", "keyword phrase 4", "keyword phrase 5"],
+    "hashtags": ["#tag1", "#tag2", "#tag3"],
+    "what_works": ["1 concrete description pattern working in this niche", "1 concrete structural rule for lines 1-2 / chapters"],
+    "avoid": ["1 concrete mistake to avoid in this video's description"]
   }
+}
+
+COMPETITOR DESCRIPTION PATTERNS (if available):
+${
+  params.competitorMap?.description_insights
+    ? `Avg length: ${params.competitorMap.description_insights.avg_length} chars | Chapters: ${params.competitorMap.description_insights.pct_with_chapters}% | Hashtags: ${params.competitorMap.description_insights.pct_with_hashtags}% | Common tags: ${params.competitorMap.description_insights.common_hashtags.join(" ") || "none"}\nSample openings:\n${(params.competitorMap.competitors || [])
+        .slice(0, 3)
+        .filter((c) => c.description_snippet)
+        .map((c) => `- ${c.channel_name}: "${c.description_snippet?.slice(0, 140)}"`)
+        .join("\n")}`
+    : "No live competitor descriptions available — ground strictly in the title and transcript."
 }
 
 STRICT RULES:
@@ -277,23 +291,49 @@ STRICT RULES:
 
   const seoObj = parsed?.description_seo
   const searchHookRaw = String(seoObj?.search_hook || "").trim()
+  const descInsights = params.competitorMap?.description_insights
   const descriptionSeo: DescriptionSeoGuidance = {
     search_hook:
       searchHookRaw.length >= 25
         ? searchHookRaw.slice(0, 155)
         : fallbackSeo.search_hook,
     optimized_description:
-      String(seoObj?.optimized_description || "").trim().length >= 40
+      String(seoObj?.optimized_description || "").trim().length >= 160
         ? String(seoObj.optimized_description).trim()
         : fallbackSeo.optimized_description,
     chapters:
-      Array.isArray(seoObj?.chapters) && seoObj.chapters.length >= 2
-        ? seoObj.chapters.map((c: any) => String(c || "").trim()).filter(Boolean).slice(0, 6)
+      Array.isArray(seoObj?.chapters) && seoObj.chapters.length >= 3
+        ? seoObj.chapters.map((c: any) => String(c || "").trim()).filter(Boolean).slice(0, 7)
         : fallbackSeo.chapters,
     target_keywords:
       Array.isArray(seoObj?.target_keywords) && seoObj.target_keywords.length >= 3
         ? seoObj.target_keywords.map((k: any) => String(k || "").trim()).filter(Boolean).slice(0, 8)
         : fallbackSeo.target_keywords,
+    hashtags:
+      Array.isArray(seoObj?.hashtags) && seoObj.hashtags.length >= 2
+        ? seoObj.hashtags
+            .map((h: any) => String(h || "").trim())
+            .filter((h: string) => h.startsWith("#") && h.length >= 3)
+            .slice(0, 5)
+        : descInsights?.common_hashtags?.length
+        ? Array.from(new Set([...descInsights.common_hashtags, ...(fallbackSeo.hashtags || [])])).slice(0, 5)
+        : fallbackSeo.hashtags,
+    what_works:
+      Array.isArray(seoObj?.what_works) && seoObj.what_works.length >= 2
+        ? seoObj.what_works.map((w: any) => String(w || "").trim()).filter(Boolean).slice(0, 4)
+        : descInsights?.what_works?.length
+        ? descInsights.what_works
+        : fallbackSeo.what_works,
+    avoid:
+      Array.isArray(seoObj?.avoid) && seoObj.avoid.length >= 1
+        ? seoObj.avoid.map((a: any) => String(a || "").trim()).filter(Boolean).slice(0, 3)
+        : descInsights?.avoid?.length
+        ? descInsights.avoid
+        : fallbackSeo.avoid,
+    source_line:
+      params.competitorMap?.competitors?.length
+        ? `Calibrated against ${params.competitorMap.competitors.length} similar videos' descriptions`
+        : fallbackSeo.source_line,
   }
 
   return {

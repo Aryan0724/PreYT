@@ -59,6 +59,19 @@ export interface DescriptionSeoGuidance {
   optimized_description: string
   chapters: string[]
   target_keywords: string[]
+  hashtags?: string[]
+  what_works?: string[]
+  avoid?: string[]
+  source_line?: string
+}
+
+export interface TopicCompetitorDescriptionInsights {
+  avg_length: number
+  pct_with_chapters: number
+  pct_with_hashtags: number
+  common_hashtags: string[]
+  what_works: string[]
+  avoid: string[]
 }
 
 export interface TopicCompetitorVideo {
@@ -73,6 +86,10 @@ export interface TopicCompetitorVideo {
   published_at: string
   title_length: number
   packaging_signals: string[]
+  description_snippet?: string
+  description_length?: number
+  has_chapters?: boolean
+  hashtags?: string[]
 }
 
 export interface TopicCompetitorMap {
@@ -82,6 +99,7 @@ export interface TopicCompetitorMap {
   pct_with_numbers: number
   pct_with_questions: number
   takeaway: string
+  description_insights?: TopicCompetitorDescriptionInsights
   competitors: TopicCompetitorVideo[]
 }
 

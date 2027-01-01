@@ -61,6 +61,13 @@ export interface OutlierCompetitor extends TopicCompetitorVideo {
   views_vs_median: number
 }
 
+export interface CompetitorCardInsight {
+  whyItWorked: string
+  vsYourDraft: string
+  sharedKeywords: string[]
+  descSignals: string[]
+}
+
 export interface OutlierSummary {
   medianViews: number
   sampleSize: number
@@ -68,6 +75,63 @@ export interface OutlierSummary {
   category: string
   sourceLine: string
   items: OutlierCompetitor[]
+}
+
+/**
+ * Produces concrete, video-specific takeaways comparing a single competitor outlier
+ * directly against the creator's draft title & report keywords.
+ */
+export function buildCompetitorInsight(
+  comp: OutlierCompetitor,
+  draftTitle: string,
+  reportKeywords: string[]
+): CompetitorCardInsight {
+  const cleanDraft = (draftTitle || "").trim()
+  const draftLen = cleanDraft.length
+  const compLen = comp.title_length || comp.title.length
+  const diff = draftLen - compLen
+  const sharedKeywords = findMatchedReportKeywords(comp.title, reportKeywords)
+
+  const reasons: string[] = []
+  if (comp.views_vs_median >= 1.5) {
+    reasons.push(`Beat the topic median by ${comp.views_vs_median.toFixed(1)}×`)
+  } else if (comp.outlier_ratio >= 1.5) {
+    reasons.push(`${comp.outlier_ratio.toFixed(1)}× above its own channel average`)
+  } else {
+    reasons.push(`Ranks near the top for this search topic`)
+  }
+
+  if (comp.title.includes("?")) reasons.push("uses a direct question")
+  else if (/\d/.test(comp.title)) reasons.push("anchors with a specific number")
+  else if (compLen <= 46) reasons.push("keeps the full hook under 46 chars")
+
+  const vsParts: string[] = []
+  if (diff >= 8) {
+    vsParts.push(`Your title is ${diff} chars longer (${draftLen} vs ${compLen}) — trim filler to match mobile punch`)
+  } else if (diff <= -8) {
+    vsParts.push(`Tighter than their title (${draftLen} vs ${compLen} chars) — clear mobile edge`)
+  } else {
+    vsParts.push(`Similar length (${draftLen} vs ${compLen} chars)`)
+  }
+  if (sharedKeywords.length > 0) {
+    vsParts.push(`shares topic word${sharedKeywords.length > 1 ? "s" : ""}: ${sharedKeywords.slice(0, 3).join(", ")}`)
+  }
+
+  const descSignals: string[] = []
+  if (comp.has_chapters) descSignals.push("Uses chapters")
+  if (comp.description_length && comp.description_length >= 300) {
+    descSignals.push(`${comp.description_length}ch description`)
+  }
+  if (comp.hashtags && comp.hashtags.length > 0) {
+    descSignals.push(comp.hashtags.slice(0, 2).join(" "))
+  }
+
+  return {
+    whyItWorked: reasons.join(" · "),
+    vsYourDraft: vsParts.join(" · "),
+    sharedKeywords,
+    descSignals,
+  }
 }
 
 const EXTRA_GENERIC_CLICHE_REGEX =

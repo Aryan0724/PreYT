@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import {
   Check,
   Copy,
@@ -98,11 +99,12 @@ export function ReportChat({
   onApplyTitle,
   onPreviewThumbText,
 }: ReportChatProps) {
+  const [mounted, setMounted] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
-      text: "I answer strictly from this report using Gemini. Every title or thumbnail suggestion stays anchored to this video's keywords.",
+      text: "I answer strictly from this report using preYT. Every title or thumbnail suggestion stays anchored to this video's keywords.",
       sourceLine:
         reportContext.keywords.length > 0
           ? `Keywords: ${reportContext.keywords.slice(0, 5).join(", ")}`
@@ -116,6 +118,10 @@ export function ReportChat({
   const inputRef = useRef<HTMLInputElement | null>(null)
   const lastQueuedId = useRef<number | null>(null)
   const sendingRef = useRef(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     if (open) {
@@ -171,7 +177,7 @@ export function ReportChat({
       const json = await res.json().catch(() => null)
       if (!res.ok || !json?.answer) {
         const errText =
-          json?.error || `Unable to reach Ask PreYT (${res.status}).`
+          json?.error || `Unable to reach preYT assistant (${res.status}).`
         setMessages((prev) => [
           ...prev,
           {
@@ -206,7 +212,7 @@ export function ReportChat({
         {
           id: `err_${Date.now()}`,
           role: "assistant",
-          text: "Network error while contacting Gemini. Please retry.",
+          text: "Network error while checking your report with preYT. Please retry.",
           error: true,
           retryPrompt: text,
         },
@@ -232,43 +238,45 @@ export function ReportChat({
     setTimeout(() => setCopiedId(null), 1500)
   }
 
-  return (
+  if (!mounted) return null
+
+  return createPortal(
     <>
-      {/* Floating Ask PreYT Trigger */}
+      {/* Floating Ask PreYT Trigger (portaled to body so overflow/transform never clip it) */}
       <button
         type="button"
         onClick={() => onOpenChange(!open)}
         aria-expanded={open}
         aria-controls="preyt-report-chat-panel"
-        className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-40 inline-flex items-center gap-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 text-sm font-bold shadow-lg shadow-indigo-950/25 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        className="fixed right-5 bottom-5 sm:right-6 sm:bottom-6 z-[90] inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 text-sm font-bold shadow-xl shadow-blue-950/25 ring-2 ring-white transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
         {open ? (
           <X className="w-4 h-4" />
         ) : (
           <MessageSquareText className="w-4 h-4" />
         )}
-        <span>{open ? "Close chat" : "Ask PreYT"}</span>
+        <span>{open ? "Close help" : "Ask preYT"}</span>
       </button>
 
       {/* Drawer Panel */}
       {open && (
         <aside
           id="preyt-report-chat-panel"
-          aria-label="Ask PreYT report chat"
-          className="fixed right-4 bottom-20 sm:right-6 sm:bottom-22 z-40 w-[min(390px,calc(100vw-2rem))] max-h-[min(66vh,560px)] flex flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-2xl overflow-hidden"
+          aria-label="Ask preYT report chat"
+          className="fixed right-4 bottom-20 sm:right-6 sm:bottom-22 z-[90] w-[min(400px,calc(100vw-2rem))] max-h-[min(68vh,580px)] flex flex-col rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border bg-muted/30 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                <Sparkles className="w-3.5 h-3.5" />
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold leading-tight truncate">
-                  Ask PreYT
+                <div className="text-sm font-bold leading-tight text-slate-900 truncate">
+                  Ask preYT
                 </div>
-                <div className="text-[11px] text-muted-foreground truncate">
-                  Gemini · grounded in this report only
+                <div className="text-[11px] text-slate-500 truncate">
+                  Grounded in this report only
                 </div>
               </div>
             </div>
@@ -276,14 +284,14 @@ export function ReportChat({
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label="Close chat"
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 text-sm">
+          <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 text-sm bg-white">
             {messages.map((m) => (
               <div
                 key={m.id}
@@ -294,10 +302,10 @@ export function ReportChat({
                 <div
                   className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                     m.role === "user"
-                      ? "bg-indigo-600 text-white rounded-br-sm"
+                      ? "bg-blue-600 text-white rounded-br-sm"
                       : m.error
-                      ? "bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30 rounded-bl-sm"
-                      : "bg-muted/60 text-foreground border border-border rounded-bl-sm"
+                      ? "bg-rose-50 text-rose-800 border border-rose-200 rounded-bl-sm"
+                      : "bg-slate-50 text-slate-900 border border-slate-200 rounded-bl-sm"
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words text-[13px]">
@@ -310,13 +318,13 @@ export function ReportChat({
                       {m.suggestedTitles.map((t, i) => (
                         <div
                           key={`${m.id}-t-${i}`}
-                          className="p-2 rounded-xl bg-background border border-border flex items-center justify-between gap-2"
+                          className="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-foreground leading-snug">
+                            <div className="text-xs font-semibold text-slate-900 leading-snug">
                               {t}
                             </div>
-                            <div className="text-[10px] text-muted-foreground font-mono">
+                            <div className="text-[10px] text-slate-500 font-mono">
                               {t.length} chars
                             </div>
                           </div>
@@ -325,7 +333,7 @@ export function ReportChat({
                               <button
                                 type="button"
                                 onClick={() => onApplyTitle(t)}
-                                className="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold cursor-pointer"
                               >
                                 Apply
                               </button>
@@ -334,7 +342,7 @@ export function ReportChat({
                               type="button"
                               onClick={() => copyText(t, `${m.id}-t-${i}`)}
                               aria-label="Copy title"
-                              className="p-1 rounded-lg border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                              className="p-1 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 cursor-pointer"
                             >
                               {copiedId === `${m.id}-t-${i}` ? (
                                 <Check className="w-3 h-3 text-emerald-600" />
@@ -359,7 +367,7 @@ export function ReportChat({
                             if (onPreviewThumbText) onPreviewThumbText(tx)
                             copyText(tx, `${m.id}-th-${i}`)
                           }}
-                          className="px-2 py-1 rounded-lg bg-background border border-border text-[11px] font-bold text-foreground hover:border-indigo-500 cursor-pointer inline-flex items-center gap-1"
+                          className="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-900 hover:border-blue-500 cursor-pointer inline-flex items-center gap-1"
                         >
                           <span>{tx}</span>
                           {copiedId === `${m.id}-th-${i}` ? (
@@ -371,7 +379,7 @@ export function ReportChat({
                   )}
 
                   {m.sourceLine && !m.error && (
-                    <div className="mt-1.5 text-[10px] text-muted-foreground">
+                    <div className="mt-1.5 text-[10px] text-slate-500">
                       {m.sourceLine}
                     </div>
                   )}
@@ -380,7 +388,7 @@ export function ReportChat({
                     <button
                       type="button"
                       onClick={() => void sendMessage(m.retryPrompt!)}
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-red-700 dark:text-red-300 underline cursor-pointer"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 underline cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Retry</span>
@@ -391,23 +399,23 @@ export function ReportChat({
             ))}
 
             {loading && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground px-2 py-1">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
-                <span>Checking your report with Gemini…</span>
+              <div className="flex items-center gap-2 text-xs text-slate-600 px-2 py-1">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                <span>Checking your report with preYT…</span>
               </div>
             )}
             <div ref={endRef} />
           </div>
 
           {/* Quick Chips */}
-          <div className="px-3 pb-2 flex flex-wrap gap-1.5 shrink-0">
+          <div className="px-3 py-2 flex flex-wrap gap-1.5 border-t border-slate-100 bg-slate-50/70 shrink-0">
             {QUICK_CHIPS.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 disabled={loading}
                 onClick={() => void sendMessage(chip)}
-                className="px-2.5 py-1 rounded-full border border-border bg-background hover:bg-muted text-[11px] font-medium text-foreground transition-colors disabled:opacity-50 cursor-pointer"
+                className="px-2.5 py-1 rounded-full border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-[11px] font-medium text-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {chip}
               </button>
@@ -420,7 +428,7 @@ export function ReportChat({
               e.preventDefault()
               void sendMessage(input)
             }}
-            className="flex items-center gap-2 p-2.5 border-t border-border bg-background shrink-0"
+            className="flex items-center gap-2 p-2.5 border-t border-slate-200 bg-white shrink-0"
           >
             <input
               ref={inputRef}
@@ -430,19 +438,20 @@ export function ReportChat({
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about your report…"
               aria-label="Ask about your report"
-              className="flex-1 h-9 px-3 rounded-xl border border-border bg-muted/40 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              className="flex-1 h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send message"
-              className="h-9 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-9 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>
         </aside>
       )}
-    </>
+    </>,
+    document.body
   )
 }

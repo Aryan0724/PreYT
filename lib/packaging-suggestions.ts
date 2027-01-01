@@ -858,10 +858,11 @@ export function generateDescriptionSeo(params: {
   const cleanTitle = (params.title || "").replace(/[?.!]+$/, "").trim()
   const titleKw = extractTopicKeywords(cleanTitle, 5)
   const transcriptKw = params.transcript
-    ? extractTopicKeywords(params.transcript.slice(0, 500), 4)
+    ? extractTopicKeywords(params.transcript.slice(0, 600), 4)
     : []
-  const compKw = (params.competitors || [])
-    .slice(0, 3)
+  const comps = params.competitors || []
+  const compKw = comps
+    .slice(0, 4)
     .flatMap((c) => extractTopicKeywords(c.title, 2))
 
   const allKeywords = Array.from(
@@ -872,12 +873,23 @@ export function generateDescriptionSeo(params: {
     )
   ).slice(0, 8)
 
+  const compHashtags = Array.from(
+    new Set(
+      comps.flatMap((c) => c.hashtags || []).map((h) => h.toLowerCase())
+    )
+  )
+  const derivedHashtags = allKeywords
+    .slice(0, 4)
+    .map((k) => `#${k.replace(/[^a-z0-9]/gi, "")}`)
+    .filter((h) => h.length >= 4)
+  const hashtags = Array.from(new Set([...compHashtags, ...derivedHashtags])).slice(0, 5)
+
   const primaryPhrase =
     titleKw.length >= 2
       ? titleKw.slice(0, 4).join(" ").toLowerCase()
       : cleanTitle.toLowerCase() || params.niche.toLowerCase()
 
-  const rawSearchHook = `In this breakdown of ${primaryPhrase}, see what actually drives results and what most ${params.niche} viewers miss.`
+  const rawSearchHook = `${cleanTitle}: a focused look at ${primaryPhrase} — what actually worked, the trade-offs, and what most ${params.niche} viewers miss.`
   const searchHook =
     rawSearchHook.length <= 150
       ? rawSearchHook
@@ -887,41 +899,87 @@ export function generateDescriptionSeo(params: {
     ? params.transcript
         .trim()
         .split(/(?<=[.!?])\s+/)
-        .slice(0, 2)
+        .slice(0, 3)
         .join(" ")
-        .slice(0, 240)
+        .slice(0, 320)
     : ""
+
+  const topicLabel = titleKw.slice(0, 2).join(" ") || params.niche
+  const chapters = [
+    `00:00 Hook: ${cleanTitle.slice(0, 42) || "Opening Premise"}`,
+    `00:45 Why ${topicLabel} actually matters`,
+    `02:15 How it worked in practice`,
+    `04:30 Key trade-offs & what to avoid`,
+    `06:15 Summary & next step`,
+  ]
+
+  const summaryParagraph = transcriptSentence
+    ? `${transcriptSentence}\n\nAcross this breakdown we unpack ${primaryPhrase} with concrete examples, evidence, and actionable takeaways so you can apply the core lesson without guesswork.`
+    : `We break down ${primaryPhrase} using concrete examples, real trade-offs, and clear evidence for ${params.niche} viewers. Instead of surface-level advice, this video focuses on the exact mechanism behind ${topicLabel} and where most attempts go wrong.`
 
   const optimizedDescription = [
     searchHook,
     "",
-    transcriptSentence
-      ? `Core takeaway covered: ${transcriptSentence}`
-      : `We examine ${primaryPhrase} step by step with concrete examples, key trade-offs, and practical takeaways for ${params.niche}.`,
+    summaryParagraph,
+    "",
+    "What you'll learn:",
+    `• The real driver behind ${topicLabel}`,
+    `• Key evidence and trade-offs that shape ${primaryPhrase}`,
+    `• Common mistakes to skip and the practical takeaway`,
     "",
     "Chapters:",
-    `00:00 What makes ${titleKw.slice(0, 2).join(" ") || "this topic"} work`,
-    "01:30 The core mechanism and real examples",
-    "04:00 Common mistakes & practical takeaways",
+    ...chapters,
     "",
-    allKeywords.length > 0 ? `Related topics: ${allKeywords.slice(0, 6).join(", ")}` : "",
+    allKeywords.length > 0 ? `Topics covered: ${allKeywords.slice(0, 6).join(", ")}` : "",
+    hashtags.length > 0 ? hashtags.join(" ") : "",
   ]
     .filter((line, i, arr) => !(line === "" && arr[i - 1] === ""))
     .join("\n")
     .trim()
 
+  const compWithDesc = comps.filter((c) => (c.description_length || 0) > 0)
+  const pctChapters =
+    compWithDesc.length > 0
+      ? Math.round(
+          (compWithDesc.filter((c) => c.has_chapters).length / compWithDesc.length) * 100
+        )
+      : 0
+  const avgDescLen =
+    compWithDesc.length > 0
+      ? Math.round(
+          compWithDesc.reduce((s, c) => s + (c.description_length || 0), 0) /
+            compWithDesc.length
+        )
+      : 0
+
+  const whatWorks: string[] = [
+    "Front-loads main topic keywords inside the first 150 chars shown in YouTube Search",
+    pctChapters >= 40
+      ? `${pctChapters}% of competing videos use 00:00 chapters to capture search key moments`
+      : "Includes 5 timestamped chapters starting at 00:00 for YouTube Search indexing",
+    avgDescLen >= 300
+      ? `Matches the depth of competing descriptions (avg ~${avgDescLen.toLocaleString()} chars)`
+      : "Gives YouTube clear topic context instead of a bare 1-line summary",
+  ]
+  const avoid: string[] = [
+    "Keep links, promo codes, and greetings out of lines 1–2",
+    "Limit hashtags to 3–5 focused tags instead of keyword stuffing",
+  ]
+
   return {
     search_hook: searchHook,
     optimized_description: optimizedDescription,
-    chapters: [
-      `00:00 Hook: ${cleanTitle.slice(0, 42) || "Opening Premise"}`,
-      `01:15 Deep dive into ${titleKw.slice(0, 2).join(" ") || params.niche}`,
-      "03:45 Key comparisons & real pitfalls",
-      "06:00 Final summary & next step",
-    ],
+    chapters,
     target_keywords:
       allKeywords.length > 0
         ? allKeywords
         : [params.niche.toLowerCase(), cleanTitle.toLowerCase()].filter(Boolean),
+    hashtags,
+    what_works: whatWorks,
+    avoid,
+    source_line:
+      compWithDesc.length > 0
+        ? `Based on ${compWithDesc.length} similar videos' descriptions`
+        : "Based on your title, script & YouTube Search limits",
   }
 }

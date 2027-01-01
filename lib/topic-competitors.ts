@@ -97,7 +97,7 @@ export async function findTopicCompetitors(params: {
         part: "snippet,statistics,contentDetails",
         id: videoIds.join(","),
         fields:
-          "items(id,snippet(title,channelId,channelTitle,publishedAt,thumbnails),statistics(viewCount),contentDetails(duration))",
+          "items(id,snippet(title,description,channelId,channelTitle,publishedAt,thumbnails),statistics(viewCount),contentDetails(duration))",
       },
       costUnits: 1,
       ttlSeconds: 3600,
@@ -107,6 +107,7 @@ export async function findTopicCompetitors(params: {
       id: string
       snippet?: {
         title?: string
+        description?: string
         channelId?: string
         channelTitle?: string
         publishedAt?: string
@@ -172,6 +173,15 @@ export async function findTopicCompetitors(params: {
         sn.thumbnails?.medium?.url ||
         `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`
 
+      const rawDesc = String(sn.description || "").trim()
+      const hasChapters = /(?:^|\n)\s*(?:0?\d:)?[0-5]?\d:[0-5]\d\s+\S+/m.test(rawDesc)
+      const hashtags = Array.from(
+        new Set(
+          (rawDesc.match(/#[a-zA-Z0-9_]{2,28}/g) || []).map((h) => h.toLowerCase())
+        )
+      ).slice(0, 6)
+      const descSnippet = rawDesc.replace(/\s+/g, " ").slice(0, 220)
+
       mapped.push({
         video_id: v.id,
         title,
@@ -184,6 +194,10 @@ export async function findTopicCompetitors(params: {
         published_at: sn.publishedAt || "",
         title_length: title.length,
         packaging_signals: extractPackagingSignals(title),
+        description_snippet: descSnippet || undefined,
+        description_length: rawDesc.length || undefined,
+        has_chapters: hasChapters,
+        hashtags: hashtags.length > 0 ? hashtags : undefined,
       })
     }
 
@@ -221,6 +235,51 @@ export async function findTopicCompetitors(params: {
       )
     }
 
+    // Real description pattern mining across matched competitors (zero extra API units)
+    const descLengths = ranked.map((item) => item.description_length || 0).filter((n) => n > 0)
+    const avgDescLen =
+      descLengths.length > 0
+        ? Math.round(descLengths.reduce((s, n) => s + n, 0) / descLengths.length)
+        : 0
+    const pctChapters = Math.round(
+      (ranked.filter((item) => item.has_chapters).length / ranked.length) * 100
+    )
+    const pctHashtags = Math.round(
+      (ranked.filter((item) => (item.hashtags?.length || 0) > 0).length / ranked.length) * 100
+    )
+    const hashtagCounts = new Map<string, number>()
+    for (const item of ranked) {
+      for (const tag of item.hashtags || []) {
+        hashtagCounts.set(tag, (hashtagCounts.get(tag) || 0) + 1)
+      }
+    }
+    const commonHashtags = Array.from(hashtagCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([tag]) => tag)
+      .slice(0, 5)
+
+    const descWhatWorks: string[] = []
+    const descAvoid: string[] = []
+    if (pctChapters >= 40) {
+      descWhatWorks.push(`${pctChapters}% of top competitors include timestamped chapters (00:00)`)
+    } else {
+      descWhatWorks.push("Adding 00:00 chapters helps you stand out for search snippets & key moments")
+    }
+    if (avgDescLen >= 350) {
+      descWhatWorks.push(`Winning descriptions average ~${avgDescLen.toLocaleString()} chars — give YouTube real context, not 1 line`)
+    } else {
+      descWhatWorks.push("Keep lines 1–2 under 150 chars with the main topic keywords before the 'more' fold")
+    }
+    if (commonHashtags.length > 0) {
+      descWhatWorks.push(`Recurring hashtags across competitors: ${commonHashtags.slice(0, 3).join(" ")}`)
+    }
+    descAvoid.push("Don't dump links, sponsor text, or greetings inside the first 150 characters")
+    if (pctHashtags < 50) {
+      descAvoid.push("Skip stuffing 10+ hashtags — use 3–5 focused topic tags max")
+    } else {
+      descAvoid.push("Avoid repeating the exact title verbatim without adding new search terms")
+    }
+
     return {
       query_used: queryUsed,
       category: params.niche || "General",
@@ -228,6 +287,14 @@ export async function findTopicCompetitors(params: {
       pct_with_numbers: pctNumbers,
       pct_with_questions: pctQuestions,
       takeaway: takeawayParts.join(" "),
+      description_insights: {
+        avg_length: avgDescLen,
+        pct_with_chapters: pctChapters,
+        pct_with_hashtags: pctHashtags,
+        common_hashtags: commonHashtags,
+        what_works: descWhatWorks,
+        avoid: descAvoid,
+      },
       competitors: ranked,
     }
   } catch (err: unknown) {

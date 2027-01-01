@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {
+  buildCompetitorInsight,
   buildExportPackageText,
   buildReportFixes,
   computeCompetitorOutliers,
@@ -10,6 +11,7 @@ import {
   isGenericSuggestion,
   isGroundedSuggestion,
 } from "../lib/report-v2"
+import { generateDescriptionSeo } from "../lib/packaging-suggestions"
 import type { AnalysisResult } from "../lib/types/analysis"
 
 const mockResult: AnalysisResult = {
@@ -192,4 +194,30 @@ test("buildExportPackageText includes title and optional metadata", () => {
   assert.match(txt, /TITLE \(42 chars\):/)
   assert.match(txt, /NO TOOLS USED/)
   assert.match(txt, /OPENING LINE/)
+})
+
+test("buildCompetitorInsight generates specific draft-vs-outlier notes", () => {
+  const summary = computeCompetitorOutliers(mockResult.data.master_report.competitor_map, 5)
+  assert.ok(summary)
+  const kws = extractReportKeywords("How Humans Built the Great Pyramid Without Modern Tools", mockResult.data)
+  const insight = buildCompetitorInsight(
+    summary.items[0],
+    "How Humans Built the Great Pyramid Without Modern Tools",
+    kws
+  )
+  assert.match(insight.whyItWorked, /4\.0×|median/)
+  assert.match(insight.vsYourDraft, /chars longer/)
+})
+
+test("generateDescriptionSeo produces complete description with chapters, hashtags, and tips", () => {
+  const seo = generateDescriptionSeo({
+    title: "How Humans Built the Pyramid With No Tools",
+    niche: "Education",
+    competitors: mockResult.data.master_report.competitor_map?.competitors,
+  })
+  assert.ok(seo.optimized_description.length > 260)
+  assert.ok(seo.chapters.length >= 4)
+  assert.ok((seo.hashtags?.length || 0) >= 2)
+  assert.ok((seo.what_works?.length || 0) >= 2)
+  assert.ok((seo.avoid?.length || 0) >= 1)
 })

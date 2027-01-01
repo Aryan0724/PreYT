@@ -180,7 +180,7 @@ Return ONLY valid JSON:
   if (!ai.ok) {
     const status = ai.reason === "quota" ? 429 : ai.reason === "missing_key" ? 503 : 502
     return NextResponse.json(
-      { error: ai.error || "Gemini chat is temporarily unavailable. Please retry." },
+      { error: "preYT assistant is temporarily unavailable. Please retry." },
       { status, headers: { "Cache-Control": "no-store" } }
     )
   }
