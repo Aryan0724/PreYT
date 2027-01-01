@@ -1244,3 +1244,78 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - Indexing queue still **21 remaining** (last booked run 2026-12-29: 11 confirmed, 1 already-indexed, quotaHit false). Automation `aut_2acfc6458001tqy1kQU5X2XmiH` expired 2026-12-30 23:59 IST: `tools.automation.list` showed status `done`, lastRunAt 2026-12-29 13:35 IST, runCount 4, lastOutcome `expired` - no Dec 30 or Dec 31 run happened. Creating a replacement needs the user's go-ahead.
 - AIO Day-14 check for the 6 mega queries was due 2026-12-31; not run in this session (blog push only).
 - Rollback: `git revert 672e3b6`.
+
+## 2027-01-01 — Phase 1 steps 4–7: 7 approved 301 consolidations, CTR title/meta batch, tool fixes and dead-code removal, claims cleanup, contact form, wedge plan (commit `beda2c3`)
+
+### 1. Data baseline (GSC, data through 2026-12-30)
+
+- 28d 2026-12-03..2026-12-30: **27,446 impressions / 83 clicks / 0.30% CTR / avg position 8.21**. Non-brand clicks **79**; brand queries 83i/4c/4.82% CTR/pos 3.99. Pages at pos ≤10: **82 pages, 24,121i, 72c, 0.30% CTR**. Top-20 queries weighted avg pos 5.3.
+- Pages report (2026-12-28): 14 robots-blocked URLs (all login/signup/dashboard account routes: 0 keepers, 0 tools, 0 hubs — left as-is); 62 crawled-not-indexed (8 blog posts: all PASS in Jan 1 inspection — 7 Keepers + 1 consolidated; 48 og/twitter image endpoints; 4 utility; 2 legacy static). No indexing requests sent on unchanged pages.
+- Audit refreshed Jan 1: **98/121 PASS** in live inspection (earlier API snapshot counted 86/106 indexed keepers). 4 Rewrite (priority 1–4), 7 Consolidate, 3 HOLD kept as-is, rest Keep/rewrites as recorded in `D:\research\seo-recovery\audit-121-posts.json`.
+- Author identity/bio/contact and analytics read access are still missing (funnel metrics `UNMEASURED`).
+
+### 2. Consolidations executed (7 approved 301s; commit `beda2c3`)
+
+| Source (301) | Target | 180d distinct clicking queries |
+|---|---|---|
+| `/blog/how-to-improve-youtube-thumbnail-ctr` | `/blog/why-high-impressions-low-ctr-youtube` | 0i/0c |
+| `/blog/what-is-the-best-youtube-title-length` | `/blog/youtube-title-cut-off` | 0i/0c |
+| `/blog/youtube-title-character-counter` | `/youtube-title-character-counter` | 3i/0c |
+| `/blog/how-to-choose-between-two-youtube-thumbnails` | `/blog/how-to-test-thumbnails-before-publishing` | 0i/0c |
+| `/blog/youtube-thumbnail-a-b-test` | `/blog/how-to-test-thumbnails-before-publishing` | 0i/0c |
+| `/blog/youtube-thumbnail-feed-preview` | `/tools/youtube-feed-preview` | 1i/0c |
+| `/blog/what-is-an-outlier-video` | `/blog/how-to-find-outlier-youtube-videos` | 0i/0c |
+
+- Code: 7 sources `isPublished: false` in `lib/blog-data.ts`; `relatedSlugs` remapped/removed globally (40 replaced, 14 removed, 17 deduped, 48 arrays changed); 12 inline markdown links remapped; internal links cleaned in 11 page/component files. `next.config.ts` adds explicit `statusCode: 301` redirects (existing redirects left untouched).
+- **Held (not touched)**: `youtube-thumbnail-contrast`, `youtube-niche-too-saturated`, `reverse-engineering-competitor-comment-demand-gaps`.
+- Local + live verification: all 7 return **HTTP 301** with the expected `Location`; all 6 destination URLs return 200; live sitemap excludes all 7 sources and includes destinations. No source `/blog/<slug>` directories were created; sitemap generation follows `isPublished`.
+
+### 3. CTR title/meta batch (13 pages, variant A; queued 15; full table in `D:\research\seo-recovery\ctr-title-meta-batch-2027-01-01.json`)
+
+- Shipped (title ≤60 live, meta 140–155, exact query once, no year additions): `youtube-vs-threads`, `youtube-title-all-caps`, `youtube-title-emoji`, `why-are-my-youtube-views-stuck`, `should-you-update-old-youtube-thumbnails`, `how-to-test-thumbnails-before-publishing`, `title-vs-thumbnail-youtube`, `should-you-rewrite-old-youtube-titles`, `why-is-my-new-youtube-video-not-getting-views`, `youtube-thumbnail-clickbait-without-lying`, `youtube-thumbnail-style-change`, `youtube-seo-vs-suggested-browse-algorithm`, `youtube-thumbnail-score-meaning` (custom page + `lib/blog-data.ts` entry). `updatedAt` = `2027-01-01`.
+- Excluded: pages with CTR >5%, pages edited Dec 28/31 (14-day lock), `youtube-algorithm-changes-2027` (flagged: content describes 2027 algorithm changes as already happened; needs fact-check rewrite first), no-demand pages. Queued 15 pages saved in the batch file for after the 14-day lock (incl. categories and `how-to-find-youtube-content-gaps`, `what-is-preyt`, etc.).
+- No ranking/CTR lift claimed; measure after 14 days (from 2027-01-15).
+
+### 4. Mobile intent panel (site-wide change dated 2026-12-29; mobile rule 2027-01-01)
+
+- 2026-12-29 (`3979186`): desktop blog intent panel auto-opens after 5 s on all posts.
+- 2027-01-01: auto-open disabled below 640 px in `components/conversion/intent-offer.tsx`; mobile users can still open it from the existing trigger. Measured pre-fix coverage at 390×844: **42.2% of viewport** (screenshot `C:/Users/Aryan/AppData/Local/Temp/opencode/intent-mobile.png`). Desktop behaviour unchanged.
+- Logged as one site-wide change; measure at 14+ days (2027-01-15+).
+
+### 5. Tool-page fixes (Phase 1 step 5)
+
+- Title-checker pages: `StandaloneToolShell` eyebrow now shows **"FREE · NO SIGNUP"** for the 2 unlimited title-checker pages via `noCheckLimit` (no more "3 FREE CHECKS" mismatch); `TitleChecker` input `maxLength` 150 → 100; result count now `n/100 characters (phone-safe ≤50)`.
+- Canonical mobile cutoff unified to **50 chars** (`TitleChecker`, `TitleAnalyzer` 54 → 50, `lib/packaging-suggestions.ts` 54 → 50, packaging audit/page copies). Removed unsupported "desktop preview"/"60–65 chars" claims from both title-checker pages and FAQ ranges (40–52 / 50–55 / 70 char etc.).
+- Duplicate title-checker intent pages kept live (no new 301 without approval) but differentiated: `/youtube-title-character-counter` = exact character count vs the 100 limit + phone preview; `/youtube-title-length-checker` = truncation/cutoff preview.
+- Dead conversion code removed: `ToolSignInWall` component + unreachable `isLocked` branches in 5 tools + `isLocked` return from `useToolUsageLimit` + `isLocked` props (banner ignores it); deleted `components/conversion/newsletter-signup.tsx` and `components/conversion/query-intent-panel.tsx` (no imports anywhere). `intent-offer.tsx` stays mounted in `blog-article-shell.tsx`.
+- Tracking made consistent (existing `tool_*` event family; `tool_result_view` kept as the existing result event name to avoid breaking existing dashboards):
+  - `tool_view` added to `FunnelEvent` and fired once per session in `StandaloneToolShell` (`tool: pathname`).
+  - `tool_use` + `tool_result_view` now both fire on every tool that previously fired only one or none: `channel_audit`, `hook_checker`, `outlier_finder`, `packaging_audit`, `feed_preview`, `topic_volume`, `thumbnail_tester` (slug fixed `thumbnail_tester_upload` → `thumbnail_tester`), `content_gap_finder`, `idea_generator`, `title_analyzer`, `thumbnail_analyzer`, `title_checker` (also fires `tool_result_view`).
+- Unsupported claims removed/neutralised: `/youtube-title-analyzer` + `TitleAnalyzer` ("72% of impressions on mobile", "millions of uploads", "14% to 19% CTR", "85%+ of clicks", "+10% CTR boost", 54-char cutoffs, "High-Converting", "TITLE CLICK POTENTIAL"); `/youtube-thumbnail-analyzer` + `ThumbnailAnalyzer` ("68% Dark Mode", "150 milliseconds", "120px phone width", "15% edge rim", "15% to 20% duration", "multi-model forecasting", "High-CTR"); `youtube-video-idea-generator` + `IdeaGenerator` (removed invented `Est. CTR` badges/fields from 16 sample ideas and live mapping; removed "High-CTR"/"viral"/"80% of performance"/"150ms"); `/youtube-packaging/[niche]` + `lib/niche-packaging-data.ts` (removed fabricated benchmark metrics block: target CTR, optimal words, face area %, colour temp, contrast, saturation; renamed `openCvHeuristics` → plain `packagingTips`; removed "CTR Benchmarks"/"OpenCV"/"Proven"/"irresistible"/"7%–11% CTR" claims; simplified subtitles/keywords); `/youtube-thumbnail-tester` page copy de-hyped (no "initial 24h velocity", no "eliminates weak designs", no "computer-vision forensics"); `/tools/outlier-finder` meta no "3x to 40x"; safe-zone wording now attributes 24% × 26% to the previewer overlay.
+- Remaining tool pages reviewed for measured/sourced statements only (thumbnail analyzer luminance/contrast/duration-corner are computed on canvas).
+
+### 6. Brand fix (Phase 1 step 6) and contact form
+
+- Verified live homepage: `<title>PreYT — Test YouTube Titles &amp; Thumbnails Before You Upload</title>`, JSON-LD `@graph` with `Organization` + `WebSite` (name PreYT, publisher link), `sameAs` linking YouTube channel, Instagram `@pre_youtube`, X `@preYTAI`; `/about` and `/contact` return 200 with nav/footer links.
+- `/contact` form wired to real `POST /api/contact` (Resend via `lib/mailer.ts`; zod `{name, email, subject, message min 10}`); channel URL is appended to the message; loading state, error alert, mailto `contact@integralgroups.in` fallback; removed "simulated" handler, "Message Transmitted", "response within 24 hours", and the DPDP Act claim; success state says copy sent to inbox.
+- Live verification: `/contact` 200 with updated copy; invalid payload to `/api/contact` returns 400 with zod errors. A valid live submission was not sent (would email the admin inbox); delivery depends on Resend env vars (existing route, `UNVERIFIED` in production).
+
+### 7. Wedge-pages plan (Phase 1 step 7) — awaiting APPROVED
+
+- One-page plan written to `D:\research\seo-recovery\wedge-pages-plan.md` (outside repo): 5 existing indexed pages, no new posts, tools embedded per SKILL §4, real GSC 28d numbers, template, edit locks, measurement window. Awaiting user `APPROVED` and author name/bio/contact.
+
+### 8. Validation and deploy
+
+- `npm run typecheck` passed; `npm test` **39/39** passed; `npm run build` succeeded (all static routes including the 6 niche pages and edited tool pages).
+- Commit `beda2c3` (41 files, +531/−1125) pushed `2baa7fb..beda2c3 main -> main`. User WIP files (creator-intelligence, admin/report/sidebar, untracked admin/components/scripts/json) were not staged.
+- Local `next start` checks: 7×301 with expected targets, 6 destinations 200, sitemap exclusions/inclusions, edited pages 200 without removed claims and with new copy, homepage title + Organization/WebSite JSON-LD + sameAs, `/contact` updated copy.
+- Production checks after deploy (~2027-01-01): 7 redirects return **301** with the expected relative `Location`; 6 destinations 200; live sitemap excludes all 7 sources and includes destinations; edited pages 200 with removed claims absent and new copy present; `/`, `/about`, `/contact` 200; 3 sampled CTR titles live with new titles; `/api/contact` returns 400 for invalid payload.
+- No indexing requests sent today; indexing queue remains **21**; expired automation `aut_2acfc6458001tqy1kQU5X2XmiH` was not recreated. Indexing requests should resume manually for keeper URLs only after improvement, max 10/day.
+
+### 9. Blockers / watch items
+
+- Author identity (name, bio, contact) missing → wedge rewrites and author blocks blocked (hard rule 2).
+- Analytics read access missing (GA4 Data API or PostHog read key) → funnel/signup metrics `UNMEASURED`; new tracking events cannot be reported until access exists.
+- Edit locks: `can-you-see-who-viewed-your-youtube-video`, `when-is-the-best-time-to-upload-on-youtube` (Dec 28 edits) until 2027-01-11; `youtube-wrapped-2027`, `why-high-impressions-low-ctr-youtube`, `youtube-title-brackets` (Dec 31) until 2027-01-14; CTR batch (Jan 1) until 2027-01-15.
+- Holds unchanged: `youtube-thumbnail-contrast`, `youtube-niche-too-saturated`, `reverse-engineering-competitor-comment-demand-gaps`.
+- Rollback: `git revert beda2c3`.
