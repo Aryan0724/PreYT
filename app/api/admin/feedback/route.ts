@@ -3,11 +3,11 @@ import { z } from "zod"
 import { requireAdminSession } from "@/lib/server/admin-auth"
 import { parseJsonBody } from "@/lib/server/validation"
 import {
-  deleteFeedbackById,
-  getAllFeedback,
+  clearAllFeedbackAsync,
+  deleteFeedbackByIdAsync,
+  getAllFeedbackAsync,
   getFeedbackSummary,
-  saveAllFeedback,
-  updateFeedbackEntry,
+  updateFeedbackEntryAsync,
 } from "@/lib/server/feedback-store"
 
 export const runtime = "nodejs"
@@ -25,9 +25,10 @@ export async function GET(req: NextRequest) {
     return adminAuth.response
   }
 
-  const items = getAllFeedback()
+  const { items, backend } = await getAllFeedbackAsync()
   return NextResponse.json({
     success: true,
+    storage_backend: backend,
     feedback: items,
     stats: getFeedbackSummary(items),
   })
@@ -44,12 +45,19 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const { id, status, admin_notes } = parsed.data
-    const updated = updateFeedbackEntry(id, { status, admin_notes })
+    const { entry: updated, backend } = await updateFeedbackEntryAsync(id, {
+      status,
+      admin_notes,
+    })
     if (!updated) {
       return NextResponse.json({ error: "Feedback item not found" }, { status: 404 })
     }
 
-    return NextResponse.json({ success: true, feedback: updated })
+    return NextResponse.json({
+      success: true,
+      storage_backend: backend,
+      feedback: updated,
+    })
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Failed to update feedback"
     return NextResponse.json({ success: false, error: msg }, { status: 500 })
@@ -67,14 +75,18 @@ export async function DELETE(req: NextRequest) {
   const id = searchParams.get("id")
 
   if (clearAll) {
-    saveAllFeedback([])
-    return NextResponse.json({ success: true, message: "All feedback cleared." })
+    const backend = await clearAllFeedbackAsync()
+    return NextResponse.json({
+      success: true,
+      storage_backend: backend,
+      message: "All feedback cleared.",
+    })
   }
 
   if (!id) {
     return NextResponse.json({ error: "Missing feedback ID" }, { status: 400 })
   }
 
-  deleteFeedbackById(id)
-  return NextResponse.json({ success: true, id })
+  const backend = await deleteFeedbackByIdAsync(id)
+  return NextResponse.json({ success: true, storage_backend: backend, id })
 }

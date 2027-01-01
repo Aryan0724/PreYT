@@ -3,8 +3,8 @@ import { z } from "zod"
 import { parseJsonBody } from "@/lib/server/validation"
 import { getEmailTemplate, sendEmail } from "@/lib/mailer"
 import {
-  addFeedbackEntry,
-  updateFeedbackEntry,
+  addFeedbackEntryAsync,
+  updateFeedbackEntryAsync,
   type DashboardFeedbackEntry,
   type FeedbackPlacement,
   type FeedbackSentiment,
@@ -142,7 +142,7 @@ export async function POST(req: NextRequest) {
       updated_at: nowIso,
     }
 
-    addFeedbackEntry(entry)
+    const saveRes = await addFeedbackEntryAsync(entry)
 
     // Send instant alert via SMTP / Resend to founder inbox
     const sentimentLabel = SENTIMENT_LABELS[sentiment]
@@ -195,13 +195,14 @@ export async function POST(req: NextRequest) {
       html: adminHtml,
     })
 
-    updateFeedbackEntry(entry.id, {
+    await updateFeedbackEntryAsync(entry.id, {
       email_delivered: Boolean(emailRes?.success),
       email_provider: (emailRes as any)?.provider || "none",
     })
 
     return NextResponse.json({
       success: true,
+      storage_backend: saveRes.backend,
       feedback: {
         ...entry,
         email_delivered: Boolean(emailRes?.success),

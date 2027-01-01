@@ -4,7 +4,7 @@ import path from "path"
 import { requireAdminSession } from "@/lib/server/admin-auth"
 import { getBackendBaseUrl, getBackendHeaders } from "@/lib/backend-config"
 import { getCmsStorageMetadata } from "@/lib/server/cms-store"
-import { getAllFeedback } from "@/lib/server/feedback-store"
+import { getAllFeedbackAsync } from "@/lib/server/feedback-store"
 import { getAllRegisteredUsers } from "@/lib/server/user-store"
 import { getVisitorTelemetrySummary } from "@/lib/server/visitor-store"
 import { getDailyQuotaStatus } from "@/lib/server/youtube-api-guard"
@@ -101,7 +101,8 @@ export async function GET(req: NextRequest) {
 
   const users = getAllRegisteredUsers()
   const visitorSummary = getVisitorTelemetrySummary()
-  const feedback = getAllFeedback()
+  const feedbackState = await getAllFeedbackAsync()
+  const feedback = feedbackState.items
   const suggestions = getAllSuggestions()
   const cmsMeta = getCmsStorageMetadata()
   const storageDir = path.join(process.cwd(), "backend", "storage")
@@ -142,6 +143,7 @@ export async function GET(req: NextRequest) {
       },
       feedback: {
         ...checkStorageFile(path.join(storageDir, "creator_feedback.json")),
+        backend: feedbackState.backend,
         count: feedback.length,
       },
       suggestions: {
