@@ -58,6 +58,7 @@ export function TopicVolumeTool() {
       }
       recordCompletedRun()
       setData({ ...json.data, isSample: false })
+      trackFunnelEvent("tool_use", { tool: "topic_volume" })
       trackFunnelEvent("tool_result_view", { tool: "topic_volume" })
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Search failed")

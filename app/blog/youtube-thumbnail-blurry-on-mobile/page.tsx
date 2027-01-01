@@ -228,7 +228,7 @@ export default function BlurryOnMobilePage() {
                 five-check thumbnail test
               </Link>{" "}
               goes deeper on what &ldquo;good&rdquo; actually means, and the{" "}
-              <Link href="/blog/how-to-improve-youtube-thumbnail-ctr" className="text-red-600 underline underline-offset-2">
+              <Link href="/blog/why-high-impressions-low-ctr-youtube" className="text-red-600 underline underline-offset-2">
                 thumbnail CTR heuristics
               </Link>{" "}
               cover click behavior specifically.
@@ -241,7 +241,7 @@ export default function BlurryOnMobilePage() {
             slugs={[
               "youtube-thumbnail-size-and-safe-zones",
               "is-my-youtube-thumbnail-good",
-              "how-to-improve-youtube-thumbnail-ctr",
+              "why-high-impressions-low-ctr-youtube",
               "title-vs-thumbnail-youtube",
             ]}
             kicker="FROM THE PREYT RESEARCH HUB"

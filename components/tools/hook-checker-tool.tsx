@@ -67,6 +67,7 @@ export function HookCheckerTool() {
     const res = evaluateHook(t, s)
     recordCompletedRun()
     setChecked({ ...res, isSample: false })
+    trackFunnelEvent("tool_use", { tool: "hook_checker" })
     trackFunnelEvent("tool_result_view", { tool: "hook_checker" })
   }
 

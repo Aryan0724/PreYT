@@ -14,6 +14,7 @@ import { BlackHole } from "@/components/landing/preyt-home/BlackHole"
 import { AuthModal, type AuthModalTrigger } from "@/components/landing/preyt-home/AuthModal"
 import { OPEN_AUTH_MODAL_EVENT, useSignedIn } from "@/lib/tools/usage-limit"
 import { FREE } from "@/lib/plans"
+import { trackFunnelOnce } from "@/lib/analytics/events"
 
 interface StandaloneToolShellProps {
   badge: string
@@ -21,6 +22,8 @@ interface StandaloneToolShellProps {
   accentTitle: string
   description: string
   compact?: boolean
+  /** Title checker pages are unlimited and require no signup, so do not show the 3-check cap. */
+  noCheckLimit?: boolean
   toolAboveFold?: React.ReactNode
   children: React.ReactNode
 }
@@ -31,6 +34,7 @@ export function StandaloneToolShell({
   accentTitle,
   description,
   compact = false,
+  noCheckLimit = false,
   toolAboveFold,
   children,
 }: StandaloneToolShellProps) {
@@ -39,6 +43,10 @@ export function StandaloneToolShell({
   const isSignedIn = useSignedIn()
   const [authOpen, setAuthOpen] = useState(false)
   const [authTrigger, setAuthTrigger] = useState<AuthModalTrigger>("nav")
+
+  useEffect(() => {
+    trackFunnelOnce(`tool_view:${pathname}`, "tool_view", { tool: pathname })
+  }, [pathname])
 
   useEffect(() => {
     const onOpenModal = (e: Event) => {
@@ -120,7 +128,7 @@ export function StandaloneToolShell({
             </div>
 
             <div className="eyebrow">
-              <span>{FREE.noLoginChecks} FREE CHECKS</span>
+              <span>{noCheckLimit ? "FREE · NO SIGNUP" : `${FREE.noLoginChecks} FREE CHECKS`}</span>
               {badge}
             </div>
 

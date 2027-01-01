@@ -93,13 +93,19 @@ export function IntentOffer({
     [postSlug, tool.id, intent, query]
   )
 
-  // Auto-open after a short reading dwell (default 5s). One per session via
-  // sessionStorage; dismissible with X / Escape / "Keep reading"; never shows
-  // after a tool click. Respects visibilityState so background tabs don't fire.
+  // Auto-open after a short reading dwell (default 5s) on desktop only.
+  // On phones the bottom sheet covered ~42% of the viewport (measured Jan 1,
+  // 390x844), so mobile auto-open is reverted and the panel stays desktop-only.
+  // One per session via sessionStorage; dismissible with X / Escape / "Keep
+  // reading"; never shows after a tool click. Respects visibilityState so
+  // background tabs don't fire.
   const timerSet = useRef(false);
   useEffect(() => {
     if (timerSet.current || typeof window === "undefined") return;
     timerSet.current = true;
+    if (typeof window.matchMedia === "function" && !window.matchMedia("(min-width: 640px)").matches) {
+      return;
+    }
     const timer = window.setTimeout(() => show("auto_open"), delayMs ?? 5000);
     return () => window.clearTimeout(timer);
   }, []);

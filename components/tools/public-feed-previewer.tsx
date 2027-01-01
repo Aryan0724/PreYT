@@ -47,6 +47,7 @@ export function PublicFeedPreviewer() {
     setIsSample(false)
     setHasResult(true)
     recordCompletedRun()
+    trackFunnelEvent("tool_use", { tool: "feed_preview" })
     trackFunnelEvent("tool_result_view", { tool: "feed_preview" })
   }
 
@@ -58,6 +59,7 @@ export function PublicFeedPreviewer() {
     setIsSample(false)
     setHasResult(true)
     recordCompletedRun()
+    trackFunnelEvent("tool_use", { tool: "feed_preview" })
     trackFunnelEvent("tool_result_view", { tool: "feed_preview" })
   }
 

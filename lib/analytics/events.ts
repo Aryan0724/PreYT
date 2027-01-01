@@ -10,6 +10,7 @@ import { track } from "@/lib/analytics"
 
 export type FunnelEvent =
   | "cta_click"
+  | "tool_view"
   | "tool_use"
   | "tool_result_view"
   | "free_limit_hit"

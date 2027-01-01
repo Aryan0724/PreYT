@@ -11,25 +11,25 @@ import { FREE } from "@/lib/plans"
 const SLUG = "youtube-thumbnail-score-meaning"
 
 export const metadata: Metadata = {
-  title: "What Does Your YouTube Thumbnail Score Actually Mean?",
+  title: "What Does Your Thumbnail Score Mean? It's Not CTR",
   description:
-    "A thumbnail score is a checklist converted into a number, not a CTR forecast. What the 78/100 is built from, why two tools disagree, and which differences are noise.",
+    "What does your thumbnail score mean? It is a rubric turned into a number, not a CTR forecast. See what the score measures and which differences are noise.",
   alternates: {
     canonical: `https://preyt.integralgroups.in/blog/${SLUG}`,
   },
   openGraph: {
-    title: "What Does Your YouTube Thumbnail Score Actually Mean?",
+    title: "What Does Your Thumbnail Score Mean? It's Not CTR",
     description:
-      "The rubric behind a thumbnail score, why two tools give two answers, and how to use the number without over-reading it.",
+      "What does your thumbnail score mean? It is a rubric turned into a number, not a CTR forecast. See what the score measures and which differences are noise.",
     url: `https://preyt.integralgroups.in/blog/${SLUG}`,
     siteName: "PreYT",
     type: "article",
   },
   twitter: {
     card: "summary_large_image",
-    title: "What Does Your YouTube Thumbnail Score Actually Mean?",
+    title: "What Does Your Thumbnail Score Mean? It's Not CTR",
     description:
-      "A score is arithmetic on a rubric, not a prediction of clicks. Here is exactly what goes into one.",
+      "What does your thumbnail score mean? It is a rubric turned into a number, not a CTR forecast. See what the score measures and which differences are noise.",
   },
 }
 
@@ -93,13 +93,13 @@ export default function ThumbnailScoreMeaningPage() {
           { name: "Home", url: "/" },
           { name: "Resources", url: "/blog" },
           {
-            name: "What Does Your YouTube Thumbnail Score Actually Mean?",
+            name: "What Does Your Thumbnail Score Mean? It's Not CTR",
             url: `/blog/${SLUG}`,
           },
         ]}
       />
       <ArticleSchema
-        headline="What Does Your YouTube Thumbnail Score Actually Mean?"
+        headline="What Does Your Thumbnail Score Mean? It's Not CTR"
         description={metadata.description as string}
         url={`https://preyt.integralgroups.in/blog/${SLUG}`}
         datePublished={publishedAt}
@@ -109,7 +109,7 @@ export default function ThumbnailScoreMeaningPage() {
 
       <BlogArticleShell
         slug={SLUG}
-        title="What Does Your YouTube Thumbnail Score Actually Mean?"
+        title="What Does Your Thumbnail Score Mean? It's Not CTR"
         description="You uploaded a thumbnail, a tool said 78/100, and now you have to decide whether that is good. The number is more useful than it looks — and less meaningful than most tools imply."
         tldr="A thumbnail score is a rubric converted into a number: it tells you which measurable legibility checks passed (contrast, exposure, safe zone). It does not forecast CTR, because an image-only score cannot see your idea, title, or feed neighbors."
         category={post?.category ?? "Titles & Thumbnails"}
@@ -329,7 +329,7 @@ export default function ThumbnailScoreMeaningPage() {
               "youtube-thumbnail-contrast",
               "youtube-thumbnail-size-and-safe-zones",
               "youtube-thumbnail-blurry-on-mobile",
-              "how-to-improve-youtube-thumbnail-ctr",
+              "why-high-impressions-low-ctr-youtube",
             ]}
             kicker="FROM THE PREYT RESEARCH HUB"
             heading="Related Guides"

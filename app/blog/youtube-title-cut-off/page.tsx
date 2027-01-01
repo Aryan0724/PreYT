@@ -154,11 +154,11 @@ export default function TitleCutOffPage() {
               video is weak, but because the promise was cut in half.
             </p>
             <p className="text-neutral-700 leading-relaxed">
-              The companion explainer on{" "}
-              <Link href="/blog/mobile-viewport-truncation-youtube-titles" className="text-red-600 underline underline-offset-2">
-                mobile viewport truncation
-              </Link>{" "}
-              covers the mechanics; this page is about checking your own title and fixing it.
+              To see exactly where a title cuts off on a phone, paste it into the{" "}
+              <Link href="/youtube-title-analyzer" className="text-red-600 underline underline-offset-2">
+                YouTube Title Analyzer
+              </Link>
+              ; this page is about the rules behind the cut and how to fix it.
             </p>
           </section>
 
@@ -194,11 +194,8 @@ export default function TitleCutOffPage() {
               Short titles risk lacking context for cold viewers; long titles risk losing their
               payoff to the cut. The working range for most channels sits around 40–54
               characters — enough setup to earn attention, short enough to keep the setup
-              visible. The{" "}
-              <Link href="/blog/what-is-the-best-youtube-title-length" className="text-red-600 underline underline-offset-2">
-                title length guide
-              </Link>{" "}
-              walks through the reasoning without inventing a magic number.
+              visible. The reasoning matters more than a magic number: treat the range as a
+              starting point and test each title against it.
             </p>
           </section>
 
@@ -225,11 +222,10 @@ export default function TitleCutOffPage() {
 
           <RelatedGuides
             slugs={[
-              "what-is-the-best-youtube-title-length",
-              "mobile-viewport-truncation-youtube-titles",
               "title-vs-thumbnail-youtube",
               "is-my-youtube-thumbnail-good",
               "what-is-a-good-youtube-ctr",
+              "youtube-title-first-word",
             ]}
             kicker="FROM THE PREYT RESEARCH HUB"
             heading="Related Guides"

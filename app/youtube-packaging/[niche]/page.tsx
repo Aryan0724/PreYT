@@ -2,16 +2,9 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
-  Sparkles,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
-  AlertTriangle,
-  Layers,
-  Sliders,
-  Eye,
-  Camera,
-  Maximize2
+  AlertTriangle
 } from "lucide-react"
 import { Navbar } from "@/components/landing/navbar"
 import { Footer } from "@/components/landing/footer"
@@ -47,13 +40,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `${niche.name} YouTube Packaging & CTR Guide`,
+    title: `${niche.name} YouTube Packaging Guide`,
     description: niche.metaDescription,
     alternates: {
       canonical: `https://preyt.integralgroups.in/youtube-packaging/${niche.slug}`,
     },
     openGraph: {
-      title: `${niche.name} YouTube Packaging Blueprint & CTR Benchmarks`,
+      title: `${niche.name} YouTube Packaging Guide`,
       description: niche.metaDescription,
       url: `https://preyt.integralgroups.in/youtube-packaging/${niche.slug}`,
       siteName: "PreYT",
@@ -61,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: "summary_large_image",
-      title: `${niche.name} YouTube Packaging Blueprint & CTR Benchmarks`,
+      title: `${niche.name} YouTube Packaging Guide`,
       description: niche.metaDescription,
     }
   }
@@ -87,7 +80,7 @@ export default async function NichePackagingPage({ params }: PageProps) {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
-          { name: "YouTube Packaging Benchmarks", url: "/features" },
+          { name: "YouTube Packaging Guides", url: "/features" },
           { name: niche.name, url: `/youtube-packaging/${niche.slug}` }
         ]}
       />
@@ -104,59 +97,25 @@ export default async function NichePackagingPage({ params }: PageProps) {
             {niche.headline}
           </h1>
           <p className="text-sm sm:text-base text-neutral-600 leading-relaxed font-normal">
-            {niche.subtitle}. Packaging contrast thresholds, mobile cutoff limits, and proven title formulas calibrated for modern YouTube recommendation feeds.
+            {niche.subtitle}. A practical packaging guide: thumbnail checks, title patterns, and mistakes to avoid before you publish.
           </p>
         </div>
-
-        {/* Core Benchmark Key Metrics Grid */}
-        <section className="space-y-4">
-          <div className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-mono">
-            [ ARCHETYPE_METRIC_BENCHMARKS ]
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-              <div className="text-[10px] font-mono text-neutral-500 uppercase">Target CTR Range</div>
-              <div className="text-xl sm:text-2xl font-black text-neutral-950">{niche.benchmarks.targetCtrRange}</div>
-              <div className="text-[11px] text-neutral-500">Initial browse impression batches</div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-              <div className="text-[10px] font-mono text-neutral-500 uppercase">Optimal Title Words</div>
-              <div className="text-xl sm:text-2xl font-black text-neutral-950">{niche.benchmarks.optimalWordsInTitle}</div>
-              <div className="text-[11px] text-neutral-500">Mobile glance speed</div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-              <div className="text-[10px] font-mono text-neutral-500 uppercase">Mobile Ellipsis Cutoff</div>
-              <div className="text-xl sm:text-2xl font-black text-neutral-950">{niche.benchmarks.mobileCutoffChar} chars</div>
-              <div className="text-[11px] text-neutral-500">Character limit before &quot;...&quot;</div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-              <div className="text-[10px] font-mono text-neutral-500 uppercase">Face Required?</div>
-              <div className="text-xl sm:text-2xl font-black text-red-600">
-                {niche.benchmarks.faceRequired ? "Yes (25-45% Area)" : "No (0% Face Penalty)"}
-              </div>
-              <div className="text-[11px] text-neutral-500">Heuristic model weight</div>
-            </div>
-          </div>
-        </section>
 
         {/* Packaging Specifications */}
         <section className="space-y-6 pt-4">
           <div className="space-y-1">
-            <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ PACKAGING BENCHMARKS ]</div>
-            <h2 className="text-2xl font-bold text-neutral-950">PreYT Visual &amp; Title Rules for {niche.name}</h2>
+            <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ PACKAGING CHECKLIST ]</div>
+            <h2 className="text-2xl font-bold text-neutral-950">Packaging checklist for {niche.name}</h2>
             <p className="text-xs text-neutral-600">
-              Unlike generic tools that apply a flat checklist to every video, PreYT evaluates your packaging against these format-specific readability thresholds:
+              Practical checks to run before you publish:
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {niche.openCvHeuristics.map((heuristic, idx) => (
+            {niche.packagingTips.map((heuristic, idx) => (
               <div key={idx} className="p-6 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-3">
                 <div className="text-[10px] font-mono text-neutral-400 font-bold uppercase tracking-widest">
-                  [ HEURISTIC_0{idx + 1} ]
+                  [ TIP_0{idx + 1} ]
                 </div>
                 <h3 className="text-sm font-bold text-neutral-950">{heuristic.rule}</h3>
                 <p className="text-xs text-neutral-600 leading-relaxed">{heuristic.technicalExplanation}</p>
@@ -164,24 +123,15 @@ export default async function NichePackagingPage({ params }: PageProps) {
             ))}
           </div>
 
-          <div className="p-4 rounded-xl bg-neutral-100/70 border border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
-            <div className="space-y-0.5">
-              <span className="font-bold text-neutral-900">Color Grading Calibration: </span>
-              <span className="text-neutral-600">{niche.benchmarks.idealColorTemp} · Contrast Ratio: {niche.benchmarks.contrastRatio}</span>
-            </div>
-            <span className="font-mono text-[11px] text-neutral-500 bg-white px-2 py-1 rounded border border-neutral-200 shrink-0">
-              {niche.benchmarks.saturationProfile}
-            </span>
-          </div>
         </section>
 
-        {/* High-CTR Title Formulas Lab */}
+        {/* Title pattern examples */}
         <section className="space-y-6 pt-4">
           <div className="space-y-1">
-            <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ FORMULA ARCHITECTURE ]</div>
-            <h2 className="text-2xl font-bold text-neutral-950">Proven Title Syntaxes for {niche.name}</h2>
+            <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ TITLE PATTERNS ]</div>
+            <h2 className="text-2xl font-bold text-neutral-950">Title patterns to adapt for {niche.name}</h2>
             <p className="text-xs text-neutral-600">
-              Title formulas engineered to create an irresolvable curiosity gap within the first 6 words.
+              Patterns creators use in this format. Adapt them to your video; they are starting points, not guarantees.
             </p>
           </div>
 
@@ -203,13 +153,13 @@ export default async function NichePackagingPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* Common Packaging Mistakes & Architectural Fixes */}
+        {/* Common Packaging Mistakes & Fixes */}
         <section className="space-y-6 pt-4">
           <div className="space-y-1">
             <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">[ FAILURE MODES ]</div>
-            <h2 className="text-2xl font-bold text-neutral-950">Common Packaging Traps in {niche.name}</h2>
+            <h2 className="text-2xl font-bold text-neutral-950">Common packaging mistakes in {niche.name}</h2>
             <p className="text-xs text-neutral-600">
-              Why technically well-produced videos die in the initial impression batches:
+              Common packaging mistakes and how to fix them:
             </p>
           </div>
 
@@ -238,10 +188,10 @@ export default async function NichePackagingPage({ params }: PageProps) {
         {/* Free Tool Cross-Promotion Banner */}
         <section className="p-8 rounded-2xl bg-neutral-950 text-white flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">
-            <div className="text-[10px] font-mono font-bold text-red-500 uppercase tracking-widest">[ FREE TESTING UTILITY ]</div>
+            <div className="text-[10px] font-mono font-bold text-red-500 uppercase tracking-widest">[ FREE PREVIEW TOOL ]</div>
             <h2 className="text-xl font-bold">Preview Your {niche.name} Thumbnail Live</h2>
             <p className="text-xs text-neutral-400 max-w-xl">
-              Upload your draft thumbnail and title into our mobile feed simulator. Check timestamp safe-areas and character cutoffs before rendering final video assets.
+              Upload your draft thumbnail and title into our mobile feed previewer. Check the duration safe zone and title cutoffs before you export your final assets.
             </p>
           </div>
           <Link
@@ -255,7 +205,7 @@ export default async function NichePackagingPage({ params }: PageProps) {
         {/* Other Niche Hubs Internal Links */}
         <section className="pt-8 border-t border-neutral-200 space-y-6">
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-neutral-950">Explore Other YouTube Format Blueprints</h2>
+            <h2 className="text-xl font-bold text-neutral-950">Explore other YouTube packaging guides</h2>
             <p className="text-xs text-neutral-500 font-mono">[ ARCHETYPE DIRECTORY ]</p>
           </div>
 
@@ -285,7 +235,7 @@ export default async function NichePackagingPage({ params }: PageProps) {
           <div className="max-w-2xl mx-auto space-y-6">
             <div className="text-center space-y-1">
               <h2 className="text-2xl font-bold text-neutral-950">Frequently Asked Questions</h2>
-              <p className="text-xs text-neutral-500 font-mono">[ {niche.name.toUpperCase()} PACKAGING INTEL ]</p>
+              <p className="text-xs text-neutral-500 font-mono">[ {niche.name.toUpperCase()} PACKAGING GUIDE ]</p>
             </div>
 
             <div className="space-y-4">

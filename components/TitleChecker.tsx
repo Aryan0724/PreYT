@@ -66,6 +66,10 @@ export default function TitleChecker({
           chars: trimmed.length,
           source,
         });
+        trackFunnelOnce(`tool_result_view:title_checker:${source}`, "tool_result_view", {
+          tool: "title_checker",
+          source,
+        });
       }, 1500);
     }
     return () => clearTimeout(timer.current);
@@ -95,7 +99,7 @@ export default function TitleChecker({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Paste your video title here"
-        maxLength={150}
+        maxLength={100}
         style={{
           width: "100%",
           borderRadius: "12px",
@@ -121,7 +125,7 @@ export default function TitleChecker({
         }}
       >
         <span>
-          {r.len}/{MOBILE_CUTOFF} characters (phone-safe)
+          {r.len}/100 characters (phone-safe ≤{MOBILE_CUTOFF})
         </span>
         {isOver && <span>Truncated on phones</span>}
       </div>

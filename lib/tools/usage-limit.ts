@@ -89,7 +89,6 @@ export function useToolUsageLimit(toolKey: string, maxUses: number = DEFAULT_TOO
   }, [])
 
   const remaining = isSignedIn ? Infinity : Math.max(0, maxUses - usedCount)
-  const isLocked = false
 
   const canRunCheck = useCallback(
     (analyticsTool?: string): boolean => {
@@ -128,7 +127,6 @@ export function useToolUsageLimit(toolKey: string, maxUses: number = DEFAULT_TOO
     usedCount,
     maxUses,
     remaining,
-    isLocked,
     isSignedIn,
     canRunCheck,
     recordCompletedRun,

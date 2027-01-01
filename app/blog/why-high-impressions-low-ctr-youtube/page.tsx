@@ -269,7 +269,7 @@ export default function HighImpressionsLowCTRPage() {
                 <strong className="text-neutral-950">Fix the title next, especially when search leads.</strong>{" "}
                 Front-load the words that carry the promise, keep the title inside a working mobile range, and
                 avoid repeating what the thumbnail already says. The{" "}
-                <Link href="/blog/what-is-the-best-youtube-title-length" className={linkClass}>
+                <Link href="/blog/youtube-title-cut-off" className={linkClass}>
                   title length guide
                 </Link>{" "}
                 covers the working ranges and how to test them.

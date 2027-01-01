@@ -29,15 +29,15 @@ export const metadata: Metadata = {
 const THUMBNAIL_TESTER_FAQS = [
   {
     question: "How do you test YouTube thumbnails before publishing?",
-    answer: "You can test thumbnails before publishing by running them through a simulated feed previewer that replicates mobile and desktop YouTube feeds. This allows you to check contrast against dark mode, safe-area duration badge overlaps, and mobile glanceability without uploading to your channel."
+    answer: "You can test thumbnails before publishing by previewing them in a simulated mobile and desktop feed. That lets you check legibility against dark mode, the bottom-right duration badge area, and how the title truncates without uploading anything to your channel."
   },
   {
     question: "Does YouTube have built-in thumbnail A/B testing?",
-    answer: "YouTube provides a 'Test & Compare' feature in YouTube Studio that allows creators to upload up to 3 thumbnails post-publish. However, testing post-publish risks burning through the critical initial 24-hour impression velocity batch if one variant severely underperforms. Pre-testing eliminates weak designs upfront."
+    answer: "YouTube Studio's Test & Compare feature lets you test up to 3 thumbnails after publishing and picks a winner from real watch time. A feed previewer is different: it shows both drafts on a simulated mobile and desktop feed before upload so you can remove obvious legibility problems first. It cannot predict which one will win."
   },
   {
     question: "What is the difference between thumbnail variants?",
-    answer: "Effective thumbnail variations test fundamentally different visual concepts (e.g. Extreme Close-Up Face vs Wide Action Scene, or Saturated Neon vs Minimalist High-Key contrast) rather than minor color tweaks. Macro conceptual differences reveal what emotional trigger drives viewer action."
+    answer: "Effective thumbnail variations test clearly different concepts (such as a close-up face versus a wide action scene, or bright neon versus minimal high-key lighting) rather than a small colour tweak. Different directions give you a clearer read on which idea earns clicks with your audience."
   },
   {
     question: "How much does a good thumbnail increase YouTube views?",
@@ -75,13 +75,13 @@ export default function YouTubeThumbnailTesterPage() {
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
           <div className="max-w-3xl space-y-3">
             <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">
-              [ A/B TESTING METHODOLOGY ]
+              [ TESTING METHODOLOGY ]
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950">
-              How to Formulate True Thumbnail Hypotheses
+              How to Set Up a Thumbnail Comparison
             </h2>
             <p className="text-sm text-neutral-600 leading-relaxed font-normal">
-              Most creators test weak variants (changing font color from yellow to green). Real packaging optimization tests fundamentally divergent psychological hooks:
+              Small tweaks like changing a font colour rarely teach you much. A useful comparison tests two clearly different directions:
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default function YouTubeThumbnailTesterPage() {
               </div>
               <h3 className="text-base font-bold text-neutral-950">Text vs Zero Text</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Many modern high-CTR thumbnails contain zero text, relying entirely on visual contradiction. Test whether 2 punchline words clarify the stakes or merely clutter small smartphone feeds.
+                Some thumbnails work with no text at all. Test whether two punchline words clarify the stakes or clutter the card at phone size.
               </p>
             </div>
 
@@ -112,7 +112,7 @@ export default function YouTubeThumbnailTesterPage() {
               </div>
               <h3 className="text-base font-bold text-neutral-950">High-Key vs Low-Key Lighting</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Test bright saturated studio lighting against moody cinematic contrast with strong rim highlights. One will dramatically outperform the other based on niche viewer expectations.
+                Test bright saturated studio lighting against moody cinematic contrast with strong rim highlights. Which one earns more clicks depends on your niche and audience, so compare them on your own channel.
               </p>
             </div>
           </div>
@@ -121,9 +121,9 @@ export default function YouTubeThumbnailTesterPage() {
         {/* Cross-Link Cluster */}
         <section className="mt-16 p-8 rounded-2xl bg-neutral-50 border border-neutral-200 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center md:text-left">
-            <h3 className="text-base font-bold text-neutral-950">Want deeper computer-vision forensics on a single thumbnail?</h3>
+            <h3 className="text-base font-bold text-neutral-950">Want pixel-level checks on a single thumbnail?</h3>
             <p className="text-xs text-neutral-600">
-              Run your leading variant through our free Thumbnail Analyzer for detailed luminance separation and edge contrast metrics.
+              Run your leading variant through our free Thumbnail Analyzer for luminance, contrast, and duration-corner readouts.
             </p>
           </div>
           <Link
@@ -139,7 +139,7 @@ export default function YouTubeThumbnailTesterPage() {
           <div className="max-w-2xl mx-auto space-y-8">
             <div className="text-center space-y-2">
               <h2 className="text-2xl font-bold text-neutral-950">Frequently Asked Questions</h2>
-              <p className="text-xs text-neutral-500 font-mono">[ THUMBNAIL A/B TESTING &amp; SIMULATION ]</p>
+              <p className="text-xs text-neutral-500 font-mono">[ THUMBNAIL TESTING &amp; PREVIEW ]</p>
             </div>
 
             <div className="space-y-4">
@@ -156,7 +156,7 @@ export default function YouTubeThumbnailTesterPage() {
         <RelatedGuides
           slugs={[
             "how-to-test-thumbnails-before-publishing",
-            "how-to-improve-youtube-thumbnail-ctr",
+            "why-high-impressions-low-ctr-youtube",
             "change-youtube-thumbnail-after-upload",
             "what-is-a-good-youtube-ctr"
           ]}

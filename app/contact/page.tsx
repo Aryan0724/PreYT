@@ -9,6 +9,8 @@ import { Mail, MessageSquare, Twitter, Youtube, Instagram, ArrowRight, CheckCirc
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -16,10 +18,40 @@ export default function ContactPage() {
     message: ""
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Simulated contact response
-    setSubmitted(true)
+    setError(null)
+    setLoading(true)
+    try {
+      const channel = formData.channelUrl.trim()
+      const message = channel
+        ? `${formData.message.trim()}\n\nChannel / topic: ${channel}`
+        : formData.message.trim()
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: "General Inquiry",
+          message,
+        }),
+      })
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || "Message could not be sent.")
+      }
+      setSubmitted(true)
+      setFormData({ name: "", email: "", channelUrl: "", message: "" })
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `${err.message} You can also email contact@integralgroups.in directly.`
+          : "Message could not be sent. Email contact@integralgroups.in directly."
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -147,15 +179,15 @@ export default function ContactPage() {
             <div className="lg:col-span-7 bg-white border border-neutral-200 rounded-3xl p-8 sm:p-10 shadow-xs space-y-6">
               <div className="space-y-1">
                 <h2 className="text-xl font-bold text-neutral-950">Send an Inquiry</h2>
-                <p className="text-xs text-neutral-500 font-mono">[ RESPONSE WITHIN 24 BUSINESS HOURS ]</p>
+                <p className="text-xs text-neutral-500 font-mono">[ REPLIES BY EMAIL ]</p>
               </div>
 
               {submitted ? (
                 <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3">
                   <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                  <h3 className="text-base font-bold text-emerald-950">Message Transmitted</h3>
+                  <h3 className="text-base font-bold text-emerald-950">Message sent</h3>
                   <p className="text-xs text-emerald-700 leading-relaxed max-w-sm mx-auto">
-                    Thank you for reaching out. An engineer or partnership lead from the Integral Groups team will review your channel and reply within 24 hours.
+                    Thanks for reaching out. We received your message and will reply to the email address you provided. A copy has been sent to your inbox.
                   </p>
                   <button
                     onClick={() => {
@@ -223,6 +255,7 @@ export default function ContactPage() {
                       id="message-input"
                       rows={5}
                       required
+                      minLength={10}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Tell us about your channel, studio requirements, or inquiry..."
@@ -230,17 +263,27 @@ export default function ContactPage() {
                     />
                   </div>
 
+                  {error && (
+                    <div
+                      role="alert"
+                      className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 leading-relaxed"
+                    >
+                      {error}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full py-3.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-sm"
+                    disabled={loading}
+                    className="w-full py-3.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 disabled:opacity-60 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-sm"
                   >
-                    <span>Transmit Message</span>
+                    <span>{loading ? "Sending..." : "Send Message"}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
                   <div className="text-[11px] font-mono text-neutral-400 text-center flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Protected by Integral Groups Data Governance &amp; DPDP Act 2023.</span>
+                    <span>Your email is only used to reply to this message. Minimum message length: 10 characters.</span>
                   </div>
                 </form>
               )}

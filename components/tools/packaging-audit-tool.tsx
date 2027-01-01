@@ -154,6 +154,7 @@ function PackagingAuditToolInner() {
     const evaluated = await evaluatePackaging(cleanTitle, activeThumb)
     recordCompletedRun()
     setResult({ ...evaluated, isSample: false })
+    trackFunnelEvent("tool_use", { tool: "packaging_audit" })
     trackFunnelEvent("tool_result_view", { tool: "packaging_audit" })
     setLoading(false)
   }

@@ -17,8 +17,9 @@ import {
   RefreshCw
 } from "lucide-react"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
-import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { openToolAuthModal, useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { trackFunnelOnce } from "@/lib/analytics/events"
 
 const SAMPLE_THUMBNAILS = [
   {
@@ -39,7 +40,7 @@ const SAMPLE_THUMBNAILS = [
 ]
 
 export function ThumbnailAnalyzer() {
-  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("thumbnail-analyzer", 3)
+  const { usedCount, maxUses, isSignedIn, consumeUse } = useToolUsageLimit("thumbnail-analyzer", 3)
   const [imageUrl, setImageUrl] = useState<string>(SAMPLE_THUMBNAILS[0].url)
   const [imageTitle, setImageTitle] = useState<string>(SAMPLE_THUMBNAILS[0].title)
   const [analyzing, setAnalyzing] = useState<boolean>(false)
@@ -152,7 +153,7 @@ export function ThumbnailAnalyzer() {
           recs.push("Balanced luminance profile; visible on both light and dark backgrounds.")
         }
 
-        recs.push("Keep any text overlay to 3–4 punchy words max so it reads clearly at 120px phone width.")
+        recs.push("Keep any text overlay to 2–4 short words so it reads clearly at phone size.")
 
         setMetrics({
           overallScore: score,
@@ -164,6 +165,7 @@ export function ThumbnailAnalyzer() {
           glanceability: score >= 80 ? "Excellent" : score >= 65 ? "Moderate" : "Needs Work",
           recommendations: recs
         })
+        trackFunnelOnce("tool_result_view:thumbnail_analyzer", "tool_result_view", { tool: "thumbnail_analyzer" })
       } catch {
         // Fallback if cross-origin image tainted canvas
       }
@@ -180,6 +182,7 @@ export function ThumbnailAnalyzer() {
     const file = e.target.files?.[0]
     if (file) {
       if (!consumeUse()) return
+      trackFunnelOnce("tool_use:thumbnail_analyzer", "tool_use", { tool: "thumbnail_analyzer" })
       const url = URL.createObjectURL(file)
       setImageUrl(url)
     }
@@ -194,20 +197,17 @@ export function ThumbnailAnalyzer() {
           usedCount={usedCount}
           maxUses={maxUses}
           isSignedIn={isSignedIn}
-          isLocked={isLocked}
         />
 
         {/* Upload & Sample Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-6 border-b border-neutral-100">
           <div className="flex items-center gap-3">
             <label
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold transition-all shadow-xs ${
-                isLocked ? "opacity-45 pointer-events-none" : "cursor-pointer hover:bg-neutral-800"
-              }`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold transition-all shadow-xs cursor-pointer hover:bg-neutral-800"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Custom Thumbnail</span>
-              <input type="file" accept="image/*" disabled={isLocked} onChange={handleFileUpload} className="hidden" />
+              <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
             </label>
             <span className="text-xs text-neutral-400 font-mono">PNG, JPG, WebP</span>
           </div>
@@ -218,9 +218,9 @@ export function ThumbnailAnalyzer() {
               <button
                 key={i}
                 type="button"
-                disabled={isLocked}
                 onClick={() => {
                   if (!consumeUse()) return
+                  trackFunnelOnce("tool_use:thumbnail_analyzer", "tool_use", { tool: "thumbnail_analyzer" })
                   setImageUrl(sample.url)
                   setImageTitle(sample.title)
                 }}
@@ -236,11 +236,6 @@ export function ThumbnailAnalyzer() {
           </div>
         </div>
 
-        {isLocked ? (
-          <div className="pt-6">
-            <ToolSignInWall toolName="Thumbnail Analyzer" maxUses={maxUses} />
-          </div>
-        ) : (
         <div className="contents">
 
         {/* Workspace Grid */}
@@ -321,15 +316,15 @@ export function ThumbnailAnalyzer() {
               )}
             </div>
 
-            {/* Mobile Squint Test Preview */}
+            {/* Phone-size preview */}
             <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between gap-4">
               <div className="space-y-0.5">
                 <div className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
                   <Eye className="w-3.5 h-3.5 text-neutral-500" />
-                  <span>Mobile Feed Glanceability (Squint Scale: 120px)</span>
+                  <span>Phone-size preview (120 px wide)</span>
                 </div>
                 <p className="text-[11px] text-neutral-500">
-                  How your thumbnail registers when reduced to a smartphone screen dimension.
+                  How your thumbnail reads when scaled down to a phone-width preview.
                 </p>
               </div>
               <div className="w-[120px] aspect-video rounded-md overflow-hidden border border-neutral-300 shrink-0 shadow-2xs">
@@ -344,7 +339,7 @@ export function ThumbnailAnalyzer() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-[10px] font-mono font-bold text-neutral-500 uppercase tracking-widest">
-                    OVERALL DIAGNOSTIC SCORE
+                    THUMBNAIL SCORE
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-4xl font-black text-neutral-950">{metrics.overallScore}</span>
@@ -412,7 +407,7 @@ export function ThumbnailAnalyzer() {
               <div className="pt-2 border-t border-neutral-200 space-y-2">
                 <div className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-red-600" />
-                  <span>Algorithmic Optimization Tips</span>
+                  <span>Checklist Tips</span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-neutral-600">
                   {metrics.recommendations.map((rec, i) => (
@@ -428,18 +423,18 @@ export function ThumbnailAnalyzer() {
             {/* CTA Box */}
             <div className="p-5 rounded-2xl bg-neutral-950 text-white space-y-3 shadow-sm">
               <div className="text-[10px] font-mono font-bold text-red-500 uppercase tracking-widest">
-                [ COMPLETE PACKAGING AUDIT ]
+                [ FULL PACKAGING CHECK ]
               </div>
-              <h4 className="text-sm font-bold">Want Full Multi-Model Packaging Forecasting?</h4>
+              <h4 className="text-sm font-bold">Want to check the whole package before upload?</h4>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                PreYT checks your draft against mobile and desktop feeds, verifies title character cutoffs, and calculates expected click velocity before filming.
+                PreYT also previews your card in mobile and desktop feeds, checks where your title is cut off, and compares two thumbnails before you publish.
               </p>
               <button
                 type="button"
                 onClick={() => openToolAuthModal("save_report")}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
               >
-                Start Free Audit <ArrowRight className="w-3.5 h-3.5" />
+                Save report & get more checks <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -462,7 +457,6 @@ export function ThumbnailAnalyzer() {
           />
         </div>
         </div>
-        )}
       </div>
     </div>
   )

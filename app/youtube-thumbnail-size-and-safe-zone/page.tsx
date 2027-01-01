@@ -31,7 +31,7 @@ const SAFE_ZONE_FAQS = [
   {
     question: "How big is the YouTube thumbnail safe zone in the bottom-right corner?",
     answer:
-      "On mobile feeds, the video length timestamp pill and hover badges cover roughly the bottom-right 24% width by 26% height of the frame. Keep faces, prices, and key words out of that corner.",
+      "The safe-zone overlay in the previewer reserves roughly the bottom-right 24% of the frame width and 26% of its height for the duration badge and hover controls. Keep faces, prices, and key words out of that corner.",
   },
   {
     question: "Why do crisp thumbnails sometimes look blurry on mobile YouTube?",
@@ -79,16 +79,15 @@ export default function YouTubeThumbnailSizeAndSafeZonePage() {
         <p className="text-sm sm:text-base leading-relaxed">
           YouTube&rsquo;s official spec is <strong>1280 × 720 pixels</strong> at a{" "}
           <strong>16:9 aspect ratio</strong>, under <strong>2 MB</strong> in JPG or PNG format
-          (minimum width 640 px). While creators design on 27-inch monitors at 1280×720, mobile
-          Home and Suggested feeds render that same artwork at roughly 320×180 px—or even smaller
-          on Up Next lists.
+          (minimum width 640 px). While the artwork is 1280×720, mobile Home and Suggested feeds
+          show it much smaller, so fine detail and small text disappear.
         </p>
         <p className="text-sm sm:text-base leading-relaxed">
           Even cleanly sized images fail in the feed when key details collide with YouTube UI
           overlays. The biggest culprit is the <strong>bottom-right timestamp pill</strong> (for
           example, <code>14:20</code> or <code>1:02:15</code>), alongside Watch Later and Add to
-          Queue hover controls on desktop, which cover approximately{" "}
-          <strong>24% of the frame width and 26% of its height</strong>. Placing a punchline word,
+          Queue hover controls on desktop. The previewer&rsquo;s safe-zone overlay reserves roughly
+          the <strong>bottom-right 24% of the frame width and 26% of its height</strong>. Placing a punchline word,
           dollar amount, or face near that corner causes viewers to misread or miss the hook. Stick
           to 2–4 bold words in clear high-contrast corners, add rim separation so dark edges stand
           out against YouTube&rsquo;s <code>#0F0F0F</code> dark mode, and toggle Safe-Zone Overlay
@@ -109,7 +108,7 @@ export default function YouTubeThumbnailSizeAndSafeZonePage() {
           <div className="p-4 rounded-2xl bg-white border border-neutral-200">
             <div className="text-xs font-mono font-bold text-red-600 uppercase">Badge Danger Zone</div>
             <div className="text-xl font-black text-neutral-950 mt-1">~24% × 26%</div>
-            <p className="text-xs text-neutral-600 mt-1">Bottom-right corner covered by duration pill.</p>
+            <p className="text-xs text-neutral-600 mt-1">Safe-zone box reserved for the duration badge in the previewer.</p>
           </div>
         </div>
 

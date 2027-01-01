@@ -251,7 +251,7 @@ export default function IsMyThumbnailGoodPage() {
           <RelatedGuides
             slugs={[
               "youtube-thumbnail-size-and-safe-zones",
-              "how-to-improve-youtube-thumbnail-ctr",
+              "why-high-impressions-low-ctr-youtube",
               "how-to-test-thumbnails-before-publishing",
               "title-vs-thumbnail-youtube",
               "what-is-a-good-youtube-ctr",

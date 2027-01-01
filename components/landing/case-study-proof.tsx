@@ -77,7 +77,7 @@ export function CaseStudyProof() {
             <div className="pt-4 border-t border-neutral-200 flex items-center justify-between text-xs">
               <span className="text-neutral-500 font-mono">Sample Size: 240K impressions</span>
               <Link
-                href="/blog/what-is-the-best-youtube-title-length"
+                href="/blog/youtube-title-cut-off"
                 className="font-bold text-neutral-900 hover:text-red-600 flex items-center gap-1 transition-colors"
               >
                 <span>Read Full Title Study</span>

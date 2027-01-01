@@ -56,6 +56,7 @@ export function OutlierFinderTool() {
         recordCompletedRun()
         setIsSample(false)
         setItems(rows)
+        trackFunnelEvent("tool_use", { tool: "outlier_finder" })
         trackFunnelEvent("tool_result_view", { tool: "outlier_finder" })
       }
     } catch {}

@@ -6,16 +6,7 @@ export interface NicheBenchmark {
   headline: string
   metaDescription: string
   targetKeywords: string[]
-  benchmarks: {
-    targetCtrRange: string
-    optimalWordsInTitle: string
-    mobileCutoffChar: number
-    faceRequired: boolean
-    idealColorTemp: string
-    contrastRatio: string
-    saturationProfile: string
-  }
-  openCvHeuristics: {
+  packagingTips: {
     rule: string
     technicalExplanation: string
   }[]
@@ -40,9 +31,9 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     slug: "faceless-documentary",
     name: "Faceless Documentary & Video Essays",
     archetypeCode: "FACELESS_DOCUMENTARY",
-    subtitle: "Cinematic Tension, High Stakes & Zero-Face Packaging Architecture",
-    headline: "The Science of 8%+ CTR on Faceless Video Essays",
-    metaDescription: "Master YouTube packaging for faceless documentaries. Discover OpenCV contrast benchmarks, high-stakes title formulas, and how to win browse feeds without faces.",
+    subtitle: "Tension, stakes, and a clear subject without a face",
+    headline: "Packaging a Faceless Video Essay: Tension, Stakes & No Face",
+    metaDescription: "A practical packaging guide for faceless documentaries and video essays: thumbnail checks, title patterns, common mistakes, and a free feed preview.",
     targetKeywords: [
       "faceless youtube channel packaging",
       "faceless documentary thumbnail ideas",
@@ -50,27 +41,18 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
       "youtube thumbnail without face",
       "documentary thumbnail contrast"
     ],
-    benchmarks: {
-      targetCtrRange: "6.5% – 10.2%",
-      optimalWordsInTitle: "5 – 8 words",
-      mobileCutoffChar: 52,
-      faceRequired: false,
-      idealColorTemp: "5,200K – 6,500K (Cool Cinematic)",
-      contrastRatio: "4.8:1 (Deep Vignette Separation)",
-      saturationProfile: "Controlled (High micro-contrast, muted global saturation)"
-    },
-    openCvHeuristics: [
+    packagingTips: [
       {
-        rule: "Zero-Face Penalty Override",
-        technicalExplanation: "Legacy tools penalize thumbnails missing human faces. PreYT's archetype detector sets the face penalty weight to 0.0, evaluating instead focal depth isolation and edge silhouette clarity."
+        rule: "No Face Needed",
+        technicalExplanation: "A faceless thumbnail still needs one clear subject. Look for strong separation between the focal element and the background, and a silhouette that reads at phone size."
       },
       {
-        rule: "Canny Edge Complexity Cap (< 18%)",
-        technicalExplanation: "High-density edges (e.g. cluttered maps, busy collages) degrade into unrecognizable visual noise on 120px mobile screens. PreYT measures Laplacian edge density to enforce a single focal hero subject."
+        rule: "Limit Competing Details",
+        technicalExplanation: "Cluttered maps and busy collages blur into noise at phone size. Pick one focal subject and drop details that only read on a desktop monitor."
       },
       {
-        rule: "Luminance Vignette & Rim Separation",
-        technicalExplanation: "A 20% peripheral luminance drop (vignette) drives viewer eye movement toward the primary curiosity symbol within 120 milliseconds."
+        rule: "Draw the Eye to One Element",
+        technicalExplanation: "A darker edge around the frame can point attention toward the central subject. Check the thumbnail at feed size to confirm the subject is the first thing you notice."
       }
     ],
     titleFormulas: [
@@ -93,23 +75,23 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     packagingMistakes: [
       {
         mistake: "Placing text in the bottom-right timestamp zone",
-        whyItHurts: "YouTube's video duration badge covers the lower-right 15% of your canvas, hiding critical context.",
-        theFix: "Keep all focal tension and typography strictly confined to the left 70% or upper-third quadrant."
+        whyItHurts: "The video duration badge sits in the lower-right corner, where it can cover critical context.",
+        theFix: "Keep all focal tension and typography out of the bottom-right corner and away from the frame edges."
       },
       {
         mistake: "Cluttering with multiple competing visual subjects",
-        whyItHurts: "Mobile users take 150ms to decide whether to scroll. Two competing objects split attention and kill click conviction.",
+        whyItHurts: "Two competing objects split attention at phone size and weaken the hook.",
         theFix: "Use the 'One Concept, One Subject' rule. If an element doesn't amplify the core question, delete it."
       }
     ],
     faqs: [
       {
-        question: "Can faceless YouTube videos get as high CTR as channels with face reactions?",
-        answer: "Yes. Top documentary channels like Fern, Moon, and Magnates Media regularly achieve 7%–11% CTR without faces. They achieve this by substituting emotional facial resonance with high-stakes visual juxtaposition (e.g., a tiny silhouette facing a towering monolith) and sharp title curiosity gaps."
+        question: "Can faceless YouTube videos get clicks like channels with face reactions?",
+        answer: "Yes. Faceless channels can earn clicks with strong visual juxtaposition — for example, a small silhouette facing a large structure — and a clear title. Faces are not required, but the subject and stakes still need to read at a glance."
       },
       {
         question: "What title length works best for video essays on mobile?",
-        answer: "Titles between 40 and 52 characters perform best. Titles longer than 54 characters trigger YouTube's mobile ellipsis cutoff (...), which often truncates the core punchline."
+        answer: "Titles around 40 to 50 characters usually stay visible on a phone. Longer titles can be clipped with an ellipsis, so keep the core phrase early."
       }
     ]
   },
@@ -118,37 +100,28 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     slug: "cooking-culinary",
     name: "Cooking & Culinary Arts",
     archetypeCode: "COOKING_CULINARY",
-    subtitle: "Appetite Induction, Kelvin Warmth & Food Texture Forensics",
-    headline: "Culinary YouTube Packaging: Color Temp & Appetite Induction Heuristics",
-    metaDescription: "Master YouTube packaging for cooking and culinary channels. Learn OpenCV food texture benchmarks, Kelvin temperature optimization, and appetite-inducing title hooks.",
+    subtitle: "Warm light, food texture, and appetite appeal",
+    headline: "Culinary YouTube Packaging: Warm Light, Texture & Appetite Appeal",
+    metaDescription: "A practical packaging guide for cooking and culinary channels: warm-light tips, thumbnail checks, title patterns, and a free feed preview.",
     targetKeywords: [
       "cooking youtube thumbnail ideas",
       "food channel packaging",
       "culinary thumbnail lighting",
       "cooking video title formula",
-      "food video ctr optimization"
+      "cooking video packaging guide"
     ],
-    benchmarks: {
-      targetCtrRange: "7.0% – 11.5%",
-      optimalWordsInTitle: "4 – 7 words",
-      mobileCutoffChar: 50,
-      faceRequired: false,
-      idealColorTemp: "2,800K – 3,400K (Warm Appetite Spectrum)",
-      contrastRatio: "5.2:1 (Macro Food Isolation)",
-      saturationProfile: "Warm Boost (Enhanced reds, oranges, golden yellows)"
-    },
-    openCvHeuristics: [
+    packagingTips: [
       {
-        rule: "Kelvin Warmth Spectrum Enforcement",
-        technicalExplanation: "Cold or greenish color casts (above 5,000K) trigger subconscious subconscious aversion for food. PreYT's chromaticity analyzer rewards warm red/yellow chrominance channels (LAB space a* > +15)."
+        rule: "Use Warm, Natural Light",
+        technicalExplanation: "Cool or greenish casts can make food look less appealing. Warm key light and natural colour on browning help a dish look fresh in the feed."
       },
       {
-        rule: "Laplacian Texture Variance (> 250)",
-        technicalExplanation: "Sizzling crust, melting cheese, or glistening sauce requires high micro-detail texture sharpness. PreYT calculates Laplacian variance in the central food bounding box."
+        rule: "Show Texture Up Close",
+        technicalExplanation: "Crust, glaze, steam, and sauce texture read as freshness. Fill the frame with the dish so texture is visible at thumbnail size."
       },
       {
-        rule: "Bokeh Depth-of-Field Isolation",
-        technicalExplanation: "Background kitchen clutter distracts from the dish. PreYT calculates foreground-to-background edge falloff to ensure the hero food plate pops."
+        rule: "Separate the Dish From the Background",
+        technicalExplanation: "Kitchen clutter competes with the plate. Blur or darken the background so the finished dish is the clear focal point."
       }
     ],
     titleFormulas: [
@@ -172,7 +145,7 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
       {
         mistake: "Using cold or desaturated fluorescent lighting",
         whyItHurts: "Cold food looks stale and unappealing, causing viewers to scroll past in the feed.",
-        theFix: "Color grade thumbnails with warm 3,000K tones and boost saturation on golden browning and sauce gloss."
+        theFix: "Light the dish warmly and boost colour on golden browning and sauce gloss."
       },
       {
         mistake: "Writing paragraphs of text across the dish",
@@ -183,11 +156,11 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     faqs: [
       {
         question: "Should a chef's face be in the cooking thumbnail?",
-        answer: "Only if the chef has established personal brand recognition (e.g., Gordon Ramsay, Joshua Weissman). For non-celebrity creators, a close-up macro shot of the finished dish with high texture and steam regularly outperforms a face thumbnail by 25–40% in initial browse impression pools."
+        answer: "A face helps when the chef is already the draw. For many creators, a close-up of the finished dish with visible texture and steam gives a clearer reason to click. Test both on your own channel."
       },
       {
-        question: "What is the optimal background for food thumbnails?",
-        answer: "Dark slate, matte dark wood, or blurred neutral kitchen backgrounds provide the highest contrast against warm food hues without drawing the eye away from the plate."
+        question: "What is a good background for food thumbnails?",
+        answer: "Dark slate, matte dark wood, or a blurred neutral kitchen background can separate warm food colours from the background without drawing the eye away from the plate."
       }
     ]
   },
@@ -196,37 +169,28 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     slug: "gaming-esports",
     name: "Gaming & Esports",
     archetypeCode: "GAMING_ESPORTS",
-    subtitle: "High Neon Saturation, Character Rim Strokes & Impossible Stakes",
-    headline: "Gaming YouTube Packaging: Winning High-Velocity Feed Scrollers",
-    metaDescription: "Benchmark your gaming thumbnails and title hooks. Learn OpenCV neon saturation standards, character model rim lighting, and high-CTR gaming title formulas.",
+    subtitle: "Highlights, contrast, and clear stakes",
+    headline: "Gaming YouTube Packaging: Edge, Saturation & Stakes",
+    metaDescription: "A practical packaging guide for gaming and esports channels: contrast tips, thumbnail checks, title patterns, and a free feed preview.",
     targetKeywords: [
       "gaming thumbnail design",
       "minecraft thumbnail ideas",
       "esports youtube packaging",
       "gaming title formulas",
-      "how to get high ctr on gaming videos"
+      "gaming video packaging tips"
     ],
-    benchmarks: {
-      targetCtrRange: "8.0% – 13.0%",
-      optimalWordsInTitle: "5 – 9 words",
-      mobileCutoffChar: 48,
-      faceRequired: false,
-      idealColorTemp: "6,000K – 7,500K (Neon Electric)",
-      contrastRatio: "6.0:1 (Extreme High Contrast)",
-      saturationProfile: "Ultra-Vibrant (HSV S > 180 on focal action quadrant)"
-    },
-    openCvHeuristics: [
+    packagingTips: [
       {
-        rule: "Character Model Rim Lighting Stroke",
-        technicalExplanation: "OpenCV edge detection inspects character asset boundaries for high-contrast rim strokes (white, cyan, or electric yellow) ensuring 100% separation from complex gameplay backgrounds."
+        rule: "Outline the Character",
+        technicalExplanation: "A bright rim or outline helps a character stand out from busy gameplay backgrounds when the image is small."
       },
       {
-        rule: "Diagonal Composition Vectors",
-        technicalExplanation: "Gaming feeds demand energy. PreYT calculates Hough line transforms to reward diagonal action trajectories over static vertical/horizontal staging."
+        rule: "Add Direction and Energy",
+        technicalExplanation: "Diagonal poses and motion lines can make a gaming thumbnail feel active. Keep the action aimed toward the title or facecam."
       },
       {
-        rule: "HSV Saturation Peak Thresholds",
-        technicalExplanation: "Gaming thumbnails with low HSV saturation blend into the YouTube dark mode feed. PreYT verifies that key highlight pixels reach high-chroma vibrancy."
+        rule: "Check Saturation on Dark Mode",
+        technicalExplanation: "Muted thumbnails can blend into a dark feed. Check that the main subject and highlight colours stay distinct against a dark background."
       }
     ],
     titleFormulas: [
@@ -250,22 +214,22 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
       {
         mistake: "Using raw, unedited gameplay screenshots",
         whyItHurts: "Raw screenshots lack edge separation and look like visual mush on mobile feed resolutions.",
-        theFix: "Extract character models, upscale with anti-aliasing, add glowing rim borders, and blur/darken the background map."
+        theFix: "Extract character models, upscale with anti-aliasing, add a glowing rim border, and blur or darken the background map."
       },
       {
         mistake: "Placing small game HUD numbers in corners",
-        whyItHurts: "Numbers smaller than 24pt are completely unreadable on a smartphone screen and get covered by timestamps.",
-        theFix: "Recreate critical stats as massive, high-contrast vector badges in the upper half of the frame."
+        whyItHurts: "Small game HUD numbers are hard to read on a phone and can be covered by the timestamp.",
+        theFix: "Recreate critical stats as large, high-contrast badges in the upper half of the frame."
       }
     ],
     faqs: [
       {
-        question: "How do top gaming creators stand out when dozens play the same game update?",
-        answer: "By packaging the unique emotional narrative or constraint rather than the update itself. Instead of 'Minecraft 1.21 Update Gameplay', winners package 'I Trapped 50 Players in the New 1.21 Vault'."
+        question: "How do gaming creators stand out when dozens cover the same game update?",
+        answer: "By packaging the unique emotional narrative or constraint rather than the update itself. Instead of 'Minecraft 1.21 Update Gameplay', try 'I Trapped 50 Players in the New 1.21 Vault'."
       },
       {
-        question: "Does having a webcam facecam in the thumbnail help gaming CTR?",
-        answer: "Only if the facial expression shows genuine, extreme tension (shock, intense rage, disbelief). Mild smiling facecams decrease CTR because they take up canvas area without adding stakes."
+        question: "Does a webcam facecam in the thumbnail help gaming CTR?",
+        answer: "It helps when the expression matches the video's stakes — shock, tension, disbelief. A mild smile often takes up space without adding anything. Test it against a no-face version."
       }
     ]
   },
@@ -274,37 +238,28 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     slug: "tech-reviews",
     name: "Tech & Hardware Reviews",
     archetypeCode: "TECH_REVIEWS",
-    subtitle: "Industrial Studio Contrast, Device Silhouettes & Contrarian Truth Hooks",
-    headline: "Tech YouTube Packaging: Industrial Minimalism & Contrarian Hooks",
-    metaDescription: "Master tech YouTube packaging. Benchmark thumbnail lighting against top creator standards with OpenCV contrast forensics and contrarian title formulas.",
+    subtitle: "Clean product shots and skeptical hooks",
+    headline: "Tech YouTube Packaging: Clear Product Shots & Contrarian Hooks",
+    metaDescription: "A practical packaging guide for tech and hardware review channels: thumbnail checks, title patterns, common mistakes, and a free feed preview.",
     targetKeywords: [
       "tech thumbnail design",
       "tech review youtube packaging",
       "gadget thumbnail lighting",
       "tech review title formulas",
-      "hardware review ctr benchmarks"
+      "tech review thumbnail guide"
     ],
-    benchmarks: {
-      targetCtrRange: "5.5% – 8.8%",
-      optimalWordsInTitle: "4 – 7 words",
-      mobileCutoffChar: 54,
-      faceRequired: false,
-      idealColorTemp: "4,500K – 5,500K (Clean Daylight)",
-      contrastRatio: "5.5:1 (Ultra-Sharp Edge Isolation)",
-      saturationProfile: "Neutral Minimalist (Studio lighting with selective pop)"
-    },
-    openCvHeuristics: [
+    packagingTips: [
       {
-        rule: "Industrial Silhouette Isolation",
-        technicalExplanation: "Clean edge detection tracing the phone, laptop, or camera hardware against a desaturated matte studio background with zero compression artifacts."
+        rule: "Isolate the Device",
+        technicalExplanation: "A clean silhouette of the phone, laptop, or camera against a plain background reads faster than a cluttered desk scene. Check edges at phone size."
       },
       {
-        rule: "Typography Constraint (< 3 Words)",
-        technicalExplanation: "Tech viewers respond to minimalism. PreYT flags thumbnails containing more than 3 words of overlay text as cluttered."
+        rule: "Keep Overlay Text Short",
+        technicalExplanation: "One to three words is usually enough on a tech thumbnail. Long spec lines are unreadable at feed size."
       },
       {
-        rule: "Lighting Edge Reflections",
-        technicalExplanation: "Evaluating rim highlights along device chamfers and glass edges that communicate premium build quality."
+        rule: "Light the Edges",
+        technicalExplanation: "A rim highlight along chamfers and glass edges shows the build quality and separates the device from a dark background."
       }
     ],
     titleFormulas: [
@@ -328,22 +283,22 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
       {
         mistake: "Placing manufacturer spec sheets or bullet points on thumbnail",
         whyItHurts: "Viewers scroll past spec walls; specs are impossible to read at smartphone thumbnail size.",
-        theFix: "Show one dramatic macro shot of the hardware defect, port, or design change with a single 1-word punchline."
+        theFix: "Show one dramatic close-up of the hardware defect, port, or design change with a single 1-word punchline."
       },
       {
         mistake: "Cloning the exact Apple or Samsung press-render look",
-        whyItHurts: "Viewers think it's a paid advertisement and scroll right past it in their feed.",
-        theFix: "Use real in-hand or studio lighting with honest, authentic lighting rather than sterile PR stock photos."
+        whyItHurts: "Viewers may read it as a paid advertisement and scroll past it in their feed.",
+        theFix: "Use real in-hand or studio lighting rather than sterile PR-style stock photos."
       }
     ],
     faqs: [
       {
-        question: "Why do negative or skeptical tech review titles get higher CTR?",
-        answer: "Tech purchases involve financial risk ($1,000+ smartphones/laptops). Viewers are far more motivated to avoid making a costly purchasing mistake than to hear generic praise."
+        question: "Why do skeptical tech review titles often earn clicks?",
+        answer: "Tech purchases involve real financial risk. Viewers are often more motivated to avoid a costly mistake than to hear generic praise, so a skeptical framing can be more useful to them."
       },
       {
-        question: "What thumbnail aspect matters most for hardware reviews?",
-        answer: "Device scale and physical depth. Showing the device interacting with human hands or under dramatic studio rim lighting grounds it in physical reality."
+        question: "What thumbnail detail matters most for hardware reviews?",
+        answer: "Device scale and depth. Showing the device in hand or under strong rim lighting makes its size and build quality readable at a glance."
       }
     ]
   },
@@ -352,37 +307,28 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     slug: "anime-animation",
     name: "Anime & Animation Analysis",
     archetypeCode: "ANIME_ANIMATION",
-    subtitle: "Cel-Shaded Contrast, Emotional Climax & Narrative Lore Hooks",
-    headline: "Anime & Pop Culture Packaging: Edge Clarity & Climax Capture",
-    metaDescription: "Optimize anime video essays and pop culture lore thumbnails. Learn cel-shade edge clarity, character expression benchmarks, and narrative mystery formulas.",
+    subtitle: "Sharp linework, emotional peaks, and story hooks",
+    headline: "Anime & Pop Culture Packaging: Sharp Linework & Emotional Peaks",
+    metaDescription: "A practical packaging guide for anime and animation analysis channels: thumbnail checks, title patterns, common mistakes, and a free feed preview.",
     targetKeywords: [
       "anime thumbnail design",
       "anime video essay packaging",
       "animation youtube titles",
       "pop culture thumbnail contrast",
-      "anime ctr benchmarks"
+      "anime video thumbnail guide"
     ],
-    benchmarks: {
-      targetCtrRange: "7.2% – 12.0%",
-      optimalWordsInTitle: "5 – 8 words",
-      mobileCutoffChar: 52,
-      faceRequired: false,
-      idealColorTemp: "Varies by Scene Palette",
-      contrastRatio: "5.0:1 (Dynamic Range)",
-      saturationProfile: "Vivid Cel-Shaded Chrominance"
-    },
-    openCvHeuristics: [
+    packagingTips: [
       {
-        rule: "Linework Edge Preservation",
-        technicalExplanation: "Canny edge detection calibrated for 2D animation linework to ensure character eyes and expressions remain sharp even when downscaled to mobile feeds."
+        rule: "Keep Linework Sharp",
+        technicalExplanation: "Pick a frame where character eyes and expressions stay readable after scaling down to phone size."
       },
       {
-        rule: "Emotional Peak Capture",
-        technicalExplanation: "Evaluating high-contrast facial expressions (wide eyes, shadows across the brow, tears, or sinister silhouettes) over mundane dialogue frames."
+        rule: "Pick the Emotional Peak",
+        technicalExplanation: "High-contrast expressions — wide eyes, shadow, tears, or a silhouette — usually read better than a neutral dialogue frame."
       },
       {
-        rule: "Curiosity Masking / Redaction",
-        technicalExplanation: "Subtle visual redaction (e.g. eyes shadowed, a mysterious silhouette overlay) driving the viewer to click to resolve the visual puzzle."
+        rule: "Hold Back the Answer",
+        technicalExplanation: "Shadowing a face or hiding one part of the scene can create a question in the viewer's mind. Show the tension without showing the resolution."
       }
     ],
     titleFormulas: [
@@ -405,23 +351,23 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     packagingMistakes: [
       {
         mistake: "Picking a blurry mid-motion frame from the episode",
-        whyItHurts: "Motion blur looks like low video quality in the feed, driving down viewer confidence.",
-        theFix: "Select an official key-frame or redraw critical lines to maintain razor-sharp 2D vectors."
+        whyItHurts: "Motion blur looks like low video quality in the feed, weakening viewer confidence.",
+        theFix: "Select a clean key frame or redraw critical lines to keep the artwork sharp."
       },
       {
         mistake: "Spoiling the entire plot twist on the thumbnail canvas",
         whyItHurts: "If the thumbnail answers the question completely, the viewer doesn't need to watch the video.",
-        theFix: "Show the tension without showing the resolution. Create a curiosity gap that demands an answer."
+        theFix: "Show the tension without showing the resolution. Create a question that demands an answer."
       }
     ],
     faqs: [
       {
-        question: "How do anime video essayists avoid copyright strikes on thumbnails?",
-        answer: "Transformative manipulation: combining multiple isolated layers, custom color grading, adding depth blur, custom background lighting, and unique typography creates a legally transformative asset while increasing CTR."
+        question: "How do anime video essayists handle copyright on thumbnails?",
+        answer: "Common practice is commentary-style editing: combining isolated layers, colour grading, adding depth blur or new background lighting, and original typography. For copyright questions, follow YouTube's rules and the law in your jurisdiction."
       },
       {
         question: "Should text be used on anime thumbnails?",
-        answer: "1 to 3 words maximum (e.g. 'MONSTER', 'HE LIED', 'THE REAL ENDING'). Never put the anime title on the thumbnail; the title belongs in the metadata title."
+        answer: "One to three words is usually enough (e.g., 'MONSTER', 'HE LIED', 'THE REAL ENDING'). The anime title belongs in the video title rather than repeated on the thumbnail."
       }
     ]
   },
@@ -430,9 +376,9 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     slug: "personality-vlog",
     name: "Personality & Lifestyle Vlogs",
     archetypeCode: "PERSONALITY_VLOG",
-    subtitle: "Eyeline Geometry, Unposed Authenticity & Story Stakes",
-    headline: "Personality & Lifestyle Packaging: Eyeline Geometry & Authentic Emotion",
-    metaDescription: "Master YouTube packaging for vlogs and creator personality channels. Learn OpenCV eyeline tracking, facial emotion sizing benchmarks, and authentic curiosity hooks.",
+    subtitle: "Eye contact, real emotion, and honest moments",
+    headline: "Personality & Lifestyle Packaging: Eye Contact & Real Emotion",
+    metaDescription: "A practical packaging guide for vlogs and personality channels: thumbnail checks, title patterns, common mistakes, and a free feed preview.",
     targetKeywords: [
       "vlog thumbnail ideas",
       "lifestyle youtube packaging",
@@ -440,27 +386,18 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
       "daily vlog title formulas",
       "how to package lifestyle videos"
     ],
-    benchmarks: {
-      targetCtrRange: "6.0% – 9.5%",
-      optimalWordsInTitle: "4 – 7 words",
-      mobileCutoffChar: 50,
-      faceRequired: true,
-      idealColorTemp: "5,000K – 5,600K (Natural Daylight)",
-      contrastRatio: "4.5:1 (Natural Tonal Depth)",
-      saturationProfile: "True-to-Life Skin Tones (Balanced LAB chromaticity)"
-    },
-    openCvHeuristics: [
+    packagingTips: [
       {
-        rule: "Facial Canvas Area (25% – 45%)",
-        technicalExplanation: "Haar cascade and DNN face detection verifies that the creator's face occupies between 25% and 45% of the frame for optimal mobile recognizability without crowding secondary context."
+        rule: "Give the Face Room — If You Use One",
+        technicalExplanation: "When a face is on the thumbnail, it should be large enough to read at phone size. If it is too small or crowded by props, the expression disappears."
       },
       {
-        rule: "Eyeline Vector Tracking",
-        technicalExplanation: "Eye gaze vector must target either the lens directly ($0^\\circ$ viewer connection) or directly look at the secondary visual mystery object with $> 45^\\circ$ gaze alignment."
+        rule: "Use Eye Direction",
+        technicalExplanation: "If the person looks toward a prop or title, the viewer's eye tends to follow. Looking straight at the camera can build direct connection. Choose one."
       },
       {
-        rule: "Natural Skin Tone Calibration",
-        technicalExplanation: "Over-filtered orange skin tones trigger spam filters and viewer fatigue. PreYT checks skin tone vectors in YCrCb color space for realistic warmth."
+        rule: "Keep Skin Tones Natural",
+        technicalExplanation: "Heavy orange filters look artificial and can reduce trust. Natural warmth keeps the thumbnail looking like a real moment."
       }
     ],
     titleFormulas: [
@@ -483,8 +420,8 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     packagingMistakes: [
       {
         mistake: "Posing with a generic fake YouTube shock face ('O-Mouth')",
-        whyItHurts: "Modern viewers have extreme fatigue for fake exaggerated shock. It screams low-effort clickbait.",
-        theFix: "Use candid, mid-action frames showing subtle, genuine micro-expressions (curiosity, contemplation, genuine laughter)."
+        whyItHurts: "Many viewers are tired of exaggerated shock expressions and read them as clickbait.",
+        theFix: "Use candid, mid-action frames with subtle, genuine expressions — curiosity, contemplation, real laughter."
       },
       {
         mistake: "Titles that read like internal diary entries ('Day 42 In Bali')",
@@ -495,14 +432,14 @@ export const NICHE_PACKAGING_DATA: Record<string, NicheBenchmark> = {
     faqs: [
       {
         question: "How do vlogs compete with high-budget video essays in recommendations?",
-        answer: "Through intimate parasocial connection. A thumbnail with natural lighting, eye contact, and an emotional curiosity hook cuts through hyper-produced corporate thumbnails by feeling human and real."
+        answer: "Through intimacy. A thumbnail with natural lighting, eye contact, and an honest emotional hook can stand out next to polished corporate thumbnails because it feels human."
       },
       {
-        question: "Does thumbnail face direction matter?",
-        answer: "Yes. Gaze heuristic research confirms that viewers first look at human eyes, and then follow where those eyes are looking. If your eyes look at a package or mystery door, viewers look there next before reading the title."
+        question: "Does face direction in the thumbnail matter?",
+        answer: "Viewers tend to look at human eyes first, then follow where those eyes look. If the eyes in your thumbnail look at a prop or a title, viewers often look there next."
       }
     ]
-  }
+  },
 }
 
 export function getAllNicheSlugs(): string[] {

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "YouTube Title Character Counter | PreYT",
     description:
-      "Live YouTube title character counter with 50-character mobile cutoff warning and desktop preview.",
+      "Live YouTube title character counter with a 50-character mobile cutoff preview.",
     url: "https://preyt.integralgroups.in/youtube-title-character-counter",
     siteName: "PreYT",
     type: "website",
@@ -36,12 +36,12 @@ const CHAR_COUNTER_FAQS = [
   {
     question: "Do spaces and emojis count toward the YouTube character limit?",
     answer:
-      "Yes. Every space, pipe, colon, bracket, and emoji counts toward the 100-character YouTube maximum, and standard emojis consume 2 UTF-16 code units plus wide horizontal pixel space in mobile feeds.",
+      "Yes. Every space, pipe, colon, bracket, and emoji counts toward the 100-character YouTube maximum, and emoji also take extra horizontal space in the mobile feed.",
   },
   {
     question: "Should I avoid ALL CAPS in YouTube titles?",
     answer:
-      "Overusing ALL CAPS increases letter width by 15% to 25% compared to sentence case, forcing YouTube's mobile UI to truncate several words earlier than expected. Reserve caps for a single short emphasis word if needed.",
+      "Capitals take more horizontal space than lowercase letters, so a title set in ALL CAPS usually reaches the mobile cutoff sooner. Reserve caps for a single short emphasis word if you need them.",
   },
 ];
 
@@ -49,10 +49,11 @@ export default function YouTubeTitleCharacterCounterPage() {
   return (
     <StandaloneToolShell
       compact
+      noCheckLimit
       badge="Character Counter"
       title="YouTube Title Character"
       accentTitle="Counter"
-      description="Count characters, check mobile cutoffs at 50 chars, and preview how your title wraps on phones."
+      description="Count exact characters against YouTube's 100-character limit and see how the first 50 read on a phone preview."
       toolAboveFold={<TitleChecker source="youtube_title_character_counter" />}
     >
       <SoftwareAppSchema
@@ -75,15 +76,16 @@ export default function YouTubeTitleCharacterCounterPage() {
         <p className="text-sm sm:text-base leading-relaxed">
           When you paste a draft into a general word processor, 75 characters looks tidy. Inside
           YouTube&rsquo;s mobile app, character count translates directly into pixel width. Across
-          standard Android and iOS viewports (360 px to 430 px wide), YouTube truncates titles once
-          two lines fill up—almost always between <strong>48 and 54 characters</strong>. That makes{" "}
-          <strong>50 characters</strong> the practical ceiling if you want every word visible.
+          current Android and iOS phones, the feed usually fits two narrow lines before adding an
+          ellipsis, which lands around <strong>50 characters</strong> depending on letter width.
+          That makes <strong>50 characters</strong> a useful planning target if you want every word
+          visible.
         </p>
         <p className="text-sm sm:text-base leading-relaxed">
           Three formatting mistakes silently shrink your visible character budget: starting with
           series prefixes like <code>[EP 14] My Channel Show:</code> (burning 24 characters before
           mentioning the topic), stacking pipes and brackets at the front, and typing whole
-          phrases in ALL CAPS (which renders roughly 20% wider per glyph than lowercase). Keeping
+          phrases in ALL CAPS (capitals take more horizontal space than lowercase letters). Keeping
           your strongest noun or number in the first 35 characters and tightening filler words like{" "}
           <em>&ldquo;How I Actually Managed To&rdquo;</em> down to <em>&ldquo;How I&rdquo;</em>{" "}
           saves 20 characters without losing meaning.
@@ -93,16 +95,16 @@ export default function YouTubeTitleCharacterCounterPage() {
           <div className="font-bold text-neutral-950">Quick character budget cheat sheet</div>
           <ul className="list-disc pl-5 space-y-1 text-neutral-600">
             <li>
-              <strong>0–45 chars:</strong> Fits completely on mobile Home, Suggested, and Up Next feeds.
+              <strong>0–45 chars:</strong> Usually fits fully on phone Home, Suggested, and Up Next feeds.
             </li>
             <li>
-              <strong>46–55 chars:</strong> Sweet spot—fits on most phones cleanly if you avoid ALL CAPS.
+              <strong>46–55 chars:</strong> Often fits on phones if you avoid ALL CAPS and wide letters.
             </li>
             <li>
-              <strong>56–70 chars:</strong> Visible on desktop feeds; clipped on phones after ~50 chars.
+              <strong>56–70 chars:</strong> Usually clipped on phones; desktop cards may show more.
             </li>
             <li>
-              <strong>71–100 chars:</strong> Clipped on both mobile and desktop browse feeds. Move trailing words into your description or pinned comment.
+              <strong>71–100 chars:</strong> Clipped on phone feeds and often on desktop browse cards. Move trailing words into your description or pinned comment.
             </li>
           </ul>
         </div>

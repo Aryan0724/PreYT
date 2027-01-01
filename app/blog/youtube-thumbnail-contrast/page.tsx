@@ -239,7 +239,7 @@ export default function ThumbnailContrastPage() {
             <p className="text-neutral-700 leading-relaxed">
               The broader set of visual heuristics — salience, scroll velocity, colour temperature
               — is covered in the{" "}
-              <Link href="/blog/how-to-improve-youtube-thumbnail-ctr" className="text-red-600 underline underline-offset-2">
+              <Link href="/blog/why-high-impressions-low-ctr-youtube" className="text-red-600 underline underline-offset-2">
                 thumbnail CTR guide
               </Link>
               . This page is deliberately narrower: one measurable property, checked properly.
@@ -287,7 +287,7 @@ export default function ThumbnailContrastPage() {
           <RelatedGuides
             slugs={[
               "is-my-youtube-thumbnail-good",
-              "how-to-improve-youtube-thumbnail-ctr",
+              "why-high-impressions-low-ctr-youtube",
               "youtube-thumbnail-size-and-safe-zones",
               "youtube-thumbnail-blurry-on-mobile",
               "title-vs-thumbnail-youtube",

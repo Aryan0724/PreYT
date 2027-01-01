@@ -84,8 +84,7 @@ export const BLOG_POSTS: BlogPost[] = [
     tags: ["PreYT", "YouTube Tools", "Pre-Upload Checks", "Packaging"],
     relatedSlugs: [
       "how-to-audit-youtube-video-packaging-before-filming",
-      "how-to-test-thumbnails-before-publishing",
-      "youtube-thumbnail-feed-preview"
+      "how-to-test-thumbnails-before-publishing"
     ],
     problem: "packaging-audit",
     keywords: ["what is preyt", "preyt", "preyt youtube tool", "youtube packaging checker", "free youtube title thumbnail checker"],
@@ -186,13 +185,12 @@ No. PreYT works before upload. YouTube Analytics tells you what happened after. 
     },
     tags: ["YouTube Titles", "Character Count", "Mobile Truncation", "CTR"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
       "youtube-title-cut-off",
       "youtube-title-first-word"
     ],
     problem: "title-truncation",
     keywords: ["youtube title character counter", "youtube title length checker", "youtube title character limit", "how many characters youtube title"],
-    isPublished: true,
+    isPublished: false,
     tableOfContents: [
       { id: "why-character-count-matters", title: "Why Character Count Matters", level: 2 },
       { id: "how-mobile-truncation-works", title: "How Mobile Truncation Works", level: 2 },
@@ -641,12 +639,12 @@ Claim the handle, front-load the name in the About section and titles, use one s
     tags: ["YouTube Title Length", "Mobile Truncation", "CTR", "Title Optimization"],
     relatedSlugs: [
       "mobile-viewport-truncation-youtube-titles",
-      "how-to-improve-youtube-thumbnail-ctr",
+      "why-high-impressions-low-ctr-youtube",
       "youtube-title-cut-off"
     ],
     problem: "title-truncation",
     keywords: ["youtube title too long","youtube title cut off","youtube title character limit","youtube title mobile truncation"],
-    isPublished: true,
+    isPublished: false,
     tableOfContents: [
       { id: "the-character-sweet-spot", title: "A Practical Working Range, Not a Universal Rule", level: 2 },
       { id: "why-mobile-truncation-destroys-ctr", title: "Why Mobile Truncation Destroys CTR", level: 2 },
@@ -752,8 +750,8 @@ Use the [YouTube Title Analyzer](/youtube-title-analyzer) to preview length and 
     },
     tags: ["Thumbnail Dimensions", "Safe Zones", "Timestamp Danger Zone", "Design Blueprint"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
-      "how-to-improve-youtube-thumbnail-ctr",
+      "youtube-title-cut-off",
+      "why-high-impressions-low-ctr-youtube",
       "is-my-youtube-thumbnail-good",
       "youtube-thumbnail-blurry-on-mobile",
       "youtube-thumbnail-contrast"
@@ -868,7 +866,7 @@ Use the [Feed Preview](/tools/youtube-feed-preview) to see the thumbnail in cont
     },
     tags: ["CTR Optimization", "Computer Vision", "Thumbnail Design", "Packaging Science"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
+      "youtube-title-cut-off",
       "youtube-thumbnail-size-and-safe-zones",
       "is-my-youtube-thumbnail-good",
       "youtube-thumbnail-blurry-on-mobile",
@@ -876,7 +874,7 @@ Use the [Feed Preview](/tools/youtube-feed-preview) to see the thumbnail in cont
     ],
     problem: "ctr-diagnosis",
     keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
-    isPublished: true,
+    isPublished: false,
     tableOfContents: [
       { id: "the-science-of-visual-salience", title: "The Science of Visual Salience & Scroll Velocity", level: 2 },
       { id: "heuristic-1-luminance-rim-lighting", title: "1. Luminance Rim Lighting & Edge Separation", level: 2 },
@@ -1110,12 +1108,12 @@ Yes. The [Content Gap Finder](/youtube-content-gap-finder) helps surface underse
   },
   {
     slug: "how-to-test-thumbnails-before-publishing",
-    title: "How to Test YouTube Thumbnails Before Publishing",
-    description: "Why post-upload A/B testing harms initial distribution velocity. Learn how to simulate and benchmark thumbnail variants on mobile feeds before publishing.",
+    title: "YouTube Thumbnail Test: Pick Before Publishing",
+    description: "How to test YouTube thumbnails before publishing: compare two cards at real feed size, check contrast and safe zones, then pick before upload.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-10-21",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -1127,7 +1125,7 @@ Yes. The [Content Gap Finder](/youtube-content-gap-finder) helps surface underse
     },
     tags: ["Thumbnail Testing", "A/B Testing", "Pre-Upload Workflow", "CTR Simulation"],
     relatedSlugs: [
-      "how-to-improve-youtube-thumbnail-ctr",
+      "why-high-impressions-low-ctr-youtube",
       "youtube-thumbnail-size-and-safe-zones",
       "is-thumbnail-tester-safe"
     ],
@@ -1237,7 +1235,7 @@ Use the [Thumbnail Tester](/youtube-thumbnail-tester) to compare two versions, o
     },
     tags: ["Pre-Upload Audit", "Video Packaging", "CTR Optimization", "Curiosity Loop"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
+      "youtube-title-cut-off",
       "mobile-viewport-truncation-youtube-titles",
       "how-to-test-thumbnails-before-publishing"
     ],
@@ -1357,9 +1355,8 @@ Start with the [Title Analyzer](/youtube-title-analyzer), [Thumbnail Analyzer](/
     },
     tags: ["Mobile Truncation", "YouTube Titles", "CTR", "Packaging"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
-      "how-to-audit-youtube-video-packaging-before-filming",
-      "youtube-title-cut-off"
+      "youtube-title-cut-off",
+      "how-to-audit-youtube-video-packaging-before-filming"
     ],
     problem: "title-truncation",
     keywords: ["youtube title too long","youtube title cut off","youtube title character limit","youtube title mobile truncation"],
@@ -1573,12 +1570,12 @@ You can speed it up with tools. PreYT's [Content Gap Finder](/youtube-content-ga
   },
   {
     slug: "youtube-seo-vs-suggested-browse-algorithm",
-    title: "YouTube SEO vs Suggested Browse Algorithm (2026)",
-    description: "Video tag keyword stuffing is dead. YouTube distribution is driven by Browse impressions, topic velocity, and feed contrast. Here is what moves views.",
+    title: "Browse Features vs Suggested Videos: Browse Wins",
+    description: "Browse features vs suggested videos: browse drives channel growth while search catches demand. See how YouTube distribution works and what to fix.",
     category: "YouTube SEO",
     categorySlug: "youtube-seo",
     publishedAt: "2026-10-12",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -1591,7 +1588,7 @@ You can speed it up with tools. PreYT's [Content Gap Finder](/youtube-content-ga
     tags: ["YouTube SEO", "Browse Features", "Suggested Videos", "Algorithm"],
     relatedSlugs: [
       "how-to-check-youtube-video-ranking",
-      "what-is-the-best-youtube-title-length",
+      "youtube-title-cut-off",
       "how-to-audit-youtube-video-packaging-before-filming"
     ],
     keywords: ["youtube seo vs browse","youtube suggested vs search","where youtube views come from"],
@@ -1700,7 +1697,7 @@ Use clear keywords where they fit naturally, then test the title and thumbnail f
     relatedSlugs: [
       "how-to-test-thumbnails-before-publishing",
       "youtube-thumbnail-size-and-safe-zones",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "why-high-impressions-low-ctr-youtube"
     ],
     problem: "thumbnail-choice",
     keywords: ["choose between two youtube thumbnails","youtube thumbnail a b test","which thumbnail should i use","compare youtube thumbnails"],
@@ -1884,9 +1881,8 @@ The same logic applies: you can change titles any time, and historically express
     },
     tags: ["YouTube CTR", "Impressions", "Benchmarks", "Thumbnail Packaging"],
     relatedSlugs: [
-      "how-to-improve-youtube-thumbnail-ctr",
-      "change-youtube-thumbnail-after-upload",
       "why-high-impressions-low-ctr-youtube",
+      "change-youtube-thumbnail-after-upload",
       "how-to-test-thumbnails-before-publishing",
       "youtube-seo-vs-suggested-browse-algorithm"
     ],
@@ -2043,7 +2039,7 @@ Neither directly. Impressions follow from packaging performance combined with re
     tags: ["Video Performance", "Diagnostics", "YouTube Analytics", "Packaging"],
     relatedSlugs: [
       "what-is-a-good-youtube-ctr",
-      "how-to-improve-youtube-thumbnail-ctr",
+      "why-high-impressions-low-ctr-youtube",
       "youtube-seo-vs-suggested-browse-algorithm",
       "how-to-test-thumbnails-before-publishing",
       "why-is-my-new-youtube-video-not-getting-views"
@@ -3216,12 +3212,12 @@ Not during the manual phase. One promise, one audience, one binge chain — a se
   },
   {
     slug: "why-is-my-new-youtube-video-not-getting-views",
-    title: "Why Is My New YouTube Video Not Getting Views?",
-    description: "What the first week of a new upload really looks like, what is genuinely normal versus an actual problem, and the delays worth checking.",
+    title: "New YouTube Video No Views? What's Normal in Week 1",
+    description: "New YouTube video getting no views? The first 72 hours are a slow loading sequence, not a verdict. See what is normal and which delays to check first.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-09",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "7 min read",
     author: {
       name: "PreYT Research Team",
@@ -3438,12 +3434,12 @@ Experience accelerates two things — access to your own comment demand (you've 
   },
   {
     slug: "why-are-my-youtube-views-stuck",
-    title: "Why Are My YouTube Views Stuck at 300? (Explained)",
-    description: "Why frozen view counts happen, when a stuck number is normal counting lag, and the checks worth running before you assume a strike.",
+    title: "Why YouTube Views Freeze at 301: Usually Count Lag",
+    description: "Why do YouTube views freeze at 301? Usually it is view-count lag, not a penalty. See how the counting pipeline works and how to tell lag from low reach.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-10",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -3664,12 +3660,12 @@ Because impressions measure *offering*, and CTR measures *card quality relative 
   },
   {
     slug: "title-vs-thumbnail-youtube",
-    title: "Title vs Thumbnail: Which Matters More on YouTube?",
-    description: "Which drives the click, how the two split the job, and why arguing title vs thumbnail misses the packaging decision.",
+    title: "Title vs Thumbnail: Why Neither Wins on Its Own",
+    description: "Title vs thumbnail: the thumbnail earns attention and the title confirms relevance, so neither wins alone. See how the two split the job on a feed card.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-11",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -3684,7 +3680,7 @@ Because impressions measure *offering*, and CTR measures *card quality relative 
       "why-high-impressions-low-ctr-youtube",
       "what-is-a-good-youtube-ctr",
       "how-to-audit-youtube-video-packaging-before-filming",
-      "what-is-the-best-youtube-title-length"
+      "youtube-title-cut-off"
     ],
     problem: "ctr-diagnosis",
     keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
@@ -3725,7 +3721,7 @@ And the surfaces where words carry the promise:
 * **Search results.** The title is the *matching* surface — query tokens live in it, and the searcher's specific intent must be answered by the words. A visual can signal quality; only the title confirms relevance ([the title-analyzer checks](/youtube-title-analyzer) cover truncation and the clarity of the implied promise).
 * **The moment of disambiguation.** A thumbnail that shows "a large fish" + a title "the £3 lure that caught it" — that's the pairing working. The thumbnail raised the question; the title answered it. The click becomes a decision with the specific benefit named.
 * **Playable-context protection.** Where cards sit beside heavy thumbnail noise — app screenshots, piles of reaction faces — a sharp, specific title can break through image-noise more reliably than yet another expressive face.
-* **Truncation-bound promises.** The title's first few words carry the promise in case of cut-off — front-loading a benefit ("I tested…") protects partial reading ([the length guide](/blog/what-is-the-best-youtube-title-length) covers the safe zone).
+* **Truncation-bound promises.** The title's first few words carry the promise in case of cut-off — front-loading a benefit ("I tested…") protects partial reading ([the length guide](/blog/youtube-title-cut-off) covers the safe zone).
 
 ## The Pairing Rules (Where Most Channels Leak)
 
@@ -3983,7 +3979,7 @@ Almost never broken; usually a stage transition. An early spike (one viral card,
     tags: ["Thumbnail Test", "Feed Size Legibility", "Contrast", "Safe Zones", "CTR"],
     relatedSlugs: [
       "youtube-thumbnail-size-and-safe-zones",
-      "how-to-improve-youtube-thumbnail-ctr",
+      "why-high-impressions-low-ctr-youtube",
       "how-to-test-thumbnails-before-publishing",
       "title-vs-thumbnail-youtube",
       "what-is-a-good-youtube-ctr",
@@ -4069,7 +4065,7 @@ No. It draws the image to a canvas in your browser and measures it locally. Only
     relatedSlugs: [
       "youtube-thumbnail-size-and-safe-zones",
       "is-my-youtube-thumbnail-good",
-      "how-to-improve-youtube-thumbnail-ctr",
+      "why-high-impressions-low-ctr-youtube",
       "title-vs-thumbnail-youtube"
     ],
     problem: "thumbnail-contrast",
@@ -4151,7 +4147,7 @@ It removes compression artifacts but not the common cause — detail density. Ex
     },
     tags: ["Title Truncation", "Mobile Feed", "Title Testing", "Copywriting", "CTR"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
+      "youtube-title-cut-off",
       "mobile-viewport-truncation-youtube-titles",
       "title-vs-thumbnail-youtube",
       "is-my-youtube-thumbnail-good",
@@ -4187,7 +4183,7 @@ Truncation is closer to a copywriting failure than a cosmetic warning. The half 
 
 ## Title Length Is a Range, Not a Number
 
-Short titles risk lacking context for cold viewers; long titles risk losing their payoff to the cut. The working range for most channels sits around 40–54 characters ([the title length guide](/blog/what-is-the-best-youtube-title-length)).
+Short titles risk lacking context for cold viewers; long titles risk losing their payoff to the cut. The working range for most channels sits around 40–54 characters ([the title length guide](/blog/youtube-title-cut-off)).
 
 ## Test the Pair, Not Just the Title
 
@@ -4235,7 +4231,7 @@ No. Too-short titles often lack enough context to earn a click from cold audienc
     tags: ["Contrast Ratio", "Thumbnail Legibility", "Dark Mode", "Feed Size", "CTR"],
     relatedSlugs: [
       "is-my-youtube-thumbnail-good",
-      "how-to-improve-youtube-thumbnail-ctr",
+      "why-high-impressions-low-ctr-youtube",
       "youtube-thumbnail-size-and-safe-zones",
       "youtube-thumbnail-blurry-on-mobile",
       "title-vs-thumbnail-youtube"
@@ -4279,7 +4275,7 @@ A meaningful share of feed viewing happens against a dark app surface, which bec
 2. **Add an edge the feed can carry.** A soft outline or rim light creates a boundary that survives averaging.
 3. **Simplify the ground.** Blurring, darkening, or replacing a busy background usually raises measured contrast more than brightening the subject does.
 
-The broader heuristics are in the [thumbnail CTR guide](/blog/how-to-improve-youtube-thumbnail-ctr).
+The broader heuristics are in the [thumbnail CTR guide](/blog/why-high-impressions-low-ctr-youtube).
 
 ## What Contrast Cannot Fix
 
@@ -4309,12 +4305,12 @@ Yes. The embedded analyzer samples your image in the browser and reports a focal
   },
   {
     slug: "youtube-thumbnail-score-meaning",
-    title: "What Does Your YouTube Thumbnail Score Actually Mean?",
-    description: "What a thumbnail score actually measures, what it cannot see, and how to use the sub-scores without chasing a number.",
+    title: "What Does Your Thumbnail Score Mean? It's Not CTR",
+    description: "What does your thumbnail score mean? It is a rubric turned into a number, not a CTR forecast. See what the score measures and which differences are noise.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-20",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -4330,7 +4326,7 @@ Yes. The embedded analyzer samples your image in the browser and reports a focal
       "youtube-thumbnail-contrast",
       "youtube-thumbnail-size-and-safe-zones",
       "youtube-thumbnail-blurry-on-mobile",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "why-high-impressions-low-ctr-youtube"
     ],
     problem: "ctr-diagnosis",
     keywords: ["high impressions low ctr youtube","youtube ctr dropping","youtube views dropping after upload","youtube impressions but no clicks"],
@@ -4545,7 +4541,7 @@ Whether an account is required, whether uploads are retained, what the privacy p
     ],
     problem: "thumbnail-feed",
     keywords: ["youtube thumbnail preview","how my video looks in feed","youtube feed simulator","thumbnail at phone size"],
-    isPublished: true,
+    isPublished: false,
     tableOfContents: [
       { id: "what-does-a-feed-preview-actually-show", title: "What Does a Feed Preview Actually Show?", level: 2 },
       { id: "how-do-you-preview-a-thumbnail-at-real-feed-size", title: "How Do You Preview a Thumbnail at Real Feed Size?", level: 2 },
@@ -4651,7 +4647,7 @@ No. It is a visual simulation, not a ranking tool. It shows how the card is like
     ],
     problem: "thumbnail-choice",
     keywords: ["choose between two youtube thumbnails","compare youtube thumbnails","which thumbnail should i use"],
-    isPublished: true,
+    isPublished: false,
     tableOfContents: [
       { id: "what-makes-a-thumbnail-comparison-fair", title: "What Makes a Thumbnail Comparison Fair?", level: 2 },
       { id: "how-do-you-compare-two-thumbnails-without-guessing", title: "How Do You Compare Two Thumbnails Without Guessing?", level: 2 },
@@ -4944,7 +4940,6 @@ No. It shows how the image is rendered on one display. Performance still depends
     relatedSlugs: [
       "title-vs-thumbnail-youtube",
       "youtube-title-cut-off",
-      "what-is-the-best-youtube-title-length",
       "is-my-youtube-thumbnail-good",
       "why-high-impressions-low-ctr-youtube"
     ],
@@ -5028,7 +5023,7 @@ Both, in that order: clear enough to be understood, curious enough to be opened.
 
 ### How long should the title be?
 
-There is no single correct length, but the important part should land early because feed cards truncate. The [title length guide](/blog/what-is-the-best-youtube-title-length) covers the trade-offs, and the [truncation check](/blog/youtube-title-cut-off) shows how to test the actual cut-off.
+There is no single correct length, but the important part should land early because feed cards truncate. The [title length and cut-off guide](/blog/youtube-title-cut-off) covers the trade-offs and how to test the actual cut-off.
 `
   },
   {
@@ -5149,7 +5144,6 @@ It can affect whether the thumbnail is legible, which is one input into whether 
     },
     tags: ["YouTube Titles","Numbers","Specificity","Title Testing","CTR"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
       "youtube-title-cut-off",
       "title-vs-thumbnail-youtube",
       "youtube-title-thumbnail-match",
@@ -5260,7 +5254,6 @@ No. A list is a legitimate format. The weakness is not the list; it is a list wi
     },
     tags: ["YouTube Titles","Questions","Statements","Curiosity","Title Testing"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
       "youtube-title-cut-off",
       "title-vs-thumbnail-youtube",
       "youtube-title-thumbnail-match",
@@ -5485,7 +5478,6 @@ Not necessarily. A face can add emotion, but the transformation itself is the ho
     tags: ["Thumbnail Testing","Feed Preview","Comprehension","Pre-Publish Checks","YouTube Design"],
     relatedSlugs: [
       "how-to-test-thumbnails-before-publishing",
-      "youtube-thumbnail-feed-preview",
       "is-my-youtube-thumbnail-good",
       "youtube-thumbnail-text-readability",
       "youtube-thumbnail-blurry-on-mobile"
@@ -5944,7 +5936,7 @@ There is no direct penalty for using them. The risk is legibility: if the effect
       "is-my-youtube-thumbnail-good",
       "youtube-thumbnail-score-meaning",
       "title-vs-thumbnail-youtube",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "why-high-impressions-low-ctr-youtube"
     ],
     problem: "thumbnail-subject",
     keywords: ["thumbnail face expression","face vs object thumbnail","youtube thumbnail with face"],
@@ -6059,7 +6051,7 @@ They can help a viewer decide quickly whether the video is about a person and a 
       "youtube-thumbnail-contrast",
       "youtube-thumbnail-dark-mode",
       "youtube-thumbnail-score-meaning",
-      "how-to-improve-youtube-thumbnail-ctr",
+      "why-high-impressions-low-ctr-youtube",
       "is-my-youtube-thumbnail-good"
     ],
     problem: "thumbnail-contrast",
@@ -6164,7 +6156,6 @@ Fewer than you think. A dominant field, a subject, and one accent is enough for 
     },
     tags: ["YouTube Titles","Punctuation","Copywriting","CTR"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
       "youtube-title-cut-off",
       "mobile-viewport-truncation-youtube-titles",
       "youtube-title-thumbnail-match",
@@ -6287,7 +6278,6 @@ It consumes characters, so yes, indirectly. A colon or dash can be the differenc
     relatedSlugs: [
       "youtube-title-cut-off",
       "mobile-viewport-truncation-youtube-titles",
-      "what-is-the-best-youtube-title-length",
       "youtube-title-thumbnail-match",
       "title-vs-thumbnail-youtube"
     ],
@@ -6403,7 +6393,6 @@ It affects comprehension speed, and comprehension is one input into a click. It 
     relatedSlugs: [
       "youtube-thumbnail-text-readability",
       "youtube-thumbnail-contrast",
-      "youtube-thumbnail-feed-preview",
       "is-my-youtube-thumbnail-good",
       "youtube-thumbnail-blurry-on-mobile"
     ],
@@ -6521,7 +6510,6 @@ Often. A simplified or blurred background increases separation and reduces noise
     relatedSlugs: [
       "youtube-thumbnail-size-and-safe-zones",
       "youtube-thumbnail-text-readability",
-      "youtube-thumbnail-feed-preview",
       "youtube-thumbnail-looks-different-on-tv",
       "youtube-thumbnail-contrast"
     ],
@@ -6630,10 +6618,9 @@ Then the text has to go on top of the subject, and separation becomes the main p
     tags: ["Thumbnail Layout","Safe Zones","Mobile Feed","YouTube UI"],
     relatedSlugs: [
       "youtube-thumbnail-size-and-safe-zones",
-      "youtube-thumbnail-feed-preview",
       "youtube-thumbnail-text-readability",
       "youtube-thumbnail-looks-different-on-tv",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "why-high-impressions-low-ctr-youtube"
     ],
     problem: "thumbnail-badge",
     keywords: ["duration badge thumbnail design","youtube thumbnail bottom right","timestamp overlay thumbnail"],
@@ -6746,11 +6733,10 @@ It is more noticeable on a clean image because there is less visual noise to hid
     },
     tags: ["Thumbnail Design","Series","Numbering","Channel Strategy"],
     relatedSlugs: [
-      "youtube-thumbnail-feed-preview",
       "youtube-thumbnail-text-readability",
       "youtube-thumbnail-size-and-safe-zones",
       "is-my-youtube-thumbnail-good",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "why-high-impressions-low-ctr-youtube"
     ],
     problem: "thumbnail-series",
     keywords: ["episode numbers on thumbnail","youtube series thumbnail","numbered thumbnails"],
@@ -6997,15 +6983,13 @@ Long enough for a handful of videos to collect impressions and comments. One upl
     },
     tags: ["Thumbnail Testing","Click-Through Rate","Analytics","Packaging"],
     relatedSlugs: [
-      "how-to-choose-between-two-youtube-thumbnails",
       "how-to-test-thumbnails-before-publishing",
       "is-thumbnail-tester-safe",
-      "what-is-a-good-youtube-ctr",
-      "youtube-thumbnail-feed-preview"
+      "what-is-a-good-youtube-ctr"
     ],
     problem: "thumbnail-choice",
     keywords: ["youtube thumbnail a/b test","test and compare youtube thumbnails","can you test thumbnails on youtube","thumbnail split test"],
-    isPublished: true,
+    isPublished: false,
     tableOfContents: [
       { id: "can-you-a-b-test-youtube-thumbnails-what-actually-gets-compared", title: "Can You A/B Test YouTube Thumbnails?", level: 2 },
       { id: "what-does-the-native-test-actually-measure", title: "What Does the Native Test Actually Measure?", level: 2 },
@@ -7359,7 +7343,6 @@ Only when it is unreadable or when it repeats the title. Text that adds a specif
     tags: ["Title Writing","Punctuation","Mobile Truncation","Click-Through Rate"],
     relatedSlugs: [
       "youtube-title-cut-off",
-      "what-is-the-best-youtube-title-length",
       "mobile-viewport-truncation-youtube-titles",
       "youtube-title-numbers",
       "youtube-title-question-vs-statement"
@@ -7445,7 +7428,7 @@ Shrink the title to a phone preview and look at where the line breaks. If the br
 
 Then read the title with the bracket removed. If it is stronger, the bracket was hurting you.
 
-Paste the title into the [YouTube Title Analyzer](/youtube-title-analyzer) to see where the tag lands in the mobile preview, and compare the total length against the working range in [how long should a YouTube title be](/blog/what-is-the-best-youtube-title-length).
+Paste the title into the [YouTube Title Analyzer](/youtube-title-analyzer) to see where the tag lands in the mobile preview, and compare the total length against the working range in [how long should a YouTube title be](/blog/youtube-title-cut-off).
 
 ## Do Brackets Affect Search or the Algorithm?
 
@@ -7627,7 +7610,6 @@ They can bring reach, but the audience they bring is not automatically the audie
     tags: ["Title Writing","Specificity","Search","Click-Through Rate"],
     relatedSlugs: [
       "youtube-title-numbers",
-      "what-is-the-best-youtube-title-length",
       "youtube-title-cut-off",
       "youtube-title-thumbnail-match",
       "what-is-a-good-youtube-ctr"
@@ -7737,12 +7719,12 @@ Yes — be specific about the situation and general about the audience. "How to 
   },
   {
     slug: "youtube-thumbnail-clickbait-without-lying",
-    title: "How Do You Make a Clickable Thumbnail Without Lying?",
-    description: "The line between a curiosity gap and a broken promise is not taste, it is what the video delivers. How to build a hook you can actually pay off.",
+    title: "What Makes a Thumbnail Clickable? A Promise You Keep",
+    description: "What makes a thumbnail clickable? A hook the video actually pays off. See how to build an honest thumbnail that earns clicks without breaking trust.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -7875,7 +7857,6 @@ Usually yes. The thumbnail is doing its job and the promise is not being kept, s
     },
     tags: ["Thumbnail Design","Suggested Feed","Mobile Feed","Click-Through Rate"],
     relatedSlugs: [
-      "youtube-thumbnail-feed-preview",
       "youtube-thumbnail-looks-different-on-tv",
       "youtube-thumbnail-size-and-safe-zones",
       "is-my-youtube-thumbnail-good",
@@ -7977,12 +7958,12 @@ Usually yes, because the home feed gives it more room. The reverse is not true, 
   },
   {
     slug: "youtube-thumbnail-style-change",
-    title: "Should You Change Your Thumbnail Style Mid-Channel?",
-    description: "Consistent packaging makes a channel legible - until it does not. When a style refresh helps, and how to change without losing recognition.",
+    title: "Changing Thumbnail Style Mid-Channel: When It Helps",
+    description: "Changing your thumbnail style mid-channel? Do it when recognition is slipping, not because you are bored. See what to keep and what to refresh.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -7998,7 +7979,7 @@ Usually yes, because the home feed gives it more room. The reverse is not true, 
       "youtube-thumbnail-contrast",
       "youtube-thumbnail-arrows-circles",
       "is-my-youtube-thumbnail-good",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "why-high-impressions-low-ctr-youtube"
     ],
     problem: "thumbnail-consistency",
     keywords: ["change youtube thumbnail style","youtube thumbnail consistency","should thumbnails look the same","youtube channel thumbnail style"],
@@ -8135,7 +8116,6 @@ Only if "the same" means the same composition with a different face. If they sha
       "youtube-title-question-vs-statement",
       "youtube-title-numbers",
       "youtube-title-cut-off",
-      "what-is-the-best-youtube-title-length",
       "how-to-audit-youtube-video-packaging-before-filming"
     ],
     problem: "title-format",
@@ -8236,12 +8216,12 @@ No. Format should follow the video. Consistency in tone and specificity matters 
   },
   {
     slug: "should-you-rewrite-old-youtube-titles",
-    title: "Should You Rewrite Old YouTube Titles?",
-    description: "Old titles are often cut off on mobile and phrased for a search that has moved on. How to rewrite one without losing the query it already ranks for.",
+    title: "Should You Rewrite Old YouTube Titles? Often, Yes",
+    description: "Should you rewrite old YouTube titles? Often yes, if you keep the words people search for and fix the rest. See how to update one without losing its query.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8255,7 +8235,6 @@ No. Format should follow the video. Consistency in tone and specificity matters 
     relatedSlugs: [
       "how-to-change-youtube-title-after-upload",
       "youtube-title-cut-off",
-      "what-is-the-best-youtube-title-length",
       "mobile-viewport-truncation-youtube-titles",
       "youtube-title-numbers",
       "youtube-seo-vs-suggested-browse-algorithm"
@@ -8366,12 +8345,12 @@ It saves time and destroys the ability to learn. Change one, let it settle, then
   },
   {
     slug: "should-you-update-old-youtube-thumbnails",
-    title: "Should You Update Old YouTube Thumbnails?",
-    description: "Old videos keep collecting impressions under old packaging. When a thumbnail swap helps, when it does nothing, and how to judge it.",
+    title: "Should You Update Old YouTube Thumbnails? Sometimes",
+    description: "Should you update old YouTube thumbnails? Yes when the old card loses clicks on traffic you still get. See how to judge a swap before it costs you.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8387,7 +8366,7 @@ It saves time and destroys the ability to learn. Change one, let it settle, then
       "youtube-thumbnail-size-and-safe-zones",
       "is-my-youtube-thumbnail-good",
       "youtube-thumbnail-contrast",
-      "how-to-improve-youtube-thumbnail-ctr"
+      "why-high-impressions-low-ctr-youtube"
     ],
     problem: "thumbnail-refresh",
     keywords: ["should i update old youtube thumbnails","change thumbnail on old video","refresh old youtube thumbnails","old video new thumbnail"],
@@ -8625,12 +8604,12 @@ No. The same design survives compression, small renders and fast scrolling bette
   },
   {
     slug: "youtube-title-all-caps",
-    title: "Should YouTube Titles Be in All Caps?",
-    description: "Caps are louder, not clearer. Where uppercase helps at feed size, where it hurts readability and truncation, and what to do instead of shouting the whole title.",
+    title: "Should YouTube Titles Be in All Caps? Usually Not",
+    description: "Should YouTube titles be in all caps? Usually not the whole title: caps add weight but slow reading at feed size. See when one caps word earns its place.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8642,7 +8621,6 @@ No. The same design survives compression, small renders and fast scrolling bette
     },
     tags: ["Title Writing","Title Format","Readability","Mobile Truncation"],
     relatedSlugs: [
-      "what-is-the-best-youtube-title-length",
       "youtube-title-cut-off",
       "mobile-viewport-truncation-youtube-titles",
       "youtube-title-question-vs-statement",
@@ -8757,12 +8735,12 @@ If you mean the platform's name — yes, always: YouTube is a proper noun and ke
   },
   {
     slug: "youtube-title-emoji",
-    title: "Should You Use Emojis in YouTube Titles?",
-    description: "An emoji costs width, adds a tone, and can read as clutter or as shorthand. When one helps a title and when a row of them eats the space your promise needed.",
+    title: "Can You Put Emojis in YouTube Titles? Yes, One",
+    description: "Can you put emojis in YouTube titles? Yes, but one purposeful emoji beats a row that eats the space your promise needs. Here is the trade-off.",
     category: "Titles & Thumbnails",
     categorySlug: "titles-thumbnails",
     publishedAt: "2026-11-27",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: {
       name: "PreYT Research Team",
@@ -8775,7 +8753,6 @@ If you mean the platform's name — yes, always: YouTube is a proper noun and ke
     tags: ["Title Writing","Title Format","Mobile Truncation","Readability"],
     relatedSlugs: [
       "youtube-title-cut-off",
-      "what-is-the-best-youtube-title-length",
       "mobile-viewport-truncation-youtube-titles",
       "youtube-title-numbers",
       "youtube-title-thumbnail-match"
@@ -9464,7 +9441,6 @@ If you use one, yes. Consistency is the only thing that makes it a recognition c
     relatedSlugs: [
       "youtube-seo-vs-suggested-browse-algorithm",
       "youtube-title-cut-off",
-      "what-is-the-best-youtube-title-length",
       "youtube-title-numbers",
       "youtube-title-first-word"
     ],
@@ -9748,7 +9724,7 @@ Not automatically. Only if the existing packaging is ambiguous, low contrast or 
       alt: "YouTube Shorts packaging strategy in PreYT"
     },
     tags: ["Shorts", "YouTube Strategy", "2027"],
-    relatedSlugs: ["how-to-write-a-youtube-shorts-title", "youtube-title-character-counter", "youtube-thumbnail-feed-preview", "what-is-preyt"],
+    relatedSlugs: ["how-to-write-a-youtube-shorts-title", "what-is-preyt"],
     problem: "public-feed-previewer",
     keywords: ["youtube shorts strategy 2027", "youtube shorts growth", "shorts content strategy", "youtube shorts for beginners"],
     isPublished: true,
@@ -9817,7 +9793,7 @@ Long enough to deliver a complete thought. Incomplete thoughts get skipped, and 
       alt: "YouTube thumbnail design trends in PreYT"
     },
     tags: ["YouTube Thumbnails", "Design", "2027"],
-    relatedSlugs: ["youtube-thumbnail-contrast", "youtube-thumbnail-blurry-on-mobile", "youtube-thumbnail-feed-preview"],
+    relatedSlugs: ["youtube-thumbnail-contrast", "youtube-thumbnail-blurry-on-mobile"],
     problem: "thumbnail-analyzer",
     keywords: ["youtube thumbnail design trends 2027", "youtube thumbnail best practices 2027", "click through rate thumbnails"],
     isPublished: true,
@@ -9981,7 +9957,7 @@ It works on any image you supply, including AI generated drafts. It does not req
       alt: "YouTube title analyzer checks in PreYT"
     },
     tags: ["YouTube Titles", "Title Analyzer", "2027"],
-    relatedSlugs: ["youtube-title-character-counter", "youtube-title-cut-off", "youtube-title-first-word"],
+    relatedSlugs: ["youtube-title-cut-off", "youtube-title-first-word"],
     problem: "title-analyzer",
     keywords: ["youtube title analyzer", "youtube title checker", "what does youtube title analyzer do", "youtube title analysis"],
     isPublished: true,
@@ -10764,7 +10740,7 @@ Find the videos that beat the channel's own average, open them, and study what t
       alt: "Testing a YouTube title before publishing"
     },
     tags: ["Titles", "YouTube Packaging", "Mobile Truncation", "Click-Through Rate"],
-    relatedSlugs: ["what-does-the-youtube-title-analyzer-check", "youtube-title-cut-off", "what-is-the-best-youtube-title-length", "youtube-title-thumbnail-match"],
+    relatedSlugs: ["what-does-the-youtube-title-analyzer-check", "youtube-title-cut-off", "youtube-title-thumbnail-match"],
     problem: "title-truncation",
     keywords: ["test my youtube title", "youtube title tester", "how to test a youtube title", "youtube title score"],
     isPublished: true,
@@ -10833,7 +10809,7 @@ There is no official YouTube title score. Third-party analyzers score length, st
 
 ### How long should a YouTube title be?
 
-Short enough that the payoff survives the mobile cutoff — typically 50-55 characters for the part that must be seen. Longer titles can work when the first half already carries the meaning. See [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length) for the full range.
+Short enough that the payoff survives the mobile cutoff — typically 50-55 characters for the part that must be seen. Longer titles can work when the first half already carries the meaning. See [what is the best YouTube title length](/blog/youtube-title-cut-off) for the full range.
 
 ### Does changing the title hurt the video?
 
@@ -10860,7 +10836,7 @@ Changing a title after impressions have accumulated resets part of YouTube's und
     tags: ["Outlier Videos", "Competitor Research", "Video Strategy", "Packaging"],
     relatedSlugs: ["how-to-find-outlier-youtube-videos", "how-to-do-youtube-competitor-analysis", "youtube-niche-too-saturated", "how-to-find-youtube-content-gaps"],
     keywords: ["what is an outlier video", "outlier video method", "what are outlier youtube videos", "how does the outlier video method work"],
-    isPublished: true,
+    isPublished: false,
     tableOfContents: [
       { id: "what-an-outlier-video-is", title: "What an Outlier Video Is", level: 2 },
       { id: "why-outliers-matter-more-when-you-are-small", title: "Why Outliers Matter More When You Are Small", level: 2 },
@@ -11048,7 +11024,7 @@ No. It guarantees the card is not failing for avoidable reasons — unreadable t
       alt: "Writing a YouTube title that gets clicks"
     },
     tags: ["Titles", "YouTube Packaging", "Click-Through Rate", "YouTube SEO"],
-    relatedSlugs: ["how-to-test-a-youtube-title", "what-is-the-best-youtube-title-length", "youtube-title-thumbnail-match", "should-youtube-title-match-search-query"],
+    relatedSlugs: ["how-to-test-a-youtube-title", "youtube-title-cut-off", "youtube-title-thumbnail-match", "should-youtube-title-match-search-query"],
     keywords: ["how to write a youtube title", "how to write youtube titles", "how to title a youtube video", "youtube title writing tips"],
     isPublished: true,
     tableOfContents: [
@@ -11101,7 +11077,7 @@ Run five checks before you publish:
 4. **The thumbnail agreement** — does the thumbnail complement rather than repeat?
 5. **The honesty pass** — can the video pay off every claim the title makes?
 
-The full version of this pass is in [how to test a YouTube title before you publish](/blog/how-to-test-a-youtube-title), and the length rules are in [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length).
+The full version of this pass is in [how to test a YouTube title before you publish](/blog/how-to-test-a-youtube-title), and the length rules are in [what is the best YouTube title length](/blog/youtube-title-cut-off).
 
 ## What a Title Cannot Do
 
@@ -11111,7 +11087,7 @@ A title cannot create demand for a video nobody wants, hold retention the conten
 
 ### How long should a YouTube title be?
 
-Short enough that the promise survives the mobile cutoff — roughly 50-55 characters for the part that must be seen. Longer titles work only when the first half already carries the meaning. See [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length) for the full range.
+Short enough that the promise survives the mobile cutoff — roughly 50-55 characters for the part that must be seen. Longer titles work only when the first half already carries the meaning. See [what is the best YouTube title length](/blog/youtube-title-cut-off) for the full range.
 
 ### Should the title match the search query?
 
@@ -11243,7 +11219,7 @@ Yes, and old videos keep collecting impressions — a swap can help when the ori
       alt: "Writing a YouTube video description and tags"
     },
     tags: ["YouTube SEO", "Video Metadata", "Descriptions", "Tags"],
-    relatedSlugs: ["do-youtube-tags-matter", "how-to-do-youtube-keyword-research", "youtube-seo-vs-suggested-browse-algorithm", "what-is-the-best-youtube-title-length", "youtube-title-character-counter"],
+    relatedSlugs: ["do-youtube-tags-matter", "how-to-do-youtube-keyword-research", "youtube-seo-vs-suggested-browse-algorithm", "youtube-title-cut-off"],
     keywords: ["youtube video description and tags", "how to write a youtube description", "how to use youtube tags effectively", "what do youtube tags do"],
     isPublished: true,
     tableOfContents: [
@@ -11311,7 +11287,7 @@ Before upload, check the metadata the way you check packaging:
 4. **Trim the tags** — five to ten, exact-match first?
 5. **Confirm the title agreement** — description supports the title, never contradicts it.
 
-The title side of that pass is in [what is the best YouTube title length](/blog/what-is-the-best-youtube-title-length), and the character mechanics are in the [title character counter](/youtube-title-character-counter).
+The title side of that pass is in [what is the best YouTube title length](/blog/youtube-title-cut-off), and the character mechanics are in the [title character counter](/youtube-title-character-counter).
 
 ## What Metadata Cannot Do
 
@@ -11978,7 +11954,7 @@ Wait until impressions stop moving, which is usually several days for search-led
       alt: "Editing a YouTube title after the video is published"
     },
     tags: ["YouTube Titles", "Video Publishing", "Titles & Thumbnails", "How To"],
-    relatedSlugs: ["should-you-rewrite-old-youtube-titles", "youtube-title-cut-off", "how-to-test-a-youtube-title", "youtube-title-character-counter"],
+    relatedSlugs: ["should-you-rewrite-old-youtube-titles", "youtube-title-cut-off", "how-to-test-a-youtube-title"],
     keywords: ["how to change youtube title after upload", "edit youtube title after publishing", "change video title on youtube", "can you change a youtube title"],
     isPublished: true,
     tableOfContents: [
@@ -12017,7 +11993,7 @@ Playlists containing the video keep it, cards and end screens pointing at it kee
 
 Three situations make the edit clearly worthwhile:
 
-* **The title is cut off on mobile** before the payoff appears, so viewers see only the question. Check where the cut lands using [the YouTube title character counter](/blog/youtube-title-character-counter) and move the promise forward.
+* **The title is cut off on mobile** before the payoff appears, so viewers see only the question. Check where the cut lands using [the YouTube title character counter](/youtube-title-character-counter) and move the promise forward.
 * **The video is ranking for the wrong query**, which you can see by searching the phrase you intended and finding nothing. Rewriting the title toward that phrasing gives search something to match.
 * **The title makes a promise the video does not keep**, which shows up as good impressions with weak retention. Fixing the promise usually raises both the click and the watch time.
 
@@ -12199,7 +12175,7 @@ The list below is organised by the field it checks rather than by the order you 
 ## The Title Block
 
 1. **The query is in the title.** The phrase the video should be found for appears in the wording, not only in your head.
-2. **The promise survives the mobile cut.** Read only the first fifty characters. If the payoff sits after the cut, move it forward. The measurement is in [the YouTube title character counter](/blog/youtube-title-character-counter).
+2. **The promise survives the mobile cut.** Read only the first fifty characters. If the payoff sits after the cut, move it forward. The measurement is in [the YouTube title character counter](/youtube-title-character-counter).
 3. **The title does not repeat the thumbnail.** Title and thumbnail carry different halves of the same promise — if they say the same words, one of them is wasted.
 
 If the title fails any of these, stop and fix it there. The full method is in [how to test a YouTube title](/blog/how-to-test-a-youtube-title).
@@ -12430,7 +12406,7 @@ Start with the subject, then the outcome, and cut everything else. A Short has n
 * **Lead with the query.** The phrase that should surface the Short appears in the first words, so it survives truncation and is unambiguous to search.
 * **Keep it specific.** A title that could apply to any video in the niche tells the system nothing about which niche it belongs to.
 * **Do not repeat the on-screen text.** If the video already displays the words, the title should carry the context around them instead.
-* **Stay inside the mobile cutoff.** Read only the first fifty characters; if the meaning changes after the cut, move the important part forward. The measurement is in [the YouTube title character counter](/blog/youtube-title-character-counter).
+* **Stay inside the mobile cutoff.** Read only the first fifty characters; if the meaning changes after the cut, move the important part forward. The measurement is in [the YouTube title character counter](/youtube-title-character-counter).
 
 The same front-loaded logic applies to long-form, and the wider method is in [how to write a YouTube title](/blog/how-to-write-a-youtube-title).
 
@@ -12845,12 +12821,12 @@ No rule requires it. Keep the Short under a minute when the idea delivers its pa
   },
   {
     slug: "youtube-vs-threads",
-    title: "YouTube vs Threads: Where Creators Get Reach",
-    description: "YouTube compounds for years, Threads spikes for days - how the two differ in reach and effort, and the rule for deciding which one gets your time.",
+    title: "Threads vs YouTube: YouTube Wins for Lasting Reach",
+    description: "Threads vs YouTube: YouTube builds reach that lasts for years, while Threads spikes for days. See how the two differ and which earns your time.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-12-16",
-    updatedAt: "2026-12-16",
+    updatedAt: "2027-01-01",
     readTime: "6 min read",
     author: { name: "PreYT Research Team", role: "Packaging Intelligence & Data Science" },
     featuredImage: { url: "/preyt-logo-light.png", alt: "YouTube and Threads compared for creators" },

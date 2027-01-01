@@ -29,23 +29,23 @@ export const metadata: Metadata = {
 const THUMBNAIL_ANALYZER_FAQS = [
   {
     question: "What is a YouTube thumbnail analyzer?",
-    answer: "A YouTube thumbnail analyzer is a diagnostic tool that evaluates image contrast ratios, luminance distribution, mobile glanceability, and duration timestamp safe areas. It helps creators identify visual flaws that lower click-through rates before publishing videos."
+    answer: "A YouTube thumbnail analyzer checks measurable image properties — contrast between the brightest and darkest pixels, average brightness, and pixel activity in the bottom-right corner where the duration badge sits. It helps you spot legibility problems before publishing; it cannot predict clicks."
   },
   {
     question: "What is the optimal contrast ratio for a YouTube thumbnail?",
-    answer: "For maximum glanceability on small smartphone screens, aim for a subject-to-background contrast ratio of at least 4.5:1. High focal contrast ensures your primary subject immediately separates from the background within 150 milliseconds of scrolling."
+    answer: "The analyzer reports the ratio between the brightest and darkest pixels in the image and treats 4.5:1 and above as strong separation, flagging ratios under 4.0:1 for review. Clear separation helps the subject read on a small screen, but contrast is one legibility check, not a CTR forecast."
   },
   {
     question: "Where is the YouTube thumbnail danger zone located?",
-    answer: "The bottom-right quadrant (approximately 15% to 20% of the canvas area) is permanently covered by YouTube's video duration badge (e.g., '14:28'). Never place facial expressions, punchline text, key products, or brand logos in this corner."
+    answer: "The bottom-right corner is where YouTube places the video duration badge (for example, '14:28'). The analyzer measures pixel activity in that corner box so you can keep faces, punchline text, key products, and logos clear of it."
   },
   {
     question: "Why does dark mode contrast matter for thumbnails?",
-    answer: "Over 68% of YouTube mobile watch time occurs on Dark Mode feeds. Dark thumbnails with low perimeter luminance bleed into the black background, causing viewers to scroll past without noticing the composition. Adding 15% edge rim lighting ensures immediate isolation."
+    answer: "Dark mode puts a dark thumbnail against a black interface. If the edges of a dark thumbnail have low luminance, the subject can blend into the background, so check the image on a dark background and add separation around the subject where needed."
   },
   {
-    question: "What is the 120-pixel squint test?",
-    answer: "The squint test is a visual processing benchmark: when a thumbnail is scaled down to 120 pixels wide (typical smartphone feed dimension) or viewed with narrowed eyes, can a viewer instantly comprehend the central subject and emotional tension? Cluttered thumbnails fail this test."
+    question: "What is the squint test?",
+    answer: "Scale the thumbnail down to phone size, or squint at it. Can you still tell what the subject is and what emotion it carries? If you need fine detail to understand the image, simplify it until it reads at a glance."
   }
 ]
 
@@ -78,13 +78,13 @@ export default function YouTubeThumbnailAnalyzerPage() {
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
           <div className="max-w-3xl space-y-3">
             <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">
-              [ PACKAGING FORENSICS ]
+              [ THUMBNAIL CHECKS ]
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950">
-              The Three Visual Pillars of High-CTR Thumbnails
+              Three Checkable Thumbnail Properties
             </h2>
             <p className="text-sm text-neutral-600 leading-relaxed font-normal">
-              YouTube algorithms do not evaluate thumbnails by subjective artistic taste. They measure the statistical rate at which impressions convert into clicks. That conversion hinges on three visual variables:
+              The analyzer does not judge artistic taste or predict clicks. It measures pixel luminance, contrast, and activity in the lower-right corner, and reports what those numbers say about legibility. Here is what each check means:
             </p>
           </div>
 
@@ -105,7 +105,7 @@ export default function YouTubeThumbnailAnalyzerPage() {
               </div>
               <h3 className="text-base font-bold text-neutral-950">The Bottom-Right Safe Area</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                The native video duration clock overlay covers the lower-right 15% of your canvas. Punchline text, critical reactions, or key props located in this danger zone become completely illegible on smartphones.
+                YouTube places the video duration badge in the lower-right corner. The analyzer measures pixel activity in that corner box; text, critical reactions, or key props placed there can be covered by the badge on phones.
               </p>
             </div>
 
@@ -113,9 +113,9 @@ export default function YouTubeThumbnailAnalyzerPage() {
               <div className="w-10 h-10 rounded-xl bg-neutral-200 flex items-center justify-center text-neutral-900 font-bold font-mono text-sm">
                 03
               </div>
-              <h3 className="text-base font-bold text-neutral-950">120px Mobile Squint Viability</h3>
+              <h3 className="text-base font-bold text-neutral-950">Small-Screen Legibility</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Over 72% of impressions occur on mobile feeds where thumbnails are roughly 120 pixels wide. If your thumbnail requires desktop-scale resolution to understand, it will underperform in the initial recommendation tier.
+                Most impressions happen on phones, where thumbnails are shown small. If your thumbnail needs desktop size to understand, simplify the subject or text until it reads at a glance.
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function YouTubeThumbnailAnalyzerPage() {
           <div className="space-y-1 text-center md:text-left">
             <h3 className="text-base font-bold text-neutral-950">Need to check your draft title as well?</h3>
             <p className="text-xs text-neutral-600">
-              Run your video title through our free Title Analyzer to detect mobile 54-character cutoffs and curiosity gaps.
+              Run your video title through our free Title Analyzer to check the 50-character mobile cutoff and title angles to test.
             </p>
           </div>
           <Link
@@ -160,7 +160,7 @@ export default function YouTubeThumbnailAnalyzerPage() {
           slugs={[
             "youtube-thumbnail-size-and-safe-zones",
             "how-to-test-thumbnails-before-publishing",
-            "how-to-improve-youtube-thumbnail-ctr",
+            "why-high-impressions-low-ctr-youtube",
             "what-is-a-good-youtube-ctr"
           ]}
           kicker="From the PreYT Blog"

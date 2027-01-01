@@ -8,14 +8,14 @@ import { RelatedGuides } from "@/components/landing/related-guides";
 export const metadata: Metadata = {
   title: "YouTube Title Length Checker",
   description:
-    "Check how your YouTube title cuts off on mobile and desktop feeds before you upload. Stay under the 50-character mobile cutoff free, no signup needed.",
+    "Check how your YouTube title cuts off on mobile feeds before you upload. See the 50-character phone cutoff and the full 100-character title limit. Free, no signup.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/youtube-title-length-checker",
   },
   openGraph: {
     title: "YouTube Title Length Checker | PreYT",
     description:
-      "See where YouTube truncates your video title on mobile phones vs desktop feeds before you publish.",
+      "See where YouTube truncates your video title on phone feeds before you publish.",
     url: "https://preyt.integralgroups.in/youtube-title-length-checker",
     siteName: "PreYT",
     type: "website",
@@ -26,22 +26,22 @@ const TITLE_LENGTH_FAQS = [
   {
     question: "How long can a YouTube video title be before it gets cut off?",
     answer:
-      "YouTube lets you enter up to 100 characters in Studio, but mobile Home and Suggested feeds typically cut off titles around 50 characters (50 to 55 depending on letter width). Desktop Home feeds usually show about 60 to 65 characters across two lines before adding an ellipsis.",
+      "YouTube lets you enter up to 100 characters in Studio, but phone Home and Suggested feeds usually show about two lines before adding an ellipsis, which lands around 50 characters depending on letter width. Desktop cards are wider and show more before truncating.",
   },
   {
     question: "What is the ideal YouTube title length for mobile viewers?",
     answer:
-      "Keep your main hook inside 45 to 50 characters. Even if your full title is 60 characters long, placing the clearest outcome, number, or subject in the first 50 characters guarantees mobile viewers never miss the point.",
+      "Keep the main hook inside the first 50 characters as a planning target. Even if your full title is longer, placing the clearest outcome, number, or subject first means phone viewers see it before any ellipsis.",
   },
   {
     question: "Why does desktop YouTube truncate later than mobile?",
     answer:
-      "Desktop video cards have wider text columns and two full lines under the thumbnail, whereas phone screens squeeze the title below a full-width card alongside channel badges and menu icons. Wider uppercase letters like W and M also eat horizontal pixel width faster.",
+      "Desktop cards are wider and show two lines under the thumbnail, while phone screens fit the title into a narrower card next to channel and menu elements. Wider letters like W and M also use horizontal space faster.",
   },
   {
     question: "Does title length affect YouTube search or suggested traffic?",
     answer:
-      "Title length does not directly boost rankings, but losing the second half of your headline to '...' lowers click-through rate on Browse and Suggested feeds. Viewers rarely tap a title whose payoff is hidden behind truncation.",
+      "Title length is not a direct ranking factor we can measure, but losing the second half of your headline to an ellipsis can cost clicks on Browse and Suggested feeds. Viewers rarely tap a title whose payoff is hidden.",
   },
 ];
 
@@ -49,10 +49,11 @@ export default function YouTubeTitleLengthCheckerPage() {
   return (
     <StandaloneToolShell
       compact
+      noCheckLimit
       badge="Title Cutoff Check"
       title="YouTube Title Length"
       accentTitle="Checker"
-      description="Paste your title to see exact mobile (50-char) and desktop feed cutoffs before you upload."
+      description="Paste your title to see where it cuts off on a phone feed (50-character target) before you upload."
       toolAboveFold={<TitleChecker source="youtube_title_length_checker" />}
     >
       <SoftwareAppSchema
@@ -70,24 +71,24 @@ export default function YouTubeTitleLengthCheckerPage() {
 
       <section className="max-w-3xl mx-auto space-y-6 text-neutral-700">
         <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950">
-          Mobile vs desktop YouTube title cutoffs explained
+          How YouTube title cutoffs work on mobile and desktop
         </h2>
         <p className="text-sm sm:text-base leading-relaxed">
           YouTube accepts up to <strong>100 characters</strong> in the title field inside Studio,
           but viewers almost never see all 100 characters while scrolling. On iOS and Android Home
           and Suggested feeds, a title is rendered across two narrow lines and clips with an
-          ellipsis (<code>...</code>) right around <strong>50 characters</strong>. On wide
-          desktop screens, the feed shows roughly <strong>60 to 65 characters</strong> before
-          truncating, while Desktop Search results may display close to 70 characters.
+          ellipsis (<code>...</code>) around <strong>50 characters</strong> (the exact point varies
+          with letter width). On desktop, the wider card shows more of the title before adding an
+          ellipsis.
         </p>
         <p className="text-sm sm:text-base leading-relaxed">
-          Because more than half of YouTube sessions happen on mobile phones, hiding the payoff of
-          your video at character 58 means most scrollers only read setup words and skip past.
+          Because much of YouTube viewing happens on phones, hiding the payoff of
+          your video after the cutoff means scrollers only read setup words and skip past.
           For example, <em>&ldquo;I Spent 30 Days Testing Budget Microphones So You Know Which One Actually Sounds Studio Ready&rdquo;</em>{" "}
           looks clear in Studio, yet mobile feeds cut it off after{" "}
           <em>&ldquo;I Spent 30 Days Testing Budget Microphones...&rdquo;</em>. Flipping the order
           to <em>&ldquo;I Tested 5 Budget Mics for 30 Days (Shocking Winner)&rdquo;</em> sits at{" "}
-          <strong>49 characters</strong> and shows 100% of your headline on every screen.
+          <strong>49 characters</strong> and keeps the full headline inside the phone cutoff.
         </p>
 
         <div className="grid sm:grid-cols-3 gap-4 pt-2">
@@ -95,14 +96,14 @@ export default function YouTubeTitleLengthCheckerPage() {
             <div className="text-xs font-mono font-bold text-red-600 uppercase">Mobile Feed</div>
             <div className="text-2xl font-black text-neutral-950 mt-1">~50 chars</div>
             <p className="text-xs text-neutral-600 mt-1">
-              Hard cutoff zone on phone Home &amp; Up Next feeds. Keep the hook inside 50 chars.
+              Planning target for phone Home &amp; Up Next feeds. Keep the hook inside it.
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-neutral-200">
             <div className="text-xs font-mono font-bold text-neutral-500 uppercase">Desktop Feed</div>
-            <div className="text-2xl font-black text-neutral-950 mt-1">60–65 chars</div>
+            <div className="text-2xl font-black text-neutral-950 mt-1">More</div>
             <p className="text-xs text-neutral-600 mt-1">
-              Two full lines under desktop cards before ellipsis kicks in.
+              Wider desktop cards show more of the title, but the exact point varies with letter width.
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-neutral-200">

@@ -5,7 +5,7 @@ import { OutlierFinderTool } from "@/components/tools/outlier-finder-tool"
 export const metadata: Metadata = {
   title: "YouTube Outlier & Breakout Video Finder",
   description:
-    "Discover real YouTube videos getting 3x to 40x their channel average views in any niche so you can study proven title and thumbnail patterns.",
+    "Find real YouTube videos outperforming their channel's average views in any niche so you can study their titles and thumbnails.",
 }
 
 export default function OutlierFinderPage() {

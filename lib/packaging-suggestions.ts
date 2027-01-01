@@ -252,10 +252,10 @@ function fitUnderLimit(candidates: string[], maxLen = 50): string {
   }
   for (const c of candidates) {
     const clean = c.replace(/\s+/g, " ").trim()
-    if (clean.length >= 14 && clean.length <= 54) return clean
+    if (clean.length >= 14 && clean.length <= 50) return clean
   }
   const first = (candidates[0] || "").replace(/\s+/g, " ").trim()
-  if (first.length <= 54) return first
+  if (first.length <= 50) return first
   const sliced = stripTrailingJunk(first.slice(0, maxLen).replace(/\s+\S*$/, "").trim())
   return sliced || first.slice(0, maxLen)
 }

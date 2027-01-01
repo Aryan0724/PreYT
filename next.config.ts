@@ -103,6 +103,43 @@ const nextConfig: NextConfig = {
         destination: "/blog/why-is-my-new-youtube-video-not-getting-views",
         permanent: true,
       },
+      // Jan 2027 consolidation of overlapping posts (approved; each source
+      // checked in Search Console to have no distinct clicking queries).
+      {
+        source: "/blog/how-to-improve-youtube-thumbnail-ctr",
+        destination: "/blog/why-high-impressions-low-ctr-youtube",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/what-is-the-best-youtube-title-length",
+        destination: "/blog/youtube-title-cut-off",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/youtube-title-character-counter",
+        destination: "/youtube-title-character-counter",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/how-to-choose-between-two-youtube-thumbnails",
+        destination: "/blog/how-to-test-thumbnails-before-publishing",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/youtube-thumbnail-a-b-test",
+        destination: "/blog/how-to-test-thumbnails-before-publishing",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/youtube-thumbnail-feed-preview",
+        destination: "/tools/youtube-feed-preview",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/what-is-an-outlier-video",
+        destination: "/blog/how-to-find-outlier-youtube-videos",
+        statusCode: 301,
+      },
     ];
   },
   async headers() {

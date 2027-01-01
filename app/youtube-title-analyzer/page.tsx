@@ -7,59 +7,59 @@ import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Smartphone, Sparkles, BookOpen } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Free YouTube Title Analyzer: Mobile Cutoffs & Score",
-  description: "Analyze your YouTube video titles for 54-character mobile truncation, curiosity gap strength, and emotional power words. Get instant high-CTR alternatives.",
+  title: "Free YouTube Title Analyzer: Mobile Cutoff & Score",
+  description: "Check whether your title fits the 50-character mobile cutoff, see where it would clip, and get title angles to test. Free, no signup.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/youtube-title-analyzer",
   },
   openGraph: {
-    title: "Free YouTube Title Analyzer | PreYT Creator Intelligence",
-    description: "Check your YouTube title for mobile cutoffs, power words, and curiosity loops in real time.",
+    title: "Free YouTube Title Analyzer | PreYT",
+    description: "Check your title against the 50-character mobile cutoff and get title angles to test.",
     url: "https://preyt.integralgroups.in/youtube-title-analyzer",
     siteName: "PreYT",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free YouTube Title Analyzer | Mobile Cutoffs & Curiosity Score",
-    description: "Check your YouTube title for mobile cutoffs, power words, and curiosity loops in real time.",
+    title: "Free YouTube Title Analyzer | Mobile Cutoff & Score",
+    description: "Check your title against the 50-character mobile cutoff and get title angles to test.",
   }
 }
 
 const TITLE_ANALYZER_FAQS = [
   {
     question: "What is the best title length for a YouTube video?",
-    answer: "The optimal YouTube title length is between 40 and 52 characters (6 to 9 words). This ensures your entire title and curiosity hook remain visible on smartphone screens without being abruptly truncated with an ellipsis (...)."
+    answer: "Aim for 40 to 50 characters (roughly 6 to 9 words) so the whole title and hook stay visible on a phone. The exact cutoff varies with letter width."
   },
   {
     question: "Where does YouTube cut off titles on mobile?",
-    answer: "On both iOS and Android YouTube apps, titles are typically truncated between 50 and 55 characters depending on character width. Any crucial information placed after character 54 is hidden behind an ellipsis until a user clicks the video."
+    answer: "On iOS and Android, phone feeds usually clip titles around 50 characters, depending on letter width. Anything after that point is hidden behind an ellipsis until the viewer opens the video."
   },
   {
     question: "What is a 'curiosity gap' in a YouTube title?",
-    answer: "A curiosity gap is the cognitive dissonance created when a title gives the viewer enough context to understand what the video is about, but withholds the outcome, creating an irresistible psychological urge to click to resolve the tension."
+    answer: "A curiosity gap is a title that gives enough context to understand the topic while holding back the outcome, so the viewer clicks to find out."
   },
   {
     question: "Do numbers in YouTube titles increase CTR?",
-    answer: "Yes. Empirical studies across millions of uploads show that specific numbers (e.g. '$10,000', '48 Hours', '3 Mistakes') increase click-through rates by an average of 14% to 19% because they signal concrete, measurable value rather than vague advice."
+    answer: "Numbers can make a promise concrete ('3 Mistakes', '48 Hours'), which gives viewers a clearer reason to click than vague advice. There is no fixed CTR lift for every title, so test the result on your own videos."
   },
   {
     question: "Should I include keywords in my YouTube title for SEO?",
-    answer: "Yes, but prioritize human curiosity over keyword stuffing. YouTube search accounts for less than 15% of views for most channels; the vast majority come from Browse and Suggested feeds where human emotional tension and glanceability drive 85%+ of clicks."
+    answer: "Include the words people search for, but write for the viewer first. Browse and Suggested feeds usually drive more impressions than search for most channels, and those feeds judge the title on whether it earns a click."
   }
 ]
 
 export default function YouTubeTitleAnalyzerPage() {
   return (
     <StandaloneToolShell
-      badge="Mobile Cutoff & Hook Diagnostics"
+      badge="Mobile Cutoff & Hook Check"
       title="YouTube Title Analyzer:"
-      accentTitle="Mobile Cutoffs & Curiosity Score"
-      description="Check whether your title fits inside YouTube's 54-character mobile cutoff, carries strong curiosity hooks, and earns higher click-through rate."
+      accentTitle="Mobile Cutoff & Title Score"
+      description="Check whether your title fits the 50-character mobile cutoff, see where it would clip, and get title angles to test."
     >
       <SoftwareAppSchema
         name="PreYT YouTube Title Analyzer"
-        description="Free online YouTube video title analyzer for mobile character limits, curiosity gap evaluation, and high-CTR hook recommendations."
+        description="Free online YouTube title analyzer for the 50-character mobile cutoff, hook checks, and title alternatives to test."
         applicationCategory="BusinessApplication"
       />
       <BreadcrumbSchema
@@ -78,13 +78,13 @@ export default function YouTubeTitleAnalyzerPage() {
         <section className="mt-24 pt-16 border-t border-neutral-200 space-y-12">
           <div className="max-w-3xl space-y-3">
             <div className="text-[10px] font-mono font-bold text-red-600 uppercase tracking-widest">
-              [ TITLE SYNTAX SCIENCE ]
+              [ TITLE ANATOMY ]
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950">
-              The Anatomy of a High-Converting YouTube Title
+              The Anatomy of a Title That Earns Clicks
             </h2>
             <p className="text-sm text-neutral-600 leading-relaxed font-normal">
-              Analyzing millions of browse feed impressions reveals consistent syntax patterns that separate viral outliers from videos that stall at initial distribution:
+              There is no single formula, but three habits show up in titles that earn clicks in a feed:
             </p>
           </div>
 
@@ -105,7 +105,7 @@ export default function YouTubeTitleAnalyzerPage() {
               </div>
               <h3 className="text-base font-bold text-neutral-950">Specific Data Points</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Specificity creates perceived credibility. Compare "How to Build a Startup" with "How I Built a $10M Startup With 0 Employees". Numbers anchor the premise in empirical reality, multiplying click confidence.
+                Specificity makes a promise concrete. Compare "How to Build a Startup" with "How I Built a $10M Startup With 0 Employees". A number gives the viewer a clearer reason to click.
               </p>
             </div>
 
@@ -115,7 +115,7 @@ export default function YouTubeTitleAnalyzerPage() {
               </div>
               <h3 className="text-base font-bold text-neutral-950">Title-Thumbnail Synergy</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Never repeat the exact title text inside the thumbnail. The thumbnail should establish the emotional tension (the reaction or visual conflict), while the title explains the stakes or premise. Together they create an irresistible synergy.
+                Avoid repeating the exact title text inside the thumbnail. The thumbnail can establish the reaction or visual conflict, while the title explains the stakes or premise. Together they give the viewer a reason to stop and a reason to click.
               </p>
             </div>
           </div>
@@ -158,10 +158,10 @@ export default function YouTubeTitleAnalyzerPage() {
 
         <RelatedGuides
           slugs={[
-            "what-is-the-best-youtube-title-length",
-            "mobile-viewport-truncation-youtube-titles",
+            "youtube-title-cut-off",
+            "youtube-title-first-word",
             "youtube-seo-vs-suggested-browse-algorithm",
-            "how-to-improve-youtube-thumbnail-ctr"
+            "why-high-impressions-low-ctr-youtube"
           ]}
           kicker="From the PreYT Blog"
         />

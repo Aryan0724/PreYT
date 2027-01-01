@@ -17,14 +17,14 @@ import {
   Search
 } from "lucide-react"
 import { generateIdeas, type IdeaOutput, type ReferenceVideoItem } from "@/lib/api/ideas"
-import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { useToolUsageLimit } from "@/lib/tools/usage-limit"
+import { trackFunnelEvent, trackFunnelOnce } from "@/lib/analytics/events"
 
 interface IdeaRecord {
   title: string
   thumbnailConcept: string
   curiosityHook: string
-  targetCtr: string
   archetype: string
 }
 
@@ -34,28 +34,24 @@ const DATABASE: Record<string, IdeaRecord[]> = {
       title: "Why Senior Developers Don't Write Code Anymore",
       thumbnailConcept: "Close-up of dual terminal screens with 0 lines of code; frustrated senior engineer looking away; bold text 'OBSOLETE?'",
       curiosityHook: "Counter-intuitive role reversal challenging the conventional path of software engineers.",
-      targetCtr: "8.2% – 10.4%",
       archetype: "Contrarian Career"
     },
     {
       title: "I Replaced My Entire Engineering Team With Local LLMs",
       thumbnailConcept: "Split view: 5 empty desks with chairs turned on left; single glowing black Mac Studio on right with green activity light.",
       curiosityHook: "Extreme business challenge with high stakes and tangible productivity claims.",
-      targetCtr: "7.8% – 9.6%",
       archetype: "Extreme Experiment"
     },
     {
       title: "The Linux Distro That Will Kill Windows in 2026",
       thumbnailConcept: "Sleek dark futuristic desktop OS preview; cracked Windows 11 logo falling into shadow in the background.",
       curiosityHook: "David vs Goliath software rivalry creating an open technical question.",
-      targetCtr: "8.9% – 11.2%",
       archetype: "David vs Goliath"
     },
     {
       title: "How Apple Secretly Won the AI Hardware War",
       thumbnailConcept: "Macro photo of M4 chip die glowing gold; small shadow of Nvidia logo fading in corner.",
       curiosityHook: "Hidden corporate strategy reveal with contrarian hardware analysis.",
-      targetCtr: "7.5% – 9.1%",
       archetype: "Corporate Deep Dive"
     }
   ],
@@ -64,28 +60,24 @@ const DATABASE: Record<string, IdeaRecord[]> = {
       title: "The Stock Market Trap Nobody is Talking About in 2026",
       thumbnailConcept: "Wall Street bull statue shrouded in red fog; line chart showing sharp upward spike followed by a question mark.",
       curiosityHook: "Hidden systemic financial risk warning that creates immediate viewer FOMO and caution.",
-      targetCtr: "8.4% – 10.8%",
       archetype: "Systemic Warning"
     },
     {
       title: "I Built a $10M Business With 0 Employees (Full Blueprint)",
       thumbnailConcept: "Solo laptop on a simple wooden table overlooking mountains; verified Stripe dashboard showing $830,000/mo.",
       curiosityHook: "Zero-employee leverage case study establishing extreme efficiency.",
-      targetCtr: "9.1% – 11.8%",
       archetype: "Solopreneur Proof"
     },
     {
       title: "Why Index Funds Are No Longer Enough (Math Breakdown)",
       thumbnailConcept: "Calculator with glowing red screen showing 'INSUFFICIENT'; stack of retirement books in soft background focus.",
       curiosityHook: "Attacks foundational Boglehead wisdom with empirical financial math.",
-      targetCtr: "7.9% – 9.8%",
       archetype: "Dogma Challenge"
     },
     {
       title: "How Real Estate Private Equity Actually Screws Investors",
       thumbnailConcept: "Modern glass skyscraper behind blueprint schematic; highlighted clause with red magnifying glass.",
       curiosityHook: "Behind-the-curtain institutional exposé revealing hidden fees.",
-      targetCtr: "8.0% – 10.2%",
       archetype: "Industry Exposé"
     }
   ],
@@ -94,28 +86,24 @@ const DATABASE: Record<string, IdeaRecord[]> = {
       title: "The Unsolved GTA 6 Mystery Rockstar Tried to Delete",
       thumbnailConcept: "High-contrast Vice City neon coastline at dusk; redacted FBI dossier file stamped 'REMOVED' over map coordinates.",
       curiosityHook: "Corporate secrecy and deleted content in gaming's most anticipated franchise.",
-      targetCtr: "9.5% – 12.4%",
       archetype: "Gaming Investigation"
     },
     {
       title: "I Survived 100 Days in The Hardest Minecraft Mod Ever Made",
       thumbnailConcept: "Player character standing on edge of obsidian cliff; red sky with massive looming shadow titan; health bar at half-heart.",
       curiosityHook: "Survival jeopardy with visually unmistakable stakes and near-death threshold.",
-      targetCtr: "8.8% – 11.0%",
       archetype: "Jeopardy Challenge"
     },
     {
       title: "Why Elden Ring's DLC Broke Competitive Gamers",
       thumbnailConcept: "Split reaction: Elite gamer with head in hands; boss silhouette holding dual red blades in golden ruins.",
       curiosityHook: "Difficulty breakdown exploring the limits of player mechanical skill.",
-      targetCtr: "8.1% – 9.9%",
       archetype: "Meta Breakdown"
     },
     {
       title: "The Forgotten MMORPG Economy That Collapsed Overnight",
       thumbnailConcept: "Barren virtual marketplace with abandoned shops; gold coin with giant red slash through it.",
       curiosityHook: "Virtual economic catastrophe with documentary narrative tension.",
-      targetCtr: "7.6% – 9.4%",
       archetype: "Virtual History"
     }
   ],
@@ -124,35 +112,31 @@ const DATABASE: Record<string, IdeaRecord[]> = {
       title: "The Architecture of Loneliness in Modern Megacities",
       thumbnailConcept: "Lone illuminated apartment window in a massive towering dark Tokyo high-rise at 3 AM; rain streaks on glass.",
       curiosityHook: "Deep emotional resonance connecting physical architecture to human existential isolation.",
-      targetCtr: "8.3% – 10.5%",
       archetype: "Cultural Philosophy"
     },
     {
       title: "How Fast Fashion Engineered a Psychological Addiction",
       thumbnailConcept: "Giant landfill of colorful clothing forming a silhouette of a smartphone; shopping cart notification badge.",
       curiosityHook: "Consumer psychology deconstruction explaining modern dopamine loops.",
-      targetCtr: "7.9% – 9.7%",
       archetype: "Psychology Exposé"
     },
     {
       title: "The Bizarre Rise and Sudden Fall of Cinephile Culture",
       thumbnailConcept: "Empty vintage velvet theater seats with a single projector beam showing static noise; glowing smartphone in lap.",
       curiosityHook: "Nostalgic cultural shift exploring how streaming altered media reverence.",
-      targetCtr: "7.4% – 9.2%",
       archetype: "Media Ecology"
     },
     {
       title: "Why Every Modern Hollywood Movie Looks So Ugly",
       thumbnailConcept: "Side-by-side color comparison: Warm saturated 1999 35mm film frame vs muted muddy grey 2025 CGI scene.",
       curiosityHook: "Visual aesthetic critique validating a widespread unspoken viewer frustration.",
-      targetCtr: "9.2% – 11.9%",
       archetype: "Aesthetic Critique"
     }
   ]
 }
 
 export function IdeaGenerator() {
-  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("idea-generator", 3)
+  const { usedCount, maxUses, isSignedIn, consumeUse } = useToolUsageLimit("idea-generator", 3)
   const [selectedNiche, setSelectedNiche] = useState<string>("tech")
   const [customTopic, setCustomTopic] = useState<string>("")
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
@@ -167,7 +151,6 @@ export function IdeaGenerator() {
         title: item.title_concept,
         thumbnailConcept: item.hook || "Lead visually with strong focal contrast and a 2–3 word curiosity anchor.",
         curiosityHook: item.why_now || item.evidence,
-        targetCtr: item.format || "Pre-Upload Verified",
         archetype: item.angle || "Suggested Title",
       }))
     }
@@ -176,6 +159,7 @@ export function IdeaGenerator() {
 
   const handleGenerateForTopic = async (topicOverride?: string, nicheOverride?: string) => {
     if (!consumeUse()) return
+    trackFunnelOnce("tool_use:idea_generator", "tool_use", { tool: "idea_generator" })
     const topicText = (topicOverride ?? customTopic).trim()
     if (nicheOverride) {
       setSelectedNiche(nicheOverride)
@@ -193,6 +177,7 @@ export function IdeaGenerator() {
     } catch {}
     finally {
       setLoadingLive(false)
+      trackFunnelEvent("tool_result_view", { tool: "idea_generator" })
     }
   }
 
@@ -212,7 +197,6 @@ export function IdeaGenerator() {
           usedCount={usedCount}
           maxUses={maxUses}
           isSignedIn={isSignedIn}
-          isLocked={isLocked}
         />
 
         <div className="flex flex-col sm:flex-row gap-2.5">
@@ -220,7 +204,6 @@ export function IdeaGenerator() {
             <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              disabled={isLocked}
               value={customTopic}
               onChange={(e) => setCustomTopic(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleGenerateForTopic()}
@@ -230,7 +213,7 @@ export function IdeaGenerator() {
           </div>
           <button
             type="button"
-            disabled={isLocked || loadingLive}
+            disabled={loadingLive}
             onClick={() => handleGenerateForTopic()}
             className="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
           >
@@ -254,7 +237,6 @@ export function IdeaGenerator() {
                 <button
                   key={n.id}
                   type="button"
-                  disabled={isLocked}
                   onClick={() => handleGenerateForTopic("", n.id)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-45 cursor-pointer ${
                     selectedNiche === n.id
@@ -270,10 +252,12 @@ export function IdeaGenerator() {
 
           <button
             type="button"
-            disabled={isLocked || loadingLive}
+            disabled={loadingLive}
             onClick={() => {
               if (!consumeUse()) return
+              trackFunnelOnce("tool_use:idea_generator", "tool_use", { tool: "idea_generator" })
               setRefreshKey((prev) => prev + 1)
+              trackFunnelEvent("tool_result_view", { tool: "idea_generator" })
             }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-200 bg-neutral-50 text-xs font-bold text-neutral-700 hover:bg-neutral-100 transition-colors shrink-0 disabled:opacity-45 cursor-pointer"
           >
@@ -282,9 +266,6 @@ export function IdeaGenerator() {
           </button>
         </div>
 
-        {isLocked ? (
-          <ToolSignInWall toolName="Video Idea & AI Hook Generator" maxUses={maxUses} />
-        ) : (
         <div className="space-y-6">
         {/* Ideas Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -298,9 +279,6 @@ export function IdeaGenerator() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="px-2.5 py-0.5 rounded-md bg-neutral-200/70 text-neutral-800 font-mono text-[10px] font-bold uppercase tracking-wider">
                     {idea.archetype}
-                  </span>
-                  <span className="text-emerald-700 font-mono font-bold text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
-                    Est. CTR: {idea.targetCtr}
                   </span>
                 </div>
 
@@ -382,7 +360,6 @@ export function IdeaGenerator() {
           </div>
         )}
         </div>
-        )}
       </div>
     </div>
   )

@@ -7,41 +7,41 @@ import { StandaloneToolShell } from "@/components/tools/standalone-tool-shell"
 import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Lightbulb, Target } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "Free YouTube Video Idea Generator: High-CTR Concepts",
-  description: "Generate viral YouTube video ideas with paired thumbnail concepts, title curiosity hooks, and CTR benchmarks. Built for creators and production studios.",
+  title: "Free YouTube Video Idea Generator",
+  description: "Generate YouTube video ideas with paired thumbnail briefs and titles to test. Runs in your browser, free and no signup needed.",
   alternates: {
     canonical: "https://preyt.integralgroups.in/youtube-video-idea-generator",
   },
   openGraph: {
-    title: "Free YouTube Video Idea Generator | PreYT Creator Intelligence",
-    description: "Generate viral video concepts with paired thumbnail briefs and curiosity hooks across Tech, Finance, Gaming, and Video Essays.",
+    title: "Free YouTube Video Idea Generator | PreYT",
+    description: "Generate video ideas with paired thumbnail briefs and titles across Tech, Finance, Gaming, and Video Essays.",
     url: "https://preyt.integralgroups.in/youtube-video-idea-generator",
     siteName: "PreYT",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free YouTube Video Idea Generator | High-CTR Concepts",
-    description: "Generate viral video concepts with paired thumbnail briefs and curiosity hooks across Tech, Finance, Gaming, and Video Essays.",
+    title: "Free YouTube Video Idea Generator | PreYT",
+    description: "Generate video ideas with paired thumbnail briefs and titles across Tech, Finance, Gaming, and Video Essays.",
   }
 }
 
 const IDEA_GENERATOR_FAQS = [
   {
     question: "How does a YouTube video idea generator work?",
-    answer: "A video idea generator pairs high-demand niche topics with proven packaging archetypes (such as Contrarian Breakdowns, Extreme Challenges, and Exposés). It provides both the title hook and thumbnail visual direction before you write a script or film."
+    answer: "A video idea generator suggests topics and angles, then pairs each idea with a draft title and thumbnail direction you can test before writing a script or filming."
   },
   {
     question: "What makes a YouTube video idea go viral?",
-    answer: "Virality is determined by packaging-first resonance: an irresolvable curiosity gap in the title, a high-contrast thumbnail that registers on mobile feeds within 150 milliseconds, and high audience retention that signals value to YouTube's recommendation neural network."
+    answer: "There is no guaranteed formula. A video tends to travel when the idea interests a broad audience, the title and thumbnail make that idea obvious at a glance, and the video delivers on the promise so viewers keep watching."
   },
   {
     question: "Why should you design thumbnails before filming?",
-    answer: "The 'Packaging-First' philosophy states that if an idea cannot be distilled into a clear 5-word title and an arresting 16:9 visual composition, the video will struggle to earn impressions regardless of production budget. Validating the concept beforehand saves dozens of filming hours."
+    answer: "If an idea cannot be summed up in a short title and one clear visual, it is hard to package later. Drafting both before filming makes a weak concept obvious before you spend hours producing it."
   },
   {
-    question: "What are the highest-converting YouTube video archetypes?",
-    answer: "The four highest-performing archetypes on modern YouTube are: 1) The Contrarian Truth ('Why [X] is Actually Ruining Your [Y]'), 2) The Extreme Case Study ('How I [Achieved Result] in [Timeframe]'), 3) The David vs Goliath Rivalry ('The Tool That Will Kill [Giant]'), and 4) The Industry Exposé ('How [Industry] Secretly Scams You')."
+    question: "What are common YouTube video archetypes?",
+    answer: "Four archetypes show up often in packaging: 1) The Contrarian Truth ('Why [X] is Actually Ruining Your [Y]'), 2) The Extreme Case Study ('How I [Achieved Result] in [Timeframe]'), 3) The David vs Goliath Rivalry ('The Tool That Will Kill [Giant]'), and 4) The Industry Exposé ('How [Industry] Secretly Scams You'). They are starting points, not formulas that guarantee views."
   }
 ]
 
@@ -55,7 +55,7 @@ export default function YouTubeVideoIdeaGeneratorPage() {
     >
       <SoftwareAppSchema
         name="PreYT YouTube Video Idea Generator"
-        description="Free online YouTube video idea generator producing high-CTR concepts, paired thumbnail briefs, and curiosity hooks."
+        description="Free online YouTube video idea generator producing video ideas with paired thumbnail briefs and hooks to test."
         applicationCategory="BusinessApplication"
       />
       <BreadcrumbSchema
@@ -77,10 +77,10 @@ export default function YouTubeVideoIdeaGeneratorPage() {
               [ PACKAGING-FIRST FRAMEWORK ]
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-950">
-              Why 80% of Video Performance is Decided in Ideation
+              Why the Idea Comes Before the Edit
             </h2>
             <p className="text-sm text-neutral-600 leading-relaxed font-normal">
-              Most creators spend 40 hours filming and editing, only to spend 15 minutes drafting a title and thumbnail right before uploading. This order of operations creates catastrophic distribution failure:
+              Most creators spend hours filming and editing, then draft the title and thumbnail minutes before uploading. It is easier to spot a weak idea before filming:
             </p>
           </div>
 
@@ -111,7 +111,7 @@ export default function YouTubeVideoIdeaGeneratorPage() {
               </div>
               <h3 className="text-base font-bold text-neutral-950">Avoiding Saturation Traps</h3>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Replicating an idea that went viral 6 months ago often leads to algorithm suppression. By the time copycats saturate the feed, viewers have developed visual fatigue. Combine proven archetypes with novel niches to stay original.
+                Replicating an idea that went viral months ago usually runs into viewer fatigue and more competition on the same angle. Use familiar patterns with a fresh angle or new context.
               </p>
             </div>
           </div>
@@ -122,7 +122,7 @@ export default function YouTubeVideoIdeaGeneratorPage() {
           <div className="space-y-1 text-center md:text-left">
             <h3 className="text-base font-bold text-neutral-950">Have a title ready? Test its mobile truncation limit</h3>
             <p className="text-xs text-neutral-600">
-              Run your draft title through our free Title Analyzer to detect mobile 54-character cutoffs and curiosity gaps.
+              Run your draft title through our free Title Analyzer to check the 50-character mobile cutoff and get title angles to test.
             </p>
           </div>
           <Link

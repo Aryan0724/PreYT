@@ -50,6 +50,7 @@ export function ChannelAuditTool() {
       }
       recordCompletedRun()
       setChannel({ ...json.channel, isSample: false })
+      trackFunnelEvent("tool_use", { tool: "channel_audit" })
       trackFunnelEvent("tool_result_view", { tool: "channel_audit" })
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Lookup failed")

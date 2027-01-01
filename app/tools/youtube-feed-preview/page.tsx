@@ -55,14 +55,9 @@ const RELATED_GUIDES = [
     note: "Common export mistakes that soften a thumbnail at feed size."
   },
   {
-    href: "/blog/what-is-the-best-youtube-title-length",
-    label: "Best YouTube title length",
-    note: "How to plan a title that still works when the feed cuts it."
-  },
-  {
     href: "/blog/youtube-title-cut-off",
-    label: "Will your title get cut off?",
-    note: "How to test a title before publishing."
+    label: "Best YouTube title length and cut-off",
+    note: "How to plan a title that still works when the feed cuts it, and test it before publishing."
   },
   {
     href: "/blog/how-to-test-thumbnails-before-publishing",

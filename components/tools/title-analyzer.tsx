@@ -16,9 +16,10 @@ import {
   Sliders
 } from "lucide-react"
 import { EmailCaptureForm } from "@/components/ui/email-capture-form"
-import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 import { generateSmartTitleAlternatives } from "@/lib/packaging-suggestions"
+import { trackFunnelOnce } from "@/lib/analytics/events"
 
 const SAMPLE_TITLES = [
   "Why Most Programmers Are Getting Replaced in 2026",
@@ -34,7 +35,7 @@ const POWER_WORDS = [
 ]
 
 export function TitleAnalyzer() {
-  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("title-analyzer", 3)
+  const { usedCount, maxUses, isSignedIn, consumeUse } = useToolUsageLimit("title-analyzer", 3)
   const [draftTitle, setDraftTitle] = useState<string>(SAMPLE_TITLES[0])
   const [title, setTitle] = useState<string>(SAMPLE_TITLES[0])
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
@@ -46,9 +47,11 @@ export function TitleAnalyzer() {
     if (!options?.skipLimit && !consumeUse()) return
     if (overrideTitle !== undefined) setDraftTitle(overrideTitle)
     setTitle(candidate)
+    trackFunnelOnce("tool_use:title_analyzer", "tool_use", { tool: "title_analyzer", chars: candidate.length })
+    trackFunnelOnce("tool_result_view:title_analyzer", "tool_result_view", { tool: "title_analyzer" })
   }
 
-  const charLimit = 54
+  const charLimit = 50
   const length = title.length
   const words = title.trim().split(/\s+/).filter(Boolean)
   const wordCount = words.length
@@ -71,9 +74,9 @@ export function TitleAnalyzer() {
     let score = 50
 
     // Length scoring
-    if (length >= 35 && length <= 54) {
+    if (length >= 35 && length <= 50) {
       score += 20 // Sweet spot
-    } else if (length > 54 && length <= 70) {
+    } else if (length > 50 && length <= 70) {
       score += 10
     } else if (length > 70) {
       score -= 10
@@ -126,7 +129,6 @@ export function TitleAnalyzer() {
           usedCount={usedCount}
           maxUses={maxUses}
           isSignedIn={isSignedIn}
-          isLocked={isLocked}
         />
 
         {/* Sample Title Pills */}
@@ -136,7 +138,6 @@ export function TitleAnalyzer() {
             <button
               key={idx}
               type="button"
-              disabled={isLocked}
               onClick={() => handleAnalyzeTitle(t, { skipLimit: true })}
               className="text-[11px] font-semibold px-3 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-all shrink-0 max-w-xs truncate disabled:opacity-45 cursor-pointer"
             >
@@ -157,7 +158,6 @@ export function TitleAnalyzer() {
             <input
               id="title-input"
               type="text"
-              disabled={isLocked}
               value={draftTitle}
               onChange={(e) => setDraftTitle(e.target.value)}
               onKeyDown={(e) => {
@@ -171,7 +171,7 @@ export function TitleAnalyzer() {
             />
             <button
               type="button"
-              disabled={isLocked || !draftTitle.trim()}
+              disabled={!draftTitle.trim()}
               onClick={() => handleAnalyzeTitle()}
               className="px-5 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs sm:text-sm font-bold shrink-0 cursor-pointer transition-colors"
             >
@@ -180,9 +180,6 @@ export function TitleAnalyzer() {
           </div>
         </div>
 
-        {isLocked ? (
-          <ToolSignInWall toolName="Title Analyzer" maxUses={maxUses} />
-        ) : (
         <div className="space-y-6">
 
         {/* Mobile Cutoff Visualization */}
@@ -190,7 +187,7 @@ export function TitleAnalyzer() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-bold text-neutral-800">
               <Smartphone className="w-4 h-4 text-neutral-500" />
-              <span>Simulated Mobile Feed Cutoff (First 54 Characters)</span>
+              <span>Simulated Mobile Feed Cutoff (First 50 Characters)</span>
             </div>
             {isTruncated ? (
               <span className="text-[11px] font-mono font-bold text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded">
@@ -215,7 +212,7 @@ export function TitleAnalyzer() {
             )}
           </div>
           <p className="text-[11px] text-neutral-500">
-            72% of YouTube impressions appear on mobile devices. Ensure your main curiosity gap or punchline is established before character 54.
+            Most YouTube impressions appear on mobile feeds. Put the main hook or punchline before character 50.
           </p>
         </div>
 
@@ -225,7 +222,7 @@ export function TitleAnalyzer() {
           <div className="p-6 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3 flex flex-col justify-between">
             <div>
               <div className="text-[10px] font-mono font-bold text-neutral-500 uppercase tracking-widest">
-                TITLE CLICK POTENTIAL
+                TITLE HEURISTIC SCORE
               </div>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="text-4xl font-black text-neutral-950">{scoreData.score}</span>
@@ -241,15 +238,15 @@ export function TitleAnalyzer() {
 
           {/* Checklist */}
           <div className="md:col-span-2 p-6 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
-            <div className="text-xs font-bold text-neutral-900">Algorithmic Heuristics Checklist</div>
+            <div className="text-xs font-bold text-neutral-900">Title Heuristics Checklist</div>
             <div className="grid sm:grid-cols-2 gap-3 text-xs">
               <div className="flex items-center gap-2">
-                {length <= 54 ? (
+                {length <= 50 ? (
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 ) : (
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                 )}
-                <span className="text-neutral-700">Mobile Truncation: {length <= 54 ? "Safe" : "Exceeds 54 chars"}</span>
+                <span className="text-neutral-700">Mobile Truncation: {length <= 50 ? "Safe" : "Exceeds 50 chars"}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -269,7 +266,7 @@ export function TitleAnalyzer() {
                 ) : (
                   <div className="w-4 h-4 rounded-full border border-neutral-300 shrink-0" />
                 )}
-                <span className="text-neutral-700">Specific Numbers: {hasNumbers ? "Included" : "None (+10% CTR boost)"}</span>
+                <span className="text-neutral-700">Specific Numbers: {hasNumbers ? "Included" : "None detected"}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -290,10 +287,10 @@ export function TitleAnalyzer() {
             <div className="space-y-0.5">
               <h3 className="text-sm font-bold text-neutral-950 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-red-600" />
-                <span>One-Click High-CTR Title Alternatives</span>
+                <span>Title Alternatives to Test</span>
               </h3>
               <p className="text-xs text-neutral-500">
-                Generated using proven curiosity gap formulas from top-performing YouTube uploads.
+                Reworded angles built from your title. Treat them as options to test, not guarantees.
               </p>
             </div>
           </div>
@@ -339,7 +336,6 @@ export function TitleAnalyzer() {
           </div>
         </div>
         </div>
-        )}
       </div>
 
       {/* Email capture — emails the live title report (Resend via /api/capture-email) */}

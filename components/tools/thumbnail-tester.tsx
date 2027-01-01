@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
   RotateCcw,
 } from "lucide-react"
-import { ToolSignInWall, ToolTrialBanner } from "@/components/tools/tool-usage-gate"
+import { ToolTrialBanner } from "@/components/tools/tool-usage-gate"
 import { useToolUsageLimit } from "@/lib/tools/usage-limit"
 import { SAMPLE_THUMBNAIL_DATA_URI } from "@/lib/tools/sample-thumb"
 import { trackFunnelEvent } from "@/lib/analytics/events"
@@ -43,7 +43,7 @@ const MOBILE_CUTOFF = 50
 
 export function ThumbnailTester() {
   const router = useRouter()
-  const { usedCount, maxUses, isLocked, isSignedIn, consumeUse } = useToolUsageLimit("thumbnail-tester", 3)
+  const { usedCount, maxUses, isSignedIn, consumeUse } = useToolUsageLimit("thumbnail-tester", 3)
   const [variantA, setVariantA] = useState<VariantState>(EMPTY_VARIANT_A)
   const [variantB, setVariantB] = useState<VariantState>(EMPTY_VARIANT_B)
   const [titleA, setTitleA] = useState("")
@@ -68,7 +68,8 @@ export function ThumbnailTester() {
         url: URL.createObjectURL(file),
         isSample: false,
       })
-      trackFunnelEvent("tool_result_view", { tool: "thumbnail_tester_upload" })
+      trackFunnelEvent("tool_use", { tool: "thumbnail_tester" })
+      trackFunnelEvent("tool_result_view", { tool: "thumbnail_tester" })
     }
   }
 
@@ -82,7 +83,8 @@ export function ThumbnailTester() {
         url: URL.createObjectURL(file),
         isSample: false,
       })
-      trackFunnelEvent("tool_result_view", { tool: "thumbnail_tester_upload" })
+      trackFunnelEvent("tool_use", { tool: "thumbnail_tester" })
+      trackFunnelEvent("tool_result_view", { tool: "thumbnail_tester" })
     }
   }
 
@@ -140,12 +142,8 @@ export function ThumbnailTester() {
           usedCount={usedCount}
           maxUses={maxUses}
           isSignedIn={isSignedIn}
-          isLocked={isLocked}
         />
 
-        {isLocked ? (
-          <ToolSignInWall toolName="A/B Thumbnail Tester" maxUses={maxUses} />
-        ) : (
         <div className="space-y-6">
         {/* Controls Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-6 border-b border-neutral-100">
@@ -504,7 +502,6 @@ export function ThumbnailTester() {
           </button>
         </div>
         </div>
-        )}
       </div>
     </div>
   )
