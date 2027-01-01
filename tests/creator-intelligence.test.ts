@@ -147,3 +147,61 @@ test("buildXShareUrl encodes pre-filled Creator Report Card tweet accurately", (
   assert.ok(decoded.includes("The Story Architect"))
   assert.ok(decoded.includes("https://preyt.integralgroups.in/creator-intelligence/ci_demo"))
 })
+
+test("admin creator-intelligence route enforces admin auth and validates DELETE body", async () => {
+  const { NextRequest } = await import("next/server")
+  const { GET, DELETE } = await import("../app/api/admin/creator-intelligence/route")
+
+  const prevKey = process.env.ADMIN_SECRET_KEY
+  process.env.ADMIN_SECRET_KEY = "test-admin-secret-ci"
+  try {
+    const anonGet = await GET(new NextRequest("http://localhost:3000/api/admin/creator-intelligence"))
+    assert.equal(anonGet.status, 401)
+
+    const anonDel = await DELETE(
+      new NextRequest("http://localhost:3000/api/admin/creator-intelligence", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: "ci_missing" }),
+      })
+    )
+    assert.equal(anonDel.status, 401)
+
+    const authGet = await GET(
+      new NextRequest("http://localhost:3000/api/admin/creator-intelligence", {
+        headers: { "x-admin-key": "test-admin-secret-ci" },
+      })
+    )
+    assert.equal(authGet.status, 200)
+    const getJson = (await authGet.json()) as { success?: boolean; reports?: unknown[] }
+    assert.equal(getJson.success, true)
+    assert.ok(Array.isArray(getJson.reports))
+
+    const badJsonDel = await DELETE(
+      new NextRequest("http://localhost:3000/api/admin/creator-intelligence", {
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-key": "test-admin-secret-ci",
+        },
+        body: "{bad-json",
+      })
+    )
+    assert.equal(badJsonDel.status, 400)
+
+    const missingDel = await DELETE(
+      new NextRequest("http://localhost:3000/api/admin/creator-intelligence", {
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-key": "test-admin-secret-ci",
+        },
+        body: JSON.stringify({ id: "ci_does_not_exist_12345" }),
+      })
+    )
+    assert.equal(missingDel.status, 404)
+  } finally {
+    if (prevKey === undefined) delete process.env.ADMIN_SECRET_KEY
+    else process.env.ADMIN_SECRET_KEY = prevKey
+  }
+})

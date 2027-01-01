@@ -128,6 +128,73 @@ export function getPublicCreatorReport(
   return report
 }
 
+export interface CreatorReportSummary {
+  id: string
+  slug: string
+  handle: string
+  title: string
+  avatarUrl: string
+  primaryNiche: string
+  archetype: string
+  overallScore: number
+  grade: "S" | "A" | "B" | "C" | "D"
+  subscriberCount: number
+  medianViews: number
+  topOpportunity: string
+  topBottleneck: string
+  generatedAt: string
+  dataFreshUntil: string
+  aiPowered: boolean
+  confidence: "high" | "medium" | "low"
+}
+
+export function listPublicCreatorReports(): CreatorReportSummary[] {
+  const store = loadStore()
+  return Object.values(store.byId)
+    .filter((r) => r && r.id && r.identity)
+    .sort(
+      (a, b) =>
+        new Date(b.generatedAt || 0).getTime() - new Date(a.generatedAt || 0).getTime()
+    )
+    .map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      handle: r.identity.handle,
+      title: r.identity.title,
+      avatarUrl: r.identity.avatarUrl || "",
+      primaryNiche: r.identity.primaryNiche || "General",
+      archetype: r.archetype?.name || "The Niche Specialist",
+      overallScore: Number(r.scorecard?.overallScore || 0),
+      grade: r.scorecard?.grade || "C",
+      subscriberCount: Number(r.identity.subscriberCount || 0),
+      medianViews: Number(r.identity.medianViews || 0),
+      topOpportunity: r.shareCard?.topOpportunity || r.opportunities?.[0]?.title || "",
+      topBottleneck: r.bottlenecks?.[0]?.title || r.shareCard?.headlineWeakness || "",
+      generatedAt: r.generatedAt,
+      dataFreshUntil: r.dataFreshUntil,
+      aiPowered: Boolean(r.aiPowered),
+      confidence: r.confidence || "medium",
+    }))
+}
+
+export function deletePublicCreatorReport(id: string): boolean {
+  const clean = (id || "").trim()
+  if (!clean) return false
+  const store = loadStore()
+  const existing = store.byId[clean]
+  if (!existing) return false
+
+  delete store.byId[clean]
+  if (store.bySlug[existing.slug?.toLowerCase()] === clean) {
+    delete store.bySlug[existing.slug.toLowerCase()]
+  }
+  if (store.byChannelId[existing.identity?.channelId] === clean) {
+    delete store.byChannelId[existing.identity.channelId]
+  }
+  persistStore(store)
+  return true
+}
+
 export function getInFlightAnalysis(key: string): Promise<CreatorIntelligenceReport> | undefined {
   return inFlightRequests.get(key)
 }

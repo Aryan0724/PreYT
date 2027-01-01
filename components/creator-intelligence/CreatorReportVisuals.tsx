@@ -4,6 +4,87 @@ import React from "react"
 import type { CreatorVideoItem } from "@/lib/creator-intelligence/types"
 import { formatCompact } from "@/lib/creator-intelligence/scoring"
 
+export function ScoreRing({
+  score,
+  grade,
+  size = 112,
+}: {
+  score: number
+  grade: string
+  size?: number
+}) {
+  const clamped = Math.max(0, Math.min(100, score))
+  const strokeWidth = 8
+  const r = (size - strokeWidth) / 2
+  const circumference = 2 * Math.PI * r
+  const offset = circumference * (1 - clamped / 100)
+
+  const strokeColor =
+    clamped >= 82
+      ? "#10B981"
+      : clamped >= 65
+      ? "#38BDF8"
+      : clamped >= 50
+      ? "#F59E0B"
+      : "#F43F5E"
+
+  const glowColor =
+    clamped >= 82
+      ? "rgba(16,185,129,0.35)"
+      : clamped >= 65
+      ? "rgba(56,189,248,0.35)"
+      : clamped >= 50
+      ? "rgba(245,158,11,0.35)"
+      : "rgba(244,63,94,0.35)"
+
+  return (
+    <div
+      className="relative flex items-center justify-center shrink-0"
+      style={{ width: size, height: size }}
+      aria-label={`Overall creator score ${clamped} out of 100, grade ${grade}`}
+    >
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="-rotate-90 drop-shadow-sm"
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="rgba(255,255,255,0.03)"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth={strokeWidth}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{
+            transition: "stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+            filter: `drop-shadow(0 0 8px ${glowColor})`,
+          }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="text-3xl font-black leading-none text-white tabular-nums tracking-tight">
+          {clamped}
+        </span>
+        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-300 mt-1">
+          Grade {grade}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function ChannelDnaRadar({
   axes,
 }: {

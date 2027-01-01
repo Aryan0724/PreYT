@@ -59,6 +59,7 @@ import {
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { clearSession, getAuthHeaders } from "@/lib/api/auth"
+import { AdminCreatorIntelligencePanel } from "@/components/admin/AdminCreatorIntelligencePanel"
 
 function adminFetch(input: RequestInfo | URL, init: RequestInit = {}) {
   return fetch(input, {
@@ -79,7 +80,7 @@ export default function AdminTelemetryPage() {
   const [securityStatus, setSecurityStatus] = useState<any>(null)
 
   // Primary Navigation Tabs
-  const [activeTab, setActiveTab] = useState<"cms" | "suggestions" | "feedback" | "visitors" | "users" | "inspector" | "outliers" | "health">("cms")
+  const [activeTab, setActiveTab] = useState<"cms" | "creator_intel" | "suggestions" | "feedback" | "visitors" | "users" | "inspector" | "outliers" | "health">("cms")
 
   // Suggestions Management State
   const [adminSuggestions, setAdminSuggestions] = useState<any[]>([])
@@ -1251,6 +1252,21 @@ export default function AdminTelemetryPage() {
         >
           <Users className="w-4 h-4" />
           <span>Registered Creators ({users.total_registered || userList.length || 0})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab("creator_intel")}
+          className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            activeTab === "creator_intel"
+              ? "border-red-600 text-red-600 font-bold"
+              : "border-transparent text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Creator Intel &amp; Outreach</span>
+          <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-mono font-bold">
+            ADMIN
+          </span>
         </button>
 
         <button
@@ -3321,6 +3337,11 @@ https://preyt.integralgroups.in`)}`}
           </Card>
         </div>
       )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          TAB: CREATOR INTELLIGENCE & OUTREACH STUDIO (OWNER ONLY)
+          ───────────────────────────────────────────────────────────── */}
+      {activeTab === "creator_intel" && <AdminCreatorIntelligencePanel />}
 
       {/* ─────────────────────────────────────────────────────────────
           TAB 4: CHANNEL INSPECTOR

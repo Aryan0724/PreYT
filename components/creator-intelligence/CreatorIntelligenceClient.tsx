@@ -6,12 +6,14 @@ import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
+  Calendar,
   Check,
   CheckCircle2,
   Copy,
   Dna,
   Download,
   ExternalLink,
+  Eye,
   Flame,
   Lightbulb,
   Loader2,
@@ -23,10 +25,8 @@ import {
   Target,
   TrendingDown,
   TrendingUp,
-  Calendar,
 } from "lucide-react"
 import {
-  buildXShareUrl,
   clamp,
   formatCompact,
   scoreToGrade,
@@ -38,6 +38,7 @@ import type {
 } from "@/lib/creator-intelligence/types"
 import {
   ChannelDnaRadar,
+  ScoreRing,
   ViewsTrendChart,
 } from "@/components/creator-intelligence/CreatorReportVisuals"
 
@@ -49,23 +50,27 @@ type TabKey =
   | "opportunities"
   | "action"
 
-const TABS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+const TABS: Array<{
+  key: TabKey
+  label: string
+  icon: React.ComponentType<{ className?: string }>
+}> = [
   { key: "overview", label: "Overview", icon: Target },
   { key: "dna", label: "Channel DNA", icon: Dna },
   { key: "performance", label: "Performance", icon: BarChart3 },
-  { key: "competitors", label: "Competitor Intelligence", icon: Swords },
-  { key: "opportunities", label: "Growth Opportunities", icon: Lightbulb },
-  { key: "action", label: "Action Plan", icon: Calendar },
+  { key: "competitors", label: "Competitors", icon: Swords },
+  { key: "opportunities", label: "Opportunities", icon: Lightbulb },
+  { key: "action", label: "30-Day Plan", icon: Calendar },
 ]
 
 const ANALYSIS_STEPS = [
   "Analyzing channel identity...",
   "Studying upload patterns...",
-  "Evaluating content performance...",
-  "Analyzing titles and thumbnail signals...",
-  "Mapping competitor strategies...",
-  "Finding growth opportunities...",
-  "Generating your Creator Report Card...",
+  "Evaluating video performance...",
+  "Reading title & thumbnail signals...",
+  "Benchmarking comparable peers...",
+  "Surfacing growth opportunities...",
+  "Building your Creator Scorecard...",
 ]
 
 const EXAMPLE_CHANNELS = ["@veritasium", "@Fireship", "@mkbhd", "@CleoAbram"]
@@ -84,14 +89,29 @@ function scoreBarTone(score: number) {
   return "bg-rose-500"
 }
 
+function scoreAccentLine(score: number) {
+  if (score >= 82) return "from-emerald-500 to-teal-400"
+  if (score >= 65) return "from-sky-500 to-indigo-400"
+  if (score >= 50) return "from-amber-500 to-orange-400"
+  return "from-rose-500 to-red-400"
+}
+
+function severityTone(severity: "critical" | "high" | "medium") {
+  if (severity === "critical") return "bg-rose-100 text-rose-800 border-rose-200"
+  if (severity === "high") return "bg-amber-100 text-amber-900 border-amber-200"
+  return "bg-sky-100 text-sky-800 border-sky-200"
+}
+
 export function CreatorIntelligenceClient({
   initialReport = null,
   initialHandle,
   outreachMode = false,
+  disableUrlSync = false,
 }: {
   initialReport?: CreatorIntelligenceReport | null
   initialHandle?: string
   outreachMode?: boolean
+  disableUrlSync?: boolean
 }) {
   const [input, setInput] = useState(initialReport?.identity.handle || initialHandle || "")
   const [report, setReport] = useState<CreatorIntelligenceReport | null>(initialReport)
@@ -107,13 +127,10 @@ export function CreatorIntelligenceClient({
   const [cvLoading, setCvLoading] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedHookId, setCopiedHookId] = useState<string | null>(null)
-  const [outreachOpen, setOutreachOpen] = useState(false)
-  const [copiedOutreach, setCopiedOutreach] = useState<"reply" | "dm" | null>(null)
-  const [cardTheme, setCardTheme] = useState<"obsidian" | "cream" | "blueprint">("obsidian")
-  const [cardPage, setCardPage] = useState<1 | 2>(1)
+  const [downloadingCard, setDownloadingCard] = useState(false)
   const autoRanRef = React.useRef(false)
 
-  // Auto-run live analysis when a shared report link hits a fresh serverless instance
+  // Auto-run live analysis when a shared report URL hits a fresh serverless instance
   useEffect(() => {
     if (!initialReport && initialHandle && !autoRanRef.current) {
       autoRanRef.current = true
@@ -137,6 +154,9 @@ export function CreatorIntelligenceClient({
     analyzeThumbnailBatchInBrowser(urls)
       .then((res) => {
         if (!cancelled) setCvSummary(res)
+      })
+      .catch(() => {
+        if (!cancelled) setCvSummary(null)
       })
       .finally(() => {
         if (!cancelled) setCvLoading(false)
@@ -201,6 +221,15 @@ export function CreatorIntelligenceClient({
     return report.performance.videos.filter((v) => v.format === formatFilter)
   }, [report, formatFilter])
 
+  const syncUrlToReport = (nextReport: CreatorIntelligenceReport) => {
+    if (typeof window === "undefined" || disableUrlSync) return
+    const handle = String(nextReport.identity?.handle || nextReport.slug)
+    const targetPath = outreachMode
+      ? `/report/${encodeURIComponent(handle)}`
+      : `/creator-intelligence/${encodeURIComponent(nextReport.slug)}`
+    window.history.replaceState(null, "", targetPath)
+  }
+
   async function runAnalysis(rawHandle?: string, refresh = false) {
     const query = (rawHandle ?? input).trim()
     if (!query) {
@@ -250,17 +279,11 @@ export function CreatorIntelligenceClient({
               setStepLabel(String(evt.label || "Analyzing..."))
             } else if (evt.type === "complete" && evt.report) {
               gotComplete = true
-              setReport(evt.report as CreatorIntelligenceReport)
+              const nextReport = evt.report as CreatorIntelligenceReport
+              setReport(nextReport)
               setActiveTab("overview")
               if (evt.staleWarning) setStatusNote(evt.staleWarning)
-              if (typeof window !== "undefined") {
-                const shortHandle = String(evt.report.identity?.handle || evt.report.slug)
-                window.history.replaceState(
-                  null,
-                  "",
-                  `/report/${encodeURIComponent(shortHandle)}`
-                )
-              }
+              syncUrlToReport(nextReport)
             } else if (evt.type === "error") {
               gotComplete = true
               setErrorMsg(String(evt.error || "Analysis failed."))
@@ -276,8 +299,10 @@ export function CreatorIntelligenceClient({
           const evt = JSON.parse(buffer.trim())
           if (evt.type === "complete" && evt.report) {
             gotComplete = true
-            setReport(evt.report as CreatorIntelligenceReport)
+            const nextReport = evt.report as CreatorIntelligenceReport
+            setReport(nextReport)
             setActiveTab("overview")
+            syncUrlToReport(nextReport)
           }
         } catch {}
       }
@@ -287,32 +312,45 @@ export function CreatorIntelligenceClient({
       }
     } catch (streamErr) {
       if (gotComplete) return
-      console.warn("[creator-intelligence] Streaming failed, retrying via JSON:", (streamErr as Error)?.message)
-      // Automatic non-streaming JSON fallback for browsers/proxies that drop chunked streams
-      try {
-        setCurrentStep(5)
-        setStepLabel("Finalizing report...")
-        const fallbackRes = await fetch("/api/creator-intelligence/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ input: query, refresh, stream: false }),
-        })
-        const json = await fallbackRes.json().catch(() => null)
-        if (!fallbackRes.ok || !json?.report) {
-          setErrorMsg(json?.error || `Could not complete analysis (HTTP ${fallbackRes.status}).`)
+      console.warn(
+        "[creator-intelligence] Streaming failed, retrying via JSON:",
+        (streamErr as Error)?.message
+      )
+      // Automatic non-streaming JSON fallback with one brief retry for transient network drops
+      const maxFallbackAttempts = 2
+      let lastFallbackErr: Error | null = null
+      for (let attempt = 1; attempt <= maxFallbackAttempts; attempt++) {
+        try {
+          setCurrentStep(5)
+          setStepLabel(attempt === 1 ? "Finalizing report..." : "Reconnecting to server...")
+          if (attempt > 1) {
+            await new Promise((r) => window.setTimeout(r, 1200))
+          }
+          const fallbackRes = await fetch("/api/creator-intelligence/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ input: query, refresh, stream: false }),
+          })
+          const json = await fallbackRes.json().catch(() => null)
+          if (!fallbackRes.ok || !json?.report) {
+            setErrorMsg(json?.error || `Could not complete analysis (HTTP ${fallbackRes.status}).`)
+            return
+          }
+          const nextReport = json.report as CreatorIntelligenceReport
+          setReport(nextReport)
+          setActiveTab("overview")
+          syncUrlToReport(nextReport)
           return
+        } catch (fallbackErr) {
+          lastFallbackErr = fallbackErr as Error
         }
-        setReport(json.report as CreatorIntelligenceReport)
-        setActiveTab("overview")
-        if (typeof window !== "undefined") {
-          const shortHandle = String(json.report.identity?.handle || json.report.slug)
-          window.history.replaceState(null, "", `/report/${encodeURIComponent(shortHandle)}`)
-        }
-      } catch (fallbackErr) {
-        setErrorMsg(
-          `Connection interrupted (${(fallbackErr as Error)?.message || "network error"}). Please retry.`
-        )
       }
+      const rawMsg = lastFallbackErr?.message || "network error"
+      setErrorMsg(
+        /failed to fetch|networkerror|load failed/i.test(rawMsg)
+          ? "Could not reach the analysis API. Make sure you're online and the server is running, then click Analyze Channel again."
+          : `Connection interrupted (${rawMsg}). Please retry.`
+      )
     } finally {
       setLoading(false)
     }
@@ -320,31 +358,13 @@ export function CreatorIntelligenceClient({
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://preyt.integralgroups.in"
-  const reportUrl = report ? `${origin}/report/${encodeURIComponent(report.identity.handle)}` : ""
+  const reportUrl = report
+    ? outreachMode
+      ? `${origin}/report/${encodeURIComponent(report.identity.handle)}`
+      : `${origin}/creator-intelligence/${encodeURIComponent(report.slug)}`
+    : ""
   const cardImgUrl = report
-    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}&page=${cardPage}`
-    : ""
-  const cardP1Url = report
-    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}&page=1`
-    : ""
-  const cardP2Url = report
-    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=${cardTheme}&page=2`
-    : ""
-  const xShareUrl = report
-    ? buildXShareUrl({
-        score: liveScorecard?.overallScore ?? report.scorecard.overallScore,
-        archetype: report.archetype.name,
-        opportunity: report.shareCard.topOpportunity,
-        reportUrl,
-      })
-    : "#"
-
-  const outreachReplyText = report
-    ? `Ran ${report.identity.title} through PreYT Creator Intelligence:\n\n• Score: ${liveScorecard?.overallScore ?? report.scorecard.overallScore}/100 (${report.archetype.name})\n• Top gap: ${report.bottlenecks[0]?.title || report.shareCard.headlineWeakness}\n• #1 opportunity: ${report.shareCard.topOpportunity}\n\nFull public report card: ${reportUrl}`
-    : ""
-
-  const outreachDmText = report
-    ? `Hey! I put together a free public YouTube Report Card for ${report.identity.title} (${report.identity.handle}) using PreYT — broke down your Channel DNA, comparable competitors, and top 3 bottlenecks.\n\nBiggest quick win I spotted: ${report.shareCard.topOpportunity}\n\nHere's the full report: ${reportUrl}\n\nHope it's useful!`
+    ? `/api/creator-intelligence/card?id=${encodeURIComponent(report.id)}&theme=obsidian&page=1`
     : ""
 
   const handleCopyLink = () => {
@@ -354,127 +374,230 @@ export function CreatorIntelligenceClient({
     window.setTimeout(() => setCopiedLink(false), 1800)
   }
 
-  const downloadCardByUrl = async (url: string, filename: string) => {
+  const handleDownloadCard = async () => {
+    if (!cardImgUrl || !report) return
+    setDownloadingCard(true)
     try {
-      const res = await fetch(url)
+      const res = await fetch(cardImgUrl)
       if (!res.ok) return
       const blob = await res.blob()
       const objectUrl = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = objectUrl
-      a.download = filename
+      a.download = `preyt-${report.slug}-scorecard.png`
       document.body.appendChild(a)
       a.click()
       a.remove()
       URL.revokeObjectURL(objectUrl)
     } catch {
-      window.open(url, "_blank", "noopener,noreferrer")
+      window.open(cardImgUrl, "_blank", "noopener,noreferrer")
+    } finally {
+      setDownloadingCard(false)
     }
   }
 
-  const handleDownloadCard = async () => {
-    if (!cardImgUrl || !report) return
-    await downloadCardByUrl(cardImgUrl, `preyt-${report.slug}-p${cardPage}-${cardTheme}.png`)
-  }
-
-  const handleDownloadBothCards = async () => {
-    if (!report) return
-    await downloadCardByUrl(cardP1Url, `preyt-${report.slug}-p1-${cardTheme}.png`)
-    await new Promise((r) => window.setTimeout(r, 450))
-    await downloadCardByUrl(cardP2Url, `preyt-${report.slug}-p2-${cardTheme}.png`)
+  const handleResetToSearch = () => {
+    setReport(null)
+    setErrorMsg(null)
+    setStatusNote(null)
+    setInput("")
+    if (typeof window !== "undefined" && !outreachMode) {
+      window.history.replaceState(null, "", "/creator-intelligence")
+    }
   }
 
   return (
-    <div className="space-y-10">
-      {/* SEARCH HERO (hidden on /report/@handle outreach view once report is active/loading) */}
+    <div className="space-y-8 sm:space-y-10">
+      {/* ── DECORATED PUBLIC SEARCH HERO ── */}
       {(!outreachMode || (!report && !loading)) && (
-      <section className="rounded-3xl border border-neutral-200 bg-white p-6 sm:p-10 shadow-xs space-y-6">
-        <div className="max-w-3xl mx-auto text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-[11px] font-mono font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>PreYT Creator Intelligence</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-neutral-950 leading-[1.08]">
-            Diagnose any YouTube channel. <span className="text-red-600">Expose the gaps.</span>
-          </h1>
-          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-2xl mx-auto">
-            Enter a YouTube handle or URL for an 8-dimension Creator Score, Channel DNA, breakout video audit, comparable competitor intelligence, and a shareable 1200×1350 Report Card.
-          </p>
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            runAnalysis()
-          }}
-          className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2.5"
+        <section
+          className={`relative overflow-hidden rounded-[2rem] border border-neutral-200/90 bg-white shadow-[0_12px_48px_-24px_rgba(15,23,42,0.18)] ${
+            report ? "p-5 sm:p-6" : "p-7 sm:p-12 lg:p-14"
+          }`}
         >
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="@handle, channel username, or youtube.com/@channel"
-              aria-label="YouTube channel handle or URL"
-              disabled={loading}
-              className="w-full h-12 pl-11 pr-4 rounded-xl border border-neutral-300 bg-[#FAF9F6] text-sm font-medium text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="h-12 px-6 rounded-xl bg-neutral-950 hover:bg-red-600 disabled:opacity-60 text-white font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            <span>{loading ? "Analyzing..." : "Analyze Channel"}</span>
-          </button>
-        </form>
+          {/* Ambient Decorative Grid & Warm Glow */}
+          <div className="pointer-events-none absolute inset-0 linear-grid opacity-60" />
+          <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[720px] h-[340px] rounded-full bg-gradient-to-b from-red-500/[0.08] via-amber-400/[0.05] to-transparent blur-3xl" />
 
-        <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-500">
-          <span>Try:</span>
-          {EXAMPLE_CHANNELS.map((ex) => (
-            <button
-              key={ex}
-              type="button"
-              disabled={loading}
-              onClick={() => runAnalysis(ex)}
-              className="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-mono text-[11px] font-semibold cursor-pointer transition-colors"
+          <div className="relative z-10 space-y-6">
+            {!report ? (
+              <div className="max-w-3xl mx-auto text-center space-y-4">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-neutral-200 shadow-2xs text-neutral-800 text-[11px] font-mono font-bold uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                  <span>Creator Intelligence</span>
+                </div>
+                <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-black tracking-tight text-neutral-950 leading-[1.05]">
+                  Understand your channel.{" "}
+                  <span className="bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 bg-clip-text text-transparent">
+                    See what to make next.
+                  </span>
+                </h1>
+                <p className="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-2xl mx-auto">
+                  Paste any YouTube handle or channel URL for a clear, honest breakdown of your
+                  content DNA, breakout videos, comparable peers, and a 30-day growth plan.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-200/70 text-red-700 text-[10px] font-mono font-bold uppercase tracking-wider">
+                    <Sparkles className="w-3 h-3" />
+                    <span>Analyze Another Channel</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetToSearch}
+                  className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 cursor-pointer self-start sm:self-auto"
+                >
+                  Clear current report
+                </button>
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                runAnalysis()
+              }}
+              className={`${report ? "w-full" : "max-w-2xl mx-auto"} flex flex-col sm:flex-row gap-2.5`}
             >
-              {ex}
-            </button>
-          ))}
-        </div>
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="@handle, channel username, or youtube.com/@channel"
+                  aria-label="YouTube channel handle or URL"
+                  disabled={loading}
+                  className="w-full h-13 pl-11 pr-4 rounded-2xl border border-neutral-300/90 bg-white text-sm font-medium text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:outline-none focus:ring-4 focus:ring-red-500/15 focus:border-red-500 transition-all"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="h-13 px-7 rounded-2xl bg-neutral-950 hover:bg-red-600 disabled:opacity-60 text-white font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm hover:shadow-md shrink-0"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
+                <span>{loading ? "Analyzing..." : "Analyze Channel"}</span>
+              </button>
+            </form>
 
-        <p className="text-center text-[11px] text-neutral-500">
-          Real public YouTube Data API metrics · Transparent deterministic formulas · Zero fabricated CTR or retention guesses.
-        </p>
+            {!report && (
+              <>
+                <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-500">
+                  <span className="font-medium">Explore an example:</span>
+                  {EXAMPLE_CHANNELS.map((ex) => (
+                    <button
+                      key={ex}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => runAnalysis(ex)}
+                      className="px-3 py-1.5 rounded-full bg-white hover:bg-neutral-950 hover:text-white border border-neutral-200 hover:border-neutral-950 text-neutral-800 font-mono text-[11px] font-semibold cursor-pointer transition-all shadow-2xs"
+                    >
+                      {ex}
+                    </button>
+                  ))}
+                </div>
 
-        {errorMsg && (
-          <div className="max-w-2xl mx-auto p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
+                {/* Decorated 3-Card Preview Strip */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-neutral-200/70">
+                  <div className="rounded-2xl border border-neutral-200/90 bg-white/90 p-5 space-y-2.5 shadow-2xs">
+                    <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center">
+                      <Dna className="w-4 h-4" />
+                    </div>
+                    <h2 className="text-sm font-extrabold text-neutral-950 tracking-tight">
+                      8-Dimension Score &amp; DNA
+                    </h2>
+                    <p className="text-xs text-neutral-600 leading-relaxed">
+                      See your Creator Archetype, radar signature, publishing cadence, title craft, and live thumbnail visual balance.
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-neutral-200/90 bg-white/90 p-5 space-y-2.5 shadow-2xs">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center">
+                      <TrendingUp className="w-4 h-4" />
+                    </div>
+                    <h2 className="text-sm font-extrabold text-neutral-950 tracking-tight">
+                      Breakout vs. Baseline Audit
+                    </h2>
+                    <p className="text-xs text-neutral-600 leading-relaxed">
+                      Shorts and long-form uploads are scored separately against your true median so real outlier patterns stand out.
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-neutral-200/90 bg-white/90 p-5 space-y-2.5 shadow-2xs">
+                    <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center">
+                      <Swords className="w-4 h-4" />
+                    </div>
+                    <h2 className="text-sm font-extrabold text-neutral-950 tracking-tight">
+                      Peer Benchmarks &amp; Roadmap
+                    </h2>
+                    <p className="text-xs text-neutral-600 leading-relaxed">
+                      Compare normalized views per subscriber against similar-sized channels and leave with a focused 30-day plan.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-neutral-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    Live public YouTube Data API
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    Transparent scoring formulas
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    No fabricated CTR guesses
+                  </span>
+                </div>
+              </>
+            )}
+
+            {errorMsg && (
+              <div className="max-w-2xl mx-auto p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
           </div>
-        )}
-      </section>
+        </section>
       )}
 
-      {/* REAL STREAMING PROGRESS VIEW */}
+      {/* ── STREAMING PROGRESS VIEW ── */}
       {loading && (
-        <section className="rounded-3xl border border-neutral-800 bg-[#090B10] text-white p-8 sm:p-10 space-y-6">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-400">
-                Live Channel Audit Running
+        <section className="relative overflow-hidden rounded-[2rem] border border-neutral-800 bg-[#090B10] text-white p-7 sm:p-10 space-y-6 shadow-xl">
+          <div className="pointer-events-none absolute -top-20 right-10 w-72 h-72 rounded-full bg-red-600/15 blur-3xl" />
+          <div className="relative z-10 flex items-center justify-between gap-4 flex-wrap">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-red-400">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                Reading Live Channel Data
               </span>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight">{stepLabel}</h2>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                {stepLabel}
+              </h2>
             </div>
-            <span className="text-xs font-mono text-slate-400">
-              Step {currentStep} / {ANALYSIS_STEPS.length}
+            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-mono text-slate-200">
+              Step {currentStep} of {ANALYSIS_STEPS.length}
             </span>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="relative z-10 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-400 transition-all duration-500"
+              style={{ width: `${Math.max(8, (currentStep / ANALYSIS_STEPS.length) * 100)}%` }}
+            />
+          </div>
+
+          <div className="relative z-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {ANALYSIS_STEPS.map((label, idx) => {
               const stepNum = idx + 1
               const done = currentStep > stepNum
@@ -505,85 +628,88 @@ export function CreatorIntelligenceClient({
         </section>
       )}
 
-      {/* COMPLETE REPORT */}
+      {/* ── COMPLETE PUBLIC REPORT ── */}
       {!loading && report && liveScorecard && (
         <div className="space-y-6">
           {(statusNote || report.aiStatusNote || report.confidenceNote) && (
             <div className="space-y-2">
               {statusNote && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
                   {statusNote}
                 </div>
               )}
               {report.aiStatusNote && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
                   {report.aiStatusNote}
                 </div>
               )}
               {report.confidenceNote && (
-                <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
-                  <strong>Confidence note:</strong> {report.confidenceNote}
+                <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+                  <strong>Note on sample size:</strong> {report.confidenceNote}
                 </div>
               )}
             </div>
           )}
 
-          {/* REPORT HEADER */}
-          <section className="rounded-3xl border border-neutral-800 bg-[#090B10] text-white overflow-hidden shadow-xl">
+          {/* EDITORIAL DARK REPORT HEADER */}
+          <section className="relative rounded-[2rem] border border-neutral-800 bg-[#090B10] text-white overflow-hidden shadow-[0_24px_64px_-28px_rgba(9,11,16,0.65)]">
+            {/* Ambient Lighting */}
+            <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-red-600/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-indigo-500/15 blur-3xl" />
+
             {report.identity.bannerUrl && (
-              <div className="h-28 sm:h-36 w-full overflow-hidden opacity-45 relative">
+              <div className="h-28 sm:h-40 w-full overflow-hidden opacity-45 relative">
                 <img
                   src={report.identity.bannerUrl}
                   alt={`${report.identity.title} channel banner`}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#090B10] to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#090B10] via-[#090B10]/60 to-transparent" />
               </div>
             )}
 
-            <div className="p-6 sm:p-8 space-y-6">
+            <div className="relative z-10 p-6 sm:p-8 lg:p-9 space-y-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="flex items-start sm:items-center gap-4 min-w-0">
+                <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
                   {report.identity.avatarUrl ? (
                     <img
                       src={report.identity.avatarUrl}
                       alt={report.identity.title}
                       referrerPolicy="no-referrer"
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white/20 shrink-0"
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-white/10 border border-white/25 shrink-0 shadow-lg"
                     />
                   ) : (
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-800 flex items-center justify-center text-2xl font-black shrink-0">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 ring-4 ring-white/10 flex items-center justify-center text-2xl font-black text-white shrink-0">
                       {report.identity.title.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0 space-y-1.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-2xl sm:text-3xl font-black tracking-tight truncate">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">
                         {report.identity.title}
                       </h2>
-                      <span className="px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-400/40 text-red-200 text-[11px] font-bold uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-500/25 to-orange-500/20 border border-red-400/40 text-red-200 text-[11px] font-bold uppercase tracking-wider">
                         {report.archetype.name}
                       </span>
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-400">
-                      {report.identity.handle} · {report.identity.primaryNiche} · {report.identity.channelAgeLabel} old · {report.identity.uploadsPerMonth} uploads/mo
+                    <p className="text-xs sm:text-sm text-slate-300/80">
+                      {report.identity.handle} · {report.identity.primaryNiche} ·{" "}
+                      {report.identity.channelAgeLabel} old · {report.identity.uploadsPerMonth}{" "}
+                      uploads/mo
                     </p>
-                    <p className="text-xs text-slate-300 max-w-2xl">{report.archetype.tagline}</p>
+                    <p className="text-xs sm:text-[13px] text-slate-300 max-w-2xl leading-relaxed">
+                      {report.archetype.tagline}
+                    </p>
                   </div>
                 </div>
 
-                {/* Overall Score Dial */}
-                <div className="flex items-center gap-4 shrink-0">
-                  <div className="w-24 h-24 rounded-full border-4 border-red-500 bg-black/50 flex flex-col items-center justify-center">
-                    <span className="text-3xl font-black leading-none tabular-nums">
-                      {liveScorecard.overallScore}
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-400 uppercase mt-1">
-                      Grade {liveScorecard.grade}
-                    </span>
-                  </div>
-                </div>
+                {/* Animated Radial Score Dial */}
+                <ScoreRing
+                  score={liveScorecard.overallScore}
+                  grade={liveScorecard.grade}
+                  size={112}
+                />
               </div>
 
               {/* Key Telemetry Strip */}
@@ -593,119 +719,78 @@ export function CreatorIntelligenceClient({
                   { label: "Total Views", value: formatCompact(report.identity.totalViews) },
                   { label: "Median Views", value: formatCompact(report.identity.medianViews) },
                   { label: "Avg Views", value: formatCompact(report.identity.avgViews) },
-                  { label: "Total Videos", value: report.identity.totalVideos.toLocaleString() },
-                  { label: "Format Split", value: `${report.identity.longFormSharePct}%L / ${report.identity.shortsSharePct}%S` },
+                  { label: "Videos", value: report.identity.totalVideos.toLocaleString() },
+                  {
+                    label: "Format Split",
+                    value: `${report.identity.longFormSharePct}%L / ${report.identity.shortsSharePct}%S`,
+                  },
                 ].map((m) => (
-                  <div key={m.label} className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
-                    <p className="text-[10px] uppercase font-mono text-slate-400">{m.label}</p>
-                    <p className="text-base sm:text-lg font-black text-white mt-0.5 tabular-nums">{m.value}</p>
+                  <div
+                    key={m.label}
+                    className="p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors"
+                  >
+                    <p className="text-[10px] uppercase font-mono tracking-wider text-slate-400">
+                      {m.label}
+                    </p>
+                    <p className="text-base sm:text-lg font-black text-white mt-0.5 tabular-nums">
+                      {m.value}
+                    </p>
                   </div>
                 ))}
               </div>
 
-              {/* Share / Download Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+              {/* Minimal, Creator-Friendly Action Bar (Zero Outreach/Marketing Clutter) */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={handleDownloadCard}
-                    className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    disabled={downloadingCard}
+                    className="px-4 py-2 rounded-xl bg-white text-neutral-950 hover:bg-slate-200 disabled:opacity-60 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download Report Card</span>
+                    {downloadingCard ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                    <span>Save Summary Card</span>
                   </button>
-                  <a
-                    href={xShareUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-xl bg-white text-neutral-950 hover:bg-slate-200 text-xs font-bold inline-flex items-center gap-1.5"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Share on X</span>
-                  </a>
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedLink ? "Link Copied" : "Copy /report Link"}</span>
+                    {copiedLink ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedLink ? "Link Copied" : "Copy Link"}</span>
                   </button>
+                </div>
+
+                <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                  <span className="hidden sm:inline-flex items-center gap-1">
+                    <Eye className="w-3 h-3" />
+                    {report.identity.uploadsAnalyzed} uploads analyzed
+                  </span>
                   <button
                     type="button"
-                    onClick={() => setOutreachOpen((v) => !v)}
-                    className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => runAnalysis(report.identity.handle, true)}
+                    className="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-white/10 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    <span>{outreachOpen ? "Hide X Outreach" : "Copy X Outreach"}</span>
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Refresh</span>
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => runAnalysis(report.identity.handle, true)}
-                  className="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-white/10 inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>Refresh Live Data</span>
-                </button>
               </div>
-
-              {/* One-Click X Outreach Reply & DM Builder */}
-              {outreachOpen && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                  <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
-                        Public X Reply Copy
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(outreachReplyText).catch(() => {})
-                          setCopiedOutreach("reply")
-                          window.setTimeout(() => setCopiedOutreach(null), 1600)
-                        }}
-                        className="px-2.5 py-1 rounded-lg bg-white text-neutral-950 text-[10px] font-bold cursor-pointer"
-                      >
-                        {copiedOutreach === "reply" ? "Copied!" : "Copy Reply"}
-                      </button>
-                    </div>
-                    <pre className="text-[11px] text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
-                      {outreachReplyText}
-                    </pre>
-                  </div>
-
-                  <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-300">
-                        Direct Message (DM) Copy
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(outreachDmText).catch(() => {})
-                          setCopiedOutreach("dm")
-                          window.setTimeout(() => setCopiedOutreach(null), 1600)
-                        }}
-                        className="px-2.5 py-1 rounded-lg bg-white text-neutral-950 text-[10px] font-bold cursor-pointer"
-                      >
-                        {copiedOutreach === "dm" ? "Copied!" : "Copy DM"}
-                      </button>
-                    </div>
-                    <pre className="text-[11px] text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
-                      {outreachDmText}
-                    </pre>
-                  </div>
-                </div>
-              )}
             </div>
           </section>
 
-          {/* 6 INTERACTIVE TABS */}
+          {/* ── 6 INTERACTIVE TABS ── */}
           <nav
             aria-label="Report sections"
-            className="flex overflow-x-auto gap-1.5 p-1.5 rounded-2xl bg-white border border-neutral-200 shadow-2xs"
+            className="flex overflow-x-auto gap-1.5 p-1.5 rounded-2xl bg-white/95 backdrop-blur border border-neutral-200 shadow-2xs"
           >
             {TABS.map((t) => {
               const Icon = t.icon
@@ -717,7 +802,7 @@ export function CreatorIntelligenceClient({
                   onClick={() => setActiveTab(t.key)}
                   className={`px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all ${
                     active
-                      ? "bg-neutral-950 text-white shadow-xs"
+                      ? "bg-neutral-950 text-white shadow-sm"
                       : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
                   }`}
                 >
@@ -728,54 +813,65 @@ export function CreatorIntelligenceClient({
             })}
           </nav>
 
-          {/* TAB 1: OVERVIEW */}
+          {/* ── TAB 1: OVERVIEW ── */}
           {activeTab === "overview" && (
             <div className="space-y-6">
-              {/* Surprise Insight */}
-              <div className="rounded-2xl border border-red-200 bg-red-50/70 p-5 flex items-start gap-3">
-                <Flame className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              {/* Surprise Insight Highlight */}
+              <div className="relative overflow-hidden rounded-2xl border border-red-200/90 bg-gradient-to-r from-red-50 via-orange-50/60 to-amber-50/40 p-5 sm:p-6 flex items-start gap-3.5 shadow-2xs">
+                <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <Flame className="w-4 h-4" />
+                </div>
                 <div>
                   <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-700">
-                    Surprising Pattern Detected
+                    Key Pattern Spotted
                   </p>
-                  <p className="text-sm sm:text-base font-bold text-neutral-950 mt-0.5">
+                  <p className="text-sm sm:text-base font-bold text-neutral-950 mt-0.5 leading-snug">
                     {report.scorecard.surpriseInsight}
                   </p>
                 </div>
               </div>
 
-              {/* 8-Dimension Scorecard */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {/* 8-Dimension Scorecard Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {liveScorecard.dimensions.map((d) => (
                   <div
                     key={d.key}
-                    className="rounded-2xl border border-neutral-200 bg-white p-4 flex flex-col justify-between gap-3"
+                    className="relative overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-4.5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all"
                   >
-                    <div className="space-y-2">
+                    <div
+                      className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${scoreAccentLine(
+                        d.score
+                      )}`}
+                    />
+                    <div className="space-y-2.5 pt-0.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-xs font-bold text-neutral-950">{d.label}</p>
+                          <p className="text-xs font-extrabold text-neutral-950">{d.label}</p>
                           <p className="text-[10px] text-neutral-400 font-mono">
-                            Weight {Math.round(d.weight * 100)}% · {d.dataAvailability}
+                            {Math.round(d.weight * 100)}% weight · {d.dataAvailability}
                           </p>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded-lg border text-xs font-black font-mono ${scoreBadgeTone(d.score)}`}
+                          className={`px-2 py-0.5 rounded-lg border text-xs font-black font-mono ${scoreBadgeTone(
+                            d.score
+                          )}`}
                         >
                           {d.score}
                         </span>
                       </div>
                       <div className="h-2 rounded-full bg-neutral-100 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${scoreBarTone(d.score)}`}
+                          className={`h-full rounded-full transition-all duration-500 ${scoreBarTone(
+                            d.score
+                          )}`}
                           style={{ width: `${Math.max(4, d.score)}%` }}
                         />
                       </div>
                       <p className="text-[11px] text-neutral-600 leading-relaxed">{d.summary}</p>
                     </div>
 
-                    <div className="space-y-2 pt-2 border-t border-neutral-100">
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-mono text-neutral-700">
+                    <div className="space-y-2 pt-2.5 border-t border-neutral-100">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-mono text-neutral-600">
                         {d.metrics.map((m) => (
                           <span key={m.label}>
                             <strong className="text-neutral-950">{m.value}</strong> {m.label}
@@ -785,12 +881,12 @@ export function CreatorIntelligenceClient({
                       <button
                         type="button"
                         onClick={() => setExpandedFormula(expandedFormula === d.key ? null : d.key)}
-                        className="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                        className="text-[10px] font-semibold text-neutral-500 hover:text-red-600 cursor-pointer transition-colors"
                       >
-                        {expandedFormula === d.key ? "Hide formula" : "Show scoring formula"}
+                        {expandedFormula === d.key ? "Hide formula" : "How is this calculated?"}
                       </button>
                       {expandedFormula === d.key && (
-                        <p className="text-[10px] text-neutral-500 bg-neutral-50 p-2 rounded-lg border border-neutral-200 leading-relaxed">
+                        <p className="text-[10px] text-neutral-600 bg-neutral-50 p-2.5 rounded-xl border border-neutral-200 leading-relaxed">
                           {d.formula}
                         </p>
                       )}
@@ -801,9 +897,9 @@ export function CreatorIntelligenceClient({
 
               {/* Strengths, Weaknesses & Priorities */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" /> Strengths
+                <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-b from-emerald-50/70 to-white p-5 space-y-3 shadow-2xs">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" /> What&apos;s Working
                   </h3>
                   <ul className="space-y-2 text-xs text-neutral-800 leading-relaxed">
                     {report.scorecard.strengths.map((s, i) => (
@@ -815,9 +911,9 @@ export function CreatorIntelligenceClient({
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4" /> Weaknesses
+                <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-b from-amber-50/70 to-white p-5 space-y-3 shadow-2xs">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-amber-600" /> Friction Points
                   </h3>
                   <ul className="space-y-2 text-xs text-neutral-800 leading-relaxed">
                     {report.scorecard.weaknesses.map((w, i) => (
@@ -829,14 +925,14 @@ export function CreatorIntelligenceClient({
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-5 space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
-                    <Target className="w-4 h-4" /> Top Priorities
+                <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-b from-sky-50/70 to-white p-5 space-y-3 shadow-2xs">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
+                    <Target className="w-4 h-4 text-sky-600" /> Next Priorities
                   </h3>
                   <ul className="space-y-2 text-xs text-neutral-800 leading-relaxed">
                     {report.scorecard.priorities.map((p, i) => (
                       <li key={i} className="flex gap-2">
-                        <span className="text-blue-600 font-bold">{i + 1}.</span>
+                        <span className="text-sky-600 font-bold">{i + 1}.</span>
                         <span>{p}</span>
                       </li>
                     ))}
@@ -845,171 +941,108 @@ export function CreatorIntelligenceClient({
               </div>
 
               {/* Biggest Growth Bottlenecks */}
-              <section className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-4">
-                <div>
-                  <h3 className="text-lg font-black text-neutral-950 flex items-center gap-2">
-                    <ShieldAlert className="w-5 h-5 text-rose-600" />
-                    <span>Your Channel&apos;s Biggest Growth Bottlenecks</span>
-                  </h3>
-                  <p className="text-xs text-neutral-500 mt-0.5">
-                    Evidence-backed constraints holding back median reach and repeat viewership.
-                  </p>
+              <section className="rounded-3xl border border-neutral-200/90 bg-white p-6 sm:p-7 space-y-5 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-lg font-black text-neutral-950 flex items-center gap-2">
+                      <ShieldAlert className="w-5 h-5 text-rose-600" />
+                      <span>Biggest Growth Bottlenecks</span>
+                    </h3>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      Evidence-backed constraints currently limiting median views and repeat viewership.
+                    </p>
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {report.bottlenecks.map((b, i) => (
-                    <div key={i} className="rounded-xl border border-neutral-200 bg-[#FAF9F6] p-4 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-rose-100 text-rose-800">
-                          {b.severity}
-                        </span>
-                        <span className="text-[10px] font-mono text-neutral-400">#{i + 1}</span>
+                    <div
+                      key={i}
+                      className="rounded-2xl border border-neutral-200 bg-[#FAF9F6] p-4.5 space-y-2.5 flex flex-col justify-between"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md border ${severityTone(
+                              b.severity
+                            )}`}
+                          >
+                            {b.severity}
+                          </span>
+                          <span className="text-[10px] font-mono text-neutral-400">#{i + 1}</span>
+                        </div>
+                        <h4 className="text-sm font-bold text-neutral-950">{b.title}</h4>
+                        <p className="text-[11px] text-neutral-700 leading-relaxed">
+                          <strong>Evidence:</strong> {b.evidence}
+                        </p>
+                        <p className="text-[11px] text-neutral-600 leading-relaxed">
+                          <strong>Why it matters:</strong> {b.whyItMatters}
+                        </p>
                       </div>
-                      <h4 className="text-sm font-bold text-neutral-950">{b.title}</h4>
-                      <p className="text-[11px] text-neutral-700 leading-relaxed">
-                        <strong>Evidence:</strong> {b.evidence}
-                      </p>
-                      <p className="text-[11px] text-neutral-600 leading-relaxed">
-                        <strong>Why it matters:</strong> {b.whyItMatters}
-                      </p>
-                      <p className="text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-2 leading-relaxed">
-                        <strong>Fix:</strong> {b.solution}
+                      <p className="text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200/90 rounded-xl p-2.5 leading-relaxed">
+                        <strong>Recommended fix:</strong> {b.solution}
                       </p>
                     </div>
                   ))}
                 </div>
               </section>
 
-              {/* Inline Shareable 2-Page 1200x1350 Report Card Preview */}
-              <section className="rounded-2xl border border-neutral-200 bg-white p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-6 space-y-4">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-600">
-                    2-Page Shareable Dossier · 1200 × 1350 PNG
-                  </span>
-                  <h3 className="text-2xl font-black text-neutral-950">
-                    Share your 2-card carousel on X &amp; LinkedIn
-                  </h3>
-                  <p className="text-sm text-neutral-600 leading-relaxed">
-                    <strong>Page 1</strong> highlights your score, archetype, 8-axis radar, and velocity. <strong>Page 2</strong> exposes what&apos;s working for comparable competitors and 3 tailored video ideas to run next.
-                  </p>
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
-                      Card Page
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {(
-                        [
-                          { p: 1, label: "Page 1 · Scorecard & DNA" },
-                          { p: 2, label: "Page 2 · Competitors & Playbook" },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.p}
-                          type="button"
-                          onClick={() => setCardPage(opt.p)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
-                            cardPage === opt.p
-                              ? "bg-red-600 text-white border-red-600"
-                              : "bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
+              {/* Next Steps Quick Navigation Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("competitors")}
+                  className="text-left rounded-2xl border border-neutral-200 bg-white hover:border-neutral-400 p-4 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-2xs"
+                >
+                  <div>
+                    <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">
+                      Peer Comparison
+                    </p>
+                    <p className="text-sm font-bold text-neutral-950 mt-0.5">
+                      Rank #{report.competitors.targetPositionRank} of{" "}
+                      {report.competitors.totalCompared} peers
+                    </p>
                   </div>
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
-                      Card Aesthetic
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {(
-                        [
-                          { id: "obsidian", label: "Obsidian Dark" },
-                          { id: "cream", label: "Editorial Cream" },
-                          { id: "blueprint", label: "Blueprint" },
-                        ] as const
-                      ).map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => setCardTheme(t.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
-                            cardTheme === t.id
-                              ? "bg-neutral-950 text-white border-neutral-950"
-                              : "bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400"
-                          }`}
-                        >
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
+                  <ArrowRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("opportunities")}
+                  className="text-left rounded-2xl border border-neutral-200 bg-white hover:border-neutral-400 p-4 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-2xs"
+                >
+                  <div>
+                    <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">
+                      Content Ideas
+                    </p>
+                    <p className="text-sm font-bold text-neutral-950 mt-0.5">
+                      {report.opportunities.length} tailored ideas ready
+                    </p>
                   </div>
-                  <div className="flex flex-wrap gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleDownloadBothCards}
-                      className="px-4 py-2.5 rounded-xl bg-neutral-950 hover:bg-red-600 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download Both Cards</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadCard}
-                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 hover:border-neutral-950 text-neutral-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>Page {cardPage} Only</span>
-                    </button>
-                    <a
-                      href={xShareUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3.5 py-2.5 rounded-xl border border-neutral-300 hover:border-neutral-950 text-neutral-950 text-xs font-bold inline-flex items-center gap-1.5"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      <span>Share on X</span>
-                    </a>
+                  <ArrowRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("action")}
+                  className="text-left rounded-2xl border border-neutral-200 bg-white hover:border-neutral-400 p-4 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-2xs"
+                >
+                  <div>
+                    <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">
+                      Execution Roadmap
+                    </p>
+                    <p className="text-sm font-bold text-neutral-950 mt-0.5">
+                      View 4-week action plan
+                    </p>
                   </div>
-                </div>
-                <div className="lg:col-span-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-                    <button
-                      type="button"
-                      onClick={() => setCardPage(1)}
-                      className={`text-left cursor-pointer transition-all rounded-2xl overflow-hidden border-2 ${
-                        cardPage === 1 ? "border-red-600 shadow-xl" : "border-neutral-200 opacity-85 hover:opacity-100"
-                      }`}
-                    >
-                      <img
-                        src={cardP1Url}
-                        alt={`${report.identity.title} Page 1 Scorecard`}
-                        className="w-full h-auto block"
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCardPage(2)}
-                      className={`text-left cursor-pointer transition-all rounded-2xl overflow-hidden border-2 ${
-                        cardPage === 2 ? "border-red-600 shadow-xl" : "border-neutral-200 opacity-85 hover:opacity-100"
-                      }`}
-                    >
-                      <img
-                        src={cardP2Url}
-                        alt={`${report.identity.title} Page 2 Playbook`}
-                        className="w-full h-auto block"
-                      />
-                    </button>
-                  </div>
-                </div>
-              </section>
+                  <ArrowRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                </button>
+              </div>
             </div>
           )}
 
-          {/* TAB 2: CHANNEL DNA */}
+          {/* ── TAB 2: CHANNEL DNA ── */}
           {activeTab === "dna" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-5 rounded-2xl border border-neutral-200 bg-white p-6 flex flex-col items-center justify-center space-y-4">
-                <h3 className="text-sm font-black uppercase tracking-wider text-neutral-950">
+              <div className="lg:col-span-5 rounded-3xl border border-neutral-200/90 bg-white p-6 flex flex-col items-center justify-center space-y-4 shadow-2xs">
+                <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-500">
                   Channel DNA Radar
                 </h3>
                 <ChannelDnaRadar
@@ -1018,13 +1051,13 @@ export function CreatorIntelligenceClient({
                     score: d.score,
                   }))}
                 />
-                <div className="text-center space-y-1">
-                  <p className="text-sm font-bold text-neutral-950">{report.archetype.name}</p>
+                <div className="text-center space-y-2">
+                  <p className="text-base font-black text-neutral-950">{report.archetype.name}</p>
                   <div className="flex flex-wrap justify-center gap-1.5">
                     {report.archetype.signals.map((sig, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 text-[10px] font-medium"
+                        className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-700 text-[10px] font-medium"
                       >
                         {sig}
                       </span>
@@ -1034,49 +1067,77 @@ export function CreatorIntelligenceClient({
               </div>
 
               <div className="lg:col-span-7 space-y-4">
-                <div className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-4">
+                <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 space-y-5 shadow-2xs">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">Audience Appeal</p>
-                      <p className="text-sm text-neutral-800 mt-1 leading-relaxed">{report.channelDna.audienceAppeal}</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+                        Audience Appeal
+                      </p>
+                      <p className="text-sm text-neutral-800 mt-1 leading-relaxed">
+                        {report.channelDna.audienceAppeal}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">Content Personality</p>
-                      <p className="text-sm text-neutral-800 mt-1 leading-relaxed">{report.channelDna.contentPersonality}</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+                        Content Personality
+                      </p>
+                      <p className="text-sm text-neutral-800 mt-1 leading-relaxed">
+                        {report.channelDna.contentPersonality}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">Typical Video Length</p>
-                      <p className="text-sm font-bold text-neutral-950 mt-1">{report.channelDna.typicalVideoLength}</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+                        Typical Video Length
+                      </p>
+                      <p className="text-sm font-bold text-neutral-950 mt-1">
+                        {report.channelDna.typicalVideoLength}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">Strongest Publishing Format</p>
-                      <p className="text-sm font-bold text-neutral-950 mt-1">{report.channelDna.strongestPublishingFormat}</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+                        Strongest Publishing Format
+                      </p>
+                      <p className="text-sm font-bold text-neutral-950 mt-1">
+                        {report.channelDna.strongestPublishingFormat}
+                      </p>
                     </div>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-neutral-100">
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400 mb-2">Dominant Themes</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 mb-2">
+                        Dominant Themes
+                      </p>
                       <div className="flex flex-wrap gap-1.5">
                         {report.channelDna.dominantThemes.map((t, i) => (
-                          <span key={i} className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+                          <span
+                            key={i}
+                            className="px-2.5 py-1 rounded-lg bg-neutral-950 text-white text-xs font-semibold"
+                          >
                             {t}
                           </span>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400 mb-2">Emotional Triggers</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 mb-2">
+                        Emotional Triggers
+                      </p>
                       <div className="flex flex-wrap gap-1.5">
                         {report.channelDna.emotionalTriggers.map((t, i) => (
-                          <span key={i} className="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
+                          <span
+                            key={i}
+                            className="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs font-semibold"
+                          >
                             {t}
                           </span>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400 mb-2">Winning Title Patterns</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 mb-2">
+                        Winning Title Patterns
+                      </p>
                       <ul className="space-y-1 text-xs text-neutral-700">
                         {report.channelDna.winningTitlePatterns.map((t, i) => (
                           <li key={i}>• {t}</li>
@@ -1084,7 +1145,9 @@ export function CreatorIntelligenceClient({
                       </ul>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400 mb-2">Winning Formats</p>
+                      <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 mb-2">
+                        Winning Formats
+                      </p>
                       <ul className="space-y-1 text-xs text-neutral-700">
                         {report.channelDna.winningFormats.map((t, i) => (
                           <li key={i}>• {t}</li>
@@ -1095,42 +1158,57 @@ export function CreatorIntelligenceClient({
                 </div>
 
                 {/* Live Pixel Computer Vision Thumbnail Telemetry */}
-                <div className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-3">
+                <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 space-y-3 shadow-2xs">
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="text-sm font-black text-neutral-950">
-                      Thumbnail Pixel Computer Vision Telemetry
+                      Thumbnail Visual Balance (Live Scan)
                     </h4>
-                    {cvLoading && <Loader2 className="w-4 h-4 animate-spin text-blue-600" />}
+                    {cvLoading && <Loader2 className="w-4 h-4 animate-spin text-sky-600" />}
                   </div>
                   {cvSummary ? (
                     <div className="space-y-3">
-                      <p className="text-xs text-neutral-700 leading-relaxed">{cvSummary.topVisualNote}</p>
+                      <p className="text-xs text-neutral-700 leading-relaxed">
+                        {cvSummary.topVisualNote}
+                      </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                        <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200">
+                        <div className="p-3 rounded-xl bg-[#FAF9F6] border border-neutral-200">
                           <p className="text-[10px] font-mono text-neutral-500">Contrast</p>
-                          <p className="text-sm font-black text-neutral-950">{cvSummary.avgContrastRatio}:1</p>
+                          <p className="text-sm font-black text-neutral-950">
+                            {cvSummary.avgContrastRatio}:1
+                          </p>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200">
+                        <div className="p-3 rounded-xl bg-[#FAF9F6] border border-neutral-200">
                           <p className="text-[10px] font-mono text-neutral-500">Brightness</p>
-                          <p className="text-sm font-black text-neutral-950">{cvSummary.avgBrightness}%</p>
+                          <p className="text-sm font-black text-neutral-950">
+                            {cvSummary.avgBrightness}%
+                          </p>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200">
-                          <p className="text-[10px] font-mono text-neutral-500">Bottom-Right Edges</p>
-                          <p className="text-sm font-black text-neutral-950">{cvSummary.avgBottomRightClutter}%</p>
+                        <div className="p-3 rounded-xl bg-[#FAF9F6] border border-neutral-200">
+                          <p className="text-[10px] font-mono text-neutral-500">Corner Clutter</p>
+                          <p className="text-sm font-black text-neutral-950">
+                            {cvSummary.avgBottomRightClutter}%
+                          </p>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200">
+                        <div className="p-3 rounded-xl bg-[#FAF9F6] border border-neutral-200">
                           <p className="text-[10px] font-mono text-neutral-500">Consistency</p>
-                          <p className="text-sm font-black text-neutral-950">{cvSummary.consistencyScore}/100</p>
+                          <p className="text-sm font-black text-neutral-950">
+                            {cvSummary.consistencyScore}/100
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-mono uppercase text-neutral-500">Dominant Palette:</span>
+                        <span className="text-[10px] font-mono uppercase text-neutral-500">
+                          Dominant Palette:
+                        </span>
                         {cvSummary.dominantPalette.map((hex) => (
                           <span
                             key={hex}
-                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-neutral-200 text-[10px] font-mono"
+                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-neutral-200 bg-white text-[10px] font-mono"
                           >
-                            <span className="w-3 h-3 rounded-xs border border-black/10" style={{ backgroundColor: hex }} />
+                            <span
+                              className="w-3 h-3 rounded-xs border border-black/10"
+                              style={{ backgroundColor: hex }}
+                            />
                             {hex}
                           </span>
                         ))}
@@ -1144,17 +1222,24 @@ export function CreatorIntelligenceClient({
             </div>
           )}
 
-          {/* TAB 3: PERFORMANCE */}
+          {/* ── TAB 3: PERFORMANCE ── */}
           {activeTab === "performance" && (
             <div className="space-y-6">
-              <div className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-4">
+              <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 space-y-4 shadow-2xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-lg font-black text-neutral-950">Upload Views vs Median Baseline</h3>
+                    <h3 className="text-lg font-black text-neutral-950">
+                      Upload Views vs. Median Baseline
+                    </h3>
                     <p className="text-xs text-neutral-500">
-                      Momentum: <strong className="capitalize">{report.performance.trendDirection}</strong>
+                      Momentum:{" "}
+                      <strong className="capitalize">
+                        {report.performance.trendDirection.replace("_", " ")}
+                      </strong>
                       {report.performance.momentumPct !== null
-                        ? ` (${report.performance.momentumPct > 0 ? "+" : ""}${report.performance.momentumPct}% vs older uploads)`
+                        ? ` (${report.performance.momentumPct > 0 ? "+" : ""}${
+                            report.performance.momentumPct
+                          }% vs older uploads)`
                         : ""}
                     </p>
                   </div>
@@ -1164,8 +1249,10 @@ export function CreatorIntelligenceClient({
                         key={f}
                         type="button"
                         onClick={() => setFormatFilter(f)}
-                        className={`px-3 py-1 rounded-lg cursor-pointer ${
-                          formatFilter === f ? "bg-white text-neutral-950 shadow-2xs" : "text-neutral-500"
+                        className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
+                          formatFilter === f
+                            ? "bg-white text-neutral-950 shadow-2xs"
+                            : "text-neutral-500 hover:text-neutral-900"
                         }`}
                       >
                         {f === "all" ? "All" : f === "long" ? "Long-Form" : "Shorts"}
@@ -1180,58 +1267,71 @@ export function CreatorIntelligenceClient({
               <section className="space-y-3">
                 <h3 className="text-lg font-black text-neutral-950 flex items-center gap-2">
                   <TrendingUp className="w-5 h-5 text-emerald-600" />
-                  <span>Breakout Videos (vs Channel Median)</span>
+                  <span>Breakout Videos</span>
                 </h3>
                 <p className="text-xs text-neutral-500">
-                  Possible reasons reflect observed correlations in title, format, and topic — not proven causation.
+                  Observed correlations across title structure, topic, and format relative to this channel&apos;s baseline.
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {report.performance.breakoutVideos.map((v) => (
-                    <div key={v.videoId} className="rounded-2xl border border-emerald-200 bg-white overflow-hidden flex flex-col">
-                      <div className="relative aspect-video bg-slate-900">
-                        <img
-                          src={v.thumbnailUrl}
-                          alt={v.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-mono font-black">
-                          {v.performanceMultiple}× MEDIAN
-                        </span>
-                        <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono">
-                          {v.durationFormatted}
-                        </span>
-                      </div>
-                      <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
-                        <div className="space-y-1.5">
-                          <h4 className="text-sm font-bold text-neutral-950 line-clamp-2">{v.title}</h4>
-                          <p className="text-[11px] font-mono text-neutral-500">
-                            {formatCompact(v.views)} views · {v.format === "short" ? "Short" : "Long-form"} · {v.titleStructure}
-                          </p>
-                          <p className="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-2">
-                            This video performed <strong>{v.performanceMultiple}×</strong> better than the channel&apos;s typical upload.
-                          </p>
-                          {v.reasons && v.reasons.length > 0 && (
-                            <ul className="space-y-1 text-[11px] text-neutral-600">
-                              {v.reasons.map((r, i) => (
-                                <li key={i}>• {r}</li>
-                              ))}
-                            </ul>
-                          )}
+                {report.performance.breakoutVideos.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-neutral-200 bg-white p-8 text-center text-xs text-neutral-500">
+                    No uploads crossed the 2× breakout threshold in the analyzed sample yet.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {report.performance.breakoutVideos.map((v) => (
+                      <div
+                        key={v.videoId}
+                        className="rounded-2xl border border-emerald-200/90 bg-white overflow-hidden flex flex-col shadow-2xs hover:shadow-md transition-shadow"
+                      >
+                        <div className="relative aspect-video bg-slate-900">
+                          <img
+                            src={v.thumbnailUrl}
+                            alt={v.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                          <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-mono font-black shadow-sm">
+                            {v.performanceMultiple}× MEDIAN
+                          </span>
+                          <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono">
+                            {v.durationFormatted}
+                          </span>
                         </div>
-                        <a
-                          href={`https://www.youtube.com/watch?v=${v.videoId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1 pt-2"
-                        >
-                          <span>Watch on YouTube</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
+                        <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
+                          <div className="space-y-1.5">
+                            <h4 className="text-sm font-bold text-neutral-950 line-clamp-2">
+                              {v.title}
+                            </h4>
+                            <p className="text-[11px] font-mono text-neutral-500">
+                              {formatCompact(v.views)} views ·{" "}
+                              {v.format === "short" ? "Short" : "Long-form"} · {v.titleStructure}
+                            </p>
+                            <p className="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-2">
+                              Performed <strong>{v.performanceMultiple}×</strong> above typical
+                              upload.
+                            </p>
+                            {v.reasons && v.reasons.length > 0 && (
+                              <ul className="space-y-1 text-[11px] text-neutral-600">
+                                {v.reasons.map((r, i) => (
+                                  <li key={i}>• {r}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                          <a
+                            href={`https://www.youtube.com/watch?v=${v.videoId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-bold text-sky-700 hover:underline inline-flex items-center gap-1 pt-2"
+                          >
+                            <span>Watch on YouTube</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </section>
 
               {/* Underperforming Videos */}
@@ -1243,7 +1343,10 @@ export function CreatorIntelligenceClient({
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     {report.performance.underperformingVideos.map((v) => (
-                      <div key={v.videoId} className="rounded-xl border border-amber-200 bg-white p-3.5 flex gap-3">
+                      <div
+                        key={v.videoId}
+                        className="rounded-2xl border border-amber-200/80 bg-white p-3.5 flex gap-3 shadow-2xs"
+                      >
                         <img
                           src={v.thumbnailUrl}
                           alt={v.title}
@@ -1254,9 +1357,13 @@ export function CreatorIntelligenceClient({
                           <span className="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[10px] font-bold">
                             {v.performanceMultiple}× median · {formatCompact(v.views)} views
                           </span>
-                          <p className="text-xs font-bold text-neutral-950 line-clamp-2">{v.title}</p>
+                          <p className="text-xs font-bold text-neutral-950 line-clamp-2">
+                            {v.title}
+                          </p>
                           {v.reasons?.[0] && (
-                            <p className="text-[11px] text-neutral-600 leading-snug">{v.reasons[0]}</p>
+                            <p className="text-[11px] text-neutral-600 leading-snug">
+                              {v.reasons[0]}
+                            </p>
                           )}
                         </div>
                       </div>
@@ -1267,11 +1374,10 @@ export function CreatorIntelligenceClient({
             </div>
           )}
 
-          {/* TAB 4: COMPETITOR INTELLIGENCE */}
+          {/* ── TAB 4: COMPETITORS ── */}
           {activeTab === "competitors" && (
             <div className="space-y-6">
-              {/* Peer Cards */}
-              <div className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-4">
+              <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 space-y-5 shadow-2xs">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-black text-neutral-950">Comparable Peer Set</h3>
@@ -1279,20 +1385,25 @@ export function CreatorIntelligenceClient({
                       {report.competitors.selectionCriteria}
                     </p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-mono font-bold">
-                    Rank #{report.competitors.targetPositionRank} of {report.competitors.totalCompared} (Views/Sub)
+                  <span className="px-3.5 py-1.5 rounded-full bg-neutral-950 text-white text-xs font-mono font-bold">
+                    Rank #{report.competitors.targetPositionRank} of{" "}
+                    {report.competitors.totalCompared} (Views/Sub)
                   </span>
                 </div>
 
                 {report.competitors.list.length === 0 ? (
                   <p className="text-xs text-neutral-500 p-4 rounded-xl bg-neutral-50 border border-neutral-200">
-                    No closely sized public competitors were returned for this channel&apos;s current niche search.
+                    No closely sized public competitors were returned for this channel&apos;s
+                    current niche search.
                   </p>
                 ) : (
                   <>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
                       {report.competitors.list.map((c) => (
-                        <div key={c.channelId} className="rounded-xl border border-neutral-200 bg-[#FAF9F6] p-4 space-y-2.5">
+                        <div
+                          key={c.channelId}
+                          className="rounded-2xl border border-neutral-200 bg-[#FAF9F6] p-4 space-y-2.5"
+                        >
                           <div className="flex items-center gap-2.5">
                             {c.avatarUrl ? (
                               <img
@@ -1302,27 +1413,33 @@ export function CreatorIntelligenceClient({
                                 className="w-10 h-10 rounded-full object-cover border border-neutral-200"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded-full bg-slate-800 text-white flex items-center justify-center text-sm font-bold">
+                              <div className="w-10 h-10 rounded-full bg-neutral-800 text-white flex items-center justify-center text-sm font-bold">
                                 {c.title.charAt(0)}
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-neutral-950 truncate">{c.title}</p>
-                              <p className="text-[10px] text-neutral-500 truncate">{formatCompact(c.subscriberCount)} subs</p>
+                              <p className="text-xs font-bold text-neutral-950 truncate">
+                                {c.title}
+                              </p>
+                              <p className="text-[10px] text-neutral-500 truncate">
+                                {formatCompact(c.subscriberCount)} subs
+                              </p>
                             </div>
                           </div>
-                          <p className="text-[10px] text-neutral-500 leading-snug">{c.relevanceReason}</p>
+                          <p className="text-[10px] text-neutral-500 leading-snug">
+                            {c.relevanceReason}
+                          </p>
                           <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
-                            <span className="px-2 py-1 rounded bg-white border border-neutral-200">
+                            <span className="px-2 py-1 rounded-lg bg-white border border-neutral-200">
                               Med: <strong>{formatCompact(c.medianViews)}</strong>
                             </span>
-                            <span className="px-2 py-1 rounded bg-white border border-neutral-200">
+                            <span className="px-2 py-1 rounded-lg bg-white border border-neutral-200">
                               V/S: <strong>{(c.medianViewsPerSub * 100).toFixed(1)}%</strong>
                             </span>
-                            <span className="px-2 py-1 rounded bg-white border border-neutral-200">
+                            <span className="px-2 py-1 rounded-lg bg-white border border-neutral-200">
                               {c.uploadsPerMonth}/mo
                             </span>
-                            <span className="px-2 py-1 rounded bg-white border border-neutral-200">
+                            <span className="px-2 py-1 rounded-lg bg-white border border-neutral-200">
                               {c.breakoutRate}% ≥2×
                             </span>
                           </div>
@@ -1331,7 +1448,7 @@ export function CreatorIntelligenceClient({
                               href={`https://www.youtube.com/watch?v=${c.topVideo.videoId}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block text-[10px] text-blue-600 hover:underline line-clamp-1"
+                              className="block text-[10px] text-sky-700 hover:underline line-clamp-1"
                             >
                               Top: {c.topVideo.title} ({formatCompact(c.topVideo.views)})
                             </a>
@@ -1340,8 +1457,7 @@ export function CreatorIntelligenceClient({
                       ))}
                     </div>
 
-                    {/* Normalized Comparison Table */}
-                    <div className="overflow-x-auto border border-neutral-200 rounded-xl">
+                    <div className="overflow-x-auto border border-neutral-200 rounded-2xl">
                       <table className="w-full text-xs text-left">
                         <thead className="bg-neutral-50 text-neutral-500 font-mono uppercase text-[10px]">
                           <tr>
@@ -1360,7 +1476,9 @@ export function CreatorIntelligenceClient({
                             <td className="p-3 font-sans">{report.identity.title} (Target)</td>
                             <td className="p-3">{formatCompact(report.identity.subscriberCount)}</td>
                             <td className="p-3">{formatCompact(report.identity.medianViews)}</td>
-                            <td className="p-3">{(report.competitors.targetNormalizedViewsPerSub * 100).toFixed(1)}%</td>
+                            <td className="p-3">
+                              {(report.competitors.targetNormalizedViewsPerSub * 100).toFixed(1)}%
+                            </td>
                             <td className="p-3">{report.identity.uploadsPerMonth}</td>
                             <td className="p-3">{report.performance.breakoutFrequencyPct}%</td>
                             <td className="p-3">{report.performance.avgTitleLength}c</td>
@@ -1368,10 +1486,14 @@ export function CreatorIntelligenceClient({
                           </tr>
                           {report.competitors.list.map((c) => (
                             <tr key={c.channelId} className="text-neutral-700">
-                              <td className="p-3 font-sans font-semibold text-neutral-900">{c.title}</td>
+                              <td className="p-3 font-sans font-semibold text-neutral-900">
+                                {c.title}
+                              </td>
                               <td className="p-3">{formatCompact(c.subscriberCount)}</td>
                               <td className="p-3">{formatCompact(c.medianViews)}</td>
-                              <td className="p-3">{(c.medianViewsPerSub * 100).toFixed(1)}%</td>
+                              <td className="p-3">
+                                {(c.medianViewsPerSub * 100).toFixed(1)}%
+                              </td>
                               <td className="p-3">{c.uploadsPerMonth}</td>
                               <td className="p-3">{c.breakoutRate}%</td>
                               <td className="p-3">{c.avgTitleLength}c</td>
@@ -1385,11 +1507,10 @@ export function CreatorIntelligenceClient({
                 )}
               </div>
 
-              {/* Dedicated Section: Why Your Competitors Are Outperforming You */}
-              <section className="rounded-2xl border border-rose-200 bg-white p-6 space-y-4">
+              <section className="rounded-3xl border border-rose-200/80 bg-white p-6 space-y-4 shadow-2xs">
                 <div>
                   <h3 className="text-xl font-black text-neutral-950">
-                    Why Your Competitors Are Outperforming You
+                    Where Comparable Channels Pull Ahead
                   </h3>
                   <p className="text-xs text-neutral-500 mt-0.5">
                     Specific advantages backed by normalized topic-cluster and upload evidence.
@@ -1397,13 +1518,16 @@ export function CreatorIntelligenceClient({
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {report.competitors.whyOutperforming.map((item, i) => (
-                    <div key={i} className="rounded-xl border border-rose-200/80 bg-rose-50/35 p-4 space-y-1.5">
+                    <div
+                      key={i}
+                      className="rounded-2xl border border-rose-200/70 bg-rose-50/35 p-4 space-y-1.5"
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-mono font-bold uppercase text-rose-700">
                           {item.competitorName}
                         </span>
                         {item.metricComparison && (
-                          <span className="px-2 py-0.5 rounded bg-white border border-rose-200 text-[10px] font-mono font-bold text-rose-900">
+                          <span className="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-[10px] font-mono font-bold text-rose-900">
                             {item.metricComparison}
                           </span>
                         )}
@@ -1415,17 +1539,19 @@ export function CreatorIntelligenceClient({
                 </div>
               </section>
 
-              {/* Winning Strategies & How To Beat Them */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-3">
-                  <h3 className="text-sm font-black uppercase tracking-wider text-neutral-950">
-                    Competitor Winning Strategies
+                <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 space-y-3 shadow-2xs">
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-950">
+                    Peer Winning Strategies
                   </h3>
                   <ul className="space-y-2 text-xs text-neutral-700 leading-relaxed">
                     {(report.competitors.winningStrategies.length > 0
                       ? report.competitors.winningStrategies
                       : report.competitors.list.map(
-                          (c) => `${c.title} focuses on ${c.topTopics.slice(0, 3).join(", ")} with ${c.topTitlePatterns[0] || "consistent"} titles.`
+                          (c) =>
+                            `${c.title} focuses on ${c.topTopics.slice(0, 3).join(", ")} with ${
+                              c.topTitlePatterns[0] || "consistent"
+                            } titles.`
                         )
                     ).map((s, i) => (
                       <li key={i} className="flex gap-2">
@@ -1436,14 +1562,16 @@ export function CreatorIntelligenceClient({
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6 space-y-3">
-                  <h3 className="text-sm font-black uppercase tracking-wider text-emerald-900">
-                    How To Beat Your Competitors
+                <div className="rounded-3xl border border-emerald-200/90 bg-emerald-50/40 p-6 space-y-3 shadow-2xs">
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-emerald-900">
+                    How To Stand Out
                   </h3>
                   <ul className="space-y-2 text-xs text-neutral-800 leading-relaxed">
                     {(report.competitors.howToBeatThem.length > 0
                       ? report.competitors.howToBeatThem
-                      : report.opportunities.slice(0, 4).map((o) => `Publish "${o.title}" (${o.recommendedFormat}).`)
+                      : report.opportunities
+                          .slice(0, 4)
+                          .map((o) => `Publish "${o.title}" (${o.recommendedFormat}).`)
                     ).map((s, i) => (
                       <li key={i} className="flex gap-2">
                         <span className="text-emerald-700 font-bold">{i + 1}.</span>
@@ -1456,21 +1584,24 @@ export function CreatorIntelligenceClient({
             </div>
           )}
 
-          {/* TAB 5: GROWTH OPPORTUNITIES */}
+          {/* ── TAB 5: GROWTH OPPORTUNITIES ── */}
           {activeTab === "opportunities" && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-lg font-black text-neutral-950">5 Untapped Content Opportunities</h3>
-                  <p className="text-xs text-neutral-500">
-                    Opportunity scores are relative estimates derived from peer gaps &amp; breakout signals — not guaranteed view predictions.
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-lg font-black text-neutral-950">
+                  Untapped Content Opportunities
+                </h3>
+                <p className="text-xs text-neutral-500">
+                  Relative opportunity scores derived from peer gaps and breakout signals — not guaranteed view predictions.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {report.opportunities.map((o, i) => (
-                  <div key={i} className="rounded-2xl border border-neutral-200 bg-white p-5 space-y-3 flex flex-col justify-between">
+                  <div
+                    key={i}
+                    className="rounded-3xl border border-neutral-200/90 bg-white p-5 sm:p-6 space-y-3 flex flex-col justify-between shadow-2xs hover:shadow-md transition-shadow"
+                  >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-700 text-[10px] font-mono font-bold uppercase">
@@ -1484,14 +1615,16 @@ export function CreatorIntelligenceClient({
                       <p className="text-[11px] font-mono text-neutral-500">
                         {o.title.length} chars · Mobile-safe ({o.title.length <= 52 ? "Pass" : "Trim"})
                       </p>
-                      <div className="p-3 rounded-xl bg-slate-900 text-white space-y-1">
+                      <div className="p-3.5 rounded-2xl bg-[#090B10] text-white space-y-1">
                         <span className="text-[10px] font-mono uppercase text-amber-300 font-bold">
                           Thumbnail Text: {o.thumbText}
                         </span>
-                        <p className="text-xs text-slate-200 leading-relaxed">{o.thumbnailConcept}</p>
+                        <p className="text-xs text-slate-200 leading-relaxed">
+                          {o.thumbnailConcept}
+                        </p>
                       </div>
                       {o.openingHook && (
-                        <div className="p-3 rounded-xl bg-[#FAF9F6] border border-neutral-200 space-y-1">
+                        <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-neutral-200 space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-[10px] font-mono font-bold uppercase text-neutral-500">
                               Opening Spoken Hook
@@ -1503,7 +1636,7 @@ export function CreatorIntelligenceClient({
                                 setCopiedHookId(`opp_${i}`)
                                 window.setTimeout(() => setCopiedHookId(null), 1500)
                               }}
-                              className="text-[10px] font-semibold text-blue-600 cursor-pointer"
+                              className="text-[10px] font-semibold text-sky-700 cursor-pointer hover:underline"
                             >
                               {copiedHookId === `opp_${i}` ? "Copied" : "Copy"}
                             </button>
@@ -1520,7 +1653,7 @@ export function CreatorIntelligenceClient({
                         <strong>Evidence:</strong> {o.evidence}
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-neutral-100">
+                    <div className="pt-3 border-t border-neutral-100">
                       <Link
                         href={`/dashboard/analyze?title=${encodeURIComponent(o.title)}`}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:underline"
@@ -1535,32 +1668,37 @@ export function CreatorIntelligenceClient({
             </div>
           )}
 
-          {/* TAB 6: ACTION PLAN */}
+          {/* ── TAB 6: 30-DAY ACTION PLAN ── */}
           {activeTab === "action" && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-neutral-200 bg-white p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-3xl border border-neutral-200/90 bg-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
                 <div>
                   <h3 className="text-lg font-black text-neutral-950">30-Day Creator Action Plan</h3>
                   <p className="text-xs text-neutral-500 mt-0.5">{report.actionPlan.disclaimer}</p>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
+                <span className="px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
                   Cadence: {report.actionPlan.recommendedCadence}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {report.actionPlan.weeks.map((w) => (
-                  <div key={w.week} className="rounded-2xl border border-neutral-200 bg-white p-5 space-y-3">
+                  <div
+                    key={w.week}
+                    className="rounded-3xl border border-neutral-200/90 bg-white p-5 sm:p-6 space-y-3 shadow-2xs"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2.5 py-0.5 rounded-full bg-neutral-950 text-white text-[10px] font-mono font-bold uppercase">
                         Week {w.week}
                       </span>
                     </div>
                     <h4 className="text-base font-black text-neutral-950">{w.theme}</h4>
-                    <p className="text-xs text-neutral-600">{w.goal}</p>
+                    <p className="text-xs text-neutral-600 leading-relaxed">{w.goal}</p>
                     <div className="space-y-1.5">
-                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">Tasks</p>
-                      <ul className="space-y-1 text-xs text-neutral-800">
+                      <p className="text-[10px] font-mono font-bold uppercase text-neutral-400">
+                        Action Steps
+                      </p>
+                      <ul className="space-y-1.5 text-xs text-neutral-800">
                         {w.tasks.map((t, i) => (
                           <li key={i} className="flex gap-2">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
@@ -1570,13 +1708,16 @@ export function CreatorIntelligenceClient({
                       </ul>
                     </div>
                     {w.experiments.length > 0 && (
-                      <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-950">
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-950">
                         <strong>Experiment:</strong> {w.experiments[0]}
                       </div>
                     )}
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {w.kpis.map((k, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 text-[10px] font-mono">
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 text-[10px] font-mono"
+                        >
                           KPI: {k}
                         </span>
                       ))}
@@ -1587,52 +1728,35 @@ export function CreatorIntelligenceClient({
             </div>
           )}
 
-          {/* PRIVATE DATA TRANSPARENCY NOTE */}
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 text-[11px] text-neutral-500">
-            <strong>Data transparency:</strong> {report.privateMetricsNote}
+          {/* DATA TRANSPARENCY NOTE */}
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-4 text-[11px] text-neutral-500">
+            <strong className="text-neutral-700">Data transparency:</strong>{" "}
+            {report.privateMetricsNote}
           </div>
 
-          {/* CONVERSION CTA */}
-          <section className="rounded-3xl bg-neutral-950 text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-400">
-                Go Deeper Inside PreYT
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight">
-                Test your next title &amp; thumbnail before you hit publish.
-              </h3>
-              <p className="text-sm text-slate-300">
-                Pair this report with PreYT&apos;s pre-upload Packaging Audit, mobile feed simulator, YouTube Studio CSV CTR diagnostics, and Chrome Extension.
-              </p>
-            </div>
-            <Link
-              href="/signup"
-              className="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 shrink-0 transition-colors"
-            >
-              <span>Create Free PreYT Account</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </section>
-
-          {/* Subtle Sticky Conversion Bar (only on standalone /report/@handle outreach view) */}
-          {outreachMode && (
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-3xl rounded-2xl bg-neutral-950/95 backdrop-blur-md border border-white/15 shadow-2xl px-4 py-3 flex items-center justify-between gap-3 text-white">
-              <div className="min-w-0">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-red-400 font-bold truncate">
-                  {report.identity.handle} · {liveScorecard.overallScore}/100
-                </p>
-                <p className="text-xs font-semibold truncate">
-                  Fix &ldquo;{report.bottlenecks[0]?.title || report.shareCard.headlineWeakness}&rdquo; before your next upload
+          {/* TASTEFUL PRODUCT CTA (hidden on shared report-only links) */}
+          {!outreachMode && (
+            <section className="relative overflow-hidden rounded-[2rem] bg-[#090B10] border border-neutral-800 text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div className="pointer-events-none absolute right-0 top-0 w-72 h-72 rounded-full bg-red-600/15 blur-3xl" />
+              <div className="relative z-10 space-y-2 max-w-xl">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-red-400">
+                  Pre-Upload Packaging Check
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                  Test your next title &amp; thumbnail before hitting publish.
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Pair this channel diagnostic with PreYT&apos;s pre-upload Packaging Audit and mobile YouTube feed preview.
                 </p>
               </div>
               <Link
-                href={`/signup?ref=report_${encodeURIComponent(report.slug)}`}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 shrink-0"
+                href="/signup"
+                className="relative z-10 px-6 py-3.5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 shrink-0 transition-colors shadow-lg"
               >
-                <span>Fix in PreYT Free</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Try PreYT Free</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
-            </div>
+            </section>
           )}
         </div>
       )}

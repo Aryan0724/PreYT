@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
-import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { CreatorIntelligenceClient } from "@/components/creator-intelligence/CreatorIntelligenceClient"
 import { getPublicCreatorReport } from "@/lib/server/creator-intelligence-store"
+import { PreytBrand } from "@/components/ui/preyt-brand"
 
 export const dynamic = "force-dynamic"
 
@@ -68,11 +69,34 @@ export default async function CreatorIntelligenceReportPage({
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-neutral-900">
-      <Navbar variant="light" />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <CreatorIntelligenceClient initialReport={report} initialHandle={fallbackHandle} />
+      {/* Minimal Personal Report Header (viewers only see this report) */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2" aria-label="PreYT Home">
+            <PreytBrand variant="light" size="sm" />
+            <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-[10px] font-mono font-bold text-neutral-600 uppercase">
+              Personal Report
+            </span>
+          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-neutral-950 hover:bg-red-600 text-white text-xs font-bold transition-colors"
+            >
+              <span>Try PreYT Free</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 pb-16">
+        <CreatorIntelligenceClient
+          initialReport={report}
+          initialHandle={fallbackHandle}
+          outreachMode
+        />
       </main>
-      <Footer />
     </div>
   )
 }

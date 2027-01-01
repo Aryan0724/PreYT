@@ -68,22 +68,16 @@ export default async function PublicCreatorReportPage({
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-neutral-900">
-      {/* Minimal Distraction-Free Topbar for X / Social Outreach */}
+      {/* Minimal Personal Report Header (only this creator's report) */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2" aria-label="PreYT Home">
             <PreytBrand variant="light" size="sm" />
             <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-neutral-100 border border-neutral-200 text-[10px] font-mono font-bold text-neutral-600 uppercase">
-              Creator Report
+              Personal Report
             </span>
           </Link>
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/creator-intelligence"
-              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg border border-neutral-200 hover:border-neutral-400 text-xs font-semibold text-neutral-700 transition-colors"
-            >
-              Analyze another channel
-            </Link>
             <Link
               href="/signup"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-neutral-950 hover:bg-red-600 text-white text-xs font-bold transition-colors"
@@ -95,7 +89,7 @@ export default async function PublicCreatorReportPage({
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-28">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 pb-16">
         <CreatorIntelligenceClient
           initialReport={report}
           initialHandle={report ? undefined : displayHandle}
