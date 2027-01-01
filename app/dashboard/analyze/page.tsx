@@ -26,20 +26,8 @@ import { AnalysisResult, AnalysisStatus } from "@/lib/types/analysis"
 import { getSamplePackage, SAMPLE_PACKAGES } from "@/lib/sample-analyses"
 import { PackageInput } from "@/components/dashboard/package-input"
 import { AnalysisLoading } from "@/components/dashboard/analysis-loading"
-import { VerdictHeader } from "@/components/dashboard/verdict-header"
-import { PrimaryBottleneck } from "@/components/dashboard/primary-bottleneck"
-import { ActionAngles } from "@/components/dashboard/action-angles"
-import { SeverityChecklist } from "@/components/dashboard/severity-checklist"
-import { TopicIntelligenceView } from "@/components/dashboard/topic-intelligence-view"
-import { ExpandableEvidence } from "@/components/dashboard/expandable-evidence"
 import { FeedSimulator } from "@/components/dashboard/feed-simulator"
-import { HookStudio } from "@/components/dashboard/hook-studio"
-import { OutcomeTracker } from "@/components/dashboard/outcome-tracker"
-import { OriginalityCard } from "@/components/dashboard/originality-card"
-import { TranscriptPromiseCard } from "@/components/dashboard/transcript-promise-card"
-import { CompetitorBenchmarkCard } from "@/components/dashboard/competitor-benchmark-card"
-import { DescriptionSeoCard } from "@/components/dashboard/description-seo-card"
-import { CreatorFeedbackPrompt } from "@/components/dashboard/creator-feedback-prompt"
+import { ReportV2 } from "@/components/dashboard/report-v2"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
@@ -426,146 +414,15 @@ function AnalyzeContent() {
           )}
 
           {status === "SUCCESS" && analysisResult && (
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
-              {/* Top Reset Action */}
-              <div className="flex items-center justify-between">
-                <Button
-                  variant="outline"
-                  onClick={handleReset}
-                  className="rounded-xl text-xs font-semibold"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Audit Another Video
-                </Button>
-
-                <div className="flex items-center gap-2">
-                  {analysisResult.data.archetype && (
-                    <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-red-600/10 text-red-600 border border-red-600/20">
-                      {analysisResult.data.archetype.name}
-                    </span>
-                  )}
-                  <span className="text-xs text-muted-foreground font-mono">
-                    ID: {analysisResult.metadata.analysis_id.slice(0, 8)}
-                  </span>
-                </div>
-              </div>
-
-              {/* 1. Score & Executive Verdict Header */}
-              <VerdictHeader
-                score={analysisResult.data.score}
-                tier={analysisResult.data.tier}
-                masterReport={analysisResult.data.master_report}
-                aiStatus={analysisResult.data.ai?.status}
-              />
-
-              {/* 2. Interactive YouTube Mobile & Desktop Feed Simulator */}
-              {thumbnailPreviewUrl && (
-                <FeedSimulator
-                  thumbnailUrl={thumbnailPreviewUrl}
-                  title={analyzedTitle || analysisResult.metadata.title || "Video Packaging"}
-                  channelName={analysisResult.data.channel_dna?.channel_title || "Your Channel"}
-                  niche={analyzedCategory}
-                  region={analyzedRegion}
-                  clashRisk={analysisResult.data.weaknesses?.some(w => w.toLowerCase().includes("danger zone") || w.toLowerCase().includes("timestamp"))}
-                  warnings={analysisResult.data.weaknesses}
-                />
-              )}
-
-              {/* 3. 1-Click Alternative High-Converting Title Hooks & Thumbnail Fix Playbook */}
-              <HookStudio
-                currentTitle={analyzedTitle || analysisResult.metadata.title || ""}
-                archetypeName={analysisResult.data.archetype?.name || "General Hybrid"}
-                suggestedAngles={analysisResult.data.master_report?.recommended_angles}
-                titleSuggestions={analysisResult.data.master_report?.title_suggestions}
-                thumbnailFixes={analysisResult.data.master_report?.thumbnail_fixes}
-              />
-
-              {/* 3.5 Thumbnail-to-Transcript Promise Audit (USP) */}
-              {analysisResult.data.transcript_promise_audit && (
-                <div id="transcript-audit-section">
-                  <TranscriptPromiseCard
-                    audit={analysisResult.data.transcript_promise_audit}
-                  />
-                </div>
-              )}
-
-              {/* 4. Competing YouTube Videos on This Topic */}
-              {analysisResult.data.master_report?.competitor_map && (
-                <CompetitorBenchmarkCard
-                  competitorMap={analysisResult.data.master_report.competitor_map}
-                  draftTitle={analyzedTitle || analysisResult.metadata.title || ""}
-                />
-              )}
-
-              {/* 4.5 YouTube Description SEO & Search Ranking */}
-              {analysisResult.data.master_report?.description_seo && (
-                <DescriptionSeoCard
-                  seo={analysisResult.data.master_report.description_seo}
-                />
-              )}
-
-              {/* 5. Thumbnail Originality & Formula Saturation Check */}
-              {analysisResult.data.originality && (
-                <OriginalityCard
-                  originality={analysisResult.data.originality}
-                />
-              )}
-
-              {/* 5. #1 Primary Bottleneck */}
-              <div id="primary-bottleneck-section">
-                <PrimaryBottleneck
-                masterReport={analysisResult.data.master_report}
-                />
-              </div>
-
-              {/* 6. Actionable Content Angles */}
-              {analysisResult.data.master_report?.recommended_angles && (
-                <ActionAngles
-                  angles={analysisResult.data.master_report.recommended_angles}
-                />
-              )}
-
-              {/* 7. Topic Intelligence Sparkline */}
-              {analysisResult.data.topic_intelligence && (
-                <div id="topic-intelligence-section">
-                <TopicIntelligenceView
-                  topicData={analysisResult.data.topic_intelligence}
-                />
-              </div>
-              )}
-
-              {/* 8. Prioritized Optimization Checklist */}
-              <SeverityChecklist
-                improvements={analysisResult.data.improvements}
-                optimizationPlan={analysisResult.data.master_report?.optimization_plan}
-              />
-
-              {/* 9. Easy Creator Viewpoint Check */}
-              <CreatorFeedbackPrompt
-                placement="analysis_verdict"
-                contextLabel={`Score ${analysisResult.data.score} (${analysisResult.data.tier}) · ${analyzedTitle || "Audit"}`}
-                compact
-              />
-
-              {/* 10. Closed-Loop Feedback: Track Real YouTube Performance */}
-              <OutcomeTracker
-                analysisId={analysisResult.metadata.analysis_id}
-                predictedScore={analysisResult.data.score}
-                predictedTier={analysisResult.data.tier}
-              />
-
-              {/* 10. Pre-Upload Visual & Phone Screen Check */}
-              <div id="expandable-evidence-section">
-                <ExpandableEvidence
-                  title={analyzedTitle || analysisResult.metadata.title || ""}
-                  factors={analysisResult.data.factors}
-                  strengths={analysisResult.data.strengths}
-                  weaknesses={analysisResult.data.weaknesses}
-                  channelDna={analysisResult.data.channel_dna}
-                  engineVersion={analysisResult.data.engine_version}
-                />
-              </div>
-            </div>
+            <ReportV2
+              result={analysisResult}
+              thumbnailUrl={thumbnailPreviewUrl}
+              initialTitle={analyzedTitle || analysisResult.metadata.title || ""}
+              category={analyzedCategory}
+              region={analyzedRegion}
+              onReset={handleReset}
+              onTitleChange={(nextTitle) => setAnalyzedTitle(nextTitle)}
+            />
           )}
         </div>
       )}

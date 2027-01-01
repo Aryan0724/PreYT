@@ -8,10 +8,6 @@ import {
   Settings2,
   Sparkles,
   Layers,
-  Zap,
-  Cpu,
-  TrendingUp,
-  Clapperboard,
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -214,50 +210,6 @@ export function PackageInput({
             <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 shrink-0">
               Pre-Publish Check
             </span>
-          </div>
-        </div>
-
-        {/* 1-Click Instant Sample Demo Bar */}
-        <div className="p-3.5 mb-8 rounded-2xl bg-[#F8FAFC] border border-[#EAEFF4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-              <Zap className="w-4 h-4" />
-            </span>
-            <div>
-              <span className="text-xs font-bold text-slate-900 block">
-                Want to test with an example first?
-              </span>
-              <span className="text-[11px] text-slate-500">
-                Load a sample thumbnail and title to see the full breakdown right away.
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <button
-              type="button"
-              onClick={() => onLoadSample ? onLoadSample("tech_docker") : window.location.assign("/dashboard/analyze?sample=tech_docker")}
-              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50/50 text-slate-800 border border-slate-200 hover:border-blue-300 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <Cpu className="w-3.5 h-3.5 text-blue-600" />
-              <span>Tech Review</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onLoadSample ? onLoadSample("finance_cloud") : window.location.assign("/dashboard/analyze?sample=finance_cloud")}
-              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50/50 text-slate-800 border border-slate-200 hover:border-blue-300 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Finance</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onLoadSample ? onLoadSample("doc_media") : window.location.assign("/dashboard/analyze?sample=doc_media")}
-              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50/50 text-slate-800 border border-slate-200 hover:border-blue-300 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <Clapperboard className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Documentary</span>
-            </button>
           </div>
         </div>
 

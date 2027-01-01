@@ -23,20 +23,20 @@ export function SeverityChecklist({
 
   const getTierBadge = (tierStr: string = "") => {
     const t = tierStr.toLowerCase()
-    if (t.includes("critical") || t.includes("1") || t.includes("high")) {
+    if (t.includes("critical") || t.includes("blocker") || t.includes("1") || t.includes("high")) {
       return {
-        label: "Critical Priority",
+        label: "Blocker",
         variant: "destructive" as const
       }
     }
-    if (t.includes("important") || t.includes("2") || t.includes("medium")) {
+    if (t.includes("important") || t.includes("upgrade") || t.includes("2") || t.includes("medium")) {
       return {
-        label: "Important Optimization",
+        label: "Upgrade",
         variant: "default" as const
       }
     }
     return {
-      label: "Polish Improvement",
+      label: "Polish",
       variant: "secondary" as const
     }
   }
