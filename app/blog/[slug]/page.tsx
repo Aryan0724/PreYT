@@ -561,9 +561,11 @@ export default async function BlogPostPage({ params }: PageProps) {
             }
           : {}),
         "author": {
-          "@type": "Organization",
+          "@type": post.author.type ?? "Organization",
           "name": post.author.name,
-          "url": "https://preyt.integralgroups.in"
+          ...(post.author.type === "Person" ? { "jobTitle": post.author.role } : {}),
+          "url": post.author.url ?? "https://preyt.integralgroups.in",
+          ...(post.author.sameAs ? { "sameAs": post.author.sameAs } : {})
         },
         "publisher": {
           "@type": "Organization",

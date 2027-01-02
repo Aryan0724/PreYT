@@ -23,6 +23,9 @@ export interface BlogPost {
     name: string
     role: string
     avatar?: string
+    type?: "Person" | "Organization"
+    url?: string
+    sameAs?: string[]
   }
   featuredImage?: {
     url: string
@@ -2313,21 +2316,24 @@ Yes — the ratio needs only public surface data: recent videos, their view coun
   {
     slug: "why-is-my-youtube-video-not-getting-impressions",
     title: "Why Is My YouTube Video Not Getting Impressions?",
-    description: "What YouTube impressions actually measure, why a video stops being tested on new audiences, and the inputs that earn wider distribution.",
+    description: "Why is your YouTube video not getting impressions? See what YouTube's help says about impressions, CTR, reach and topic demand, plus checks to run first.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-03",
-    updatedAt: "2026-12-11",
+    updatedAt: "2027-01-02",
     readTime: "7 min read",
     author: {
-      name: "PreYT Research Team",
-      role: "Packaging Intelligence & Data Science"
+      name: "Aryan Tiwari",
+      role: "Founder, PreYT",
+      type: "Person",
+      url: "https://aryantiwari.integralgroups.in/about",
+      sameAs: ["https://www.linkedin.com/in/aryan-that-rocks"]
     },
     featuredImage: {
       url: "/preyt-logo-light.png",
       alt: "Why Is My YouTube Video Not Getting Impressions"
     },
-    tags: ["Impressions", "Recommendation Systems", "Diagnostics", "Packaging"],
+    tags: ["Impressions","Recommendation Systems","Diagnostics","Packaging"],
     relatedSlugs: [
       "why-is-my-youtube-video-flopping",
       "what-is-a-good-youtube-ctr",
@@ -2339,115 +2345,138 @@ Yes — the ratio needs only public surface data: recent videos, their view coun
     keywords: ["youtube video not getting impressions","no impressions youtube","youtube impressions low"],
     isPublished: true,
     tableOfContents: [
-      { id: "what-are-impressions-on-youtube", title: "What Are Impressions on YouTube?", level: 2 },
-      { id: "why-is-my-youtube-video-not-getting-impressions", title: "Why Is My Video Not Getting Impressions?", level: 2 },
-      { id: "how-impressions-actually-grow", title: "How Impressions Actually Grow", level: 2 },
-      { id: "how-to-earn-more-impressions", title: "How to Earn More Impressions", level: 2 },
-      { id: "impressions-low-but-views-exist", title: "Impressions Look Low but Views Exist", level: 2 },
+      { id: "what-counts-as-an-impression-on-youtube", title: "What Counts as an Impression on YouTube?", level: 2 },
+      { id: "why-is-my-video-not-getting-impressions", title: "Why Is My Video Not Getting Impressions?", level: 2 },
+      { id: "what-youtube-s-help-says-does-not-limit-impressions", title: "What YouTube's Help Says Does Not Limit Impressions", level: 2 },
+      { id: "how-to-check-whether-your-impressions-are-really-low", title: "How to Check Whether Your Impressions Are Really Low", level: 2 },
+      { id: "checks-to-run-before-you-change-the-title-or-thumbnail", title: "Checks to Run Before You Change the Title or Thumbnail", level: 2 },
+      { id: "a-real-example-one-outlier-check", title: "A Real Example: One Outlier Check", level: 2 },
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## What Are Impressions on YouTube?
+**Short answer:** YouTube counts an impression each time your thumbnail is shown, so low impressions mean your video is rarely displayed. YouTube's help points to a small or competitive topic pool, and to click and watch signals that do not justify wider reach.
 
-An impression is counted every time YouTube displays your **thumbnail card** to a viewer in a feed: the home page, the Suggested rail next to another video, search results, or the subscriber feed. Impressions are the top of every non-external funnel: no impression, no click; no click, no view.
+## What Counts as an Impression on YouTube?
+
+YouTube says impressions are counted when your thumbnail is shown for **more than 1 second** and **at least 50% of the thumbnail is visible** on screen ([YouTube Help: Check your YouTube thumbnail impressions and watch time](https://support.google.com/youtube/answer/9314486)).
+
+Impressions are counted on YouTube surfaces including computers, TVs, game consoles, Android, iPhone and iPad, YouTube Search, the Home page (including autoplay), subscriptions/trending/history/Watch Later feeds, "Up Next" recommendations and playlists.
+
+They are **not** counted on external websites and apps (links and embeds), the YouTube mobile website, YouTube Kids, YouTube Music, cards or end screens inside the video player, email or notifications, videos playing in a background tab, or thumbnails that are less than 50% visible or visible for less than 1 second ([YouTube Help](https://support.google.com/youtube/answer/9314486)).
 
 Three measurement facts that stop misreads later:
 
-* **Not every view produces impressions.** Views arriving from outside links — Discord shares, WhatsApp forwards, embeds, newsletters — mostly do not generate impression records. A video promoted externally can show a decent view count beside a tiny impression count, and that combination is healthy, not buggy.
-* **Search impressions age differently.** A video answering a search question keeps earning impressions on search for months or years, while browse impressions taper as the feed moves on. Compare impressions across the same *source* variable when you judge growth.
-* **Impressions are a display stat, not a quality score.** High impressions with low CTR means YouTube keeps testing you and viewers keep passing. Low impressions means the testing itself narrowed. The action you take differs completely between the two.
+* **Views can exceed impressions.** YouTube's FAQ says that if a large amount of traffic comes from outside YouTube, a video may have more views than impressions, because not all views come from thumbnail impressions ([YouTube Help: Impressions & click-through-rate FAQs](https://support.google.com/youtube/answer/7628154)).
+* **CTR is measured against counted impressions.** If you divide total views by impressions you may not get the CTR Studio shows, because some views do not originate from thumbnail impressions ([YouTube Help](https://support.google.com/youtube/answer/7628154)).
+* **CTR varies by surface.** YouTube's help says Search can show fewer impressions but a higher CTR because the viewer has a specific need, while the Home page typically produces a high volume of impressions with a lower CTR because viewers are in discovery mode ([YouTube Help: Decoding CTR & impressions in your Insights](https://support.google.com/youtube/answer/16767369)).
 
 ---
 
 ## Why Is My Video Not Getting Impressions?
 
-When a video's impressions are low and flat rather than missing entirely, it is almost always one of these six causes — and the first two are fixable before you upload, which makes the rest rarer than creators assume:
+YouTube does not publish the size or schedule of its audience tests. Its Help pages describe audience and performance factors that keep impressions low or stop them rising:
 
-1. **The earliest test audiences didn't click.** YouTube starts small: it shows the card first to a slice of subscribers and likely matches. If that first group's click and retention signals look weak compared with your channel's past videos, the system widens less. Impressions are *earned wider*, not granted.
-2. **The packaging underperforms your own median.** Even once impressions exist, weak CTR tells the recommendation layer not to bother expanding the audience. [Our CTR guide](/blog/what-is-a-good-youtube-ctr) covers this; the honest minimum is: compare heart-to-heart with your last several videos. If you are choosing between two drafts, compare them in the [YouTube thumbnail tester](/youtube-thumbnail-tester) before you upload.
-3. **The video matched nobody cleanly.** Packaging works on the edge of a real demand: an idea with a defined audience. A vague video ("AI content," "motivation," "my life") gives the system no audience to match it against. Specific beats broad for impressions — [our flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers the idea layer in depth.
-4. **The channel's own distribution state is cold.** After weeks without uploads, recommendation systems typically start a new video on a smaller test than usual. Channels that publish regularly tend to get initial test batches that grow faster than dormant ones. This is a channel-level pattern, not a per-video punishment. [Our best-time-to-upload guide](/blog/when-is-the-best-time-to-upload-on-youtube) covers the scheduling side of that rhythm.
-5. **The topic is too old or too seasonal.** A video about last year's announcement, or a specific holiday done on the wrong side of it, has no current demand for the feed to spend impressions on. Timing failures at topic level, not packaging.
-6. **Duplicated coverage.** If your new video substantially repeats a video that performed terribly two weeks ago, its baseline opens conservative. Wait, diversify angle, or merge topics before re-testing.
-
-Not on the list, despite widespread belief: **posting time.** Upload hour matters slightly for the *first few hours* of the first audience, and barely at all later. If impressions died in the first three days, upload time was likely not the deciding factor.
+* **A small or competitive topic pool.** YouTube says good CTR and average view duration do not always guarantee impression growth. A hyper-specific or obscure topic can use up its entire small pool of interested viewers, while a popular, highly competitive topic competes for impressions with established channels ([YouTube Help: Decoding CTR & impressions in your Insights](https://support.google.com/youtube/answer/16767369)).
+* **Early CTR from a loyal core audience.** YouTube notes that early high CTR often comes from a video's most loyal core audience and is inflated at that stage; when the platform attempts to push it to a broader audience, CTR may drop and impressions may stop rising. It also notes that videos with fewer impressions and views can show higher CTR or average view duration because they were watched by a narrower, more loyal audience ([Decoding CTR & impressions](https://support.google.com/youtube/answer/16767369), [Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154)).
+* **Other videos compete for the same viewer.** YouTube says its systems rank each video against all the other videos a viewer might watch, so a video that performs well against your own channel can still be outranked by videos from other channels ([Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154)). Its recommendation system considers what viewers watch, what they don't watch, what they search for, likes and dislikes, and "not interested" feedback ([YouTube Help: YouTube performance FAQ & Troubleshooting](https://support.google.com/youtube/answer/141805)).
+* **Packaging that over-promises.** YouTube's help warns that clickbait videos tend to have low average view duration and are less likely to be recommended, and that high CTR combined with low average view duration and lower than expected impressions can be a sign of clickbait. It asks for titles and thumbnails that accurately represent the content and warns against misleading, sensational, shocking or all-caps framing ([Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154), [Performance FAQ](https://support.google.com/youtube/answer/141805)).
+* **The impression was never counted.** Shares, embeds, newsletters, notifications and the YouTube mobile website do not produce counted impressions ([Check your YouTube thumbnail impressions](https://support.google.com/youtube/answer/9314486)). A video doing well off-platform can look flat in the impressions column.
+* **The video is not eligible for those surfaces.** YouTube says not all videos are eligible to be recommended, and that a "Made for Kids" designation affects where a video is recommended. It also says a video that is not suitable for a broad audience under the Community Guidelines can have its impressions limited ([Performance FAQ](https://support.google.com/youtube/answer/141805), [Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154)).
 
 ---
 
-## How Impressions Actually Grow
+## What YouTube's Help Says Does Not Limit Impressions
 
-YouTube does not gift impressions; it stages them:
+YouTube's help pages answer several claims that circulate in creator guides:
 
-**Stage 1 — the warm slice.** Subscribers, recent viewers, likely matches. This is the proving ground; the first impressions are small on purpose, and a small opening is not punishment.
+* **Tags** — "Not important." YouTube says tags are primarily used to help correct common spelling mistakes.
+* **Publishing frequency** — YouTube says growth in views across uploads is not correlated with time between uploads.
+* **Taking a break** — YouTube says it studied thousands of channels that took a break and found no correlation between break length and changes in views, though it may take time to warm up your audience again.
+* **Upload time** — publish time is not known to impact a video's long-term performance; publishing when your audience is most active can be beneficial for early viewership.
+* **One under-performing video** — what matters is how viewers respond to each video when it is recommended; what can lead to a decline in overall channel views is viewers stopping watching most of your videos.
+* **Changing the title or thumbnail** — "Maybe, but it's because our systems are responding to how viewers are interacting with your video differently rather than the act of changing the video title or thumbnail." YouTube adds: don't change what's working.
+* **Monetisation status** — YouTube says its search and recommendation system does not know which videos are monetising.
+* **Unlisted, then public** — flipping a video from unlisted to public does not hurt performance; what matters is how viewers respond after it is published.
 
-**Stage 2 — expansion.** If Stage 1's click-through and watch behavior make sense relative to your own past videos, the system shows the card to more of the same profile, then to adjacencies.
-
-**Stage 3 — steady state.** Browse impressions settle, search impressions accumulate slowly over weeks and months, and the video reaches its natural shelf.
-
-Two implications matter:
-
-* **Impression growth looks like a steep day 1–3, then a plateau** for many videos. A plateau, by itself, is not failure — it is the normal completed run.
-* **The plateau is the diagnosis point.** For a video that made it through Stage 1 but stalled there, the question is whether Stage 1 showed a good sign (that's Step 2 of the [flop diagnosis](/blog/why-is-my-youtube-video-flopping)) or a mismatched first crowd.
-
-And one honest note on "the algorithm": each impression batch is a consequence, not a judgment. Perform against your own median consistently and the batches widen. Fail twice in a row and the next upload opens tighter — not as punishment, just as uncertainty about your audience.
+These points are paraphrased from [YouTube Help: YouTube performance FAQ & Troubleshooting](https://support.google.com/youtube/answer/141805) and [Impressions & click-through-rate FAQs](https://support.google.com/youtube/answer/7628154).
 
 ---
 
-## How to Earn More Impressions
+## How to Check Whether Your Impressions Are Really Low
 
-Inputs, ranked by how deep the evidence runs — note that the top two are packaging-adjacent, not "algorithm hacks":
-
-1. **A clearing, specify your intended viewer before you record.** "PropTech investors under 30" beats "tech." The recommendation system matches audiences; give it a real target to match.
-2. **Beat your channel median on packaging** — hook-forward title (first 48 characters), believable contrast in the thumbnail, promise consistency. The [Thumbnail Analyzer](/youtube-thumbnail-analyzer), [Title Analyzer](/youtube-title-analyzer), and [Thumbnail Tester](/youtube-thumbnail-tester) check the mechanical bits in minutes.
-3. **Deliver early retention.** Start the payoff in the first 30 seconds, skip self-introductions, justify the thumbnail within the video itself. Retention is what the algorithm uses to decide whether expansion costs are worth it.
-4. **Keep a publishing heartbeat.** You do not need a schedule locked to the hour; you need the channel to not go dormant. Weekly-plus beats monthly-plus for distribution momentum.
-5. **Cover the same audience question from multiple angles** (instead of many unrelated topics). Consistent audiences make consistent test batches, which produce faster expansion for each new video.
-6. **Let winners earn their shelf.** Don't delete or re-edit mid-flight unless there's clear evidence: changing a thumbnail or title repeatedly makes your own signals harder to read.
-
-What doesn't earn impressions, honest version: hashtags on long-form, keyword-stuffed descriptions, all-caps thumbnails, upload-minute superstitions, and pre-release "premiere" tactics. These change nothing about which audiences actually want what you made.
+1. **Read the right report in Studio.** In YouTube Studio, impressions appear in the Content tab and in the video-level Reach tab of YouTube Insights. The "Impressions and how they led to watch time" report shows the impressions that led to views and watch time, and what percentage came from YouTube recommending your video ([YouTube Help: Check your YouTube thumbnail impressions and watch time](https://support.google.com/youtube/answer/9314486)).
+2. **Separate external views from impressions.** If views exist while impressions are flat, check traffic sources: views from outside YouTube do not create counted impressions ([YouTube Help](https://support.google.com/youtube/answer/9314486)).
+3. **Give the data time.** YouTube advises looking at CTR only after getting a substantial number of impressions, avoiding checking CTR immediately after uploading, and not reacting to small variations that are not statistically significant ([Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154)).
+4. **Do not test several titles or thumbnails on the same video.** YouTube says it is difficult to make sure each version is seen by the same audience, and differences in CTR may come from traffic sources rather than the title or thumbnail ([Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154)).
+5. **Put the number in context.** YouTube's FAQ notes that half of all channels and videos on YouTube have an impressions CTR that can range between 2% and 10%; new videos or channels less than a week old, or videos with fewer than 100 views, can show an even wider range. A video getting a lot of impressions from the Home page can naturally have a lower CTR than a video whose impressions come mostly from search or its channel page.
 
 ---
 
-## Impressions Look Low but Views Exist
+## Checks to Run Before You Change the Title or Thumbnail
 
-Sometimes the impression graph looks weak while the bycount looks alive. Before panicking, separate the sources (Studio → Analytics → Reach → "Traffic sources"):
+These are pre-upload checks. Changing a title or thumbnail after publishing only helps if viewers respond differently to the new version, so the packaging has to be worth clicking before the upload.
 
-* **Mostly external traffic** (shares, embeds, direct) — the video is doing fine on its own; impressions will not reflect it. The graph is measuring the wrong thing for that video's funnel.
-* **Mostly browse/search impressions that are genuinely thin** — the video is under-distributed and the diagnosis above applies.
-* **Mostly Shorts** — Shorts surfaces have their own distribution logic, so compare only against other Shorts, never to long-form.
-
-A video can also start browse-heavy and switch to search-heavy as the feed interest cools but a search demand persists. Track by source before declaring failure.
+1. **Confirm the video is public and eligible.** Private and unlisted videos are not shown in normal recommendations. Check the Made for Kids setting too, because YouTube says it affects where a video is recommended.
+2. **Check the title at phone width.** The [Title Analyzer](/youtube-title-analyzer) shows where a title is likely to clip. PreYT's title tools mark titles past 50 characters as a phone-width planning target; that 50-character mark is PreYT's planning threshold, not a published YouTube limit (YouTube's title limit is 100 characters).
+3. **Compare two thumbnail drafts before you pick one.** Upload both to the [YouTube thumbnail tester](/youtube-thumbnail-tester) to see them in mobile and desktop feed previews, with the 50-character title check and the bottom-right overlay where the duration badge sits.
+4. **Check thumbnail readability at feed size.** The [Thumbnail Analyzer](/youtube-thumbnail-analyzer) reports luminance edge contrast, small-screen legibility and activity in the bottom-right corner, and [Feed Preview](/tools/youtube-feed-preview) shows the title and thumbnail together as a card.
+5. **Make sure the packaging accurately describes the video.** YouTube's discovery tips ask for compelling titles that accurately represent the content and thumbnails that accurately represent the content, and warn that misleading, sensational or shocking packaging turns viewers away.
+6. **Check whether the topic has demonstrated demand.** [Outlier Finder](/tools/outlier-finder) scans a niche for videos outperforming their own channel average, so you can see which topics and packaging already earn views. The method is explained in [How to Find Outlier Videos](/blog/how-to-find-outlier-youtube-videos).
+7. **Run the full pre-upload check.** [Pre-Upload Packaging Audit](/tools/packaging-audit) combines the title cutoff check, thumbnail check and pre-upload fixes in one pass.
+8. **If you change a published video, change one element once and wait.** YouTube says changing the title or thumbnail can be effective, but its systems respond to how viewers interact with the change rather than to the edit itself, and you should not change what is working. Review the video's impressions and CTR after 14 days before changing anything again.
 
 ---
 
+## A Real Example: One Outlier Check
+
+On 2027-01-02, a PreYT Outlier Finder scan for the niche "cooking" scanned 18 videos and ranked the returned results by how far they exceeded their channel's average views (video views divided by the channel's total views ÷ video count, as the tool computes it):
+
+* **"You've Been Marinating Meat Wrong"** — America's Test Kitchen — **4,089,797 views** against a channel average of **218,338** (**18.7×**). Published 2026-09-11. Title length 33 characters; the tool marked it "Mobile-Safe (33 chars)" against its 50-character planning threshold.
+* **"Soggy Mushrooms? Here's the FIX"** — Edge Rush — **30,801 views** against a channel average of **10,924** (**2.8×**). Published 2027-01-01. Title length 31 characters.
+
+What this example shows, and what it does not: an outlier ratio is a descriptive comparison against that channel's own average at the moment of the scan, not a prediction for your video, and view counts change over time. The useful next step is testing your own draft: check the title in the [Title Analyzer](/youtube-title-analyzer), compare two thumbnail drafts in the [YouTube thumbnail tester](/youtube-thumbnail-tester), and run the card through [Feed Preview](/tools/youtube-feed-preview) before upload.
 
 [[tool:public-feed-previewer]]
+
+---
 
 ## Frequently Asked Questions
 
 ### Why did my video get impressions on the first day and then stop?
 
-The first batch is the opening test — small and warm by design. If impressions then go flat, that opening test's signals (CTR and retention against your channel median) did not justify further expansion. A flat line after day one is usually reality's verdict on the packaging-plus-idea combination, and it improves by changing what the next video offers, not by reediting this one.
+YouTube does not publish a fixed test schedule. Its help explains that early high CTR often comes from a video's most loyal core audience and is inflated at that stage; when the video is offered to a broader audience, CTR may drop and impressions may stop rising. Good CTR and average view duration also do not always guarantee impression growth, because a small or highly competitive topic pool can limit reach ([YouTube Help: Decoding CTR & impressions](https://support.google.com/youtube/answer/16767369)).
 
 ### Are low impressions or low CTR the bigger problem?
 
-They compound the cause — low CTR. That requires enough impressions to measure. Impressions by themselves are only a distribution budget. If you have lots of impressions but hardly any clicks, fix packaging. If clicks were fine but impressions stay tiny, fix the audience-fit and retention half. Both fixes are pre-upload work.
+They measure different things. CTR is calculated from impressions that led to views, and some views do not come from impressions, so CTR is harder to interpret when impressions are tiny. YouTube advises judging CTR only after substantial impressions and over the long term rather than right after upload ([Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154)).
 
 ### Does the upload time of day matter for impressions?
 
-Marginally. The first hours show your video to whoever is active then, and that test audience composition can swing outcome shapes slightly. It does not deserve an impression obsession; if your channel's traffic lives in one or two time zones, a reasonable local posting time is worth following — as a small, not a fix.
+YouTube says publish time is not known to impact a video's long-term performance, and that publishing when your audience is most active can be beneficial for early viewership. If you want to pick a time, check the "When your viewers are on YouTube" report in YouTube Insights; [our guide to upload timing](/blog/when-is-the-best-time-to-upload-on-youtube) covers it.
 
 ### Can deleted or privated videos cost my channel impressions?
 
-Deleting rarely helps. The algorithm's impression behavior is driven by how your existing videos perform and how your channel's recent history compares. Removing a lagging upload removes your own diagnostic data without healing whatever caused it. See [our flop-diagnosis guide](/blog/why-is-my-youtube-video-flopping) for the diagnostic approach instead.
+YouTube says what matters is how viewers respond to each video when it is recommended, and that its systems rely more on video- and audience-level signals. It says what can lead to a decline in overall channel views is viewers stopping watching most of your videos, and that flipping a video from unlisted to public does not hurt performance ([YouTube Help: Performance FAQ](https://support.google.com/youtube/answer/141805)).
 
-### Do subscribers matter for impressions at all?
+### Do subscribers matter for impressions?
 
-Warm-audience behavior matters — subscribers usually click more, which strengthens Stage 1 tests. But the subs number itself is not the lever; the click behavior of whoever YouTube shows the card to is. A smaller, more engaged subscriber base can out-test a larger dormant one, and the recommendation system cannot tell the difference in advance.
+YouTube's help says the Home page shows videos from subscriptions, videos watched by similar viewers and new videos, and that the selection is based on performance plus each viewer's watch and search history. The help pages do not present subscriber count as a direct impressions lever ([YouTube Help: Performance FAQ](https://support.google.com/youtube/answer/141805)).
 
 ### Why isn't YouTube showing my video to people?
 
-Because the test it ran stayed small, or it narrowed. Every upload starts with a small first audience; if that audience does not click, and the clickers do not keep watching, distribution stays small — the missing impressions are tests you did not pass, not a penalty being served. Work the inputs in order: packaging (would you click this card?), audience fit (is this the card for those viewers?), retention (did the clickers stay?). Impressions widen as those inputs move; no dashboard action widens them.
+Check the basics first: the video must be public, and YouTube says not all videos are eligible to be recommended. After that, its help points to the same factors covered above: whether the topic has enough demand or too much competition, whether the packaging is accurate and appealing, and how viewers respond when it is shown. YouTube does not publish a first-batch size or schedule, so treat exact test numbers quoted in other guides as guesses.
+
+### Does changing the title or thumbnail after publishing help impressions?
+
+YouTube's answer is maybe: its systems respond to how viewers interact with the video differently after the change, not to the act of changing the title or thumbnail itself. It advises not changing what is working, and warns that testing several titles or thumbnails on the same video makes it hard to tell whether CTR differences come from the traffic source instead ([YouTube Help: Performance FAQ](https://support.google.com/youtube/answer/141805), [Impressions & CTR FAQs](https://support.google.com/youtube/answer/7628154)).
+
+---
+
+## About the Author
+
+**Aryan Tiwari** is the founder of PreYT and Integral Groups. He builds AI and data tools for YouTube creators and is pursuing a B.Tech in Artificial Intelligence at Graphic Era Hill University. He writes about pre-upload packaging checks for titles and thumbnails.
+
+Contact: aryantiwari@integralgroups.in · [LinkedIn](https://www.linkedin.com/in/aryan-that-rocks) · [aryantiwari.integralgroups.in](https://aryantiwari.integralgroups.in/about)
 `
   },
   {
@@ -2712,22 +2741,25 @@ The same rule as everywhere else: shortly before your own audience's active hour
   },
   {
     slug: "what-is-a-good-audience-retention-rate-on-youtube",
-    title: "Good Audience Retention Rate on YouTube (2026)",
-    description: "What audience retention measures, why there is no universal 'good' percentage, how to read your curve's cliffs and slides, and the pre-upload fixes.",
+    title: "What Is a Good Audience Retention Rate on YouTube?",
+    description: "There is no universal good audience retention rate on YouTube. Judge a video against your own recent uploads of similar length, and read the curve's shape.",
     category: "Video Strategy",
     categorySlug: "video-strategy",
     publishedAt: "2026-11-05",
-    updatedAt: "2026-12-05",
+    updatedAt: "2027-01-02",
     readTime: "7 min read",
     author: {
-      name: "PreYT Research Team",
-      role: "Packaging Intelligence & Data Science"
+      name: "Aryan Tiwari",
+      role: "Founder, PreYT",
+      type: "Person",
+      url: "https://aryantiwari.integralgroups.in/about",
+      sameAs: ["https://www.linkedin.com/in/aryan-that-rocks"]
     },
     featuredImage: {
       url: "/preyt-logo-light.png",
       alt: "What Is a Good Audience Retention Rate on YouTube"
     },
-    tags: ["Audience Retention", "Analytics", "Benchmarks", "Video Editing"],
+    tags: ["Audience Retention","Analytics","Video Editing"],
     relatedSlugs: [
       "why-is-my-youtube-video-flopping",
       "why-is-my-youtube-video-not-getting-impressions",
@@ -2735,86 +2767,91 @@ The same rule as everywhere else: shortly before your own audience's active hour
       "what-is-a-good-youtube-ctr",
       "how-to-get-more-subscribers-on-youtube"
     ],
-    keywords: ["good audience retention youtube","youtube retention rate","average youtube retention"],
+    keywords: ["what is a good audience retention rate on youtube","good audience retention youtube","youtube audience retention","youtube retention rate"],
     isPublished: true,
     tableOfContents: [
-      { id: "what-is-audience-retention", title: "What Is Audience Retention?", level: 2 },
-      { id: "what-is-a-good-audience-retention-rate", title: "What Is a Good Retention Rate?", level: 2 },
+      { id: "what-is-audience-retention-on-youtube", title: "What Is Audience Retention on YouTube?", level: 2 },
+      { id: "what-is-a-good-audience-retention-rate", title: "What Is a Good Audience Retention Rate?", level: 2 },
       { id: "how-to-read-your-retention-curve", title: "How to Read Your Retention Curve", level: 2 },
-      { id: "why-retention-decides-your-next-video", title: "Why Retention Decides Your Next Video", level: 2 },
+      { id: "why-retention-matters-for-your-next-video", title: "Why Retention Matters for Your Next Video", level: 2 },
       { id: "how-to-improve-retention-before-you-film", title: "How to Improve Retention Before You Film", level: 2 },
       { id: "frequently-asked-questions", title: "Frequently Asked Questions", level: 2 }
     ],
     content: `
-## What Is Audience Retention?
+**Short answer:** There is no universal good audience retention rate. Judge a video against your own recent uploads of similar length, and read the curve: a flat line means viewers stayed through that section, while a gradual decline means interest is sliding.
 
-Audience retention measures **what share of a video's viewers are still watching at each moment** of the video. It is shown two ways in YouTube Studio:
+## What Is Audience Retention on YouTube?
 
-* **The retention curve** (Engagement → Audience retention): the percentage of the audience remaining at every point from start to finish. This is the diagnostic view — the shape is the story.
-* **Average view duration / average percentage viewed**: a single summary number per video. Convenient for sorting your catalog; too blunt to diagnose anything.
+Audience retention is YouTube's measure of how long viewers stay with a video. YouTube Help defines two summary metrics and a moment-by-moment report:
 
-Retention is the demand-side counterpart of CTR. CTR measures whether your packaging earns the click; retention measures whether the video earns the watch. Their pairing is what feed systems actually weigh — a high-CTR, low-retention video teaches the algorithm to distrust the card (the full pairing logic is in [our CTR guide](/blog/what-is-a-good-youtube-ctr)).
+* **Average view duration** — average minutes watched among viewers who stayed to watch, calculated from engaged views and their watch time ([YouTube Help: Understand your YouTube content performance](https://support.google.com/youtube/answer/12220281)).
+* **Average percentage viewed** — average percentage of the video watched among viewers who stayed to watch, also calculated from engaged views and their watch time ([YouTube Help](https://support.google.com/youtube/answer/12220281)).
+* **The audience retention report** — a curve showing how well different moments of the video held viewers' attention, with highlighted key moments: flat sections, gradual declines, spikes and dips ([YouTube Help: Measure key moments for audience retention](https://support.google.com/youtube/answer/9314415)).
+
+Two limits matter when you read your own report. Retention data usually takes **1–2 days** to process, and key moments are only highlighted when detected, on videos that are **at least 60 seconds long and have at least 100 views** ([YouTube Help](https://support.google.com/youtube/answer/9314415)).
+
+Retention is the watch-side counterpart to click-through rate. CTR measures how often viewers watched after seeing a thumbnail; retention measures what happened after they clicked. Read together, they tell you whether the packaging found the right audience for the video.
 
 ---
 
-## What Is a Good Retention Rate?
+## What Is a Good Audience Retention Rate?
 
-The honest answer mirrors our advice on CTR: **there is no universal "good" retention percentage — the benchmark is your own channel, your own similar-length formats, and the shape of the curve.**
+**YouTube does not publish a universal "good" retention percentage.** Its own comparison point is relative: Studio's **typical retention** compares a video with the retention maintained by your **last 10 videos of similar length**, and the audience retention report can be expanded with SEE MORE to compare your video against all YouTube videos of similar length ([YouTube Help: Content tab insights tips](https://support.google.com/youtube/answer/12942217), [Measure key moments for audience retention](https://support.google.com/youtube/answer/9314415)).
 
-Why a single number fails as a benchmark:
+Why one number cannot answer the question:
 
-* **Percentage viewed is mathematically tied to length.** A 2-minute video holding "50%" and a 20-minute video holding "50%" describe wildly different viewer experiences. Absolute percentages across different lengths are not comparable.
-* **Format shifts the baseline.** Tutorials, commentary, vlogs, and documentaries have different natural retention shapes; comparing a tutorial to a story video misleads in both directions.
-* **Niche and traffic source matter.** Search traffic often arrives with high intent (retention skews upward), while browse traffic tests cold audiences (retention skews downward). The same video can post different numbers by source.
+* **Percentage viewed is tied to length.** Half of a 2-minute video and half of a 20-minute video are very different viewer experiences. Compare videos of similar length.
+* **Retention varies by viewer segment.** YouTube's report lets you break retention down by new vs returning viewers, subscribers vs non-subscribers, and organic vs paid traffic ([YouTube Help](https://support.google.com/youtube/answer/9314415)). One blended average hides which audience stayed.
+* **No first-party benchmark.** PreYT has no retention dataset of its own and does not publish a "good percentage" target. Treat any fixed percentage presented as a YouTube rule with suspicion, because YouTube's own help does not state one.
 
-For orientation only: the ranges commonly referenced across the creator ecosystem for long-form average percentage viewed fall somewhere between roughly **30% and 60%**, with an enormous spread by format and channel size. Treat that as a hallway, not a target — the number you should actually chase is **better than your own last several videos of a similar format and length.**
+The working method is channel-relative:
 
-That channel-relative comparison is the entire honest method:
-
-1. Pick your last 5–10 uploads of the same format family.
-2. Sort them by average percentage viewed.
-3. Ask what the best few did — in the first minute, in the middle, at the end — that the worst few did not. That difference is your channel-specific "good retention."
+1. List your last 10 uploads of the same format family and similar length — the same set YouTube uses for typical retention.
+2. Compare each video's curve against that typical-retention line, then compare the intro, spikes and dips across the set.
+3. Write down what the strongest videos did in the first 30 seconds and where the weakest ones lost viewers. That difference is your channel-specific answer.
 
 ---
 
 ## How to Read Your Retention Curve
 
-The curve's shape is more informative than its average. The patterns that repeat across nearly every channel:
+YouTube Help gives each shape a specific meaning ([YouTube Help: Measure key moments for audience retention](https://support.google.com/youtube/answer/9314415)):
 
-* **The opening cliff.** A steep drop inside the first 30 seconds usually means one of: an introduction that delays the payoff, a packaging promise the opening did not confirm, or the wrong audience being won by the card. This is the single most expensive segment; everything after it inherits whatever happens here.
-* **The gradual slide.** Content slower than the promise implied. Viewers do not quit angrily — they drift away through padding, repetition, or segments that belong in another video. Fixes are editorial: cut, reorder, tighten (see [our flop diagnosis](/blog/why-is-my-youtube-video-flopping) for when slide-versus-cliff changes the playbook).
-* **The spike.** A bump *upward* during the video means viewers rewound or rewatched a moment. Spikes mark the content your audience actually came for — study them; they are often the format your next video should center.
-* **The mid-video dip.** A specific segment losing people faster than its surroundings — usually a visible structure problem: a digression, an ad-break-shaped lull, or a technique that stopped being interesting. Find the timestamp; the fix is local, not global.
-* **The end-of-video level.** What remains at the finish line tells you how the ending worked. Faded finales — long outros, "thanks for watching" speeches — bleed the last percentage points; endings that loop cleanly back to the promise or set up the next relevant video hold better.
+* **Flat line** — viewers are watching that part of the video from start to finish.
+* **Gradual decline** — viewers are losing interest over time. YouTube notes that videos on YouTube generally taper off during playback, so a gentle slide is normal. What matters is how steep it is against your typical retention.
+* **Spike** — more viewers are rewatching or sharing that moment. It can mean the segment was valuable, or that it was unclear enough that viewers had to replay it.
+* **Dip** — viewers are abandoning or skipping that specific part. YouTube's guidance is to review the dip to understand why the audience lost interest there.
+* **Intro** — "Intro tells you what percentage of your audience still watched your video after the first 30 seconds." YouTube says a high intro percentage could mean the content in the first 30 seconds matched the viewer's expectation from the thumbnail and title, and kept the audience interested.
 
-One Studio tool that multiplies this: **"relative retention"** (compare mode), which overlays your video's curve against similar-length videos on YouTube. Your curve becomes a deviation-from-peer-shape story instead of an isolated line.
+YouTube's own recommendations for a weak intro are direct: consider changing your thumbnail and title so they better reflect the video, and modify the first 30 seconds of the video and experiment with different styles. That is the link between packaging and retention: a title and thumbnail that promise one thing while the opening delivers another show up as an intro drop.
 
 ---
 
-## Why Retention Decides Your Next Video
+## Why Retention Matters for Your Next Video
 
-Retention is not only a per-video stat — it is the channel-level distribution input:
+YouTube's Help describes how watch behaviour feeds discovery without publishing the full ranking formula:
 
-* **Expansion logic.** When a video holds its audience well against similar videos, the feed system widens its testing; when it loses viewers early, the expansion gates close. The whole [impressions model](/blog/why-is-my-youtube-video-not-getting-impressions) runs on this pairing.
-* **Catalog health.** Retention decay is one of the three patterns that distinguish a channel problem from a shelf problem in [our views-dropping diagnosis](/blog/why-are-my-youtube-views-dropping). If retention is slipping across recent uploads, the views graph is the messenger, not the message.
-* **Returning-viewer trust.** Packaging that keeps over-delivering in the video trains your audience to click your next card faster — the compounding effect that no thumbnail tweak can buy.
+* **Watch time is a stated signal.** The performance FAQ says YouTube's discovery system uses absolute and relative watch time as signals when deciding audience engagement, and that broadly speaking relative watch time is more important for short videos while absolute watch time is more important for longer videos ([YouTube Help: YouTube performance FAQ & Troubleshooting](https://support.google.com/youtube/answer/141805)).
+* **Clickbait shows up in retention.** YouTube's Impressions & CTR FAQ says clickbait videos tend to have low average view duration and are therefore less likely to be recommended, and that high CTR with low average view duration and lower than expected impressions is a sign of it ([YouTube Help: Impressions & click-through-rate FAQs](https://support.google.com/youtube/answer/7628154)).
+* **Ranking happens against other videos for the same viewer.** A video can look healthy against your own channel and still be outranked by videos from other channels for a given viewer ([YouTube Help](https://support.google.com/youtube/answer/7628154)).
 
-So a "good" retention rate, in the sense that actually compounds: **one that stays flat or improves relative to your own catalog, with a curve whose opening segment holds.** Chase that, and the recommendation layer does the rest quietly.
+That is the honest version: retention is a measured signal, not a lever with a guaranteed response. Improving the opening and the middle removes avoidable drop-off; it does not force distribution.
 
 ---
 
 ## How to Improve Retention Before You Film
 
-Almost all meaningful retention improvement is pre-production work — changes made after publishing cost real impressions (that asymmetry is the core of our whole approach):
+Most retention damage is decided before the edit — changes made after publishing cost real impressions:
 
-1. **Open inside the promise.** The first 15–30 seconds should reference the expectation the thumbnail and title set — in action or statement, not in preamble. Cut introductions, channel logos, "hey guys" cold starts, and rewind-rehash openings.
-2. **Edit for the curve's most dangerous segment.** If openings are your channel's weak spot, storyboard the first minute shot-by-shot before filming. No edit after the fact reliably buys back a viewer lost in the first 20 seconds.
-3. **Structure in questions, not sections.** Build the video so each segment opens a small question the next resolves. Lists and timestamps help viewers navigate, but curiosity between segments is what keeps them seated.
-4. **Cut to the second-strongest moment early.** Teasing the payoff without fully showing it — one earned beat of payoff early — holds people into the deep middle. Empty teases ("I'll show you later") do the opposite.
-5. **Plan the ending while scripting the opening.** Endings that point cleanly to the next relevant video convert the finish line into a handoff instead of a fall-off — the cheapest retained-percentage in the entire list.
-6. **Verify with a preview, not a hope.** Watch cut-down drafts at 1× before publishing; find your own slide segments while they are still free to fix. Our thumbnail and title tools ([analyzer](/youtube-thumbnail-analyzer), [title checker](/youtube-title-analyzer)) handle the packaging half of this loop; the script half is this checklist.
+1. **Open inside the promise.** The first 15–30 seconds should confirm the expectation the thumbnail and title set, in action or statement. Cut channel logos, "hey guys" cold opens and rewind recaps. Use the [First 30 Seconds Hook & Retention Checker](/tools/hook-checker) to compare your opening script with the title.
+2. **Storyboard the opening shot by shot.** If intros are your channel's weak spot, plan the first 30 seconds before filming. No edit after the fact reliably brings back a viewer lost in the first 20 seconds.
+3. **Build segments that open small questions.** Structure the video so each segment raises a question the next segment resolves, instead of reading a list of sections.
+4. **Cut the dip segments in the edit.** If a mid-video segment loses viewers faster than its neighbours in the retention report, move it, shorten it or cut it.
+5. **Give the ending a job.** Endings that point cleanly to the next relevant video turn the finish line into a handoff instead of a fall-off.
+6. **Check the packaging before upload.** A title that gets cut off on a phone or a thumbnail that disappears at feed size sets the wrong expectation before the viewer arrives. Run the title through the [Title Analyzer](/youtube-title-analyzer), compare two thumbnail drafts in the [YouTube thumbnail tester](/youtube-thumbnail-tester), and check thumbnail contrast and the duration corner in the [Thumbnail Analyzer](/youtube-thumbnail-analyzer).
 
-None of these guarantee a great number — retention is also downstream of idea-audience fit, and no editing fixes the wrong idea (the [flop diagnosis](/blog/why-is-my-youtube-video-flopping) covers that failure mode). They remove the self-inflicted losses so the remaining number is an honest reading of your idea, not your intro.
+None of these guarantees retention; idea-audience fit comes first. If retention is sliding across uploads, start with the idea-level diagnosis in [why videos flop](/blog/why-is-my-youtube-video-flopping).
+
+[[tool:hook-checker]]
 
 ---
 
@@ -2822,31 +2859,51 @@ None of these guarantee a great number — retention is also downstream of idea-
 
 ### Is 50% audience retention good?
 
-For some formats and lengths, comfortably; for others, concerning — which is why the number alone can't answer it. A 20-minute video holding 50% is remarkably strong; a 90-second clip holding 50% routinely means the opening is losing half the room instantly. Compare against your own similar-format uploads and the relative-retention peer overlay instead of a fixed percentage.
+There is no universal answer. YouTube does not publish a "good" percentage; the retention report compares a video with typical retention from your last 10 videos of similar length, and can be expanded to compare against all YouTube videos of similar length. A 20-minute video holding 50% and a 90-second video holding 50% describe very different viewer experiences, so compare against your own similar-length uploads and read the curve before deciding.
 
-### Does audience retention include rewatches?
+### Is 40% audience retention good?
 
-A viewer rewinding a segment does not change the percentage-viewed curve, though replay-heavy moments often show as visible spikes where the curve rises mid-video. Those spikes are diagnostic gold: they mark content that earned a second look.
+Judge it the same way: against your own recent videos of similar length and against the shape of the curve. A flat or gently declining line at 40% tells a different story from an early cliff followed by a flat tail. Look at the intro percentage after the first 30 seconds, the dips and the spikes, then compare with your typical retention line.
 
-### Why is my retention low even though views are high?
+### Is 30% audience retention good?
 
-Views measure arrivals; retention measures fit. High views with weak retention usually means the packaging cast a wide net — cold audiences clicked, then left. The card worked; the video under-delivered for the wider audience it attracted. Tighten the packaging toward who the video actually serves, and both numbers stabilize (see the CTR-retention pairing in [our CTR guide](/blog/what-is-a-good-youtube-ctr)).
-
-### Are Shorts retention and long-form retention comparable?
-
-No. Shorts surfaces measure watch-through and swipe behavior with different mechanics, and the percentages are not interchangeable with long-form curves. Judge Shorts against other Shorts, and never mix the two into one benchmark.
-
-### What's more important: average view duration or average percentage viewed?
-
-For diagnosis, the curve; for catalog comparisons, average percentage viewed — because it normalizes across lengths (unlike raw duration). Average view duration matters most in ads-like and watch-time-dependent contexts. None of them replaces reading the actual shape of your retention.
-
-### Is 30% audience retention good on YouTube?
-
-It is survivable, not strong — roughly the bottom edge of the 30–60% orientation range commonly referenced for long-form. Whether it counts as good for you is a channel-relative question: compare the curve against your own similar-length uploads — Studio's relative-retention view overlays exactly that — not against a universal number. And there is no separate 30-day version of the benchmark either: one video's curve or a month of channel data, the rule stays the same — your own numbers against your own previous numbers.
+It cannot be judged without context. YouTube's help does not publish a single threshold; the useful comparisons are your own typical retention (last 10 videos of similar length) and, via SEE MORE in the retention report, all YouTube videos of similar length. Then ask where viewers left: if most of the drop happens in the first 30 seconds, the opening or the packaging is the place to fix.
 
 ### How do I read an audience retention graph?
 
-By shape, not by the average. A steep opening cliff in the first 30 seconds means the intro delayed the payoff, the packaging promise went unconfirmed, or the card won the wrong audience. A gradual slide means content drifted slower than the promise — an editorial fix. A spike upward marks a moment people rewound (study it), and a mid-video dip marks one specific segment losing people faster than its surroundings. The average number tells you none of that; the curve does.
+By shape, not by the average alone. YouTube Help defines flat sections as viewers watching from start to finish, gradual declines as viewers losing interest over time, spikes as moments more viewers rewatched or shared, and dips as moments viewers abandoned or skipped. The intro figure tells you what percentage of the audience still watched after the first 30 seconds.
+
+### What's more important: average view duration or average percentage viewed?
+
+YouTube's performance FAQ says its discovery system uses absolute and relative watch time as signals, and that broadly speaking relative watch time is more important for short videos while absolute watch time is more important for longer videos. Use the audience retention report to see how long viewers are willing to watch, and adjust content accordingly.
+
+### Does audience retention include rewatches?
+
+YouTube Help says spikes are moments when more viewers are rewatching or sharing that part of the video. Its detailed activity report also notes that segment-level views can exceed the video's overall view count, because within a single view the same viewer may watch portions of the content multiple times.
+
+### Why is my retention low even though views are high?
+
+Views measure arrivals; retention measures what happened after arrival. High views with weak retention usually means the packaging cast a wider net than the video served, so cold viewers clicked and left. YouTube's FAQ notes that clickbait videos tend to have low average view duration and that high CTR with low average view duration and lower than expected impressions is a clickbait signal. Check the intro percentage and segment breakdown, and align the title and thumbnail with what the video actually delivers.
+
+### Are Shorts retention and long-form retention comparable?
+
+No. Shorts have their own reported metrics, including "Stayed to watch" — the percentage of times viewers stayed to watch past the initial seconds of a Short ([YouTube Help](https://support.google.com/youtube/answer/12220281)). Judge Shorts against other Shorts and long-form against long-form; do not mix the two into one benchmark.
+
+### How long does audience retention data take to update?
+
+YouTube Help says audience retention data typically takes 1–2 days to process ([YouTube Help](https://support.google.com/youtube/answer/9314415)).
+
+### Why don't I see key moments on my video?
+
+YouTube Help says key moments are only highlighted if they are detected in a video, and the video should be at least 60 seconds long and have at least 100 views ([YouTube Help](https://support.google.com/youtube/answer/9314415)).
+
+---
+
+## About the Author
+
+**Aryan Tiwari** is the founder of PreYT and Integral Groups. He builds AI and data tools for YouTube creators and is pursuing a B.Tech in Artificial Intelligence at Graphic Era Hill University. He writes about pre-upload packaging checks for titles and thumbnails.
+
+Contact: aryantiwari@integralgroups.in · [LinkedIn](https://www.linkedin.com/in/aryan-that-rocks) · [aryantiwari.integralgroups.in](https://aryantiwari.integralgroups.in/about)
 `
   },
   {
