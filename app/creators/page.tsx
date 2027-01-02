@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "PreYT for Independent Creators",
-    description: "Audit thumbnails, predict CTR, and eliminate blindspots before you film.",
+    description: "Test thumbnail contrast, mobile title cutoffs, and topic demand before filming.",
     url: "https://preyt.integralgroups.in/creators",
     siteName: "PreYT",
   }

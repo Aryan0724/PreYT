@@ -1415,3 +1415,14 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - `/tools/packaging-audit` ("click readiness"/"CTR readiness scoring") and `/creators` meta ("predict CTR") still carry legacy unmeasurable wording; packaging-audit page is locked until 2027-01-15. Not changed today; launch copy does not use those claims.
 - Indexing queue unchanged at 21; no indexing requests sent on 2027-01-02. Expired automation `aut_2acfc6458001tqy1kQU5X2XmiH` not recreated.
 - Rollback: `git revert c5d77d9`.
+
+
+---
+
+## 2027-01-02 — Claim cleanup: /creators Open Graph description
+
+- `app/creators/page.tsx` Open Graph description changed from "Audit thumbnails, predict CTR, and eliminate blindspots before you film." to "Test thumbnail contrast, mobile title cutoffs, and topic demand before filming." — matches the page's main meta description and removes an unmeasurable "predict CTR" claim. No visible copy or layout change.
+- Page is `noindex, follow` and still `ComingSoonLight`; last file edit was 2026-12-03, so no 14-day lock applied. Next change set for this page earliest 2027-01-16.
+- Validation: `npm run typecheck` passed, `npm run build` passed. Production live check recorded in the Jan 2 report.
+- Remaining claim cleanup: `/tools/packaging-audit` ("click readiness"/"CTR readiness scoring") is locked until 2027-01-15 (Jan 1 edit). Not changed today.
+- Rollback: single-line revert of `app/creators/page.tsx`.
