@@ -1406,7 +1406,7 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 
 - `npm run typecheck` passed; `npm test` 46/46 passed; `npm run build` succeeded.
 - Local `next start` (port 3411) verification for both URLs: HTTP 200; expected `<title>` (58/56 live chars) and meta (155/153); H1; required sourced links; removed claims absent; author name/role/contact/LinkedIn/personal site present; JSON-LD `Person` author + `dateModified` 2027-01-02; FAQPage counts 10 and 7; `YouTube thumbnail tester` anchor present in W5.
-- Production verification after deploy recorded in the Jan 2 report.
+- Production live-verified on https://preyt.integralgroups.in after deploy (attempt 5, 2/2 pass): both URLs HTTP 200; exact title/meta; direct answer, all cited links, author name/role/contact/LinkedIn/personal site, W5 `YouTube thumbnail tester` anchor present; old unsupported claims absent; JSON-LD `Person` author, `dateModified` 2027-01-02, FAQPage 10/7 questions. Commits `c5d77d9` + `572dfe3` pushed to `main` (`948cab6..572dfe3`).
 - No ranking/CTR/traffic lift claimed; measure at 14+ days (from 2027-01-16).
 
 ### 5. Notes / follow-ups
