@@ -1426,3 +1426,37 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - Validation: `npm run typecheck` passed, `npm run build` passed. Production live-verified 2027-01-02: `og:description` = "Test thumbnail contrast, mobile title cutoffs, and topic demand before filming.", main meta unchanged, "predict CTR" absent from page HTML, robots `noindex, follow`. Commit `82fe5f6` pushed to `main`.
 - Remaining claim cleanup: `/tools/packaging-audit` ("click readiness"/"CTR readiness scoring") is locked until 2027-01-15 (Jan 1 edit). Not changed today.
 - Rollback: single-line revert of `app/creators/page.tsx`.
+
+
+---
+
+## 2027-01-02 — Indexing run: 10 keepers requested + 7 already indexed; keepers queue cleared; automation recreated; GA4 read via user browser
+
+### 1. Queue cleanup (keepers only)
+
+- Moved 4 non-keeper entries out of `D:\research\index-queue-remaining.json` into `D:\research\index-queue-excluded-nonkeepers.json`: `how-to-choose-between-two-youtube-thumbnails` and `youtube-thumbnail-a-b-test` (consolidation targets), `youtube-niche-too-saturated` (HOLD), `category/video-strategy` (category hub).
+- Remaining active queue before the run: 17 keeper posts.
+
+### 2. GSC UI indexing run (real Chrome via `browse`, manual)
+
+- Inspected all 17 keeper URLs in GSC URL Inspection. **7 already "URL is on Google"** (no click): youtube-title-first-word, youtube-thumbnail-text-outline-or-shadow, youtube-thumbnail-face-expression, youtube-thumbnail-minimal-vs-busy, youtube-thumbnail-duration-badge, youtube-thumbnail-looks-different-on-tv, youtube-thumbnail-dark-mode.
+- **10 confirmed "Indexing requested — URL was added to a priority crawl queue"** dialogs (10/10 cap): youtube-video-ideas-small-channel, youtube-thumbnail-before-after, youtube-thumbnail-colors-perception, youtube-title-colon-vs-dash, youtube-thumbnail-text-left-or-right, youtube-thumbnail-series-episode-numbers, youtube-thumbnail-face-size, does-your-thumbnail-say-what-the-video-is-about, should-you-delete-old-youtube-videos, best-time-to-go-live-or-premiere-on-youtube.
+- Quota hit: **no**. Spacing between each confirmation dismissal and next Request-indexing click: 114s, 113s, 153s (tab reopened), 117s, 114s, 121s, 113s, 113s, 119s — all ≥95s. Confirmed dialogs dismissed and checked gone; tabs opened for the run closed (0 remaining).
+- `index-queue-remaining.json` now has **0** active keepers; `index-run-log.json` appended with `ranAt 2027-01-02T11:38:50.280Z`, confirmed 10, alreadyIndexed 7, quotaHit false, remaining 0.
+- This is "Indexing requested", not "indexed".
+
+### 3. Automation recreated (user go-ahead)
+
+- `aut_2d61abbf1001N0aV581DJWNYBc` — "GSC indexing run — keepers queue (daily 13:35 IST)", cron `35 13 * * *` Asia/Kolkata, target `ses_e9236c845ffeUoqsmZYbOcnjYK`, active, expires 2027-01-15T23:59:59+05:30, nextDueAt 2027-01-03T13:35:00+05:30.
+- Prompt: keepers-only queue, hard cap 10 confirmed/run, ≥95s spacing, stop on quota, read-only on repo, only queue + run log writes. Because the queue is now empty, the next run will report "queue empty" and stop unless new keeper URLs are added.
+
+### 4. Analytics read via user's signed-in Chrome (GA4)
+
+- No GA4/PostHog API credentials provided; opened GA4 in the real Chrome via `browse` (signed in as Aryan Tiwari), account `a396038043`, property `p539313390`. PostHog redirected to login (not signed in).
+- GA4 window 5 Dec 2026–1 Jan 2027 (28 days): active users **459**, new users **444**, engagement time **14s**, event count **2.9k**, key events **0** (no key-event data shown).
+- Events table total 2,874 events / 460 users. Top 10 rows: blog_cta_view 738 (288 users), page_view 631 (451), session_start 498 (452), first_visit 444 (443), scroll 212 (188), user_engagement 185 (125), signup_modal_open 54 (48), cta_click 28 (12), form_start 17 (15), tool_use 14 (11). 22 event names total; rows 11–22 not captured (Next Page click timed out) — `tool_view`, `tool_result_view`, `signup_click`, `signup_complete` remain **UNVERIFIED** in GA4.
+- Full snapshot saved to `D:\research\seo-recovery\analytics-ga4-2027-01-02.md`. GA4 window (5 Dec–1 Jan) is not the same as the GSC 28-day window (4–31 Dec).
+
+### 5. Validation / rollback
+
+- No repo code/content changed by this entry beyond this log. Rollback: remove this log section and, if needed, restore the previous queue from `index-queue-excluded-nonkeepers.json` + run log confirmed list; delete automation `aut_2d61abbf1001N0aV581DJWNYBc` if not wanted.
