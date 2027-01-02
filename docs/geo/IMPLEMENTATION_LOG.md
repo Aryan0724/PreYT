@@ -1319,3 +1319,45 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 - Edit locks: `can-you-see-who-viewed-your-youtube-video`, `when-is-the-best-time-to-upload-on-youtube` (Dec 28 edits) until 2027-01-11; `youtube-wrapped-2027`, `why-high-impressions-low-ctr-youtube`, `youtube-title-brackets` (Dec 31) until 2027-01-14; CTR batch (Jan 1) until 2027-01-15.
 - Holds unchanged: `youtube-thumbnail-contrast`, `youtube-niche-too-saturated`, `reverse-engineering-competitor-comment-demand-gaps`.
 - Rollback: `git revert beda2c3`.
+
+
+---
+
+## 2027-01-02 — Top-10 CTR title/meta batch (variant A) shipped
+
+### Baseline (GSC, data through 2026-12-31)
+
+- 28d window 2026-12-04..2026-12-31: property total by date dimension **25,719 impressions / 78 clicks** (saved `D:\research\seo-recovery\date-28d-dec31.json`); GSC Pages report 128 rows sum to 25,995 impressions / 78 clicks (saved `pages-28d-dec31.json`).
+- Rule: 28d page position <=10, CTR <1%, ranked by impressions; exclude Jan 1 CTR batch (locked to 2027-01-15), Dec 28/31 edit locks, frozen `youtube-wrapped-2027`, redirect/consolidated URLs, Rewrite-priority pages, approved wedge pages, and flagged `youtube-algorithm-changes-2027`.
+- Selected 10 pages: 631 impressions / 0 clicks over 28d.
+
+### Changes (one change set per page)
+
+- `lib/blog-data.ts` only: title, description, `updatedAt` = `2027-01-02` for 10 posts. Stored title <=52 chars (live <=60 with ` | PreYT`), meta 140–155 chars, primary query once in title/meta, no year additions. Full variants A/B/C and rationale: `D:\research\seo-recovery\ctr-title-meta-batch-2027-01-02.json`.
+
+| Page | 28d imp / clk / pos | New title (stored/live) |
+|---|---|---|
+| `youtube-shorts-vs-long-form` | 90 / 0 / 9.1 | YouTube Shorts vs Long Form: Which Should You Make? (51/59) |
+| `youtube-thumbnail-same-template-every-video` | 86 / 0 / 7.4 | Same Thumbnail Template Every Video? When It Hurts (50/58) |
+| `youtube-title-keyword-stuffing` | 83 / 0 / 8.6 | YouTube Keyword Stuffing: Does It Hurt Your Titles? (51/59) |
+| `how-to-find-youtube-content-gaps` | 68 / 0 / 7.9 | YouTube Content Gaps: How to Find Unserved Topics (49/57) |
+| `what-is-preyt` | 60 / 0 / 6.1 | PreYT: Free YouTube Title & Thumbnail Checker (45/53) |
+| `youtube-thumbnail-how-many-words` | 57 / 0 / 8.9 | How Many Words Should a YouTube Thumbnail Have? 3–5 (51/59) |
+| `youtube-thumbnail-sidebar-size` | 55 / 0 / 9.8 | YouTube Sidebar Thumbnail Size: Why It Looks Worse (50/58) |
+| `how-specific-should-a-youtube-title-be` | 50 / 0 / 8.4 | How Specific Should a YouTube Title Be? One Rule (48/56) |
+| `youtube-title-listicle-vs-story` | 49 / 0 / 8.2 | Listicle vs Story YouTube Title: Which Format Fits? (51/59) |
+| `does-your-thumbnail-have-too-many-focal-points` | 33 / 0 / 8.6 | Too Many Focal Points Thumbnail? Fix the Clutter (48/56) |
+
+- `youtube-thumbnail-how-many-words` had no `updatedAt` field; added `updatedAt: "2027-01-02"`.
+- `updatedAt` bump means all 10 posts cannot take another change set until **2027-01-16** (14-day rule). Not measured before 2027-01-16; no CTR/ranking lift claimed.
+- Queued, not shipped: category archives (`/blog/category/titles-thumbnails` 37i, `/blog/category/youtube-seo` 37i — shared template), `youtube-thumbnail-colour-blind` 31i, `how-to-audit-youtube-video-packaging-before-filming` 24i, `ai-youtube-marketing-2027` 20i, plus small pages. `youtube-algorithm-changes-2027` stays flagged (unsupported 2027 algorithm claims).
+
+### Validation
+
+- `npm run typecheck` passed; `npm test` 46/46 passed; `npm run build` succeeded.
+- Post-deploy verification recorded in the Jan 2 status report (titles/descriptions live on the 10 URLs).
+
+### Launch post copy + wedge plan
+
+- Prepared (outside repo, not published by agent): `D:\research\seo-recovery\launch-post-copy.md` (honest launch post + Product Hunt/X/LinkedIn/Reddit/Show HN variants, UTM links, no invented stats).
+- Updated `D:\research\seo-recovery\wedge-pages-plan.md`: W3/W4/W5 approved, W1/W2 low priority, W6 added (`/youtube-thumbnail-tester`), approved shipping order with lock-aware earliest dates, W5 source fix, W3 safe-zone code values, real author identity (Aryan Tiwari, `aryantiwari@integralgroups.in`).
