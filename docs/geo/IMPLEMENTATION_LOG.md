@@ -1361,3 +1361,57 @@ Confirmed "Indexing requested" dialog seen for (each URL verified "URL is not on
 
 - Prepared (outside repo, not published by agent): `D:\research\seo-recovery\launch-post-copy.md` (honest launch post + Product Hunt/X/LinkedIn/Reddit/Show HN variants, UTM links, no invented stats).
 - Updated `D:\research\seo-recovery\wedge-pages-plan.md`: W3/W4/W5 approved, W1/W2 low priority, W6 added (`/youtube-thumbnail-tester`), approved shipping order with lock-aware earliest dates, W5 source fix, W3 safe-zone code values, real author identity (Aryan Tiwari, `aryantiwari@integralgroups.in`).
+
+
+---
+
+## 2027-01-02 — Wedge rewrites: Rewrite priority 3 + W5 merged with Rewrite priority 4 (commit `c5d77d9`)
+
+### Scope and locks
+
+- Two existing indexed posts rewritten in one change set each. No new posts. Both `updatedAt` = `2027-01-02` → next change set for either page earliest **2027-01-16**.
+- Data window GSC 28d 2026-12-04..2026-12-31 (data through 2026-12-31): `what-is-a-good-audience-retention-rate-on-youtube` 749i/1c/pos 12.5 (0.13% CTR); `why-is-my-youtube-video-not-getting-impressions` 717i/7c/pos 8.5 (0.98% CTR).
+- Not touched (locked): `can-you-see-who-viewed-your-youtube-video`, `when-is-the-best-time-to-upload-on-youtube` (Dec 28 edits, lock to 2027-01-11); `youtube-wrapped-2027`, `why-high-impressions-low-ctr-youtube`, `youtube-title-brackets` (Dec 31, lock to 2027-01-14); Jan 1 CTR batch (13 pages, lock to 2027-01-15). W3 (`how-to-test-thumbnails-before-publishing`) and W6 (`/youtube-thumbnail-tester`) not shipped today (lock to 2027-01-15).
+
+### 1. Rewrite priority 3 — `/blog/what-is-a-good-audience-retention-rate-on-youtube`
+
+- Title: `Good Audience Retention Rate on YouTube (2026)` → `What Is a Good Audience Retention Rate on YouTube?` (50 stored / 58 live).
+- Meta description: 155 chars, answer-first ("There is no universal good audience retention rate on YouTube…"). Title covers the exact query `what is a good audience retention rate on youtube`.
+- Direct answer above the fold (42 words incl. label, 40 excl.): **"There is no universal good audience retention rate. Judge a video against your own recent uploads of similar length, and read the curve…"** (renders in the hero TL;DR via the "Short answer" block).
+- Removed unsourced claims: the "30%–60% commonly referenced" range, "30% is survivable / bottom edge of the 30–60% orientation range", "algorithm distrust", and "expansion gates" language. No invented benchmark percentages remain; page states PreYT has no retention dataset.
+- Added sourced explanations with citations to YouTube Help: `9314415` (key moments: flat/decline/spike/dip, intro = % still watching after 30s, typical retention vs last 10 videos of similar length, see-more comparison to all similar-length videos, data takes 1–2 days, key moments need ≥60s and ≥100 views), `12220281` (average view duration / average percentage viewed definitions, "Stayed to watch" for Shorts), `12942217` (typical retention definition), `141805` (watch time signals; relative vs absolute), `7628154` (clickbait → low AVD; high CTR + low AVD + lower than expected impressions).
+- FAQs: 10 questions (was 7), all answer-first and sourced; removed the "30-day benchmark" tangent and unsourced percentages.
+- Author block added (Aryan Tiwari, Founder, PreYT, contact `aryantiwari@integralgroups.in`, LinkedIn + personal site); `author` fields updated and JSON-LD author is now `Person` with `jobTitle`.
+- Tool links: `/tools/hook-checker` (embedded tool marker + explicit link), `/youtube-title-analyzer`, `/youtube-thumbnail-tester`, `/youtube-thumbnail-analyzer`; related blog link to flop diagnosis.
+
+### 2. W5 merged with Rewrite priority 4 — `/blog/why-is-my-youtube-video-not-getting-impressions`
+
+- Title unchanged: `Why Is My YouTube Video Not Getting Impressions?` (48 stored / 56 live). Meta description rewritten to answer-first, 153 chars (was 136). Exact W5 H1 kept.
+- Direct answer above the fold (43 words incl. label, 41 excl.): **"YouTube counts an impression each time your thumbnail is shown, so low impressions mean your video is rarely displayed. YouTube's help points to a small or competitive topic pool, and to click and watch signals that do not justify wider reach."**
+- Unsupported mechanism claims removed (the W5 pre-ship fix): "YouTube starts small / shows the card first to a slice of subscribers and likely matches / widens less", Stage 1–3 ("warm slice", "expansion", "steady state"), "first test batches", "each impression batch… fail twice and the next upload opens tighter", "duplicated coverage opens conservative", "creator does not need schedule" claims, etc. Replaced with explicit "YouTube does not publish the size or schedule of its audience tests" plus sourced YouTube Help statements:
+  - `9314486`: impressions counted when thumbnail shown >1s and ≥50% visible; counted/not-counted surfaces; "Impressions and how they led to watch time" report.
+  - `16767369`: good CTR/AVD does not always guarantee impression growth (hyper-specific/obscure vs popular/competitive topic); early high CTR often from loyal core audience and inflated; broader audience may drop CTR and stop impression growth; CTR varies by surface.
+  - `7628154`: ranking against all other videos a viewer might watch; external views > impressions; CTR measured on counted impressions; avoid testing several titles/thumbnails on same video; CTR 2%–10% range for half of channels/videos (new/<100 views wider); clickbait low AVD; Community Guidelines impression limits.
+  - `141805`: recommendation inputs; not all videos eligible to be recommended; Made for Kids; title/description/content search match; tags not important; no correlation between upload gaps or breaks and views; publish time not known to impact long-term performance; under-performing video / channel-level signals; title or thumbnail change "maybe" via viewer response, don't change what's working; monetisation and unlisted→public do not hurt; "What's more important: avg % viewed or AVD" answer.
+- FAQ: 7 questions (was 6), all rewritten against official help; added "Does changing the title or thumbnail after publishing help impressions?"
+- Real example: measured 2027-01-02 PreYT Outlier Finder scan for "cooking" (18 videos scanned; response saved to `D:\research\seo-recovery\w5-outlier-example-2027-01-02.json`): "You've Been Marinating Meat Wrong" (America's Test Kitchen) 4,089,797 views vs 218,338 channel average (18.7×), 33-char title; "Soggy Mushrooms? Here's the FIX" (Edge Rush) 30,801 vs 10,924 (2.8×), 31-char title. Stated as descriptive at scan time, not predicted lift.
+- Internal links: exact-match anchor **"YouTube thumbnail tester"** → `/youtube-thumbnail-tester` included (W6 incoming requirement); plus `/tools/outlier-finder`, `/tools/packaging-audit`, `/tools/youtube-feed-preview`, `/youtube-title-analyzer`, `/youtube-thumbnail-analyzer`, `/blog/how-to-find-outlier-youtube-videos`, `/blog/when-is-the-best-time-to-upload-on-youtube`.
+- Author block added; JSON-LD author `Person`; existing `[[tool:public-feed-previewer]]` marker retained.
+
+### 3. Template change (structured data only)
+
+- `BlogPost["author"]` gains optional `type`, `url`, `sameAs`; `app/blog/[slug]/page.tsx` JSON-LD builds `Person` + `jobTitle` when `type === "Person"`, otherwise the existing `Organization` node. Verified local legacy post `what-is-a-good-youtube-ctr` still outputs `{"@type":"Organization","name":"PreYT Research Team","url":"..."}`.
+
+### 4. Validation
+
+- `npm run typecheck` passed; `npm test` 46/46 passed; `npm run build` succeeded.
+- Local `next start` (port 3411) verification for both URLs: HTTP 200; expected `<title>` (58/56 live chars) and meta (155/153); H1; required sourced links; removed claims absent; author name/role/contact/LinkedIn/personal site present; JSON-LD `Person` author + `dateModified` 2027-01-02; FAQPage counts 10 and 7; `YouTube thumbnail tester` anchor present in W5.
+- Production verification after deploy recorded in the Jan 2 report.
+- No ranking/CTR/traffic lift claimed; measure at 14+ days (from 2027-01-16).
+
+### 5. Notes / follow-ups
+
+- Pages that still reference the old "Stage 1 / first-test" explanation of impressions (e.g. links from `when-is-the-best-time-to-upload-on-youtube`, `why-are-my-youtube-views-dropping`) should be aligned when their own change sets ship; not touched today.
+- `/tools/packaging-audit` ("click readiness"/"CTR readiness scoring") and `/creators` meta ("predict CTR") still carry legacy unmeasurable wording; packaging-audit page is locked until 2027-01-15. Not changed today; launch copy does not use those claims.
+- Indexing queue unchanged at 21; no indexing requests sent on 2027-01-02. Expired automation `aut_2acfc6458001tqy1kQU5X2XmiH` not recreated.
+- Rollback: `git revert c5d77d9`.
